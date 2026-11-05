@@ -1,0 +1,52 @@
+--- a/aws-export/lambda/make_payment/code/index.mjs
++++ b/aws-export/lambda/make_payment/code/index.mjs
+@@ -1800,7 +1800,8 @@
+   "FLUTTERWAVE_SECRET_KEY",
+   "SUPABASE_URL",
+   "SUPABASE_SERVICE_ROLE_KEY",
+-  "FLUTTERWAVE_PROXY_URL",
++  // FLUTTERWAVE_PROXY_URL is optional (C1, 2026-10): unset = call api.flutterwave.com directly
++  // over HTTPS from the VPC's NAT Elastic IP. While it is set, behaviour is unchanged.
+   "FLOAT_ALERT_SQS_URL",   // SQS queue URL — float_alert_worker consumes this
+ ].forEach((key) => {
+   if (!process.env[key]) throw new Error(`Missing environment variable: ${key}`);
+@@ -1814,11 +1815,18 @@
+   process.env.SUPABASE_URL,
+   process.env.SUPABASE_SERVICE_ROLE_KEY
+ );
+-const flw = new Flutterwave(
+-  process.env.FLUTTERWAVE_PUBLIC_KEY,
+-  process.env.FLUTTERWAVE_SECRET_KEY,
+-  { baseUrl: process.env.FLUTTERWAVE_PROXY_URL }
+-);
++const FLUTTERWAVE_PROXY_URL = process.env.FLUTTERWAVE_PROXY_URL || null;
++const FLUTTERWAVE_API = FLUTTERWAVE_PROXY_URL || "https://api.flutterwave.com";
++const flw = FLUTTERWAVE_PROXY_URL
++  ? new Flutterwave(
++      process.env.FLUTTERWAVE_PUBLIC_KEY,
++      process.env.FLUTTERWAVE_SECRET_KEY,
++      { baseUrl: FLUTTERWAVE_PROXY_URL }
++    )
++  : new Flutterwave(
++      process.env.FLUTTERWAVE_PUBLIC_KEY,
++      process.env.FLUTTERWAVE_SECRET_KEY
++    );
+ const scheduler = new SchedulerClient({});
+ const lambda    = new LambdaClient({});
+ const sqs       = new SQSClient({ region: 'eu-north-1' });
+@@ -2692,12 +2700,13 @@
+ const creditFlow = async (payload, data) => {
+   console.log("Credit flow");
+   try {
+-    const response = await fetch(`${process.env.FLUTTERWAVE_PROXY_URL}/v3/transfers`, {
++    const response = await fetch(`${FLUTTERWAVE_API}/v3/transfers`, {
+       method:  "POST",
+       headers: {
+         Authorization:  `Bearer ${process.env.FLUTTERWAVE_SECRET_KEY}`,
+         "Content-Type": "application/json",
+-        Host:           "api.flutterwave.com",
++        // The Host override is only meaningful through the proxy.
++        ...(FLUTTERWAVE_PROXY_URL ? { Host: "api.flutterwave.com" } : {}),
+       },
+       body: JSON.stringify(payload),
+     });

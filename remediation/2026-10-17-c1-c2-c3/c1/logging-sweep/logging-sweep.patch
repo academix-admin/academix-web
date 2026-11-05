@@ -1,0 +1,159 @@
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\leave_active_quiz_pool\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\leave_active_quiz_pool\\index.mjs"
+index 3513309..e8acf8a 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\leave_active_quiz_pool\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\leave_active_quiz_pool\\index.mjs"
+@@ -17,7 +17,7 @@ const CORS_HEADERS = {
+ const handlerInner = async (event) => {
+ 
+ 
+-  console.log("Leave received input:", JSON.stringify(event, undefined, 2));
++  console.log("Leave request", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   try {
+     const body = JSON.parse(event.body);
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_category_content\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_category_content\\index.mjs"
+index 7fc3fe0..e52d91e 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_category_content\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_category_content\\index.mjs"
+@@ -251,7 +251,7 @@ const supabase = createClient(
+ );
+ 
+ export const handler = async (event) => {
+-  console.log("Submit Category received input:", JSON.stringify(event, undefined, 2));
++  console.log("Submit Category request", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   try {
+     // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body.
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_question_content\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_question_content\\index.mjs"
+index 4368e2c..774c44d 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_question_content\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_question_content\\index.mjs"
+@@ -383,7 +383,7 @@ const supabase = createClient(
+ );
+ 
+ export const handler = async (event) => {
+-  console.log("Submit Question received input:", JSON.stringify(event, undefined, 2));
++  console.log("Submit Question request", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   try {
+     // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body.
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_topic_content\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_topic_content\\index.mjs"
+index f787a28..9c89d16 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\submit_topic_content\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\submit_topic_content\\index.mjs"
+@@ -266,7 +266,7 @@ const supabase = createClient(
+ );
+ 
+ export const handler = async (event) => {
+-  console.log("Submit Topic received input:", JSON.stringify(event, undefined, 2));
++  console.log("Submit Topic request", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   try {
+     // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body.
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\sumit_group_content\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\sumit_group_content\\index.mjs"
+index 6be0428..1cb7c32 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\sumit_group_content\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\sumit_group_content\\index.mjs"
+@@ -242,7 +242,7 @@ const supabase = createClient(
+ );
+ 
+ export const handler = async (event) => {
+-  console.log("Submit Group received input:", JSON.stringify(event, undefined, 2));
++  console.log("Submit Group request", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   try {
+     const body = JSON.parse(event.body);
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\academix-supabase-pool-worker\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\academix-supabase-pool-worker\\index.mjs"
+index 4b6fcf3..8cc233c 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\academix-supabase-pool-worker\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\academix-supabase-pool-worker\\index.mjs"
+@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
+ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+ 
+ export const handler = async (event) => {
+-    console.log("Received Event:", JSON.stringify(event, null, 2));
++    console.log("Pool job", { pools_id: event?.body?.pools_id, previous_task: event?.body?.previous_task });
+ 
+ 
+     // Extract values 
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\transaction_scheduler_worker\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\transaction_scheduler_worker\\index.mjs"
+index 7a69498..9daafcc 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\transaction_scheduler_worker\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\transaction_scheduler_worker\\index.mjs"
+@@ -103,10 +103,11 @@ const flw      = new Flutterwave(
+ const FW_VAT_RATE = 0.075;
+ 
+ export const handler = async (event) => {
+-  console.log("Scheduler fired:", event);
++  console.log("Scheduler fired");
+ 
+   const data = typeof event.body === 'string' ? JSON.parse(event.body) : event.body;
+   const { reference, amount, currency, event: paymentEvent } = data;
++  console.log("Scheduler job", { reference, event: paymentEvent });
+ 
+   if (!reference) {
+     console.error("Missing reference in scheduler payload");
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\supabase-trigger-rpc\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\supabase-trigger-rpc\\index.mjs"
+index da2a57d..83bf78c 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\supabase-trigger-rpc\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\supabase-trigger-rpc\\index.mjs"
+@@ -1,6 +1,5 @@
+ export const handler = async (event) => {
+   try {
+-    console.log('Processed payload:', event);
+ 
+     const { uri, headers, args } = event;
+ 
+@@ -10,8 +9,6 @@ export const handler = async (event) => {
+ 
+     // Debugging: Log individual components
+     console.log('Dispatching to URI:', uri);
+-    console.log('With headers:', headers);
+-    console.log('With args:', args);
+ 
+     // Try the fetch with await so errors propagate
+     const response = await fetch(uri, {
+@@ -22,7 +19,6 @@ export const handler = async (event) => {
+ 
+     const responseBody = await response.text();
+     console.log('Supabase RPC response status:', response.status);
+-    console.log('Supabase RPC response body:', responseBody);
+ 
+     return {
+       statusCode: 202,
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\make_payment\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\make_payment\\index.mjs"
+index 11ab483..e0e0327 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\make_payment\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\make_payment\\index.mjs"
+@@ -2705,7 +2705,7 @@ const creditFlow = async (payload, data) => {
+     const statusCode = response.status;
+     const body       = await response.json();
+     
+-    console.log("creditFlow FW response:", statusCode, JSON.stringify(body)); // add this
++    console.log("creditFlow FW response", { statusCode, status: body?.status, id: body?.data?.id });
+ 
+     if (statusCode !== 200 || body.status !== "success") {
+       const failedTransaction = await failedStatusedTransaction(
+diff --git "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\process_flutterwave_webhook\\code\\index.mjs" "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\process_flutterwave_webhook\\index.mjs"
+index 01cec21..ef3342e 100644
+--- "a/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\aws-export\\lambda\\process_flutterwave_webhook\\code\\index.mjs"
++++ "b/C:\\Users\\ajibe\\StudioProjects\\academix-project\\academix-web\\remediation\\2026-10-17-c1-c2-c3\\c1\\logging-sweep\\process_flutterwave_webhook\\index.mjs"
+@@ -4,7 +4,8 @@ const sqsClient = new SQSClient({ region: 'eu-north-1' });
+ 
+ 
+ export const handler = async (event) => {
+-  console.log("Received event:", JSON.stringify(event));
++  // Never log the event: its headers carry the verif-hash (the webhook secret).
++  console.log("Webhook received", { requestId: event.requestContext?.requestId, sourceIp: event.requestContext?.identity?.sourceIp });
+ 
+   // ── [1] Parse body ─────────────────────────────────────────────────────────
+   let body;
+@@ -19,7 +20,7 @@ export const handler = async (event) => {
+     };
+   }
+ 
+-  console.log("Webhook body:", JSON.stringify(body));
++  console.log("Webhook event", { event: body?.event, id: body?.data?.id });
+ 
+   // ── [2] Format event ───────────────────────────────────────────────────────
+   const data = formatEventData(body);
