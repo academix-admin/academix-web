@@ -1,6 +1,8 @@
 # Creator counts: read the creator from the map
 
-**Status: prepared, not applied.**
+**Status: applied to live on 15 Dec 2026.** After 02: `04_db_tests.sql` passes 18 of 18 (11 INFO
+lines, creators who can't see the record), and `../2026-12-15-route-by-id/04_db_tests.sql` passes
+25 of 25. Mirrors in `supabase-export/functions/public/` regenerated from live.
 
 Plan: `ACADEMIX_PLAN.md` Part IV §6.1. It follows the route-by-id package (`../2026-12-15-route-by-id/`).
 
@@ -69,7 +71,7 @@ fail, as expected. It is the check to run after 02.
 3. Run `../2026-12-15-route-by-id/04_db_tests.sql`. Expect all passed: the lists and by-id
    functions still match.
 4. If anything is wrong, run `03_rollback.sql`.
-5. Tell me it's applied. I'll regenerate the mirrors.
+5. Regenerate the four mirrors in `supabase-export/functions/public/` from live.
 
 ## Also found: four dead functions on live
 

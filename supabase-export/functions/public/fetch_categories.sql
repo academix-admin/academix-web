@@ -2,6 +2,7 @@
 -- function: fetch_categories(p_locale, p_type, p_limit_by, p_after_categories, p_reviewer_tab)
 -- identity + demographics (user_id/country/gender/age) are derived server-side via gate_check, NOT client-sent.
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+-- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
 
 -- p_search_key added (SearchViewer server search on the category name). New param → new signature, so the
 -- old 5-arg overload is dropped and EXECUTE re-granted below.
@@ -10,6 +11,7 @@ DROP FUNCTION IF EXISTS public.fetch_categories(text, text, integer, jsonb, text
 CREATE OR REPLACE FUNCTION public.fetch_categories(p_locale text, p_type text, p_limit_by integer, p_after_categories jsonb, p_reviewer_tab text DEFAULT NULL::text, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     sortID TEXT;
@@ -143,12 +145,13 @@ BEGIN
             'sort_updated_id', fc.tct_sort_updated_id,
             'reviewer_id', fc.users_reviewer_id,
             'approval', (SELECT translation FROM translate(fc.approval_status, v_locale)),
-            'user_created_topic', (SELECT COUNT(topics_id) FROM topics_table
-                                   WHERE topic_category_id = fc.topic_category_id
-                                   AND users_creator_id = p_user_id),
-            'user_created_question', (SELECT COUNT(questions_id) FROM questions_table
-                                      WHERE topic_category_id = fc.topic_category_id
-                                      AND users_creator_id = p_user_id),
+            'user_created_topic', (SELECT COUNT(ct.topics_id) FROM topics_table ct
+                               WHERE ct.topic_category_id = fc.topic_category_id
+                               AND (SELECT translation::uuid FROM translate(ct.topics_created_by, v_locale)) = p_user_id),
+            'user_created_question', (SELECT COUNT(cq.questions_id) FROM questions_table cq
+                                  JOIN topics_table cqt ON cqt.topics_id = cq.topics_id
+                                  WHERE cqt.topic_category_id = fc.topic_category_id
+                                  AND (SELECT translation::uuid FROM translate(cq.questions_created_by, v_locale)) = p_user_id),
             'topic_settings', jsonb_build_object(
                 'is_favourite', fc.topic_is_favourite,
                 'is_recents', fc.topic_is_recent,

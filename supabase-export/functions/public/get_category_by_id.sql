@@ -2,11 +2,13 @@
 -- function: get_category_by_id(p_locale text, p_category_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 -- added by academix-web/remediation/2026-12-15-route-by-id (applied 2026-12-15)
+-- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
 
 CREATE OR REPLACE FUNCTION public.get_category_by_id(p_locale text, p_category_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_user_id    uuid;
@@ -45,16 +47,16 @@ BEGIN
         'sort_updated_id', tct.sort_updated_id,
         'reviewer_id', who.reviewer_id,
         'approval', (SELECT translation FROM translate(tct.approval_status, v_locale)),
-        -- The lists' counts: neither topics_table nor questions_table has users_creator_id, so in
-        -- fetch_categories/fetch_topics that name binds to the record's creator (the CTE column).
-        -- The counts are therefore everything in it when the caller owns it, else 0. Written out
-        -- here so the row is identical; see README "Found while writing this".
-        'user_created_topic', (SELECT COUNT(topics_id) FROM topics_table
-                               WHERE topic_category_id = tct.topic_category_id
-                               AND who.creator_id = v_user_id),
-        'user_created_question', (SELECT COUNT(questions_id) FROM questions_table
-                                  WHERE topic_category_id = tct.topic_category_id
-                                  AND who.creator_id = v_user_id),
+        -- Counts of what the CALLER created in it. The creator lives in the *_created_by map
+        -- ({locale: users_id}), read in the same language as the record itself. Questions are
+        -- counted through their topic, whose category is authoritative.
+        'user_created_topic', (SELECT COUNT(ct.topics_id) FROM topics_table ct
+                               WHERE ct.topic_category_id = tct.topic_category_id
+                               AND (SELECT translation::uuid FROM translate(ct.topics_created_by, v_locale)) = v_user_id),
+        'user_created_question', (SELECT COUNT(cq.questions_id) FROM questions_table cq
+                                  JOIN topics_table cqt ON cqt.topics_id = cq.topics_id
+                                  WHERE cqt.topic_category_id = tct.topic_category_id
+                                  AND (SELECT translation::uuid FROM translate(cq.questions_created_by, v_locale)) = v_user_id),
         'topic_settings', jsonb_build_object(
             'is_favourite', tst.topic_is_favourite,
             'is_recents', tst.topic_is_recent,

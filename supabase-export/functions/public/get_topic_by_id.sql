@@ -2,11 +2,13 @@
 -- function: get_topic_by_id(p_locale text, p_topic_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 -- added by academix-web/remediation/2026-12-15-route-by-id (applied 2026-12-15)
+-- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
 
 CREATE OR REPLACE FUNCTION public.get_topic_by_id(p_locale text, p_topic_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_user_id    uuid;
@@ -46,13 +48,12 @@ BEGIN
         'approval', (SELECT translation FROM translate(tt.approval_status, v_locale)),
         'reviewer_id', who.reviewer_id,
         'topic_category_id', tt.topic_category_id,
-        -- The lists' counts: neither topics_table nor questions_table has users_creator_id, so in
-        -- fetch_categories/fetch_topics that name binds to the record's creator (the CTE column).
-        -- The counts are therefore everything in it when the caller owns it, else 0. Written out
-        -- here so the row is identical; see README "Found while writing this".
-        'user_created_question', (SELECT COUNT(questions_id) FROM questions_table
-                                  WHERE topics_id = tt.topics_id
-                                  AND who.creator_id = v_user_id),
+        -- Counts of what the CALLER created in it. The creator lives in the *_created_by map
+        -- ({locale: users_id}), read in the same language as the record itself. Questions are
+        -- counted through their topic, whose category is authoritative.
+        'user_created_question', (SELECT COUNT(cq.questions_id) FROM questions_table cq
+                                  WHERE cq.topics_id = tt.topics_id
+                                  AND (SELECT translation::uuid FROM translate(cq.questions_created_by, v_locale)) = v_user_id),
         'general_questions', (SELECT COUNT(questions_id) FROM questions_table
                               WHERE topics_id = tt.topics_id),
         'topic_settings', jsonb_build_object(

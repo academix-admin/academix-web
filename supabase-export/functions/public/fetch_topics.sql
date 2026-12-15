@@ -2,10 +2,12 @@
 -- function: fetch_topics(p_locale, p_limit_by, p_after_topics, p_type, p_category_id, p_reviewer_tab)
 -- identity + demographics derived server-side via gate_check, NOT client-sent.
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+-- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
 
 CREATE OR REPLACE FUNCTION public.fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid DEFAULT NULL::uuid, p_reviewer_tab text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     sortID TEXT;
@@ -133,9 +135,9 @@ BEGIN
             'approval', (SELECT translation FROM translate(ft.approval_status, v_locale)),
             'reviewer_id', ft.users_reviewer_id,
             'topic_category_id', ft.topic_category_id,
-            'user_created_question', (SELECT COUNT(questions_id) FROM questions_table
-                                      WHERE topics_id = ft.topics_id
-                                      AND users_creator_id = p_user_id),
+            'user_created_question', (SELECT COUNT(cq.questions_id) FROM questions_table cq
+                                  WHERE cq.topics_id = ft.topics_id
+                                  AND (SELECT translation::uuid FROM translate(cq.questions_created_by, v_locale)) = p_user_id),
             'general_questions', (SELECT COUNT(questions_id) FROM questions_table
                                   WHERE topics_id = ft.topics_id),
             'topic_settings', jsonb_build_object(
