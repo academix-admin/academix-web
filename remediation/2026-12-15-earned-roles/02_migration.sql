@@ -486,6 +486,10 @@ BEGIN
 END;
 $function$;
 
+-- Live sets search_path on these two outside their definitions (01_precheck section 1), and
+-- CREATE OR REPLACE clears it, so it is set again right after each replacement.
+ALTER FUNCTION public.fetch_roles(text) SET search_path = public, extensions, personal;
+
 -- check_role_verification: unchanged, except that at sign-up (called with p_roles_id) a role that
 -- is not a sign-up role is refused, so a crafted request cannot create a creator/teacher account.
 CREATE OR REPLACE FUNCTION public.check_role_verification(p_users_id uuid DEFAULT NULL::uuid, p_roles_id uuid DEFAULT NULL::uuid)
@@ -555,6 +559,7 @@ BEGIN
   );
 END;
 $function$;
+ALTER FUNCTION public.check_role_verification(uuid, uuid) SET search_path = public, extensions, personal;
 
 -- fetch_user_activation_status: a role held through a grant is active. The student rule and the
 -- legacy buy-in rule are exactly as before, so no existing account changes state.
@@ -642,6 +647,10 @@ DO $post$
 BEGIN
   IF (SELECT count(*) FROM public.role_requirements WHERE role_requirements_route = 'RoleRoute.signup') <> 1 THEN
     RAISE EXCEPTION 'expected exactly one sign-up role';
+  END IF;
+  IF (SELECT proconfig FROM pg_proc WHERE oid = 'public.fetch_roles(text)'::regprocedure) IS DISTINCT FROM ARRAY['search_path=public, extensions, personal']
+     OR (SELECT proconfig FROM pg_proc WHERE oid = 'public.check_role_verification(uuid,uuid)'::regprocedure) IS DISTINCT FROM ARRAY['search_path=public, extensions, personal'] THEN
+    RAISE EXCEPTION 'search_path was not restored on fetch_roles / check_role_verification';
   END IF;
   IF EXISTS (SELECT 1 FROM public.features_table WHERE features_checker = 'Features.buy_in' AND features_active) THEN
     RAISE EXCEPTION 'Features.buy_in is still active';

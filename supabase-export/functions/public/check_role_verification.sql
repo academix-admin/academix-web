@@ -1,11 +1,13 @@
 -- schema:   public
 -- function: check_role_verification(p_users_id uuid, p_roles_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+-- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.check_role_verification(p_users_id uuid DEFAULT NULL::uuid, p_roles_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_roles_id      uuid;
@@ -33,6 +35,17 @@ BEGIN
     INTO   v_roles_id, v_roles_level, v_roles_checker, v_roles_access
     FROM   public.roles_table
     WHERE  roles_id = p_roles_id;
+
+    -- Earned roles: sign-up may only choose a sign-up role.
+    IF v_roles_id IS NOT NULL AND NOT EXISTS (
+         SELECT 1 FROM public.role_requirements rq
+          WHERE rq.roles_id = v_roles_id AND rq.role_requirements_route = 'RoleRoute.signup') THEN
+      RETURN jsonb_build_object(
+        'status', 'RolesVerification.failed',
+        'error',  'This role is earned after sign-up',
+        'data',   NULL
+      );
+    END IF;
   END IF;
 
   IF v_roles_id IS NULL THEN
@@ -58,6 +71,3 @@ BEGIN
   );
 END;
 $function$;
-
-REVOKE EXECUTE ON FUNCTION public.check_role_verification(p_users_id uuid, p_roles_id uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.check_role_verification(p_users_id uuid, p_roles_id uuid) TO service_role;

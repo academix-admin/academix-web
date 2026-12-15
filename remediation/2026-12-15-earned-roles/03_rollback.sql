@@ -174,6 +174,9 @@ BEGIN
 END;
 $function$;
 
+ALTER FUNCTION public.fetch_roles(text) SET search_path = public, extensions, personal;
+ALTER FUNCTION public.check_role_verification(uuid, uuid) SET search_path = public, extensions, personal;
+
 -- New functions.
 DROP FUNCTION public.staff_grant_role(uuid, uuid, text);
 DROP FUNCTION public.decide_role_request(uuid, boolean, text);

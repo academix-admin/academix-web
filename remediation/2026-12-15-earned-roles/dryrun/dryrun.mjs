@@ -41,6 +41,8 @@ const state = async (label) => {
            (select md5(prosrc) from pg_proc where oid='public.fetch_user_activation_status(uuid)'::regprocedure) activation,
            (select md5(prosrc) from pg_proc where oid='public.check_role_verification(uuid,uuid)'::regprocedure) verification,
            (select features_active from features_table where features_checker='Features.buy_in') buy_in,
+           (select proconfig::text from pg_proc where oid='public.fetch_roles(text)'::regprocedure) fr_cfg,
+           (select proconfig::text from pg_proc where oid='public.check_role_verification(uuid,uuid)'::regprocedure) crv_cfg,
            to_regclass('public.role_requirements') is not null applied`);
   console.log(`      state ${label}:`, JSON.stringify(r.rows[0]));
 };

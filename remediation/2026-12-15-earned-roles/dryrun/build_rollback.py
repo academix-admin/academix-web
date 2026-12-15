@@ -3,7 +3,8 @@ supabase-export (the bodies 02_migration.sql's md5 pre-assertions checked)."""
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FN = HERE.parents[2] / "supabase-export" / "functions" / "public"
+# The three functions as they were before the migration (the supabase-export mirror, frozen here on 2026-12-15).
+FN = HERE / "original"
 
 
 def mirror(name):
@@ -89,5 +90,10 @@ COMMIT;
 """
 
 body = "\n\n".join(mirror(f) for f in ["fetch_roles", "fetch_user_activation_status", "check_role_verification"])
+# Live sets search_path on these two outside their definitions; CREATE OR REPLACE clears it.
+body += """
+
+ALTER FUNCTION public.fetch_roles(text) SET search_path = public, extensions, personal;
+ALTER FUNCTION public.check_role_verification(uuid, uuid) SET search_path = public, extensions, personal;"""
 (HERE.parent / "03_rollback.sql").write_text(head + body + tail, encoding="utf-8", newline="\n")
 print("03_rollback.sql written")

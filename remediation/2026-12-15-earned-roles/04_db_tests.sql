@@ -104,6 +104,10 @@ DECLARE
   r_creator  uuid := (SELECT roles_id FROM public.roles_table WHERE roles_checker = 'Roles.creator');
   r_admin    uuid := (SELECT roles_id FROM public.roles_table WHERE roles_checker = 'Roles.administrator');
   v_tx       uuid := gen_random_uuid();
+  -- Real foreign-key values: Postgres re-checks every foreign key of a row updated in the same
+  -- transaction that inserted it, so made-up ids would fail when a test changes the role.
+  v_country  uuid := coalesce((SELECT country_id FROM public.users_table LIMIT 1), gen_random_uuid());
+  v_language uuid := coalesce((SELECT language_id FROM public.users_table LIMIT 1), gen_random_uuid());
   u          record;
   i          int;
 BEGIN
@@ -119,12 +123,19 @@ BEGIN
       ('e9', r_admin,   true,   0,  0,  0)    -- STAFF
     ) AS t(sfx, role_id, active, good, bad, approved)
   LOOP
+    -- On Supabase every profile points at a login (users_table.users_id -> auth.users.id).
+    IF to_regclass('auth.users') IS NOT NULL THEN
+      EXECUTE format('INSERT INTO auth.users (id, email, aud, role) VALUES (%L, %L, %L, %L)',
+        '00000000-0000-4000-8000-0000000000' || u.sfx, 'earned-roles-' || u.sfx || '@test.invalid',
+        'authenticated', 'authenticated');
+    END IF;
     PERFORM pg_temp.insert_min('public.users_table', jsonb_build_object(
       'users_id', '00000000-0000-4000-8000-0000000000' || u.sfx,
       'users_username', 'earned_roles_' || u.sfx, 'users_names', 'Earned Roles ' || u.sfx,
       'users_email', 'earned-roles-' || u.sfx || '@test.invalid', 'users_dob', '1990-01-01',
       'users_sex', 'x', 'users_phone', '+000' || u.sfx, 'users_login_type', 'UserLoginType.email',
-      'roles_id', u.role_id, 'users_active', u.active));
+      'roles_id', u.role_id, 'users_active', u.active,
+      'country_id', v_country, 'language_id', v_language));
     FOR i IN 1..u.good LOOP
       PERFORM pg_temp.insert_min('public.question_tracker_table', jsonb_build_object(
         'users_id', '00000000-0000-4000-8000-0000000000' || u.sfx, 'question_tracker_time_taken', 1,

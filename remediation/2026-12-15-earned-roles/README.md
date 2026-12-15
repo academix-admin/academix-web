@@ -1,8 +1,16 @@
 # Earned roles: the server change
 
-**Status: prepared, dry-run tested, NOT applied.** The owner applies it to production after
-review. This follows the rule for this project: production changes are prepared as a migration, a
-rollback, tests and this runbook, and the owner runs them.
+**Status: APPLIED to production on 2026-12-15**, with the owner's explicit permission ("apply the
+migrations... i permit it").
+- `01_precheck.sql` matched on every point: the three function fingerprints, no name clashes, the
+  buy-in switch on, and only dummy accounts.
+- It also showed that live sets `search_path` on `fetch_roles` and `check_role_verification`
+  outside their definitions. `CREATE OR REPLACE` would have cleared that, so 02 sets it again and
+  checks it; 03 restores it too.
+- `04_db_tests.sql` on live: **ALL 48 PASSED**, inside a transaction that was rolled back.
+  Afterwards: 0 grants, 0 requests, 0 leftover test logins or profiles.
+- The `supabase-export` mirrors are regenerated from live. The bodies from before the migration
+  are frozen in `dryrun/original/`, so `03_rollback.sql` can always be rebuilt.
 
 Plan: `ACADEMIX_PLAN.md` Part VIII §3 (decided 15 Dec 2026). Roles are earned, not bought. The
 ladder, the role weights, the role pool and the payout formulas do not change. Only how a person
@@ -69,7 +77,10 @@ node dryrun.mjs
 **What the stand-in can't prove:**
 - **No surprises in the real schema** (other triggers, policies or callers). Sections 1, 2, 3 and 7 of `01_precheck.sql` check this.
 - **The real `gate_check`**, which also gates by region. The stand-in only returns the caller's id.
-- **The real tables' required columns.** `04` fills them automatically, but a CHECK constraint on the real tables could still reject a fixture value.
+- **The real tables' required columns.** `04` fills them automatically. On live it also needs
+  `auth.users` rows, because every profile points at a login, and real country and language ids,
+  because Postgres re-checks every foreign key of a row updated in the same transaction that
+  inserted it. Both are in the fixtures now.
 
 ## Applying it (about 15 minutes, SQL editor)
 

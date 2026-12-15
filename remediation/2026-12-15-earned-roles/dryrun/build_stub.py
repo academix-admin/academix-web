@@ -5,7 +5,8 @@ supabase-export (so the md5 pre-assertions in 02 are checked against the real mi
 import sys
 from pathlib import Path
 
-FN = Path(__file__).resolve().parents[3] / "supabase-export" / "functions" / "public"
+# The three functions as they were before the migration (the supabase-export mirror, frozen here on 2026-12-15).
+FN = Path(__file__).resolve().parent / "original"
 
 
 def mirror(name):
@@ -92,6 +93,9 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_
 """]
 for f in ["fetch_roles", "fetch_user_activation_status", "check_role_verification"]:
     out.append(mirror(f))
+# As read live on 2026-12-15 (01_precheck section 1).
+out.append("ALTER FUNCTION public.fetch_roles(text) SET search_path = public, extensions, personal;")
+out.append("ALTER FUNCTION public.check_role_verification(uuid, uuid) SET search_path = public, extensions, personal;")
 
 out.append(r"""
 -- Roles as on the live ladder (ACADEMIX_PLAN Part II section 1); buy-ins as recorded there.
