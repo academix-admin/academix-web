@@ -662,3 +662,12 @@
     max-width: 800px;
   }
 }
+/* How the other roles are reached (earned roles). #6B7280 is 4.8:1 on white; the dark theme lifts it. */
+.earnedNote {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #4b5563;
+  text-align: left;
+}
+.container_dark .earnedNote { color: #b3b8c2; }

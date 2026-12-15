@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './step5.module.css';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
-import { Checkbox } from '@academix-admin/forms';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useSignup, Role } from '@/lib/stacks/signup-stack';
@@ -16,13 +15,12 @@ import { useNav } from "@academix-admin/navigation-stack";
 import LoadingView from '@/components/LoadingView/LoadingView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
-import { BackendBuyPaymentWalletModel } from '@/models/payment-wallet-model';
-import { PaymentWalletModel } from '@/models/payment-wallet-model';
-import { PaginateModel } from '@/models/paginate-model';
-import { SelectionViewer, useSelectionController } from "@academix-admin/selection-viewer";
-import DialogCancel from '@/components/DialogCancel';
 import { Header } from '@academix-admin/header';
+import { displayRoleName } from '@/utils/roleLadder';
 
+// Roles are earned, not bought (ACADEMIX_PLAN Part VIII §3). fetch_roles returns only the roles a
+// person can start with (today: student), so this step shows them with no price and explains how
+// the others are reached. The buy-in version is in _unused/academix-web/signup-step5-buy-in/.
 
 interface RoleItemProps {
   onClick: () => void;
@@ -31,12 +29,13 @@ interface RoleItemProps {
 }
 
 const RoleItem = ({ onClick, role, selected }: RoleItemProps) => {
-  const { theme, applyTheme } = useTheme();
-  const { t } = useLanguage();
+  const { applyTheme } = useTheme();
+  const { t, lang } = useLanguage();
 
   return (
     <div
       onClick={onClick}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       className={`
         ${styles.roleCard}
         ${selected ? styles.roleCardSelected : `${applyTheme(styles, 'roleCardUnselected')}`}
@@ -50,11 +49,8 @@ const RoleItem = ({ onClick, role, selected }: RoleItemProps) => {
         {selected && <div className={styles.radioDot} />}
       </div>
       <div className={styles.roleInfo}>
-        <span className={styles.roleTitle}>{role.roles_identity}</span>
-        <div className={styles.buyInContainer}>
-          <span className={styles.buyInLabel}>{t('buy_in')}</span>
-          <span className={styles.roleTier}>{role.roles_buy_in && role.roles_buy_in > 0 ? role.roles_buy_in.toLocaleString() : t('free_text')} {role.roles_buy_in ? "ADC" : ""}</span>
-        </div>
+        <span className={styles.roleTitle}>{displayRoleName(role.roles_identity, lang)}</span>
+        <span className={styles.roleTier}>{t('roles_signup_base')}</span>
       </div>
     </div>
   );
@@ -63,13 +59,14 @@ const RoleItem = ({ onClick, role, selected }: RoleItemProps) => {
 
 export default function SignUpStep5() {
   const { theme, applyTheme } = useTheme();
-  const { t, lang, tNode } = useLanguage();
+  const { t, lang } = useLanguage();
   const { signup, signup$, __meta } = useSignup();
   const nav = useNav();
   const isTop = nav.isTop();
 
-  const [roles, demandRoles, setRoles] = useDemandState<Role[]>([], {
-    key: 'roles',
+  // 'roles_v2': the list under 'roles' was cached with every role and its buy-in.
+  const [roles, demandRoles] = useDemandState<Role[]>([], {
+    key: 'roles_v2',
     scope: 'signup_flow',
     persist: true,
     ttl: 3600,
@@ -79,15 +76,6 @@ export default function SignUpStep5() {
   const [firstname, setFirstname] = useState('');
   const [canGoBack, setCanGoBack] = useState(false);
   const [continueLoading, setContinueLoading] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-
-  // Wallet selection state
-  const [walletData, setWalletData] = useState<PaymentWalletModel | null>(null);
-  const [walletsModel, setWalletsModel] = useState<PaymentWalletModel[]>([]);
-  const [walletSelectId, walletSelectController, walletSelectIsOpen, walletSelectionState] = useSelectionController();
-  const [searchWalletQuery, setWalletQuery] = useState('');
-
   const [roleState, setRoleState] = useState('initial');
 
   useEffect(() => {
@@ -100,15 +88,18 @@ export default function SignUpStep5() {
     loadRoles();
   }, []);
 
-
-  useEffect(() => {
-    const needsAcceptance = signup.role && signup.role.roles_buy_in != null && signup.role.roles_buy_in > 0;
-    setIsFormValid(!!signup.role && (!needsAcceptance || (acceptedTerms && !!walletData)));
-  }, [signup.role, acceptedTerms, walletData]);
-
   useEffect(() => {
     if (roles.length <= 0 && roleState === 'data') setRoleState("empty");
   }, [roles]);
+
+  // A role saved earlier in this sign-up may no longer be offered (the server refuses it at the
+  // end). Keep the saved one only if it is still in the list; with a single role, pick it.
+  useEffect(() => {
+    if (!__meta.isHydrated || roles.length === 0) return;
+    const stillOffered = signup.role && roles.some(r => r.roles_id === signup.role!.roles_id);
+    if (stillOffered) return;
+    signup$.setField({ field: 'role', value: roles.length === 1 ? roles[0] : null });
+  }, [roles, signup.role, __meta.isHydrated]);
 
   const loadRoles = useCallback(() => {
     demandRoles(async ({ set, get }) => {
@@ -125,121 +116,16 @@ export default function SignUpStep5() {
         }
       } catch (err) {
         setRoleState("error");
-
         console.error('Failed to fetch roles:', err);
       }
     });
   }, [lang]);
 
-
   const handleRole = (role: Role) => {
     signup$.setField({ field: 'role', value: role });
-    // Reset acceptance when role changes
-    setAcceptedTerms(false);
   };
 
-  const calculateConvertedAmount = useCallback((adcAmount: number): { amount: string; currency: string } => {
-    if (!walletData || !adcAmount) return { amount: '0', currency: 'ADC' };
-    
-    // Convert ADC to wallet currency (base amount)
-    const baseAmount = adcAmount / walletData.paymentWalletRate;
-    
-    // Calculate fee (in buy mode, fee is calculated on wallet currency amount)
-    let feeValue = 0;
-    
-    if (walletData.paymentWalletRateType === 'RateType.PERCENT') {
-      feeValue = (walletData.paymentWalletFee / 100) * baseAmount;
-    } else if (walletData.paymentWalletRateType === 'RateType.FEE') {
-      feeValue = walletData.paymentWalletFee;
-    } else if (walletData.paymentWalletRateType === 'RateType.FUNCTION') {
-      feeValue = Math.max(walletData.paymentWalletFeeFlat, (baseAmount * walletData.paymentWalletFee) / 100);
-    }
-    
-    // Total amount including fee
-    const totalAmount = baseAmount + feeValue;
-    
-    return {
-      amount: totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      currency: walletData.paymentWalletCurrency
-    };
-  }, [walletData]);
-
-  // Fetch payment wallets
-  const fetchPaymentWallets = useCallback(async (): Promise<PaymentWalletModel[]> => {
-    try {
-      const { data, error } = await supabaseBrowser.rpc("fetch_top_up_wallets", {
-        p_limit_by: 100,
-        p_after_wallets: new PaginateModel().toJson(),
-      });
-
-      if (error) {
-        console.error("[PaymentWalletModel] error:", error);
-        return [];
-      }
-      return (data || []).map((row: BackendBuyPaymentWalletModel) =>
-        new PaymentWalletModel('PaymentType.buy', row)
-      );
-    } catch (err) {
-      console.error("[PaymentWalletModel] error:", err);
-      return [];
-    }
-  }, []);
-
-  const loadWallets = useCallback(async () => {
-    walletSelectController.setSelectionState("loading");
-    const wallets = await fetchPaymentWallets();
-
-    if (!wallets) {
-      walletSelectController.setSelectionState("error");
-      return;
-    }
-
-    if (wallets.length > 0) {
-      setWalletsModel(wallets);
-      walletSelectController.setSelectionState("data");
-    } else {
-      walletSelectController.setSelectionState("empty");
-    }
-  }, [fetchPaymentWallets, walletSelectController]);
-
-  const openWalletSelector = useCallback(() => {
-    walletSelectController.toggle();
-    if (walletsModel.length === 0) {
-      loadWallets();
-    }
-  }, [walletSelectController, walletsModel.length, loadWallets]);
-
-  const handleWalletSearch = useCallback((query: string) => {
-    setWalletQuery(query);
-  }, []);
-
-  const handleWalletSelect = useCallback((wallet: PaymentWalletModel) => {
-    setWalletData(wallet);
-    walletSelectController.close();
-  }, [walletSelectController]);
-
-  const getInitials = (text: string): string => {
-    const words = text.trim().split(' ');
-    if (words.length === 1) return words[0][0].toUpperCase();
-    return (words[0][0] + words[1][0]).toUpperCase();
-  };
-
-  // Filtered wallets
-  const filteredWallets = useMemo(() => {
-    if (!searchWalletQuery) return walletsModel;
-
-    const filters = walletsModel.filter(item =>
-      item.paymentWalletIdentity.toLowerCase().includes(searchWalletQuery.toLowerCase()) ||
-      item.paymentWalletCurrency.toLowerCase().includes(searchWalletQuery.toLowerCase())
-    );
-
-    if (filters.length <= 0 && walletsModel.length > 0) {
-      walletSelectController.setSelectionState("empty");
-    }
-
-    return filters;
-  }, [walletsModel, searchWalletQuery, walletSelectController]);
-
+  const isFormValid = !!signup.role && roles.some(r => r.roles_id === signup.role!.roles_id);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,8 +135,6 @@ export default function SignUpStep5() {
     nav.push('step6');
     setContinueLoading(false);
   };
-
-
 
   return (
     <main className={`${applyTheme(styles, 'container')}`}>
@@ -309,69 +193,8 @@ export default function SignUpStep5() {
                 ))}
               </div>
             )}
-
-            {signup.role && signup.role.roles_buy_in != null && signup.role.roles_buy_in > 0 && (
-              <>
-                {/* Wallet Selection */}
-                <div className={styles.walletSelectionCard}>
-                  <label className={styles.walletLabel}>{t('select_payment_wallet')}</label>
-                  <div
-                    className={`${applyTheme(styles, 'walletButton')}`}
-                    onClick={openWalletSelector}
-                  >
-                    {walletData ? (
-                      <div className={styles.selectedWallet}>
-                        <div className={styles.walletImage}>
-                          {walletData.paymentWalletImage ? (
-                            <img src={walletData.paymentWalletImage} alt={walletData.paymentWalletIdentity} />
-                          ) : (
-                            <div className={styles.walletInitials}>
-                              {getInitials(walletData.paymentWalletIdentity)}
-                            </div>
-                          )}
-                        </div>
-                        <div className={styles.walletInfo}>
-                          <div className={styles.walletName}>{walletData.paymentWalletIdentity}</div>
-                          <div className={styles.walletCurrency}>{walletData.paymentWalletCurrency}</div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className={styles.walletPlaceholder}>
-                        {t('select_payment_wallet')}
-                      </div>
-                    )}
-                    <div className={styles.walletArrow}>
-                      <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M7 10l5 5 5-5z"/>
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Acceptance Notice */}
-                {walletData && (
-                  <div className={styles.acceptanceSection}>
-                    <Checkbox
-                      checked={acceptedTerms}
-                      onChange={(c) => setAcceptedTerms(c)}
-                      classNames={{
-                        label: applyTheme(styles, 'checkboxLabel'),
-                        input: styles.checkbox,
-                        box: styles.checkboxCustom,
-                        icon: styles.checkIcon,
-                        text: styles.checkboxText,
-                      }}
-                    >
-                      {tNode('role_acceptance_notice', {
-                        amount: (() => {
-                          const converted = calculateConvertedAmount(signup.role.roles_buy_in || 0);
-                          return `${converted.amount} ${converted.currency}`;
-                        })()
-                      })}
-                    </Checkbox>
-                  </div>
-                )}
-              </>
+            {roles.length > 0 && (
+              <p className={styles.earnedNote}>{t('roles_earned_note')}</p>
             )}
           </div>
 
@@ -386,109 +209,6 @@ export default function SignUpStep5() {
           </button>
         </div>
       </div>
-
-      {/* Wallet Selection Modal */}
-      <SelectionViewer
-        id={walletSelectId}
-        isOpen={walletSelectIsOpen}
-        onClose={walletSelectController.close}
-        titleProp={{
-          text: t('select_wallet'),
-          textColor: theme === 'light' ? "#000" : "#fff"
-        }}
-        cancelButton={{
-          position: "right",
-          onClick: walletSelectController.close,
-          view: <DialogCancel />
-        }}
-        searchProp={{
-          text: t('search'),
-          onChange: handleWalletSearch,
-          background: theme === 'light' ? "#f5f5f5" : "#272727",
-          textColor: theme === 'light' ? "#000" : "#fff",
-          padding: { l: "4px", r: "4px", t: "0px", b: "0px" },
-          autoFocus: false,
-        }}
-        loadingProp={{
-          view: <LoadingView text={t('loading')} />,
-        }}
-        noResultProp={{
-          view: <NoResultsView text="No results found." buttonText="Try Again" onButtonClick={loadWallets} />,
-        }}
-        errorProp={{
-          view: <ErrorView text="Error occurred." buttonText="Try Again" onButtonClick={loadWallets} />,
-        }}
-        layoutProp={{
-          gapBetweenHandleAndTitle: "16px",
-          gapBetweenTitleAndSearch: "8px",
-          gapBetweenSearchAndContent: "16px",
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        childrenDirection="vertical"
-        snapPoints={[0, 1]}
-        initialSnap={1}
-        minHeight="65dvh"
-        maxHeight="90dvh"
-        closeThreshold={0.2}
-        selectionState={walletSelectionState}
-        zIndex={1000}
-      >
-        {filteredWallets.map((item) => (
-          <WalletItem
-            key={item.paymentWalletId}
-            onClick={() => handleWalletSelect(item)}
-            wallet={item}
-            isSelected={item.paymentWalletId === walletData?.paymentWalletId}
-          />
-        ))}
-      </SelectionViewer>
-
     </main>
-  );
-}
-
-interface WalletItemProps {
-  onClick: () => void;
-  wallet: PaymentWalletModel;
-  isSelected?: boolean;
-}
-
-const WalletItem = ({ onClick, wallet, isSelected }: WalletItemProps) => {
-  const { theme, applyTheme } = useTheme();
-
-  const getInitials = (text: string): string => {
-    const words = text.trim().split(' ');
-    if (words.length === 1) return words[0][0].toUpperCase();
-    return (words[0][0] + words[1][0]).toUpperCase();
-  };
-
-  return (
-    <div
-      className={`${applyTheme(styles, 'walletItem')} ${isSelected ? styles.walletItemSelected : ''}`}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-    >
-      <div className={styles.walletItemImage}>
-        {wallet.paymentWalletImage ? (
-          <img src={wallet.paymentWalletImage} alt={wallet.paymentWalletIdentity} />
-        ) : (
-          <div className={styles.walletItemInitials}>{getInitials(wallet.paymentWalletIdentity)}</div>
-        )}
-      </div>
-      <div className={styles.walletItemInfo}>
-        <div className={styles.walletItemName}>{wallet.paymentWalletIdentity}</div>
-        <div className={styles.walletItemCurrency}>{wallet.paymentWalletCurrency}</div>
-      </div>
-      {isSelected && (
-        <div className={styles.walletItemCheckmark}>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-          </svg>
-        </div>
-      )}
-    </div>
   );
 }

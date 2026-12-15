@@ -113,22 +113,22 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useLanguage } from '@/context/LanguageContext';
-import { Role } from '@/lib/stacks/signup-stack';
+import { PublicLadderRole, describeRoute, displayRoleName } from '@/utils/roleLadder';
 
 export default function LandingRoles() {
   const { t, lang } = useLanguage();
-  const [roles, setRoles] = useState<Role[]>([]);
+  const [roles, setRoles] = useState<PublicLadderRole[]>([]);
   const [state, setState] = useState<'loading' | 'data' | 'error'>('loading');
 
   useEffect(() => {
     async function load() {
       setState('loading');
       try {
-        const { data, error } = await supabaseBrowser.rpc('fetch_roles', {
+        const { data, error } = await supabaseBrowser.rpc('fetch_role_ladder_public', {
           p_locale: lang,
         });
         if (error) throw error;
-        setRoles(data ?? []);
+        setRoles(((data ?? []) as PublicLadderRole[]).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, lang) })));
         setState('data');
       } catch {
         setState('error');
@@ -180,17 +180,13 @@ export default function LandingRoles() {
             <div className={`${styles.card} ${styles[role.roles_checker.replace('Roles.', '').toLowerCase()]}`}>
               <h2 className={styles.role}>{role.roles_identity}</h2>
 
-              <p className={styles.buyIn}>
-                <strong>{t('buy_in')}</strong>{' '}
-                {role.roles_buy_in && role.roles_buy_in > 0
-                  ? role.roles_buy_in.toLocaleString() + ' ADC'
-                  : t('free_text')}
-              </p>
+              {/* How the role is reached: roles are earned, never bought. */}
+              <p className={styles.buyIn}>{describeRoute(role, t)}</p>
 
               <hr className={styles.divider} />
 
               <ul className={styles.perks}>
-                {role.roles_perks.map((perk, i) => (
+                {(role.roles_perks ?? []).map((perk, i) => (
                   <li key={i}>{perk}</li>
                 ))}
               </ul>

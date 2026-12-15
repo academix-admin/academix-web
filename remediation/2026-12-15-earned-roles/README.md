@@ -104,10 +104,17 @@ node dryrun.mjs
   - sign-up shows only the student role, on old and new builds alike;
   - the landing page and instructions page also list only the student role, because they still call `fetch_roles`;
   - the roles page still shows the old buy-in screen, but a buy-in can no longer start.
-- **The next client work, on web and app together** (`ACADEMIX_PLAN.md` Part VIII §9.2):
-  1. `domain-types`: the ladder and claim contracts (TS and Dart).
-  2. Roles page: show progress to each role from `get_role_ladder`, with a claim button; no price.
-  3. Sign-up: drop the role step's buy-in display, since only student is offered.
-  4. Landing and instructions pages: read `fetch_role_ladder_public`.
-  5. Remove the buy-in wording everywhere: rules, instructions, rates.
-  6. Staff screens for `decide_role_request` and `staff_grant_role`, in academix-management.
+- **The client work, on web and app together** (`ACADEMIX_PLAN.md` Part VIII §9.2):
+  1. `domain-types`: the ladder and claim contracts (TS and Dart). *To do.*
+  2. Roles page: progress to each role from `get_role_ladder`, with a claim button and no price.
+     *Web done 15 Dec* (the buy-in page is in `_unused/academix-web/roles-page-buy-in/`).
+  3. Sign-up: the role step without the buy-in. *Web done 15 Dec*: it shows the base role with no price, the
+     wallet picker is gone (`_unused/academix-web/signup-step5-buy-in/`), and the cache key is now `roles_v2`.
+  4. Landing and instructions pages read `fetch_role_ladder_public`. *Web done 15 Dec*.
+  5. Remove the buy-in wording. *Web done 15 Dec* (landing features, locked-contribution text). Past
+     `TransactionType.buy_in` rows keep their "Buy In" label in the history, because they happened.
+  6. Staff screens for `decide_role_request` and `staff_grant_role`, in academix-management. *To do.*
+  7. The Flutter app: the same three screens. *To do.*
+- Web verified 15 Dec on a production build against live data, with Playwright screenshots at 320, 390
+  and 1440px in light and dark: the roles page, the claim dialog (cancelled, so nothing was claimed),
+  sign-up step 5, the landing carousel, and the instructions page in English and French.

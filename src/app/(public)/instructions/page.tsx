@@ -5,7 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { getSupportedLang } from '@/context/LanguageContext';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { Role } from '@/lib/stacks/signup-stack';
+import { PublicLadderRole, describeRoute, describeRules, displayRoleName } from '@/utils/roleLadder';
 import Image from 'next/image';
 import Link from 'next/link';
 import { renderBoldMarkup } from '@/utils/richText';
@@ -63,18 +63,28 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
   const { initialized, hasValidSession } = useAuthContext();
   const router = useRouter();
   const [canGoBack, setCanGoBack] = useState(false);
-  const [roles, setRoles] = useState<Role[]>([]);
+  const [roles, setRoles] = useState<PublicLadderRole[]>([]);
   const [selectedRoleIndex, setSelectedRoleIndex] = useState(0);
 
   const config = getConfig(req);
   const resolvedTheme = col || theme;
   const resolvedLang = getSupportedLang(lan);
+  const tl = (key: string, params?: Record<string, string | number>) => t(key, params ?? {}, resolvedLang);
+  // Roles are earned, not bought: everyone starts on the sign-up role, the picker shows how each
+  // other role is reached (fetch_role_ladder_public; requirements are server config).
+  const startRole = roles.find(r => r.role_route === 'RoleRoute.signup');
+  const selectedRole = roles[selectedRoleIndex];
   
   const stepsConfig: StepConfig[] = [
     { 
       title: t('sign_up', resolvedLang), 
       colors: { background: { light: '#E8F0FF', dark: '#0D1B2A' }, number: { light: '#1A73E8', dark: '#1A73E8' }, title: { light: '#1A73E8', dark: '#A5CCFF' }, text: { light: '#1A73E8', dark: '#A5CCFF' } }, 
-      items: [t('step_create_account', resolvedLang), t('step_choose_account_type', resolvedLang)], 
+      items: [
+        t('step_create_account', resolvedLang),
+        ...(startRole ? [t('step_start_as_role', { role: startRole.roles_identity }, resolvedLang)] : []),
+        ...(roles.length > 1 ? [t('step_explore_roles', resolvedLang)] : []),
+        ...(selectedRole && selectedRole.role_route !== 'RoleRoute.signup' ? [t('step_reach_role', { role: selectedRole.roles_identity, how: (selectedRole.role_route === 'RoleRoute.earn' && describeRules(selectedRole.role_rules, tl)) || describeRoute(selectedRole, tl) }, resolvedLang)] : []),
+      ], 
       typeBackground: { light: '#1A73E8', dark: '#2563EB' }, 
       types: roles.map(role => role.roles_identity)
     },
@@ -83,11 +93,6 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
       colors: { background: { light: '#EDFDF2', dark: '#0F1F17' }, number: { light: '#2F855A', dark: '#2F855A' }, title: { light: '#2F855A', dark: '#88E3B5' }, text: { light: '#2F855A', dark: '#88E3B5' } }, 
       items: [
         t('step_verify_details', resolvedLang),
-        ...(() => {
-          const selected = roles[selectedRoleIndex];
-          const buyIn = selected?.roles_buy_in ?? 0;
-          return buyIn > 0 ? [t('step_pay_buy_in', { amount: buyIn.toLocaleString() }, resolvedLang)] : [];
-        })(),
         t('step_obtain_kyc', resolvedLang),
       ] 
     },
@@ -120,11 +125,15 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
   useEffect(() => {
     async function fetchRoles() {
       try {
-        const { data, error } = await supabaseBrowser.rpc('fetch_roles', {
+        const { data, error } = await supabaseBrowser.rpc('fetch_role_ladder_public', {
           p_locale: resolvedLang,
         });
         if (error) throw error;
-        setRoles(data ?? []);
+        const list = ((data ?? []) as PublicLadderRole[]).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, resolvedLang) }));
+        setRoles(list);
+        // Open the picker on the first role a person works towards, not the one everyone has.
+        const firstToReach = list.findIndex(r => r.role_route !== 'RoleRoute.signup');
+        setSelectedRoleIndex(firstToReach >= 0 ? firstToReach : 0);
       } catch (error) {
         console.error('Error fetching roles:', error);
       }
@@ -195,7 +204,7 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
                   </li>
                 ))}
               </ul>
-              {step.types && <select className={styles.stepSelect} style={{ backgroundColor: step.typeBackground?.[resolvedTheme as keyof StepColors] || getThemeColor(step.colors.title) }} onChange={(e) => setSelectedRoleIndex(Number(e.target.value))}>{step.types.map((type, i) => <option key={i} value={i}>{type}</option>)}</select>}
+              {step.types && <select className={styles.stepSelect} style={{ backgroundColor: step.typeBackground?.[resolvedTheme as keyof StepColors] || getThemeColor(step.colors.title) }} value={selectedRoleIndex} onChange={(e) => setSelectedRoleIndex(Number(e.target.value))}>{step.types.map((type, i) => <option key={i} value={i}>{type}</option>)}</select>}
             </div>
           ))}
         </div>

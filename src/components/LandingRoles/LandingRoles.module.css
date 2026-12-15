@@ -49,6 +49,16 @@
 }
 
 /* Color classes */
+/* Every card gets a colour, so a role without its own class (translator, or any role added later)
+   never shows white text on white. The role classes below override it. */
+.card {
+  background: linear-gradient(135deg, #1f6f8b 0%, #17536a 100%);
+}
+
+.translator {
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
 .celebrity {
   background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
 }

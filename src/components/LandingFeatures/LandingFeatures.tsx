@@ -39,7 +39,7 @@ interface FeaturesColors {
         text: { light: '#000000', dark: '#F48FB1' },
       },
       description:
-        'Earn life-time earnings from academix using the *specific roles* you fit in and a *one-time buy in.*',
+        'Earn from academix in the *roles you earn*: start as a student, and your record takes you to creator, reviewer and beyond.',
       imageUrl: '/assets/image/l/2.png',
       imageDirection: 'left',
       imagePosition: 'mid',
