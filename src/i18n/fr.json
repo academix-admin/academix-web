@@ -145,6 +145,7 @@
   "payment_text": "Paiement",
   "profile_text": "Profil",
   "home_text": "Accueil",
+  "show_tabs_text": "Afficher les onglets",
   "welcome_back": "Bon retour",
   "experience_points": "Points d'expérience",
   "level": "Niveau {value}",
