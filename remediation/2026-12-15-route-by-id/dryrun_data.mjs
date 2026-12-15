@@ -37,9 +37,10 @@ CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$
 
 CREATE TABLE roles_table (roles_id uuid PRIMARY KEY, roles_checker text);
 CREATE TABLE language_table (language_id uuid PRIMARY KEY, language_code text);
+CREATE TABLE country_table (country_id uuid PRIMARY KEY, country_two_iso_code text);
 CREATE TABLE users_table (users_id uuid PRIMARY KEY, users_created_at text DEFAULT now(), users_active boolean DEFAULT true,
   roles_id uuid, language_id uuid, translation_language_id uuid, translation_language_verified boolean DEFAULT false,
-  users_roles_access jsonb DEFAULT '{}');
+  users_roles_access jsonb DEFAULT '{}', country_id uuid DEFAULT '60000000-0000-0000-0000-000000000001');
 CREATE TABLE topic_category_table (topic_category_id uuid PRIMARY KEY, topic_category_created_at text, topic_category_updated_at text,
   topic_category_identity jsonb, topic_category_image text, sort_created_id text, sort_updated_id text,
   language_control jsonb, country_control jsonb, gender_control jsonb, age_control jsonb, approval_status jsonb,
@@ -89,6 +90,7 @@ const u = { O: "00000000-0000-0000-0000-0000000000a1", X: "00000000-0000-0000-00
 const data = `
 INSERT INTO roles_table VALUES ('10000000-0000-0000-0000-000000000001', 'Roles.student');
 INSERT INTO language_table VALUES ('20000000-0000-0000-0000-000000000001', 'en');
+INSERT INTO country_table VALUES ('60000000-0000-0000-0000-000000000001', 'ng');
 INSERT INTO users_table (users_id, users_created_at, roles_id, language_id) VALUES
   ('${u.O}', '2026-01-01', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001'),
   ('${u.X}', '2026-01-02', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001'),

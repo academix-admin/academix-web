@@ -1,6 +1,28 @@
 # Route by id: the server change
 
-**Status: prepared, not applied.** Plan: `ACADEMIX_PLAN.md` Part IV §6.1.
+**Status: APPLIED to production on 2026-12-15**, at the owner's request ("You apply it now").
+- `01_precheck.sql` matched on every point:
+  - the three list md5s;
+  - every helper present, and no name clash;
+  - at most 1 settings row per record.
+  - It also confirmed that `topics_table`, `questions_table` and `topic_category_table` have no
+    `users_creator_id` column.
+- `04_db_tests.sql` on live: **ALL 25 PASSED, 0 skipped**, rolled back (the report is raised as an
+  error, so nothing is kept):
+  - access and unknown ids;
+  - 4 categories and 6 topics identical to their owner's list rows;
+  - 8 member checks of a quiz identical to the explore row.
+- **Not exercised on live:**
+  - "hidden from an outsider": every member found has view permission on those owners' content
+    through `users_roles_access`, so the lists show it to them too;
+  - "the active quiz": every pool on live is `Pools.closed`.
+  - Both are proven in `dryrun_data.mjs`.
+- The tests send each member's registered country as `cf-ipcountry`, which is the header
+  `gate_check` reads for signed-in callers in production. Without it the country control hides
+  every quiz.
+- The `supabase-export` mirrors are regenerated from live.
+
+Plan: `ACADEMIX_PLAN.md` Part IV §6.1.
 
 The Flutter app's routes now carry an id, not the record. When the handed-over record is missing (a
 deep link, a notification tap, or the app restored after the system killed it), the screen reads the

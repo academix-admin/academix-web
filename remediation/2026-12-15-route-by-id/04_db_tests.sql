@@ -28,6 +28,12 @@ BEGIN
          ELSE json_build_object('role', p_role, 'sub', p_sub)::text END, true);
   PERFORM set_config('request.jwt.claim.sub', coalesce(p_sub, ''), true);
   PERFORM set_config('request.jwt.claim.role', p_role, true);
+  -- gate_check takes a signed-in caller's country from Cloudflare's cf-ipcountry header. The SQL
+  -- editor sends none, so send the member's registered country: a member at home.
+  PERFORM set_config('request.headers', coalesce((
+    SELECT json_build_object('cf-ipcountry', upper(ct.country_two_iso_code))::text
+    FROM public.users_table ut JOIN public.country_table ct ON ct.country_id = ut.country_id
+    WHERE p_sub IS NOT NULL AND p_sub <> '' AND ut.users_id = p_sub::uuid), '{}'), true);
   EXECUTE format('SET LOCAL ROLE %I', p_role);
   BEGIN
     EXECUTE p_sql INTO v;
@@ -38,6 +44,7 @@ BEGIN
   PERFORM set_config('request.jwt.claims', '', true);
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('request.jwt.claim.role', '', true);
+  PERFORM set_config('request.headers', '', true);
   RETURN v;
 END
 $f$;
@@ -71,6 +78,9 @@ DECLARE
   v_one     text;
   v_outsider uuid;
   tab       text;
+  tab2      text;
+  row_cat   record;
+  row_top   record;
   n_cat     int := 0;
   n_top     int := 0;
   n_quiz    int := 0;
@@ -97,87 +107,69 @@ BEGIN
       pg_temp.run_as('authenticated', any_user::text, $q$SELECT public.get_category_by_id('en', NULL)::text$q$), NULL);
   END IF;
 
-  -- ---- C. Categories: the same row as the creator's own list; hidden from an outsider ----------
+  -- ---- C. Categories, D. Topics: every row the owner's own tabs return, read again by id ----
+  -- (Most categories have no topic_settings row, and the own tabs leave those out, so the records
+  -- to test are taken from the lists rather than from the tables.)
   FOR r IN
-    SELECT tct.topic_category_id AS id,
-           (SELECT value FROM jsonb_each_text(tct.topic_category_created_by) LIMIT 1)::uuid AS owner
+    SELECT DISTINCT (SELECT value FROM jsonb_each_text(tct.topic_category_created_by) LIMIT 1)::uuid AS owner
     FROM public.topic_category_table tct
     WHERE tct.topic_category_created_by IS NOT NULL AND tct.topic_category_created_by <> '{}'::jsonb
-    ORDER BY tct.topic_category_updated_at DESC NULLS LAST
-    LIMIT 5
+    LIMIT 8
   LOOP
     CONTINUE WHEN NOT EXISTS (SELECT 1 FROM public.users_table WHERE users_id = r.owner);
     v_lang := pg_temp.lang_of(r.owner);
-    v_list := NULL;
     FOREACH tab IN ARRAY ARRAY['recent', 'favourite', 'private'] LOOP
-      v_list := pg_temp.run_as('authenticated', r.owner::text, format(
-        $q$SELECT (SELECT x FROM public.fetch_categories(%L, %L, 1000, '{}'::jsonb) x
-                   WHERE x->>'topic_category_id' = %L LIMIT 1)::text$q$, v_lang, tab, r.id));
-      EXIT WHEN v_list IS NOT NULL;
-    END LOOP;
-    CONTINUE WHEN v_list IS NULL OR v_list LIKE 'ERR:%';
-    n_cat := n_cat + 1;
-    v_one := pg_temp.run_as('authenticated', r.owner::text,
-      format($q$SELECT public.get_category_by_id(%L, %L)::text$q$, v_lang, r.id));
-    PERFORM pg_temp.expect(format('C%s category %s: by id = the owner''s list row', n_cat, r.id),
-      (v_one::jsonb = v_list::jsonb)::text, 'true');
+      FOR row_cat IN
+        SELECT x FROM jsonb_array_elements(coalesce(nullif(pg_temp.run_as('authenticated', r.owner::text, format(
+          $q$SELECT coalesce(jsonb_agg(x), '[]')::text FROM (SELECT x FROM public.fetch_categories(%L, %L, 2, '{}'::jsonb) x) s$q$,
+          v_lang, tab)), ''), '[]')::jsonb) x
+      LOOP
+        EXIT WHEN n_cat >= 6;
+        n_cat := n_cat + 1;
+        v_one := pg_temp.run_as('authenticated', r.owner::text,
+          format($q$SELECT public.get_category_by_id(%L, %L)::text$q$, v_lang, row_cat.x->>'topic_category_id'));
+        PERFORM pg_temp.expect(format('C%s category %s (%s tab): by id = the owner''s list row', n_cat, row_cat.x->>'topic_category_id', tab),
+          (v_one::jsonb = row_cat.x)::text, 'true');
+        SELECT ut.users_id INTO v_outsider FROM public.users_table ut
+        WHERE ut.users_id <> r.owner
+          AND NOT public.permission_checker(r.owner, ut.users_id)
+          AND ut.users_id::text <> coalesce(row_cat.x->>'reviewer_id', '')
+        LIMIT 1;
+        IF v_outsider IS NOT NULL THEN
+          PERFORM pg_temp.expect(format('C%s ... hidden from a member the list hides it from', n_cat),
+            pg_temp.run_as('authenticated', v_outsider::text,
+              format($q$SELECT public.get_category_by_id(%L, %L)::text$q$, v_lang, row_cat.x->>'topic_category_id')), NULL);
+        END IF;
 
-    SELECT ut.users_id INTO v_outsider FROM public.users_table ut
-    WHERE ut.users_id <> r.owner
-      AND NOT public.permission_checker(r.owner, ut.users_id)
-      AND ut.users_id::text <> coalesce((SELECT value FROM jsonb_each_text(
-            (SELECT topic_category_reviewed_by FROM public.topic_category_table WHERE topic_category_id = r.id)) LIMIT 1), '')
-    LIMIT 1;
-    IF v_outsider IS NOT NULL THEN
-      PERFORM pg_temp.expect(format('C%s category %s: hidden from a member the list hides it from', n_cat, r.id),
-        pg_temp.run_as('authenticated', v_outsider::text,
-          format($q$SELECT public.get_category_by_id(%L, %L)::text$q$, v_lang, r.id)), NULL);
-    END IF;
+        -- the category's topics, from the owner's own topic tabs
+        FOREACH tab2 IN ARRAY ARRAY['recent', 'favourite', 'private'] LOOP
+          FOR row_top IN
+            SELECT x FROM jsonb_array_elements(coalesce(nullif(pg_temp.run_as('authenticated', r.owner::text, format(
+              $q$SELECT coalesce(jsonb_agg(x), '[]')::text FROM (SELECT x FROM public.fetch_topics(%L, 2, '{}'::jsonb, %L, %L) x) s$q$,
+              v_lang, tab2, row_cat.x->>'topic_category_id')), ''), '[]')::jsonb) x
+          LOOP
+            EXIT WHEN n_top >= 6;
+            n_top := n_top + 1;
+            v_one := pg_temp.run_as('authenticated', r.owner::text,
+              format($q$SELECT public.get_topic_by_id(%L, %L)::text$q$, v_lang, row_top.x->>'topics_id'));
+            PERFORM pg_temp.expect(format('D%s topic %s (%s tab): by id = the owner''s list row', n_top, row_top.x->>'topics_id', tab2),
+              (v_one::jsonb = row_top.x)::text, 'true');
+            IF v_outsider IS NOT NULL THEN
+              PERFORM pg_temp.expect(format('D%s ... hidden from a member the list hides it from', n_top),
+                pg_temp.run_as('authenticated', v_outsider::text,
+                  format($q$SELECT public.get_topic_by_id(%L, %L)::text$q$, v_lang, row_top.x->>'topics_id')), NULL);
+            END IF;
+          END LOOP;
+        END LOOP;
+      END LOOP;
+    END LOOP;
   END LOOP;
   IF n_cat = 0 THEN PERFORM pg_temp.skip('C categories'); END IF;
-
-  -- ---- D. Topics: the same row as the creator's own list; hidden from an outsider --------------
-  FOR r IN
-    SELECT tt.topics_id AS id, tt.topic_category_id AS category,
-           (SELECT value FROM jsonb_each_text(tt.topics_created_by) LIMIT 1)::uuid AS owner
-    FROM public.topics_table tt
-    WHERE tt.topics_created_by IS NOT NULL AND tt.topics_created_by <> '{}'::jsonb
-    ORDER BY tt.topics_updated_at DESC NULLS LAST
-    LIMIT 5
-  LOOP
-    CONTINUE WHEN NOT EXISTS (SELECT 1 FROM public.users_table WHERE users_id = r.owner);
-    v_lang := pg_temp.lang_of(r.owner);
-    v_list := NULL;
-    FOREACH tab IN ARRAY ARRAY['recent', 'favourite', 'private'] LOOP
-      v_list := pg_temp.run_as('authenticated', r.owner::text, format(
-        $q$SELECT (SELECT x FROM public.fetch_topics(%L, 1000, '{}'::jsonb, %L, %L) x
-                   WHERE x->>'topics_id' = %L LIMIT 1)::text$q$, v_lang, tab, r.category, r.id));
-      EXIT WHEN v_list IS NOT NULL;
-    END LOOP;
-    CONTINUE WHEN v_list IS NULL OR v_list LIKE 'ERR:%';
-    n_top := n_top + 1;
-    v_one := pg_temp.run_as('authenticated', r.owner::text,
-      format($q$SELECT public.get_topic_by_id(%L, %L)::text$q$, v_lang, r.id));
-    PERFORM pg_temp.expect(format('D%s topic %s: by id = the owner''s list row', n_top, r.id),
-      (v_one::jsonb = v_list::jsonb)::text, 'true');
-
-    SELECT ut.users_id INTO v_outsider FROM public.users_table ut
-    WHERE ut.users_id <> r.owner
-      AND NOT public.permission_checker(r.owner, ut.users_id)
-      AND ut.users_id::text <> coalesce((SELECT value FROM jsonb_each_text(
-            (SELECT topics_reviewed_by FROM public.topics_table WHERE topics_id = r.id)) LIMIT 1), '')
-    LIMIT 1;
-    IF v_outsider IS NOT NULL THEN
-      PERFORM pg_temp.expect(format('D%s topic %s: hidden from a member the list hides it from', n_top, r.id),
-        pg_temp.run_as('authenticated', v_outsider::text,
-          format($q$SELECT public.get_topic_by_id(%L, %L)::text$q$, v_lang, r.id)), NULL);
-    END IF;
-  END LOOP;
   IF n_top = 0 THEN PERFORM pg_temp.skip('D topics'); END IF;
 
   -- ---- E. Quizzes: the same row as the explore list, and as the active quiz -------------------
   FOR r IN SELECT ut.users_id AS uid FROM public.users_table ut WHERE ut.users_active
-           ORDER BY ut.users_created_at LIMIT 10
+           ORDER BY ut.users_created_at DESC LIMIT 25
   LOOP
     v_lang := pg_temp.lang_of(r.uid);
     FOREACH tab IN ARRAY ARRAY['public', 'personalized', 'creator'] LOOP
