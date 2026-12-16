@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { TimelapseManager, useTimelapseManager, TimelapseType } from '@/lib/managers/TimelapseManager';
 import { useNav } from "@academix-admin/navigation-stack";
 import { useQuizDisplay } from "@/lib/stacks/quiz-display-stack";
+import { PersonIcon } from '@/components/Icons/Icons';
 
 interface QuizChallengeDetailsProps {
   poolsId: string;
@@ -135,7 +136,7 @@ export default function QuizChallengeDetails({
         </div>
 
           <div onClick={openPoolMembers} className={styles.membersButton}>
-            <span className={styles.personIcon}>👤</span>
+            <span className={styles.personIcon}><PersonIcon /></span>
             <span className={styles.membersText}>{t('members_text')}</span>
             <span className={styles.arrowIcon}>→</span>
           </div>

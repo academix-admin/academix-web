@@ -73,7 +73,7 @@
 .continueButton:hover {  background-color: var(--accent-deep);
 }
 
-.continueButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;
+.continueButton:disabled {  background-color: var(--faint);  cursor: not-allowed;  opacity: 0.7;
 }
 
 .profileContainer{  display: flex;  justify-content: flex-end;  margin-top: 1rem;  width: 100%;
@@ -119,7 +119,7 @@
 .input {  padding: 0.75rem 1rem;  border-radius: 8px;  border: 1px solid var(--line);  font-size: 1rem;  width: 100%;  box-sizing: border-box;
 }
 
-.input:focus {  outline: none;  border-color: #4F46E5;
+.input:focus {  outline: none;  border-color: var(--accent-fill);
 }
 
 .container_light .input {  background-color: var(--bg);  color: var(--ink);
@@ -165,7 +165,7 @@
 .switch_light {  background: var(--sunken);  border: 1px solid #d0d0d0;
 }
 
-.switch_dark {  background: #444;  border: 1px solid var(--line);
+.switch_dark {  background: var(--sunken);  border: 1px solid var(--line);
 }
 
 .switch_active {  background: #3b82f6;  border-color: #3b82f6;

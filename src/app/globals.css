@@ -16,13 +16,17 @@
   --line: #dde1e7;             /* dividers and card edges (decorative) */
   --ink: #111418;              /* 18.5 / 17.1 / 15.9 */
   --muted: #4f5663;            /*  7.4 /  6.8 /  6.4 */
-  --faint: #7e848f;            /*  3.8 /  3.5 /  3.2  icons, chevrons; not text */
+  --faint: #7e848f;            /*  3.8 /  3.5 /  3.2  icons, chevrons, disabled fills; not text */
   --accent: #1c6b1e;           /*  6.6 /  6.1 /  5.7  the Academix green, as text and outline */
   --accent-fill: #1c6b1e;      /* filled buttons; --on-accent on it 6.6 */
   --accent-deep: #1d3d1e;      /* 12.1 / 11.2 / 10.4  the deep green */
   --accent-soft: #e3f0e3;
   --on-accent: #ffffff;
+  --neutral-fill: #5f6773;     /* secondary buttons; white on it 5.7 */
   --danger: #b42318;           /*  6.6 /  6.1 /  5.7 */
+  --danger-fill: #c62828;      /* destructive buttons; white on it 5.6 */
+  --danger-deep: #8f1c13;      /* their hover; white on it 9.0 */
+  --danger-soft: #fdecea;      /* error boxes; --danger on it 5.8 */
   --wait: #8a5300;             /*  6.3 /  5.9 /  5.4 */
   --info: #1d4ed8;             /*  6.7 /  6.2 /  5.8 */
   color-scheme: light;
@@ -41,7 +45,11 @@
   --accent-deep: #1d3d1e;
   --accent-soft: #123327;
   --on-accent: #ffffff;
+  --neutral-fill: #5f6773;
   --danger: #f87171;           /*  6.8 /  6.1 /  5.3 */
+  --danger-fill: #c62828;
+  --danger-deep: #8f1c13;
+  --danger-soft: #3a1513;      /* --danger on it 5.9 */
   --wait: #f0b45e;             /* 10.2 /  9.1 /  8.0 */
   --info: #93c5fd;             /* 10.4 /  9.3 /  8.2 */
   color-scheme: dark;

@@ -359,7 +359,7 @@
 }
 
 .switch_light { background: var(--sunken); border: 1px solid #d0d0d0; }
-.switch_dark  { background: #444;    border: 1px solid var(--line); }
+.switch_dark  { background: var(--sunken);    border: 1px solid var(--line); }
 .switch_active { background: var(--accent-fill); border-color: var(--accent-fill); }
 
 .switchHandle {
@@ -421,7 +421,7 @@
 }
 
 .submitButton:hover    { background-color: var(--accent-deep); }
-.submitButton:disabled { background-color: #9CA3AF; cursor: not-allowed; opacity: 0.7; }
+.submitButton:disabled { background-color: var(--faint); cursor: not-allowed; opacity: 0.7; }
 
 /* ─── Spinner ────────────────────────────────────────────────── */
 .spinner {

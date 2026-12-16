@@ -78,7 +78,7 @@
 }
 
 .socialLink_dark:hover {
-  background: #444;
+  background: var(--sunken);
 }
 
 .socialLink svg {

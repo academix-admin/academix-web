@@ -18,6 +18,8 @@ import { useNav } from "@academix-admin/navigation-stack";
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
+import { CheckIcon, ClipboardIcon, CloseIcon, LockIcon } from '@/components/Icons/Icons';
+import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 
 
 // Types
@@ -91,19 +93,19 @@ const DaysRow: React.FC<DaysRowProps> = ({ days, currentIndex, isContainerOpen, 
 
     if (isMissed) {
       return (
-        <span style={{ color: 'white', fontSize: size * 1.5 }}>✕</span>
+        <span style={{ color: 'white', display: 'inline-flex' }}><CloseIcon size={size * 1.25} /></span>
       );
     }
 
     if (isFuture) {
       return (
-        <span style={{ color: 'white', fontSize: size * 1.2 }}>🔒</span>
+        <span style={{ color: 'white', display: 'inline-flex' }}><LockIcon size={size * 1.1} /></span>
       );
     }
 
     if (isSaved) {
       return (
-        <span style={{ color: 'white', fontSize: size * 1.5 }}>✓</span>
+        <span style={{ color: 'white', display: 'inline-flex' }}><CheckIcon size={size * 1.25} /></span>
       );
     }
 
@@ -197,7 +199,7 @@ const RewardView: React.FC<RewardViewProps> = ({ streak, onClaim, isClaiming, cl
       <>
         <ToastComponent />
         <div className={styles.futureReward}>
-          <span>🔒</span>
+          <LockIcon />
         </div>
       </>
     );
@@ -210,7 +212,7 @@ const RewardView: React.FC<RewardViewProps> = ({ streak, onClaim, isClaiming, cl
         <div className={styles.claimedReward}>
           <div className={styles.rewardContent}>
             {streak.dailyStreaksAwarded > 0 && (
-              <span className={styles.coinIcon}>🪙</span>
+              <span className={styles.coinIcon}><CurrencySymbol size={16} /></span>
             )}
             <span className={styles.rewardAmount}>
               {streak.rewardRedeemCodeModel?.value
@@ -239,8 +241,9 @@ const RewardView: React.FC<RewardViewProps> = ({ streak, onClaim, isClaiming, cl
             <button
               className={styles.copyButton}
               onClick={handleCopy}
+              aria-label={t('copy_text')}
             >
-              📋
+              <ClipboardIcon />
             </button>
           )}
         </div>

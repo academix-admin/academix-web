@@ -199,11 +199,11 @@
 }
 
 .errorButton_light {
-  background-color: #007bff;
+  background-color: var(--accent-fill);
 }
 
 .errorButton_dark {
-  background-color: #0056b3;
+  background-color: var(--accent-fill);
 }
 
 .cameraContainer {
@@ -368,7 +368,7 @@
 }
 
 .tabButton_active_dark {
-  background-color: #444;
+  background-color: var(--sunken);
 }
 
 .tabButton_inactive {

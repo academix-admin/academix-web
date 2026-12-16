@@ -164,7 +164,7 @@
 
 .navButton {
   padding: 0.75rem 1.5rem;
-  border: 2px solid #667eea;
+  border: 2px solid var(--accent-fill);
   border-radius: 25px;
   background: transparent;
   color: #667eea;
@@ -176,7 +176,7 @@
 }
 
 .navButtonActive {
-  background: #667eea;
+  background: var(--accent-fill);
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
@@ -244,7 +244,7 @@
   font-size: 2rem;
   font-weight: 700;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #015c2a 0%, #067a3c 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -264,7 +264,7 @@
 
 /* Academix Ratio Styles */
 .ratioBadge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #015c2a 0%, #067a3c 100%);
   color: white;
   padding: 0.75rem 1.5rem;
   border-radius: 25px;
@@ -293,7 +293,7 @@
 
 .ratioFill {
   height: 100%;
-  background: linear-gradient(90deg, #10b981, #667eea);
+  background: linear-gradient(90deg, #10b981, #015c2a);
   border-radius: 8px;
   transition: width 1s ease-in-out;
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
@@ -357,7 +357,7 @@
   background: rgba(102, 126, 234, 0.1);
   border-radius: 12px;
   margin: 1.5rem 0;
-  border-left: 4px solid #667eea;
+  border-left: 4px solid var(--accent-fill);
 }
 
 .exampleIcon {
@@ -533,7 +533,7 @@
 }
 
 .rewardTag {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #015c2a, #067a3c);
   color: white;
   padding: 0.5rem 1rem;
   border-radius: 15px;
@@ -610,7 +610,7 @@
 }
 
 .stepNumber {
-  background: #667eea;
+  background: var(--accent-fill);
   color: white;
   width: 24px;
   height: 24px;
@@ -662,7 +662,7 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #015c2a, #067a3c);
   color: white;
   display: flex;
   align-items: center;
@@ -711,7 +711,7 @@
 .rewardAmount {
   font-size: 2rem;
   font-weight: 800;
-  background: linear-gradient(135deg, #10b981, #667eea);
+  background: linear-gradient(135deg, #10b981, #015c2a);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

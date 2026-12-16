@@ -84,7 +84,7 @@
   }
 
   .webExitButton_dark {
-    background-color: #404040;
+    background-color: var(--sunken);
   }
 
   .webStatusContainer {
@@ -197,7 +197,7 @@
   }
 
   .tabletExitButton_dark {
-    background-color: #404040;
+    background-color: var(--sunken);
   }
 
   .tabletStatusContainer {
@@ -333,7 +333,7 @@
   }
 
   .mobileEndQuizButtonDisabled {
-    background-color: #ccc;
+    background-color: var(--faint);
     cursor: not-allowed;
     opacity: 0.6;
   }

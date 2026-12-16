@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Header } from '@academix-admin/header';
 import { useAuthContext } from '@/providers/AuthProvider'
+import { WarningIcon } from '@/components/Icons/Icons';
 
 
 interface Config {
@@ -300,14 +301,9 @@ export default function Rules({ searchParams }: RulesPageProps) {
                 {section.type === "warning" ? (
                   <div className={`${styles.warningCard} ${styles[`warning_${resolvedTheme}`]}`}>
                     <div className={styles.warningHeader}>
-                      <span className={styles.warningIcon}>⚠️</span>
+                      <span className={styles.warningIcon}><WarningIcon /></span>
                       <span className={styles.warningText}>{section.content}</span>
                     </div>
-                    {section.hasImage && (
-                      <div className={styles.imagePlaceholder}>
-                        [Image]
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]}`}>

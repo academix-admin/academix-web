@@ -151,7 +151,7 @@
 }
 
 .loginBtn {
-  background-color: #798279;
+  background-color: var(--neutral-fill);
   color: #ffffff;
 }
 

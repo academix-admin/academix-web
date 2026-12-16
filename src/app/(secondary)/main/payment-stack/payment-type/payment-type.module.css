@@ -82,7 +82,7 @@
 }
 
 .switch_dark {
-  background: #444;
+  background: var(--sunken);
   border: 1px solid var(--line);
 }
 

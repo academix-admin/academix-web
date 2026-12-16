@@ -54,7 +54,7 @@ export default function Welcome() {
                               restoreProgress
                             />
 
-            <h2 className={styles.greeting}>👋 {t('let_get_started')}</h2>
+            <h2 className={styles.greeting}>{t('let_get_started')}</h2>
 
             <p className={styles.terms}>
               {t('by_creating_account')} <strong>{t('privacy_policy')}</strong> {t('and')}

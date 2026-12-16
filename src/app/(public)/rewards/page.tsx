@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { Header } from '@academix-admin/header';
 import { useAuthContext } from '@/providers/AuthProvider'
+import { CheckIcon, FlagIcon, KeyIcon, TipIcon, TrophyIcon } from '@/components/Icons/Icons';
 
 
 interface Config {
@@ -389,7 +390,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                   <div className={styles.factorsList}>
                     {content.academixRatio.factors.map((factor, index) => (
                       <div key={index} className={styles.factorItem}>
-                        <span className={styles.checkmark}>✓</span>
+                        <span className={styles.checkmark}><CheckIcon /></span>
                         <span>{factor}</span>
                       </div>
                     ))}
@@ -397,7 +398,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                 </div>
 
                 <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}>💡</div>
+                  <div className={styles.exampleIcon}><TipIcon /></div>
                   <div className={styles.exampleContent}>
                     <strong>{t('example_text', resolvedLang)}:</strong> {content.academixRatio.example}
                   </div>
@@ -431,7 +432,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                     {exampleData.streaks.map((day, index) => (
                       <div key={index} className={styles.streakDay}>
                         <div className={`${styles.streakCircle} ${day.completed ? styles.completed : styles.pending}`}>
-                          {day.completed ? '✓' : day.day.slice(0, 1)}
+                          {day.completed ? <CheckIcon /> : day.day.slice(0, 1)}
                         </div>
                         <span className={styles.dayLabel}>{day.day}</span>
                       </div>
@@ -440,7 +441,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                 </div>
 
                 <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}>💡</div>
+                  <div className={styles.exampleIcon}><TipIcon /></div>
                   <div className={styles.exampleContent}>
                     <strong>{t('example_text', resolvedLang)}:</strong> {content.streaks.example}
                   </div>
@@ -471,7 +472,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                     {content.milestones.missions.description}
                   </p>
                   <div className={styles.exampleBox}>
-                    <div className={styles.exampleIcon}>🎯</div>
+                    <div className={styles.exampleIcon}><FlagIcon /></div>
                     <div className={styles.exampleContent}>
                       <strong>{t('example_text', resolvedLang)}:</strong> {content.milestones.missions.example}
                     </div>
@@ -487,7 +488,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                     {content.milestones.achievements.description}
                   </p>
                   <div className={styles.exampleBox}>
-                    <div className={styles.exampleIcon}>🏆</div>
+                    <div className={styles.exampleIcon}><TrophyIcon /></div>
                     <div className={styles.exampleContent}>
                       <strong>{t('example_text', resolvedLang)}:</strong> {content.milestones.achievements.example}
                     </div>
@@ -496,7 +497,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
               </div>
 
               <div className={styles.redeemNote}>
-                <div className={styles.noteIcon}>🔑</div>
+                <div className={styles.noteIcon}><KeyIcon /></div>
                 <p>{t('milestone_redeem_note', resolvedLang)}</p>
               </div>
             </div>
@@ -544,7 +545,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
                 </div>
 
                 <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}>💡</div>
+                  <div className={styles.exampleIcon}><TipIcon /></div>
                   <div className={styles.exampleContent}>
                     <strong>{t('how_to_claim', resolvedLang)}:</strong> {content.friends.example}
                   </div>

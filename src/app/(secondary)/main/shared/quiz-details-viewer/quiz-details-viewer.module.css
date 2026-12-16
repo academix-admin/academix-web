@@ -158,7 +158,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 12px;
-  background: #667eea;
+  background: var(--accent-fill);
   border-radius: 16px;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -166,7 +166,7 @@
 }
 
 .codeCopyContainer:hover {
-  background: #5a6fd8;
+  background: var(--accent-deep);
 }
 
 .codeCopyIcon, .copyIcon {
@@ -228,7 +228,7 @@
   justify-content: center;
   font-weight: 600;
   font-size: 14px;
-  background: #244424;
+  background: var(--accent-deep);
   color: #fff;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.3),
@@ -259,7 +259,7 @@
 }
 
 .followButton {
-  background: #667eea;
+  background: var(--accent-fill);
   color: white;
   border: none;
   border-radius: 16px;
@@ -273,11 +273,11 @@
 }
 
 .followButton:hover {
-  background: #5a6fd8;
+  background: var(--accent-deep);
 }
 
 .followButton:disabled {
-  background: #ccc;
+  background: var(--faint);
   cursor: not-allowed;
 }
 
@@ -290,7 +290,7 @@
   align-items: center;
   justify-content: center;
   transition: transform 0.2s;
-  color: #e74c3c;
+  color: var(--danger);
 }
 
 .loveButton:hover {

@@ -60,7 +60,7 @@
 }
 
 .exitButton {
-  background-color: #ccc;
+  background-color: var(--faint);
   color: #333;
   padding: 10px 16px;
   margin-top: 12px;

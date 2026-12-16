@@ -10,6 +10,7 @@ import styles from './page.module.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { Header } from '@academix-admin/header';
+import { BusinessIcon, FlagIcon, SchoolIcon, TrendingUpIcon } from '@/components/Icons/Icons';
 
 interface Config {
   showHeader: boolean;
@@ -141,21 +142,21 @@ export default function About({ searchParams }: AboutPageProps) {
         <div className={styles.cardsContainer}>
           {/* Project Card */}
           <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}>🎓</div>
+            <div className={styles.cardIcon}><SchoolIcon /></div>
             <h3 className={styles.cardTitle}>{t('about_academix', resolvedLang)}</h3>
             <p className={styles.cardText}>{t('about_description', resolvedLang)}</p>
           </div>
 
           {/* Mission Card */}
           <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}>🎯</div>
+            <div className={styles.cardIcon}><FlagIcon /></div>
             <h3 className={styles.cardTitle}>{t('our_mission', resolvedLang)}</h3>
             <p className={styles.cardText}>{t('mission_description', resolvedLang)}</p>
           </div>
 
           {/* Vision Card */}
           <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}>🚀</div>
+            <div className={styles.cardIcon}><TrendingUpIcon /></div>
             <h3 className={styles.cardTitle}>{t('our_vision', resolvedLang)}</h3>
             <p className={styles.cardText}>{t('vision_description', resolvedLang)}</p>
           </div>
@@ -163,7 +164,7 @@ export default function About({ searchParams }: AboutPageProps) {
 
         {/* Company Section */}
         <div className={`${styles.companySection} ${styles[`companySection_${resolvedTheme}`]}`}>
-          <div className={styles.companyIcon}>🏢</div>
+          <div className={styles.companyIcon}><BusinessIcon /></div>
           <h2 className={styles.companyTitle}>Jimstech Innovations Nigeria Limited</h2>
           <p className={styles.companyText}>
             Academix is proudly developed and maintained by Jimstech Innovations Nigeria Limited, 

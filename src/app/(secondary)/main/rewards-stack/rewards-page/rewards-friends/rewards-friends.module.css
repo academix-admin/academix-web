@@ -288,7 +288,7 @@
 }
 
 .refreshHint_dark {
-  background-color: #515151;
+  background-color: var(--sunken);
 }
 
 

@@ -61,7 +61,7 @@
 .continueButton:hover {  background-color: var(--accent-deep);
 }
 
-.continueButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;
+.continueButton:disabled {  background-color: var(--faint);  cursor: not-allowed;  opacity: 0.7;
 }  /* Dialog Container */
 .dialogContainer {  padding: 20px;  min-height: 300px;
 }
@@ -148,10 +148,10 @@
 .errorText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.25rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  white-space: normal;  color: var(--danger);  display: block;  padding: 0.5rem;  border-radius: 4px;
 }
 
-.container_light .errorText {  background-color: #FEE2E2;  border: 1px solid #FECACA;  color: #991B1B;
+.container_light .errorText {  background-color: var(--danger-soft);  border: 1px solid var(--danger-soft);  color: var(--danger);
 }
 
-.container_dark .errorText {  background-color: #7F1D1D;  border: 1px solid var(--danger);  color: #FEE2E2;
+.container_dark .errorText {  background-color: var(--danger-soft);  border: 1px solid var(--danger);  color: #FEE2E2;
 }
 
 .payButton {  padding: 16px;  border-radius: 12px;  background-color: var(--accent-fill);  color: white;  font-size: 16px;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 24px;
@@ -160,7 +160,7 @@
 .payButton:hover {  background-color: var(--accent-deep);
 }
 
-.payButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;
+.payButton:disabled {  background-color: var(--faint);  cursor: not-allowed;  opacity: 0.7;
 }
 
 /* Tablet */

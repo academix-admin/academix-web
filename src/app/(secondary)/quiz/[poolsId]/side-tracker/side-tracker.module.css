@@ -84,7 +84,7 @@
   }
 
   .webExitButton_dark {
-    background-color: #404040;
+    background-color: var(--sunken);
   }
 
   .webStatusContainer {
@@ -172,7 +172,7 @@
   }
 
   .tabletExitButton_dark {
-    background-color: #404040;
+    background-color: var(--sunken);
   }
 
   .tabletStatusContainer {

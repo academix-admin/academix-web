@@ -124,7 +124,7 @@
 .iconCancelled {  background-color: #6b7280;
 }
 
-.iconUnknown {  background-color: #9ca3af;
+.iconUnknown {  background-color: var(--faint);
 }
 
 .statusConnectorContainer{
@@ -244,10 +244,10 @@
 .infoIcon {  width: 18px;  height: 18px;  opacity: 0.7;
 }
 
-.checkPoolDetailsButton {  width: 100%;  padding: 16px;  margin-top: 24px;  background: #667eea;  color: white;  border: none;  border-radius: 16px;  font-size: 16px;  font-weight: 600;  cursor: pointer;  transition: background-color 0.2s;  box-sizing: border-box;
+.checkPoolDetailsButton {  width: 100%;  padding: 16px;  margin-top: 24px;  background: var(--accent-fill);  color: white;  border: none;  border-radius: 16px;  font-size: 16px;  font-weight: 600;  cursor: pointer;  transition: background-color 0.2s;  box-sizing: border-box;
 }
 
-.checkPoolDetailsButton:hover {  background: #5a6fd8;
+.checkPoolDetailsButton:hover {  background: var(--accent-deep);
 }
 
 .checkPoolDetailsButton:active {  background: #4e5fc4;

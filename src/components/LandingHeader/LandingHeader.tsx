@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import LanguageSelector from '@/components/LanguageSelector/LanguageSelector';
+import { ComputerIcon, MoonIcon, SunIcon } from '@/components/Icons/Icons';
 
 // Navigation links configuration
 const NAV_LINKS = [
@@ -98,7 +99,7 @@ export default function LandingHeader() {
               onClick={cycleTheme}
               aria-label="Toggle theme"
             >
-              {storedTheme === 'light' ? '🌞' : storedTheme === 'dark' ? '🌙' : '💻'}
+              {storedTheme === 'light' ? <SunIcon /> : storedTheme === 'dark' ? <MoonIcon /> : <ComputerIcon />}
             </button>
             <Link className={`${applyTheme(styles, 'startButton')}`} href='/welcome'>
               {t('start_text')}
@@ -113,7 +114,7 @@ export default function LandingHeader() {
               onClick={cycleTheme}
               aria-label="Toggle theme"
             >
-              {storedTheme === 'light' ? '🌞' : storedTheme === 'dark' ? '🌙' : '💻'}
+              {storedTheme === 'light' ? <SunIcon /> : storedTheme === 'dark' ? <MoonIcon /> : <ComputerIcon />}
             </button>
             <button
               className={`${applyTheme(styles, 'menuButton')}`}

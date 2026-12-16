@@ -30,6 +30,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import { Header } from '@academix-admin/header';
+import { FlagIcon } from '@/components/Icons/Icons';
 
 interface MissionContainerProps {
   tab: string;
@@ -179,7 +180,7 @@ const MissionCard: React.FC<{ mission: MissionModel, tab: string, handleCollecte
               {mission.missionImage ? (
                 <Image src={mission.missionImage} alt={mission.missionTitle} width={56} height={56} className={styles.iconImg} />
               ) : (
-                <div className={styles.placeholderIcon}>🎯</div>
+                <div className={styles.placeholderIcon}><FlagIcon /></div>
               )}
             </div>
 

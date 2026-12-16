@@ -147,7 +147,7 @@
   justify-content: center;
   font-weight: 600;
   font-size: 20px;
-  background: #244424;
+  background: var(--accent-deep);
   color: #fff;
 }
 
@@ -221,7 +221,7 @@
   justify-content: center;
   font-weight: 600;
   font-size: 14px;
-  background: #244424;
+  background: var(--accent-deep);
   color: #fff;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.3),

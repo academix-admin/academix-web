@@ -30,6 +30,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import { Header } from '@academix-admin/header';
+import { TrophyIcon } from '@/components/Icons/Icons';
 
 interface AchievementsContainerProps {
   tab: string;
@@ -179,7 +180,7 @@ const AchievementsCard: React.FC<{ achievements: AchievementsModel, tab: string,
               {achievements.achievementsImage ? (
                 <Image src={achievements.achievementsImage} alt={achievements.achievementsTitle} width={56} height={56} className={styles.iconImg} />
               ) : (
-                <div className={styles.placeholderIcon}>🎯</div>
+                <div className={styles.placeholderIcon}><TrophyIcon /></div>
               )}
             </div>
 

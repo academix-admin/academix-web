@@ -78,7 +78,7 @@
 
 .input:focus {
   outline: none;
-  border-color: #4F46E5;
+  border-color: var(--accent-fill);
 }
 
 .input_light  {
@@ -103,7 +103,7 @@
 .rewardButton {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: #798279;
+  background-color: var(--neutral-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -116,11 +116,11 @@
 }
 
 .rewardButton:hover {
-  background-color: #7c3aed;
+  background-color: var(--accent-fill);
 }
 
 .rewardButton:disabled {
-  background-color: #7c3aed;
+  background-color: var(--accent-fill);
   cursor: not-allowed;
   opacity: 0.7;
 }
@@ -144,7 +144,7 @@
 }
 
 .searchButton:disabled {
-  background-color: #9CA3AF;
+  background-color: var(--faint);
   cursor: not-allowed;
   opacity: 0.7;
 }

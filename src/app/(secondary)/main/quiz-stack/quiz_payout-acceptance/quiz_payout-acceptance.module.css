@@ -40,24 +40,24 @@
 }
 
 .checkbox_light {
-  border-color: #8E8E93;
+  border-color: var(--faint);
   background-color: var(--bg);
 }
 
 .checkbox_dark {
-  border-color: #98989F;
-  background-color: #2c2c2e;
+  border-color: var(--faint);
+  background-color: var(--sunken);
 }
 
 /* Checked States */
 .checkbox_checked.checkbox_light {
-  border-color: #007AFF;
-  background-color: #007AFF;
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
 }
 
 .checkbox_checked.checkbox_dark {
-  border-color: #0A84FF;
-  background-color: #0A84FF;
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
 }
 
 /* Checkmark */
@@ -92,7 +92,7 @@
 
 /* Focus styles for accessibility */
 .checkbox:focus {
-  outline: 2px solid #007AFF;
+  outline: 2px solid var(--accent-fill);
   outline-offset: 2px;
 }
 
@@ -102,13 +102,13 @@
 }
 
 .historyContainer:hover .checkbox_light:not(.checkbox_checked) {
-  border-color: #007AFF;
-  background-color: #F2F2F7;
+  border-color: var(--accent-fill);
+  background-color: var(--surface);
 }
 
 .historyContainer:hover .checkbox_dark:not(.checkbox_checked) {
-  border-color: #0A84FF;
-  background-color: #3A3A3C;
+  border-color: var(--accent-fill);
+  background-color: var(--sunken);
 }
 
 /* Active/press effect */

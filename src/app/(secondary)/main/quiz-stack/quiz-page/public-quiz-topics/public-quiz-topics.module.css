@@ -143,7 +143,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #214421;
+  background: var(--accent-deep);
   color: white;
   font-size: 2rem;
   font-weight: bold;
@@ -255,7 +255,7 @@
 }
 
 .joinButton {
-  background: #667eea;
+  background: var(--accent-fill);
   color: white;
   border: none;
   border-radius: 16px;
@@ -268,11 +268,11 @@
 }
 
 .joinButton:hover {
-  background: #5a6fd8;
+  background: var(--accent-deep);
 }
 
 .joinButton:disabled {
-  background: #ccc;
+  background: var(--faint);
   cursor: not-allowed;
 }
 
@@ -379,7 +379,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 12px;
-  background: #667eea;
+  background: var(--accent-fill);
   border-radius: 16px;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -387,7 +387,7 @@
 }
 
 .codeCopyContainer:hover {
-  background: #5a6fd8;
+  background: var(--accent-deep);
 }
 
 .codeCopyIcon, .copyIcon {

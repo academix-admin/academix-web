@@ -282,7 +282,7 @@
 }
 
 .tab_dark.tab_active {
-    background-color: #1e3b1e;
+    background-color: var(--accent-deep);
     color: #f5f5f5;
 }
 
@@ -390,7 +390,7 @@
 }
 
 .role_dark.role_active {
-    background-color: #1e3b1e;
+    background-color: var(--accent-deep);
     color: #f5f5f5;
 }
 
@@ -490,7 +490,7 @@
 
 .q_button_dark {
     border-color: #3a5c3a;
-    background: #1e3b1e;
+    background: var(--accent-deep);
     color: #f5f5f5;
 }
 
@@ -628,7 +628,7 @@
 }
 
 .position_result_dark {
-    background: #1e3b1e;
+    background: var(--accent-deep);
     color: #f5f5f5;
     border: 1px solid #5cb85c;
 }
@@ -890,7 +890,7 @@
 }
 
 .table_header_dark {
-    background: #444444;
+    background: var(--sunken);
     color: #f5f5f5;
     border-bottom: 1px solid var(--line);
 }
