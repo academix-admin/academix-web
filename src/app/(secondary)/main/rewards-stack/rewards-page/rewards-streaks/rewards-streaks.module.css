@@ -257,7 +257,7 @@
 
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
 
   /* Web styles - default is already set */
   .infoIcon {
@@ -270,7 +270,7 @@
   }
 }
 
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
 
   .infoIcon {
     width: 14px;  /* 22px */
@@ -290,7 +290,7 @@
   }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
 
   /* Mobile styles */
   .infoIcon {

@@ -376,7 +376,7 @@
 }
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
   /* Web styles */
   .svgSection {
     width: 24px;
@@ -388,7 +388,7 @@
   }
 }
 
-@media screen and (min-width: 500px) and (max-width: 800px) {
+@container page (min-width: 500px) and (max-width: 800px) {
   /* Tablet styles */
   .svgSection {
     width: 22px;
@@ -405,7 +405,7 @@
   }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   /* Mobile styles */
   .svgSection {
     width: 22px;

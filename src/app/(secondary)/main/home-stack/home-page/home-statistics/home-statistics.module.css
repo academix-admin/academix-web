@@ -90,7 +90,7 @@
 }
 
 /* Desktop - 3 cards in a row */
-@media screen and (min-width: 1025px) {
+@container page (min-width: 1025px) {
   .statisticsGrid {
     grid-template-columns: repeat(3, 1fr);
             padding: 0 28px 0 28px;
@@ -103,7 +103,7 @@
 
 /* Tablet - 2 full cards + partial third with scroll */
 
-@media screen and (max-width: 800px){
+@container page (max-width: 800px) {
 
   .statisticsGrid {
     padding: 0 24px 0 24px;
@@ -120,7 +120,7 @@
             margin-right: 24px;
           }
 }
-@media screen and (max-width: 1024px) and (min-width: 769px) {
+@container page (max-width: 1024px) and (min-width: 769px) {
   .statisticsWrapper {
     overflow-x: auto;
     padding-bottom: 8px;
@@ -155,14 +155,14 @@
   }
 }
 
-@media screen and (min-width: 801px){
+@container page (min-width: 801px) {
   .statisticsGrid {
     padding: 0 24px 0 24px;
   }
 }
 
 /* Mobile - 2 full cards + partial third with scroll */
-@media screen and (max-width: 768px) {
+@container page (max-width: 768px) {
 
   .statisticsWrapper {
     overflow-x: auto;
@@ -223,7 +223,7 @@
 }
 
 /* Small Mobile */
-@media screen and (max-width: 480px) {
+@container page (max-width: 480px) {
 
   .statisticsTitle {
       font-size: 16px;
@@ -281,4 +281,32 @@
 
 .statisticsCard:hover {
   transform: translateY(-2px);
+}
+
+/* A page with room (a laptop, whatever the sidebar is doing): the three cards share the width as a
+   grid instead of a sideways scroller, lined up with the sections above (28px). Each card is its own
+   container, so a long value ("18m 23s", "15h 20m") shrinks to fit instead of being cut off. */
+@container page (min-width: 801px) {
+  .statisticsWrapper {
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .statisticsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    padding: 0 28px;
+  }
+
+  .statisticsCard {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    container-type: inline-size;
+  }
+
+  .cardValue {
+    font-size: clamp(18px, 19cqi, 32px);
+  }
 }

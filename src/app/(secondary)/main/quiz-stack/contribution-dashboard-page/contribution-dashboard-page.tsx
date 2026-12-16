@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './contribution-dashboard-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useNav, Scaffold } from '@academix-admin/navigation-stack';
 import { useDemandState } from '@academix-admin/state-stack';
@@ -48,7 +49,7 @@ export default function ContributionDashboardPage() {
   return (
     <Scaffold
       bodyClassName={theme === 'dark' ? styles.container_dark : styles.container_light}
-      appBar={<Header title={t('contribute_text')} theme={theme} onBack={() => nav.pop()} position="static" />}
+      appBar={<div className={cols.appBar}><Header title={t('contribute_text')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
     >
       <div className={styles.content}>
         {!__meta.isHydrated || !userData ? <LoadingView /> : <DashboardBody />}
@@ -120,7 +121,9 @@ function DashboardBody() {
   const roleName = roleLabel(dash.roles_checker);
 
   return (
-    <>
+    // On a laptop: your role and stats on the left, the libraries beside them.
+    <div className={cols.cols}>
+      <div className={cols.lead}>
       <div className={styles.roleHeader}>
         <span className={styles.roleBadge}>{roleName}</span>
         <span className={styles.roleSub}>{t('contribution_dashboard_sub')}</span>
@@ -146,7 +149,10 @@ function DashboardBody() {
         </div>
       )}
 
+      </div>
+
       {/* Menu */}
+      <div className={cols.rest}>
       <div className={styles.menu}>
         {canContribute && (
           <MenuItem
@@ -165,7 +171,8 @@ function DashboardBody() {
           />
         )}
       </div>
-    </>
+      </div>
+    </div>
   );
 }
 

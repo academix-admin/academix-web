@@ -11,7 +11,7 @@
 }
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
     .mainContainer {
       max-width: 600px;
       margin: 0 auto;
@@ -19,14 +19,24 @@
     }
 }
 
-@media screen and (min-width: 500px) and (max-width: 800px) {
+@container page (min-width: 500px) and (max-width: 800px) {
     .mainContainer {
         gap: 24px;
       }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .mainContainer {
         gap: 18px;
     }
+}
+
+/* Wide pages: up to 1400px, as JIMSteps, in two columns (page-columns.module.css). */
+@container page (min-width: 900px) {
+  .mainContainer {
+    max-width: 1400px;
+    /* the sections pad themselves (28px), as JIMSteps' 32px page edge */
+    padding-left: 0;
+    padding-right: 0;
+  }
 }

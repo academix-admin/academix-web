@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './roles-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useNav, Scaffold } from '@academix-admin/navigation-stack';
 import { useDemandState } from '@academix-admin/state-stack';
@@ -59,7 +60,7 @@ export default function RolesPage() {
   return (
     <Scaffold
       bodyClassName={theme === 'dark' ? styles.container_dark : styles.container_light}
-      appBar={<Header title={t('page_title_roles')} theme={theme} onBack={() => nav.pop()} position="static" />}
+      appBar={<div className={cols.appBar}><Header title={t('page_title_roles')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
     >
       <div className={styles.content}>
         {!__meta.isHydrated || !userData ? <LoadingView /> : <LadderBody />}

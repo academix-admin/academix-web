@@ -94,6 +94,7 @@ const Main = () => {
       tabs={tabs}
       defaultActive="home-stack"
       className={applyTheme(styles, 'shell')}
+      classNames={{ stacks: styles.stacks }}
       breakpoint={800}
       logo={<Image
         src="/assets/image/academix-logo.png"

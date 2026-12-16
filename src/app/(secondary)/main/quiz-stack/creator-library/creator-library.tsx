@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './creator-library.module.css';
+import cols from '@/styles/page-columns.module.css';
 import { useNav, Scaffold, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
 import { useDemandState } from '@academix-admin/state-stack';
 import { useDialog } from '@academix-admin/dialog-viewer';
@@ -296,13 +297,15 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
       <Scaffold
         bodyClassName={theme === 'dark' ? styles.container_dark : styles.container_light}
         appBar={
-          <Header
-            title={title}
-            theme={theme}
-            onBack={() => nav.pop()}
-            position="static"
-            actions={[{ icon: searchIcon, onClick: searchOps.open, ariaLabel: t('search_text') }]}
-          />
+          <div className={cols.appBar}>
+            <Header
+              title={title}
+              theme={theme}
+              onBack={() => nav.pop()}
+              position="static"
+              actions={[{ icon: searchIcon, onClick: searchOps.open, ariaLabel: t('search_text') }]}
+            />
+          </div>
         }
       >
         <div className={styles.content}>
@@ -609,7 +612,7 @@ function CategoryList({
   if (viewState === 'empty') return standalone ? <NoResultsView text={t('contribute_first')} /> : <p className={styles.emptyInline}>{t('contribute_first')}</p>;
 
   return (
-    <div className={styles.list}>
+    <div className={useWideCards ? `${styles.list} ${styles.listCards}` : styles.list}>
       {items.map((cat, index) => (
         useWideCards ? (
           <WideCategoryCard key={cat.topicCategoryId} category={cat} color={cardColor(index)} onClick={() => {}} fullWidth />

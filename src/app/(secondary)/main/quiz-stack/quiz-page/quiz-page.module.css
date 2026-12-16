@@ -17,7 +17,7 @@
 
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
     .mainContainer {
       max-width: 600px;
       margin: 0 auto;
@@ -25,14 +25,38 @@
     }
 }
 
-@media screen and (min-width: 500px) and (max-width: 800px) {
+@container page (min-width: 500px) and (max-width: 800px) {
    .mainContainer {
       gap: 24px;
     }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .mainContainer {
       gap: 18px;
+  }
+}
+
+/* Wide screens: the rows use the width (more cards in view). */
+@container page (min-width: 900px) {
+  .mainContainer {
+    max-width: 1400px;
+    /* the sections pad themselves (28px), as JIMSteps' 32px page edge */
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* The sections: one column on a phone (the page's own flex column), two-up on a wide page. */
+.sections {
+  display: contents;
+}
+
+@container page (min-width: 900px) {
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 40px;
+    align-items: start;
   }
 }

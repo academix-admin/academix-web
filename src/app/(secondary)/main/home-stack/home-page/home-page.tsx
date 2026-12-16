@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './home-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
@@ -54,10 +55,17 @@ export default function HomePage() {
       {/* Body: mounted (so it fetches) but hidden until the sections settle, then revealed
           all at once — no piecemeal fill. */}
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-        <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
-        <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
-        <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
-        <HomeQuizHistory onStateChange={(state) => handleStateChange('homeQuizHistory', state)} />
+        {/* On a laptop: your progress on the left, the history beside it. */}
+        <div className={cols.cols}>
+          <div className={cols.lead}>
+            <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
+            <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
+            <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
+          </div>
+          <div className={cols.rest}>
+            <HomeQuizHistory onStateChange={(state) => handleStateChange('homeQuizHistory', state)} />
+          </div>
+        </div>
       </div>
 
       <div>

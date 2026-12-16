@@ -84,6 +84,9 @@ export default function QuizPage() {
       {/* Content sections stay mounted (they fetch on visibility); the aggregate above is purely additive
           and disappears the instant any section reports data. `nonce` remounts them on retry. */}
       <Fragment key={nonce}>
+      {/* On a wide page the sections sit two-up (each row still scrolls in its own column); the
+          active quiz spans both. On a phone the wrapper is display: contents. */}
+      <div className={styles.sections}>
       <ActiveQuizTopic onStateChange={(state) => handleStateChange('activeQuizTopic', state)} />
 
       <PublicQuizTopics onStateChange={(state) => handleStateChange('creatorPublicQuizTopics', state)} pType={'creator'} />
@@ -97,6 +100,7 @@ export default function QuizPage() {
       <AvailableQuizTopics onStateChange={(state) => handleStateChange('personalizedAvailableQuizTopics', state)} pType={'personalized'} />
 
       <AvailableQuizTopics onStateChange={(state) => handleStateChange('publicAvailableQuizTopics', state)} pType={'public'} />
+      </div>
       </Fragment>
 
     </div>

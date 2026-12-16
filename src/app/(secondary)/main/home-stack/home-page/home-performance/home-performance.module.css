@@ -84,7 +84,7 @@
 
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
   .performanceTitle {
     font-size: 20px;
   }
@@ -98,7 +98,7 @@
   }
 }
 
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
 .performanceContainer {
     padding: 0 24px 0 24px;
 }
@@ -112,7 +112,7 @@
 
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
  .performanceContainer {
     padding: 0 16px 0 16px;
  }

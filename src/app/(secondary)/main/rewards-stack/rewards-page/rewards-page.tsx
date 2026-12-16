@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './rewards-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
@@ -48,10 +49,17 @@ export default function RewardsPage() {
       <RewardsTitle onStateChange={(state) => handleStateChange('rewardsTitle', state)}/>
 
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-        <AcademixRatio onStateChange={(state) => handleStateChange('academixRatio', state)}/>
-        <RewardsStreaks onStateChange={(state) => handleStateChange('rewardsStreaks', state)}/>
-        <MilestoneView onStateChange={(state) => handleStateChange('milestoneView', state)}/>
-        <RewardsFriends onStateChange={(state) => handleStateChange('rewardsFriends', state)}/>
+        {/* On a laptop: ratio, streaks and milestones on the left, friends beside them. */}
+        <div className={cols.cols}>
+          <div className={cols.lead}>
+            <AcademixRatio onStateChange={(state) => handleStateChange('academixRatio', state)}/>
+            <RewardsStreaks onStateChange={(state) => handleStateChange('rewardsStreaks', state)}/>
+            <MilestoneView onStateChange={(state) => handleStateChange('milestoneView', state)}/>
+          </div>
+          <div className={cols.rest}>
+            <RewardsFriends onStateChange={(state) => handleStateChange('rewardsFriends', state)}/>
+          </div>
+        </div>
       </div>
 
       <div>

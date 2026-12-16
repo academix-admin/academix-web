@@ -40,12 +40,12 @@
   padding-bottom: var(--nav-height);
   box-sizing: border-box;
 }
-@media (max-width: 500px) {
+@container page (max-width: 500px) {
   .content { padding: 16px; padding-bottom: var(--nav-height); }
 }
 
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
-@media (min-width: 900px) {
+@container page (min-width: 900px) {
   .cols { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr); gap: 40px; }
   .side { position: sticky; top: 16px; }
 }
@@ -117,7 +117,7 @@
 .claimButton:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-@media (min-width: 600px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+@container page (min-width: 600px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
 .rule { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ruleText { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
 .ruleLabel { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); min-width: 0; }
@@ -130,4 +130,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .barFill, .barFillMet, .claimButton { transition: none; }
+}
+
+/* Wide pages (measured on the page, so the sidebar counts): up to 1400px with a 32px edge, as
+   JIMSteps' page scaffold. */
+@container page (min-width: 760px) {
+  .content {
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
 }

@@ -73,7 +73,7 @@
 /* ---------- Responsive Breakpoints ---------- */
 
 /* Tablets and larger desktops */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
   .academixRatioTitle {
     font-size: 20px;
   }
@@ -95,7 +95,7 @@
 }
 
 /* Tablets / Small laptops */
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
   .academixRatioContainer {
     padding: 0 24px;
   }
@@ -122,7 +122,7 @@
 }
 
 /* Mobile */
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .academixRatioContainer {
     padding: 0 16px;
   }

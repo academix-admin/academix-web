@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './payment-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
@@ -45,10 +46,17 @@ export default function PaymentPage() {
     <div className={styles.mainContainer}>
 
      <PaymentTitle onStateChange={(state) => handleStateChange('paymentTitle', state)}/>
-     <UserBalance onStateChange={(state) => handleStateChange('userBalance', state)}/>
-     <PaymentAction onStateChange={(state) => handleStateChange('paymentAction', state)}/>
-     <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-       <PaymentTransactions onStateChange={(state) => handleStateChange('paymentTransactions', state)}/>
+     {/* On a laptop: the balance and actions on the left, the transactions beside them. */}
+     <div className={cols.cols}>
+       <div className={cols.lead}>
+         <UserBalance onStateChange={(state) => handleStateChange('userBalance', state)}/>
+         <PaymentAction onStateChange={(state) => handleStateChange('paymentAction', state)}/>
+       </div>
+       <div className={cols.rest}>
+         <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
+           <PaymentTransactions onStateChange={(state) => handleStateChange('paymentTransactions', state)}/>
+         </div>
+       </div>
      </div>
 
            <div>

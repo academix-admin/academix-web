@@ -107,7 +107,7 @@
 }
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
   /* Web styles */
   .notificationBadge {
     width: 18px;
@@ -118,7 +118,7 @@
   }
 }
 
-@media screen and (min-width: 500px) and (max-width: 800px) {
+@container page (min-width: 500px) and (max-width: 800px) {
   /* Tablet styles */
   .notificationBadge {
     width: 16px;
@@ -134,7 +134,7 @@
   }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   /* Mobile styles */
   .notificationBadge {
     width: 14px;

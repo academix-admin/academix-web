@@ -224,7 +224,7 @@
 }
 
 /* Responsive Styles */
-@media screen and (min-width: 801px) {
+@container page (min-width: 801px) {
   .title {
     font-size: 24px;
   }
@@ -247,7 +247,7 @@
   }
 }
 
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
   .timerSection {
     padding: 14px;
   }
@@ -257,7 +257,7 @@
   }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .quizStarterCard {
     gap: 6px;
   }

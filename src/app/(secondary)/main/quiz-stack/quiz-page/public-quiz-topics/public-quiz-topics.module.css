@@ -410,7 +410,7 @@
 }
 
 /* Tablet Responsive */
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
 
   .title {
     font-size: 17px;
@@ -445,7 +445,7 @@
 }
 
 /* Mobile Responsive */
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
 
   .title {
     font-size: 16px;

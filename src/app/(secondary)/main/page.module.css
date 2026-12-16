@@ -38,3 +38,11 @@
   --ax-shell-bar-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   --ax-shell-button-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
 }
+
+/* The page area is the `page` size container: pages lay out against their own width (the screen
+   minus the sidebar), so they reflow as the sidebar expands and collapses, as JIMSteps' pages do.
+   On a phone the page is the screen. Size containers do not trap position: fixed (checked in
+   Chromium and WebKit), so the fixed page headers and overlays keep working. */
+.stacks {
+  container: page / inline-size;
+}

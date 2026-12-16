@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './profile-page.module.css';
+import cols from '@/styles/page-columns.module.css';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
@@ -52,11 +53,18 @@ export default function ProfilePage() {
       <ProfileTitle onStateChange={(state) => handleStateChange('profileTitle', state)}/>
 
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-        <ProfileOverview onStateChange={(state) => handleStateChange('profileOverview', state)}/>
-        <ProfileAccounts onStateChange={(state) => handleStateChange('profileAccounts', state)}/>
-        <ProfileLinks onStateChange={(state) => handleStateChange('profileLinks', state)}/>
-        <ProfileContacts onStateChange={(state) => handleStateChange('profileContacts', state)}/>
-        <ProfileLegal onStateChange={(state) => handleStateChange('profileLegal', state)}/>
+        {/* On a laptop: who you are and your account on the left, the links beside them. */}
+        <div className={cols.cols}>
+          <div className={cols.lead}>
+            <ProfileOverview onStateChange={(state) => handleStateChange('profileOverview', state)}/>
+            <ProfileAccounts onStateChange={(state) => handleStateChange('profileAccounts', state)}/>
+          </div>
+          <div className={cols.rest}>
+            <ProfileLinks onStateChange={(state) => handleStateChange('profileLinks', state)}/>
+            <ProfileContacts onStateChange={(state) => handleStateChange('profileContacts', state)}/>
+            <ProfileLegal onStateChange={(state) => handleStateChange('profileLegal', state)}/>
+          </div>
+        </div>
       </div>
 
                  <div>

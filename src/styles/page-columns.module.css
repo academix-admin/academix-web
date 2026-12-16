@@ -1,0 +1,64 @@
+/*
+ * Real columns on wide pages (ACADEMIX_PLAN Part VIII §5.2), as JIMSteps' page scaffold and the
+ * roles page do it. A tab root composes these around the sections it already has:
+ *
+ *   <div className={styles.mainContainer}>      // its own CSS widens it at the same page width
+ *     <Title />                                  // full width, above the columns
+ *     <div className={cols.cols}>
+ *       <div className={cols.lead}>…short sections…</div>   // the left column, stays in view
+ *       <div className={cols.rest}>…the long list…</div>
+ *     </div>
+ *   </div>
+ *
+ * Measured on the PAGE, not the screen: `page` is the container main/page.tsx puts on the shell's
+ * stacks (`container: page / inline-size`), so a page reflows when the sidebar expands or collapses.
+ * On a phone the page is the screen, and below 900px the column wrappers are `display: contents`:
+ * the sections stay direct children of the page's own flex column, exactly as before.
+ */
+
+.cols,
+.lead,
+.rest {
+  display: contents;
+}
+
+@container page (min-width: 900px) {
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .lead,
+  .rest {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+}
+
+@container page (min-width: 1100px) {
+  .cols {
+    gap: 48px;
+  }
+}
+
+/* The short column stays in view while the long one scrolls, when the window is tall enough to
+   show all of it. */
+@media (min-height: 760px) {
+  @container page (min-width: 900px) {
+    .lead {
+      position: sticky;
+      top: 16px;
+    }
+  }
+}
+
+/* A pushed page's app bar (the kit Header) kept on the same 1400px column as the content, so on a
+   very wide page the back button and title stay over the content instead of at the far edge
+   (JIMSteps' page scaffold does the same). A percentage padding is of the page's own width. */
+.appBar {
+  padding-inline: max(0px, calc((100% - 1400px) / 2));
+}

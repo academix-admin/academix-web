@@ -307,7 +307,7 @@
 }
 
 /* Tablet Responsive */
-@media screen and (max-width: 800px) {
+@container page (max-width: 800px) {
   .historyContainer {
     padding: 0 20px;
   }
@@ -355,7 +355,7 @@
 }
 
 /* Mobile Responsive */
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .historyContainer {
     padding: 0 16px;
   }
