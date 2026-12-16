@@ -219,15 +219,15 @@
     margin-bottom: 0.75rem;
 }
 
-@media (max-width: 1024px) {
+@container page (max-width: 1024px) {
     .innerBody {
         width: 80%;
     }
 }
 
-@media screen and (min-width: 801px) {}
+@container page (min-width: 801px) {}
 
-@media screen and (min-width: 501px) and (max-width: 930px) {
+@container page (min-width: 501px) and (max-width: 930px) {
   .headerContent {
     margin: 0;
   }
@@ -262,7 +262,7 @@
     }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
     .container {
         padding-top: 6rem;
         padding-bottom: 2rem;
@@ -324,4 +324,32 @@
     .contactTitle {
         font-size: 1.1rem;
     }
+}
+
+/* Wide pages (the page's own width): up to 1400px with a 32px edge, as JIMSteps, instead of 60% of
+   the screen. The questions sit in columns, each a readable line length; the title and the
+   "need more help" box run the full width. */
+@container page (min-width: 760px) {
+  .innerBody {
+    width: 100%;
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .sectionTitle,
+  .contactSection {
+    grid-column: 1 / -1;
+  }
+
+  .paragraph {
+    max-width: 65ch;
+  }
 }

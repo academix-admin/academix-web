@@ -1,0 +1,5 @@
+/* The `page` size container for the public pages (see layout.tsx). Size containers don't trap
+   position: fixed, so the pages' fixed headers are unaffected. */
+.page {
+  container: page / inline-size;
+}

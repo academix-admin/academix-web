@@ -990,7 +990,7 @@
 }
 
 /* Responsive Adjustments */
-@media (max-width: 1024px) {
+@container page (max-width: 1024px) {
     .innerBody {
         width: 100%;
     }
@@ -1004,7 +1004,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@container page (max-width: 768px) {
     .innerBody {
         width: 100%;
     }
@@ -1065,7 +1065,7 @@
     }
 }
 
-@media (max-width: 500px) {
+@container page (max-width: 500px) {
     .container {
         padding-top: 6rem;
         padding-bottom: 2rem;
@@ -1220,4 +1220,15 @@
     .score {
         font-size: 1.2rem;
     }
+}
+
+/* Wide pages (the page's own width): up to 1400px with a 32px edge, as JIMSteps, instead of 60% of
+   the screen. */
+@container page (min-width: 760px) {
+  .innerBody {
+    width: 100%;
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
 }

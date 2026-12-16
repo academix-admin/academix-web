@@ -316,7 +316,7 @@
 }
 
 /* Tablet */
-@media screen and (min-width: 500px) and (max-width: 800px) {
+@container page (min-width: 500px) and (max-width: 800px) {
   .headerContent {
     margin: 0;
   }
@@ -355,7 +355,7 @@
 }
 
 /* Mobile */
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
   .headerContent {
     margin: 0;
   }
@@ -418,4 +418,43 @@
 .rulesContainer,
 .rulesContent {
     overflow: visible !important;
+}
+
+/* Wide pages (the page's own width, so the sidebar counts inside the app): up to 1400px with a 32px
+   edge, as JIMSteps. The warnings run the full width; the stages of a pool sit side by side, in
+   order, so the sequence reads across instead of down one narrow strip. */
+@container page (min-width: 760px) {
+  .innerBody {
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .rulesContainer {
+    max-width: none;
+  }
+
+  .rulesContent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .ruleSection:has(.warningCard) {
+    grid-column: 1 / -1;
+  }
+
+  .ruleSection > .sectionCard {
+    height: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* The five stages of a pool: three across, then all five in one row once the page has room. */
+@container page (min-width: 1000px) {
+  .rulesContent { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container page (min-width: 1200px) {
+  .rulesContent { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

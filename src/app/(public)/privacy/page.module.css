@@ -310,13 +310,13 @@
     }
 }
 
-@media (max-width: 1024px) {
+@container page (max-width: 1024px) {
     .innerBody {
         width: 80%;
     }
 }
 
-@media screen and (min-width: 501px) and (max-width: 930px) {
+@container page (min-width: 501px) and (max-width: 930px) {
   .headerContent {
     margin: 0;
   }
@@ -355,7 +355,7 @@
     }
 }
 
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
     .container {
         padding-top: 6rem;
         padding-bottom: 2rem;
@@ -419,4 +419,29 @@
     .description {
         font-size: 1rem;
     }
+}
+
+/* Wide pages (the page's own width): up to 1400px with a 32px edge, as JIMSteps; the sections sit
+   two-up so each keeps a readable line length. */
+@container page (min-width: 760px) {
+  .innerBody {
+    width: 100%;
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@container page (min-width: 1000px) {
+  .contentContainer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+  }
+
+  .contentContainer > .section {
+    margin: 0;
+  }
 }

@@ -694,7 +694,7 @@
 }
 
 /* Web/Desktop specific styles */
-@media (max-width: 1024px) {
+@container page (max-width: 1024px) {
     .innerBody {
         width: 80%;
     }
@@ -704,10 +704,10 @@
     }
 }
 
-@media screen and (min-width: 801px) {}
+@container page (min-width: 801px) {}
 
 /* Tablet */
-@media screen and (min-width: 501px) and (max-width: 930px) {
+@container page (min-width: 501px) and (max-width: 930px) {
   .headerContent {
     margin: 0;
   }
@@ -753,7 +753,7 @@
 }
 
 /* Mobile */
-@media screen and (max-width: 500px) {
+@container page (max-width: 500px) {
     .container {
         padding-top: 6rem;
         padding-bottom: 2rem;
@@ -884,4 +884,51 @@
         height: 36px;
     }
 
+}
+
+/* Wide pages (the page's own width): the page uses up to 1400px with a 32px edge, as JIMSteps, but
+   the converter stays a tool, not a stretched form. Once a wallet is chosen, the pickers (wallet,
+   then method) sit on the left and the conversion (amounts, rate, fees) beside them. */
+@container page (min-width: 760px) {
+  .innerBody {
+    width: 100%;
+    max-width: 1400px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .tabSwitcher {
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    align-self: center;
+    left: auto;
+    transform: none;
+  }
+}
+
+@container page (min-width: 900px) {
+  .conversionSection:has(> .conversionCard) {
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .conversionSection:has(> .conversionCard) > .selectionCard:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .conversionSection:has(> .conversionCard) > .selectionCard:last-child {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .conversionSection:has(> .conversionCard) > .conversionCard {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
