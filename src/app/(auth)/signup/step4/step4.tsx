@@ -217,6 +217,7 @@ export default function SignUpStep4() {
 
 
       <BottomViewer
+        historyRoute="signup-birthday"
         id={birthdayBottomViewerId}
         isOpen={birthdayViewerIsOpen}
         onClose={birthdayViewerController.close}
@@ -264,6 +265,7 @@ export default function SignUpStep4() {
       </BottomViewer>
 
       <BottomViewer
+        historyRoute="signup-gender"
         id={genderBottomViewerId}
         isOpen={genderBottomIsOpen}
         onClose={genderBottomController.close}

@@ -188,6 +188,7 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
       />
 
       <SelectionViewer
+        historyRoute="profile-language"
         id={languageSelectId}
         isOpen={languageSelectIsOpen}
         onClose={languageSelectController.close}
@@ -227,6 +228,7 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
       </SelectionViewer>
 
       <confirmDialog.DialogViewer
+        historyRoute="profile-language-confirm"
         title={t('switch_language')}
         buttons={[
           {

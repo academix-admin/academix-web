@@ -383,6 +383,7 @@ const buildProfileView = (profile: PaymentProfileModel, methodType: string) => {
       </div>
 
       <SelectionViewer
+        historyRoute="payment-profile"
         id={profileSelectId}
         isOpen={profileSelectIsOpen}
         onClose={profileSelectController.close}

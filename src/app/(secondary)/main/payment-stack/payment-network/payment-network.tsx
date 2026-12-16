@@ -169,6 +169,7 @@ export default function PaymentNetwork({ paymentMethodId, onNetworkSelect, scope
       </div>
 
       <SelectionViewer
+        historyRoute="payment-network"
         id={networkSelectId}
         isOpen={networkSelectIsOpen}
         onClose={networkSelectController.close}

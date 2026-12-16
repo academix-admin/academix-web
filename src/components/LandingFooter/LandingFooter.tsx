@@ -223,6 +223,7 @@ export default function LandingFooter() {
       </div>
 
       <dialog.DialogViewer
+        historyRoute="landing-footer"
         title={t('newsletter')}
         buttons={[
           {

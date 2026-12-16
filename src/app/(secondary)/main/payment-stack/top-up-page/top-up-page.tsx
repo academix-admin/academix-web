@@ -728,6 +728,7 @@ export default function TopUpPage() {
       />
 
       <ussdDialog.DialogViewer
+        historyRoute="top-up-ussd"
         title={t('ussd_code')}
         buttons={[
           {
@@ -751,6 +752,7 @@ export default function TopUpPage() {
       />
 
       <bankTransferDialog.DialogViewer
+        historyRoute="top-up-bank-transfer"
         title={t('bank_transfer_details')}
         buttons={[
           {
@@ -774,6 +776,7 @@ export default function TopUpPage() {
       />
 
       <errorDialog.DialogViewer
+        historyRoute="top-up-error"
         title={t('error_text')}
         buttons={[
           {

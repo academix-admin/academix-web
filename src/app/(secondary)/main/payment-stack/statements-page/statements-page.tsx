@@ -363,6 +363,7 @@ export default function StatementsPage() {
       </div>
 
       <errorDialog.DialogViewer
+        historyRoute="statements-error"
         title={t('error_text')}
         buttons={[
           {
@@ -401,6 +402,7 @@ export default function StatementsPage() {
       />
 
       <BottomViewer
+        historyRoute="statements-from-date"
         id={fromDateBottomViewerId}
         isOpen={fromDateViewerIsOpen}
         onClose={fromDateViewerController.close}
@@ -447,6 +449,7 @@ export default function StatementsPage() {
       </BottomViewer>
 
       <BottomViewer
+        historyRoute="statements-to-date"
         id={toDateBottomViewerId}
         isOpen={toDateViewerIsOpen}
         onClose={toDateViewerController.close}

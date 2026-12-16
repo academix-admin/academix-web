@@ -47,6 +47,7 @@ export default function QuizRuleAcceptance({ }: QuizRuleAcceptanceProps) {
 
 
       <BottomViewer
+        historyRoute="quiz-rules"
         id={bottomViewerId}
         isOpen={bottomIsOpen}
         onClose={handleClose}

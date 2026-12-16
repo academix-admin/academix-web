@@ -588,6 +588,7 @@ export default function GiveBackPage() {
       </div>
 
       <errorDialog.DialogViewer
+        historyRoute="giveback-error"
         title={pendingClaimId ? t('claim_text') : t('error_text')}
         buttons={[
           pendingClaimId
@@ -607,6 +608,7 @@ export default function GiveBackPage() {
       />
 
       <SearchViewer<GiveBackModel, PaginateModel>
+        historyRoute="search:giveback"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

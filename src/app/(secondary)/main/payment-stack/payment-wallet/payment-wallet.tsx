@@ -560,6 +560,7 @@ export default function PaymentWallet({ profileType, onWalletData, onWalletAmoun
       }
 
       <SelectionViewer
+        historyRoute="payment-wallet"
         id={walletSelectId}
         isOpen={walletSelectIsOpen}
         onClose={walletSelectController.close}

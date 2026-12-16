@@ -220,6 +220,7 @@ const RedeemCodeView = ({
   return (
     <>
       <errorDialog.DialogViewer
+        historyRoute="quiz-redeem-code-error"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
@@ -486,6 +487,7 @@ export default function QuizRedeemCode({ onRedeemCodeSelect, onSkip, onRegisterO
       )}
 
       <SelectionViewer
+        historyRoute="quiz-redeem-code"
         id={redeemCodeSelectId}
         isOpen={redeemCodeSelectIsOpen}
         onClose={redeemCodeSelectController.close}

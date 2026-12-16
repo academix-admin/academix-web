@@ -205,6 +205,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
 
       {/* QR Code Bottom Sheet */}
       {topicsModel.quizPool?.poolsCode && <BottomViewer
+        historyRoute="quiz-details-code"
         id={codeBottomViewerId}
         isOpen={codeBottomIsOpen}
         onClose={codeBottomController.close}
@@ -265,6 +266,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
       </BottomViewer>}
 
       <errorDialog.DialogViewer
+        historyRoute="quiz-details-error"
         title={t('error_text')}
         buttons={[
           {

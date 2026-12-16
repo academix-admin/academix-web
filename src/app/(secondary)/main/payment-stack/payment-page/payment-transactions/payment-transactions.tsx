@@ -570,6 +570,7 @@ export default function PaymentTransactions({ onStateChange }: ComponentStatePro
       ) : null}
 
       <SearchViewer<TransactionModel, PaginateModel>
+        historyRoute="search:transactions"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

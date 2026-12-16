@@ -398,6 +398,7 @@ const viewState = useViewState({
       ) : null}
 
       <SearchViewer<QuizHistory, PaginateModel>
+        historyRoute="search:quiz-history"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

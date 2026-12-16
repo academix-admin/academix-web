@@ -374,6 +374,7 @@ export default function RedeemCodes() {
       </div>
 
       <SearchViewer<RedeemCodeModel, PaginateModel>
+        historyRoute="search:redeem-codes"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

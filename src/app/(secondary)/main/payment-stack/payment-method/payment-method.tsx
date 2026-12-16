@@ -283,6 +283,7 @@ export default function PaymentMethod({ profileType, walletId, onMethodSelect, p
       </div>
 
       <SelectionViewer
+        historyRoute="payment-method"
         id={methodSelectId}
         isOpen={methodSelectIsOpen}
         onClose={methodSelectController.close}

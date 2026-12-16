@@ -422,6 +422,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
   return (
     <div className={styles.dailyStreaksContainer}>
       <errorDialog.DialogViewer
+        historyRoute="streaks-error"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}

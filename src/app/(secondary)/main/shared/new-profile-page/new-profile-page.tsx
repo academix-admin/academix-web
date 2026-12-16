@@ -439,6 +439,7 @@ const BankView = ({ onSubmit, methodId }: BankViewProps) => {
       </button>
 
       <SelectionViewer
+        historyRoute="new-profile-bank"
         id={bankSelectId}
         isOpen={bankSelectIsOpen}
         onClose={bankSelectController.close}
@@ -944,6 +945,7 @@ export default function NewProfilePage(props: NewProfileProps) {
       </div>
 
       <errorDialog.DialogViewer
+        historyRoute="new-profile-error"
         title={t('error_text')}
         buttons={[
           {

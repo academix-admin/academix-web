@@ -310,6 +310,7 @@ export default function SignUpStep2() {
 
 
       <SelectionViewer
+        historyRoute="signup-language"
         id={languageSelectId}
         isOpen={languageSelectIsOpen}
         onClose={languageSelectController.close}
@@ -368,6 +369,7 @@ export default function SignUpStep2() {
       </SelectionViewer>
 
       <SelectionViewer
+        historyRoute="signup-country"
         id={countrySelectId}
         isOpen={countrySelectIsOpen}
         onClose={countrySelectController.close}

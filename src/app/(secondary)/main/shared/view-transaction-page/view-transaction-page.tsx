@@ -741,6 +741,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
       
 
       <successDialog.DialogViewer
+        historyRoute="view-transaction-done"
         title={t('success_text')}
         buttons={[
           {

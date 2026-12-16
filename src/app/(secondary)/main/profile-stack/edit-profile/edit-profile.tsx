@@ -279,6 +279,7 @@ const UserNameView = ({ onEditing }: ViewProps) => {
         t={t}
       />
       <errorDialog.DialogViewer
+        historyRoute="edit-profile-error-1"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
@@ -563,6 +564,7 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
         t={t}
       />
       <errorDialog.DialogViewer
+        historyRoute="edit-profile-error-2"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
@@ -677,6 +679,7 @@ const EmailView = ({ onEditing }: ViewProps) => {
         t={t}
       />
       <errorDialog.DialogViewer
+        historyRoute="edit-profile-error-3"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
@@ -785,6 +788,7 @@ const FullnameView = ({ onEditing }: ViewProps) => {
         t={t}
       />
       <errorDialog.DialogViewer
+        historyRoute="edit-profile-error-4"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
@@ -1069,6 +1073,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         </button>
       </div>
       <previewDialog.DialogViewer
+        historyRoute="edit-profile-preview-1"
         title={t('profile_image')}
         buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => previewDialog.close() }]}
         showCancel={false}
@@ -1076,6 +1081,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
       <deleteDialog.DialogViewer
+        historyRoute="edit-profile-delete"
         title={t('delete_image_title')}
         buttons={[
           { text: t('cancel_text'), variant: 'secondary', onClick: () => deleteDialog.close() },
@@ -1165,6 +1171,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         t={t}
       />
       <previewDialog.DialogViewer
+        historyRoute="edit-profile-preview-2"
         title={t('image_preview')}
         buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => previewDialog.close() }]}
         showCancel={false}
@@ -1172,6 +1179,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
       <errorDialog.DialogViewer
+        historyRoute="edit-profile-error-5"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}

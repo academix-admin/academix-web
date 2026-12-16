@@ -637,6 +637,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
       </div>
 
       <leaveDialog.DialogViewer
+        historyRoute="quiz-commitment-leave"
         title={t('leave_quiz')}
         buttons={[
           {

@@ -751,6 +751,7 @@ export default function WithdrawPage() {
       />
 
       <ussdDialog.DialogViewer
+        historyRoute="withdraw-ussd"
         title={t('ussd_code')}
         buttons={[
           {
@@ -774,6 +775,7 @@ export default function WithdrawPage() {
       />
 
       <bankTransferDialog.DialogViewer
+        historyRoute="withdraw-bank-transfer"
         title={t('bank_transfer_details')}
         buttons={[
           {
@@ -797,6 +799,7 @@ export default function WithdrawPage() {
       />
 
       <errorDialog.DialogViewer
+        historyRoute="withdraw-error"
         title={t('error_text')}
         buttons={[
           {

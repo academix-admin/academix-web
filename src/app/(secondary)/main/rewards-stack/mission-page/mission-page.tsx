@@ -164,6 +164,7 @@ const MissionCard: React.FC<{ mission: MissionModel, tab: string, handleCollecte
     <>
       <ToastComponent />
       <errorDialog.DialogViewer
+        historyRoute="mission-error"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}

@@ -219,6 +219,7 @@ export default function ProfileOverview({ onStateChange }: ComponentStateProps) 
         </div>
       </div>
       <DialogViewer
+        historyRoute="profile-overview"
         title="QR Code"
         showCancel={false}
         buttons={[{ text: 'Close', variant: 'secondary', onClick: close }]}

@@ -917,6 +917,7 @@ export default function Rates({ searchParams }: RatesPageProps) {
 
      {/* Wallet Selection Modal */}
       <SelectionViewer
+        historyRoute="rates-wallet"
         id={walletSelectId}
         isOpen={walletSelectIsOpen}
         onClose={walletSelectController.close}
@@ -976,6 +977,7 @@ export default function Rates({ searchParams }: RatesPageProps) {
 
       {/* Method Selection Modal */}
       <SelectionViewer
+        historyRoute="rates-method"
         id={methodSelectId}
         isOpen={methodSelectIsOpen}
         onClose={methodSelectController.close}

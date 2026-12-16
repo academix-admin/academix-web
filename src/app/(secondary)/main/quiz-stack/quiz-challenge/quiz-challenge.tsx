@@ -523,6 +523,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
             />
 
             <errorDialog.DialogViewer
+                historyRoute="quiz-challenge-error"
                 title={t('error_text')}
                 buttons={[
                     {

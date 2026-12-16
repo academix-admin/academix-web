@@ -271,6 +271,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
       />
 
       <BottomViewer
+        historyRoute="quiz-page-menu"
         id={bottomViewerId}
         isOpen={bottomIsOpen}
         onClose={handleDisplayClose}
@@ -293,6 +294,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
       </BottomViewer>
 
       <SearchViewer
+        historyRoute="search:quizzes"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

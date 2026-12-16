@@ -164,6 +164,7 @@ const AchievementsCard: React.FC<{ achievements: AchievementsModel, tab: string,
     <>
       <ToastComponent />
       <errorDialog.DialogViewer
+        historyRoute="achievements-error"
         title={t('error_text')}
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}

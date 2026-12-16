@@ -646,6 +646,7 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
 
       {/* QR Code Bottom Sheet */}
       <BottomViewer
+        historyRoute="public-quiz-code"
         id={codeBottomViewerId}
         isOpen={codeBottomIsOpen}
         onClose={codeBottomController.close}

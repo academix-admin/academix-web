@@ -509,6 +509,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
       ) : null}
 
       <SearchViewer<FriendsModel, PaginateModel>
+        historyRoute="search:friends"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}

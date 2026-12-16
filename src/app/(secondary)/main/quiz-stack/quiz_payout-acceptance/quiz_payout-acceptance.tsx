@@ -47,6 +47,7 @@ export default function QuizPayoutAcceptance({ challengeId }: QuizPayoutAcceptan
       </div>
 
       <BottomViewer
+        historyRoute="quiz-payout-rules"
         id={bottomViewerId}
         isOpen={bottomIsOpen}
         onClose={handleClose}

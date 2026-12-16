@@ -666,6 +666,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
       </div>
 
       <leaveDialog.DialogViewer
+        historyRoute="active-quiz-leave"
         title={t('leave_quiz')}
         buttons={[
           {
@@ -694,6 +695,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
 
       {/* QR Code Bottom Sheet */}
       <BottomViewer
+        historyRoute="active-quiz-code"
         id={codeBottomViewerId}
         isOpen={codeBottomIsOpen}
         onClose={codeBottomController.close}
@@ -754,6 +756,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
       </BottomViewer>
 
       <BottomViewer
+        historyRoute="active-quiz-start"
         id={quizStarterBottomViewerId}
         isOpen={quizStarterBottomIsOpen}
         onClose={handleQuizDisplayClose}

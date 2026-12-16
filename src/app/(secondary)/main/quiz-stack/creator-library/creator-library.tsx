@@ -321,6 +321,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
 
       {isReviewer ? (
         <SearchViewer<UserQuizCreatorCategoryModel, PaginateModel>
+          historyRoute="search:creator-library"
           id={searchId}
           isOpen={isSearchOpen}
           onClose={searchOps.close}
@@ -360,6 +361,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
         </SearchViewer>
       ) : (
         <SearchViewer
+          historyRoute="search:creator-library"
           id={searchId}
           isOpen={isSearchOpen}
           onClose={searchOps.close}
