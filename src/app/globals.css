@@ -1,3 +1,52 @@
+/*
+ * Academix colour tokens (ACADEMIX_PLAN Part VIII 5.2). One set per theme; dark is its own designed
+ * set, not an inversion. Ratios are WCAG contrast against --bg / --surface / --sunken; body text is
+ * at least 4.5:1, --faint is for icons and rules only (non-text, at least 3:1). The values match the
+ * roles page and the Flutter app's roles screen.
+ *
+ * ThemeContext puts `light` / `dark` on <html> and <body>; before it runs the light set applies.
+ * Module CSS keeps its `_light` / `_dark` rules: both now name the same token, so a page and any
+ * overlay portalled to <body> follow the theme.
+ */
+:root,
+:root.light {
+  --bg: #ffffff;
+  --surface: #f5f6f8;          /* cards, rows */
+  --sunken: #eceef2;           /* tracks, inputs, pressed */
+  --line: #dde1e7;             /* dividers and card edges (decorative) */
+  --ink: #111418;              /* 18.5 / 17.1 / 15.9 */
+  --muted: #4f5663;            /*  7.4 /  6.8 /  6.4 */
+  --faint: #7e848f;            /*  3.8 /  3.5 /  3.2  icons, chevrons; not text */
+  --accent: #1c6b1e;           /*  6.6 /  6.1 /  5.7  the Academix green, as text and outline */
+  --accent-fill: #1c6b1e;      /* filled buttons; --on-accent on it 6.6 */
+  --accent-deep: #1d3d1e;      /* 12.1 / 11.2 / 10.4  the deep green */
+  --accent-soft: #e3f0e3;
+  --on-accent: #ffffff;
+  --danger: #b42318;           /*  6.6 /  6.1 /  5.7 */
+  --wait: #8a5300;             /*  6.3 /  5.9 /  5.4 */
+  --info: #1d4ed8;             /*  6.7 /  6.2 /  5.8 */
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #121212;
+  --surface: #1c1d20;
+  --sunken: #26282c;
+  --line: #34373d;
+  --ink: #f2f3f5;              /* 16.9 / 15.2 / 13.3 */
+  --muted: #b3b8c2;            /*  9.4 /  8.5 /  7.4 */
+  --faint: #757a85;            /*  4.4 /  3.9 /  3.4  icons, chevrons; not text */
+  --accent: #34d399;           /*  9.7 /  8.8 /  7.7 */
+  --accent-fill: #1c6b1e;      /* the same green fill; --on-accent on it 6.6, --ink 6.0 */
+  --accent-deep: #1d3d1e;
+  --accent-soft: #123327;
+  --on-accent: #ffffff;
+  --danger: #f87171;           /*  6.8 /  6.1 /  5.3 */
+  --wait: #f0b45e;             /* 10.2 /  9.1 /  8.0 */
+  --info: #93c5fd;             /* 10.4 /  9.3 /  8.2 */
+  color-scheme: dark;
+}
+
 html {
   overflow: -moz-scrollbars-none;
   -ms-overflow-style: none;
@@ -20,14 +69,10 @@ body {
   overflow-x: hidden;
 }
 
-body.light {
-  background: #fff;
-  color: #121212;
-}
-
+body.light,
 body.dark {
-  background: #121212;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 /* Keyboard-safe scrolling (Workstream F): stop the per-page scroll from chaining

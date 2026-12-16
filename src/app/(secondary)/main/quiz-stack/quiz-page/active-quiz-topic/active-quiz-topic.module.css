@@ -11,11 +11,11 @@
 }
 
 .title_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .title_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 
@@ -224,7 +224,7 @@
 }
 
 .continueButton:hover {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .continueButton:disabled {
@@ -259,11 +259,11 @@
 }
 
 .dialogContainer_light {
-  background: #fff;
+  background: var(--bg);
 }
 
 .dialogContainer_dark {
-  background: #121212;
+  background: var(--bg);
 }
 
 .dialogTitle {
@@ -274,11 +274,11 @@
 }
 
 .dialogTitle_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .dialogTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .dialogCancel {
@@ -289,11 +289,11 @@
 }
 
 .dialogCancel_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .dialogCancel_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .dialogCancel:hover {
@@ -313,7 +313,7 @@
   width: 200px;
   height: 200px;
   background: #f5f5f5;
-  border: 2px dashed #ccc;
+  border: 2px dashed var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -324,9 +324,9 @@
 }
 
 .dialogContainer_dark .qrPlaceholder {
-  background: #2a2a2a;
-  border-color: #444;
-  color: #ccc;
+  background: var(--sunken);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 /* Code Copy Container */

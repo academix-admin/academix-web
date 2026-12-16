@@ -9,11 +9,11 @@
 }
 
 .historyTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .historyTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .historyList {
@@ -70,11 +70,11 @@
 }
 
 .topicName_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .topicName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .historyTime {
@@ -85,17 +85,17 @@
 }
 
 .statusActive {
-  color: #4CAF50;
+  color: var(--accent);
   /* Green for active */
 }
 
 .statusCompleted {
-  color: #2196F3;
+  color: var(--info);
   /* Blue for completed */
 }
 
 .statusFailed {
-  color: #F44336;
+  color: var(--danger);
   /* Red for failed */
 }
 
@@ -107,15 +107,15 @@
 
 .historyDetail {
   font-size: 12px;
-  color: #666;
+  color: var(--muted);
 }
 
 .historyDetails_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .historyDetails_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .refreshContainer {
@@ -127,11 +127,11 @@
 }
 
 .refreshContainer_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .refreshContainer_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .refreshButton {
@@ -142,11 +142,11 @@
 }
 
 .refreshButton_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .refreshButton_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .loadMoreSentinel {
@@ -160,7 +160,7 @@
 }
 
 .moreSpinner {
-  border: 3px solid #1D3D1E;
+  border: 3px solid var(--accent-deep);
   border-top: 3px solid white;
   border-radius: 50%;
   width: 10px;
@@ -201,19 +201,19 @@
 }
 
 .copyIcon {
-  color: #666;
+  color: var(--muted);
 }
 
 .copyButton_light .copyIcon {
-  color: #666;
+  color: var(--muted);
 }
 
 .copyButton_dark .copyIcon {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .copyButton.copied .copyIcon {
-  color: #4CAF50;
+  color: var(--accent);
 }
 
 .copiedText {
@@ -265,7 +265,7 @@
 
 .rewardInfo_light {
   color: #F7E7B7;
-  background-color: #F0EFEF;
+  background-color: var(--surface);
 }
 
 .rewardInfo_dark {
@@ -284,7 +284,7 @@
 
 
 .refreshHint_light {
-  background-color: #F0EFEF;
+  background-color: var(--surface);
 }
 
 .refreshHint_dark {
@@ -299,11 +299,11 @@
 }
 
 .refreshText_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .refreshText_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Tablet Responsive */
@@ -426,11 +426,11 @@
 }
 
 .refreshIcon_light svg {
-  stroke: #000;
+  stroke: var(--ink);
 }
 
 .refreshIcon_dark svg {
-  stroke: #fff;
+  stroke: var(--ink);
 }
 
 .refreshSpinner {
@@ -444,9 +444,9 @@
 }
 
 .refreshSpinner_light {
-  border-top-color: #000;
+  border-top-color: var(--ink);
 }
 
 .refreshSpinner_dark {
-  border-top-color: #fff;
+  border-top-color: var(--ink);
 }

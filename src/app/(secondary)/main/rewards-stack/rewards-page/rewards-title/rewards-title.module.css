@@ -25,11 +25,11 @@
 }
 
 .titleTop_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .titleTop_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .titleBot {
@@ -39,11 +39,11 @@
 }
 
 .titleBot_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .titleBot_dark {
-  color: #c4c4c4;
+  color: var(--muted);
 }
 
 .infoIcon {
@@ -76,11 +76,11 @@
 }
 
 .svgSection_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .svgSection_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 
@@ -142,19 +142,19 @@
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   .titleTop_light {
-    color: #000000;
+    color: var(--ink);
   }
 
   .titleBot_light {
-    color: #333333;
+    color: var(--ink);
   }
 
   .titleTop_dark {
-    color: #ffffff;
+    color: var(--ink);
   }
 
   .titleBot_dark {
-    color: #e0e0e0;
+    color: var(--ink);
   }
 
 }

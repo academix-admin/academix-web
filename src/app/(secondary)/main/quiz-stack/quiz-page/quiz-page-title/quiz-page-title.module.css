@@ -39,11 +39,11 @@
 }
 
 .titleTop_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .titleTop_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .titleBot {
@@ -53,11 +53,11 @@
 }
 
 .titleBot_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .titleBot_dark {
-  color: #c4c4c4;
+  color: var(--muted);
 }
 
 .infoIcon {
@@ -100,11 +100,11 @@
 }
 
 .svgSection_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .svgSection_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 /* Quiz Join Content Styles */
@@ -124,11 +124,11 @@
 }
 
 .joinHeader_light {
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line);
 }
 
 .joinHeader_dark {
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .joinTitle {
@@ -138,11 +138,11 @@
 }
 
 .joinTitle_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .joinTitle_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .joinContent {
@@ -159,11 +159,11 @@
 }
 
 .loadingText_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .loadingText_dark {
-  color: #999;
+  color: var(--muted);
 }
 
 .errorContainer {
@@ -182,11 +182,11 @@
 }
 
 .errorText_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .errorText_dark {
-  color: #c4c4c4;
+  color: var(--muted);
 }
 
 .errorButton {
@@ -228,11 +228,11 @@
 }
 
 .cameraBox_light {
-  background-color: #f5f5f5;
+  background-color: var(--surface);
 }
 
 .cameraBox_dark {
-  background-color: #2a2a2a;
+  background-color: var(--sunken);
 }
 
 .cameraPlaceholder {
@@ -240,11 +240,11 @@
 }
 
 .cameraPlaceholder_light {
-  color: #999;
+  color: var(--muted);
 }
 
 .cameraPlaceholder_dark {
-  color: #666;
+  color: var(--muted);
 }
 
 .codeContainer {
@@ -270,11 +270,11 @@
 }
 
 .codeLabel_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .codeLabel_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .codeInputWrapper {
@@ -298,13 +298,13 @@
 }
 
 .codeInput_light {
-  color: #1a1a1a;
-  caret-color: #007bff;
+  color: var(--ink);
+  caret-color: var(--info);
 }
 
 .codeInput_dark {
-  color: #ffffff;
-  caret-color: #0056b3;
+  color: var(--ink);
+  caret-color: var(--info);
 }
 
 .codeCounter {
@@ -314,11 +314,11 @@
 }
 
 .codeCounter_light {
-  color: #999;
+  color: var(--muted);
 }
 
 .codeCounter_dark {
-  color: #666;
+  color: var(--muted);
 }
 
 .tabSwitcher {
@@ -337,11 +337,11 @@
 }
 
 .tabContainer_light {
-  background-color: #f0f0f0;
+  background-color: var(--surface);
 }
 
 .tabContainer_dark {
-  background-color: #2a2a2a;
+  background-color: var(--sunken);
 }
 
 .tabButton {
@@ -356,11 +356,11 @@
 }
 
 .tabButton_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .tabButton_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .tabButton_active_light {
@@ -461,19 +461,19 @@
 /* High contrast mode support */
 @media (prefers-contrast: high) {
   .titleTop_light {
-    color: #000000;
+    color: var(--ink);
   }
 
   .titleBot_light {
-    color: #333333;
+    color: var(--ink);
   }
 
   .titleTop_dark {
-    color: #ffffff;
+    color: var(--ink);
   }
 
   .titleBot_dark {
-    color: #e0e0e0;
+    color: var(--ink);
   }
 
   .iconButton:hover {

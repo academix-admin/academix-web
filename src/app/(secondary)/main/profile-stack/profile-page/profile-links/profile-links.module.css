@@ -11,11 +11,11 @@
 }
 
 .title_light {
-    color: #1a1a1a;
+    color: var(--ink);
 }
 
 .title_dark {
-    color: #ffffff;
+    color: var(--ink);
 }
 
 .accountsSection {
@@ -24,13 +24,13 @@
 }
 
 .accountsSection_light {
-  border: 1px solid #CECECE;
-  background-color: #F7F6F6;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
 }
 
 .accountsSection_dark {
-   border: 1px solid #424242;
-   background-color: #1c1c1c;
+   border: 1px solid var(--line);
+   background-color: var(--surface);
  }
 
 .menuList {
@@ -73,11 +73,11 @@
 }
 
 .menuLabel_light{
-    color: #000;
+    color: var(--ink);
 }
 
 .menuLabel_dark{
-    color: #fff;
+    color: var(--ink);
 }
 
 .menuArrow {
@@ -93,11 +93,11 @@
 
 
 .arrow_light{
-  color:  #CECECE;
+  color:  var(--faint);
 }
 
 .arrow_dark{
-  color: #424242;
+  color: var(--faint);
 }
 
 .divider {
@@ -106,11 +106,11 @@
 }
 
 .divider_light{
-  background-color:  #CECECE;
+  background-color:  var(--line);
 }
 
 .divider_dark{
-  background-color: #424242;
+  background-color: var(--line);
 }
 
 /* Responsive Styles */

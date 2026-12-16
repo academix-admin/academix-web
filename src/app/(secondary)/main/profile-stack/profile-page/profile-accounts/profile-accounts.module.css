@@ -11,11 +11,11 @@
 }
 
 .title_light {
-    color: #1a1a1a;
+    color: var(--ink);
 }
 
 .title_dark {
-    color: #ffffff;
+    color: var(--ink);
 }
 
 .accountsSection {

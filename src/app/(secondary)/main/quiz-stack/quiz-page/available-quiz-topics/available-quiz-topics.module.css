@@ -9,11 +9,11 @@
 }
 
 .title_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .title_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .scrollContainer {
@@ -176,11 +176,11 @@
 }
 
 .topicTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .topicTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .topicDate {
@@ -190,11 +190,11 @@
 }
 
 .topicDate_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .topicDate_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .creatorInfo {
@@ -244,11 +244,11 @@
 }
 
 .creatorName_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .creatorName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .loadMoreSentinel {
@@ -262,7 +262,7 @@
 }
 
 .moreSpinner {
-  border: 3px solid #1D3D1E;
+  border: 3px solid var(--accent-deep);
   border-top: 3px solid white;
   border-radius: 50%;
   width: 10px;
@@ -276,11 +276,11 @@
 }
 
 .refreshIcon_light svg {
-  stroke: #000;
+  stroke: var(--ink);
 }
 
 .refreshIcon_dark svg {
-  stroke: #fff;
+  stroke: var(--ink);
 }
 
 .refreshSpinner {
@@ -294,11 +294,11 @@
 }
 
 .refreshSpinner_light {
-  border-top-color: #000;
+  border-top-color: var(--ink);
 }
 
 .refreshSpinner_dark {
-  border-top-color: #fff;
+  border-top-color: var(--ink);
 }
 
 /* Tablet Responsive */

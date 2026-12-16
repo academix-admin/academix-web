@@ -10,11 +10,11 @@
 }
 
 .historyTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .historyTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .historyList {
@@ -47,11 +47,11 @@
 }
 
 .divider_light {
-  background-color: #e0e0e0;
+  background-color: var(--sunken);
 }
 
 .divider_dark {
-  background-color: #333;
+  background-color: var(--sunken);
 }
 
 .historyLayout {
@@ -78,11 +78,11 @@
 }
 
 .topicName_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .topicName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .amountContainer {
@@ -97,30 +97,30 @@
 }
 
 .statusCompleted {
-  color: #1C6B1E; /* Green for completed */
+  color: var(--accent); /* Green for completed */
 }
 
 .statusDeducted {
-  color: #DC362E; /* Red for failed */
+  color: var(--danger); /* Red for failed */
 }
 
 
 .statusFailed {
-  color: #DC362E; /* Red for failed */
+  color: var(--danger); /* Red for failed */
   font-style: italic;
   text-decoration: line-through;
 }
 
 .statusPending {
-  color: #E9B949; /* Orange for pending */
+  color: var(--wait); /* Orange for pending */
 }
 
 .statusCancelled {
-  color: #9E9E9E; /* Grey for cancelled */
+  color: var(--muted); /* Grey for cancelled */
 }
 
 .statusUnknown {
-  color: #9E9E9E; /* Grey for unknown */
+  color: var(--muted); /* Grey for unknown */
 }
 
 .historyContent {
@@ -140,11 +140,11 @@
 }
 
 .historyDetails_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .historyDetails_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .historyTime {
@@ -162,11 +162,11 @@
 }
 
 .refreshContainer_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .refreshContainer_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .refreshButton {
@@ -177,11 +177,11 @@
 }
 
 .refreshButton_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .refreshButton_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .loadMoreSentinel {
@@ -195,7 +195,7 @@
 }
 
 .moreSpinner {
-  border: 3px solid #1D3D1E;
+  border: 3px solid var(--accent-deep);
   border-top: 3px solid white;
   border-radius: 50%;
   width: 10px;
@@ -310,11 +310,11 @@
 }
 
 .refreshIcon_light svg {
-  stroke: #000;
+  stroke: var(--ink);
 }
 
 .refreshIcon_dark svg {
-  stroke: #fff;
+  stroke: var(--ink);
 }
 
 .refreshSpinner {
@@ -328,9 +328,9 @@
 }
 
 .refreshSpinner_light {
-  border-top-color: #000;
+  border-top-color: var(--ink);
 }
 
 .refreshSpinner_dark {
-  border-top-color: #fff;
+  border-top-color: var(--ink);
 }

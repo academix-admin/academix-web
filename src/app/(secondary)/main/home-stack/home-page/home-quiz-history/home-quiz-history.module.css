@@ -9,11 +9,11 @@
 }
 
 .historyTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .historyTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .historyTitlePinned{
@@ -39,7 +39,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
 }
 
@@ -89,16 +89,16 @@
 }
 
 .topicName_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .topicName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .historyTime {
   font-size: 12px;
-  color: #999;
+  color: var(--muted);
   flex-shrink: 0;
   margin-left: 8px;
 }
@@ -108,7 +108,7 @@
   flex-wrap: wrap;
   gap: 10px;
   font-size: 13px;
-  color: #666;
+  color: var(--muted);
   margin-bottom: 4px;
 }
 
@@ -120,11 +120,11 @@
 }
 
 .historyDetails_light span {
-  color: #000;
+  color: var(--ink);
 }
 
 .historyDetails_dark span {
-  color: #fff;
+  color: var(--ink);
 }
 
 .icon {
@@ -158,11 +158,11 @@
 }
 
 .earnings_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .earnings_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .crossText {
@@ -177,11 +177,11 @@
 }
 
 .crossText_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .crossText_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .refreshContainer{
@@ -197,11 +197,11 @@
 
 
 .refreshContainer_light{
- color: #000;
+ color: var(--ink);
 }
 
 .refreshContainer_dark{
- color: #fff;
+ color: var(--ink);
 }
 
 .refreshButton{
@@ -212,11 +212,11 @@
 }
 
 .refreshButton_light{
- color: #000;
+ color: var(--ink);
 }
 
 .refreshButton_dark{
- color: #fff;
+ color: var(--ink);
 }
 
 .loadMoreSentinel {
@@ -230,7 +230,7 @@
 }
 
 .moreSpinner {
-  border: 3px solid #1D3D1E;
+  border: 3px solid var(--accent-deep);
   border-top: 3px solid white;
   border-radius: 50%;
   width: 10px;
@@ -351,11 +351,11 @@
 }
 
 .refreshIcon_light svg {
-  stroke: #000;
+  stroke: var(--ink);
 }
 
 .refreshIcon_dark svg {
-  stroke: #fff;
+  stroke: var(--ink);
 }
 
 .refreshSpinner {
@@ -369,11 +369,11 @@
 }
 
 .refreshSpinner_light {
-  border-top-color: #000;
+  border-top-color: var(--ink);
 }
 
 .refreshSpinner_dark {
-  border-top-color: #fff;
+  border-top-color: var(--ink);
 }
 
 .counter {

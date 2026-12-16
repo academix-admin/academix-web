@@ -19,11 +19,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .levelInfo {

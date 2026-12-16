@@ -15,11 +15,11 @@
   }
 
 .statisticsTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .statisticsTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .statisticsWrapper {

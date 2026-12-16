@@ -1,6 +1,6 @@
 /* The frame itself (fixed to the visible area, sidebar from 801px, the bar below 800px, the bar
    stepping aside while a keyboard is up) is @academix-admin/app-shell's own CSS. This file only
-   maps the app's colours onto the shell's variables, per theme (applyTheme -> shell_light/_dark). */
+   maps the app's colour tokens (globals.css) onto the shell's variables, per theme (applyTheme -> shell_light/_dark). */
 
 .shell {
   color: var(--ax-shell-text);
@@ -9,31 +9,31 @@
 
 .shell_light {
   --ax-shell-bg: #f8fafc;
-  --ax-shell-text: #1f2937;
-  --ax-shell-surface: #ffffff;
-  --ax-shell-border: #e5e7eb;
-  --ax-shell-accent: #166534;
+  --ax-shell-text: var(--ink);
+  --ax-shell-surface: var(--bg);
+  --ax-shell-border: var(--line);
+  --ax-shell-accent: var(--accent);
   --ax-shell-accent-hover: #22c55e;
   --ax-shell-accent-subtle: rgba(22, 101, 52, 0.1);
   --ax-shell-hover-bg: rgba(0, 0, 0, 0.04);
-  --ax-shell-muted: #6b7280;
-  --ax-shell-on-accent: #ffffff;
+  --ax-shell-muted: var(--muted);
+  --ax-shell-on-accent: var(--on-accent);
   --ax-shell-button: #10b981;
   --ax-shell-bar-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
   --ax-shell-button-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
 }
 
 .shell_dark {
-  --ax-shell-bg: #121212;          /* the app's dark page colour (pushed pages draw it too); was slate #0f172a, which read as dark blue */
-  --ax-shell-text: #f1f5f9;
-  --ax-shell-surface: #121212;
-  --ax-shell-border: #2a2a2a;
-  --ax-shell-accent: #4ade80;
+  --ax-shell-bg: var(--bg);          /* the app's dark page colour (pushed pages draw it too); was slate #0f172a, which read as dark blue */
+  --ax-shell-text: var(--ink);
+  --ax-shell-surface: var(--bg);
+  --ax-shell-border: var(--line);
+  --ax-shell-accent: var(--accent);
   --ax-shell-accent-hover: #86efac;
-  --ax-shell-accent-subtle: rgba(74, 222, 128, 0.14);
+  --ax-shell-accent-subtle: rgba(52, 211, 153, 0.14);
   --ax-shell-hover-bg: rgba(255, 255, 255, 0.06);
-  --ax-shell-muted: #9ca3af;
-  --ax-shell-on-accent: #ffffff;
+  --ax-shell-muted: var(--muted);
+  --ax-shell-on-accent: var(--on-accent);
   --ax-shell-button: #059669;
   --ax-shell-bar-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   --ax-shell-button-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);

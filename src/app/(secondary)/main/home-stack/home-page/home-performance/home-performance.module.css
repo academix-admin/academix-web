@@ -11,11 +11,11 @@
 }
 
 .performanceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .performanceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 
@@ -33,13 +33,13 @@
 }
 
 .performanceItem_light {
-  border: 1px solid #CECECE;
-  background-color: #F7F6F6;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
 }
 
 .performanceItem_dark {
-  border: 1px solid #424242;
-  background-color: #1c1c1c;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
 }
 
 .performanceContent {
@@ -50,7 +50,7 @@
 
 .performanceLabel {
   font-size: 14px;
-  color: #666;
+  color: var(--muted);
   font-weight: 500;
 }
 
@@ -66,11 +66,11 @@
 }
 
 .performanceValue_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .performanceValue_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .performanceStatus {

@@ -65,7 +65,7 @@
 
 .userUsername {
   font-size: 14px;
-  color: #666;
+  color: var(--muted);
 }
 
 .creatorRole {
@@ -79,7 +79,7 @@
 
 .roleLabel {
   font-size: 14px;
-  color: #666;
+  color: var(--muted);
 }
 
 .roleValue {
