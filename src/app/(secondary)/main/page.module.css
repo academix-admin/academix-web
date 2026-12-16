@@ -24,7 +24,7 @@
 }
 
 .shell_dark {
-  --ax-shell-bg: #0f172a;
+  --ax-shell-bg: #121212;          /* the app's dark page colour (pushed pages draw it too); was slate #0f172a, which read as dark blue */
   --ax-shell-text: #f1f5f9;
   --ax-shell-surface: #121212;
   --ax-shell-border: #2a2a2a;
