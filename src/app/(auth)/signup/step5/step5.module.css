@@ -318,23 +318,6 @@
   /* allow wrapping */
 }
 
-.buyInContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: auto;
-  /* pushes it to the bottom */
-}
-
-.buyInLabel {
-  font-size: 0.7rem;
-  font-weight: 600;
-  opacity: 0.7;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  text-align: left;
-}
-
 .roleTier {
   font-size: 0.85rem;
   font-weight: 600;
