@@ -2,16 +2,18 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LanguageProvider } from '@/context/LanguageContext';
-import { Poppins } from 'next/font/google'
+import { Almarai } from 'next/font/google'
 import { AuthProvider } from '@/providers/AuthProvider'
 import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
 import { NavigationDevtools } from "@academix-admin/navigation-stack/devtools";
 
-const poppins = Poppins({
+// The app's font (academix-app sets Almarai through google_fonts), so a screen reads the same on
+// both platforms (ACADEMIX_PLAN Part VIII 5.4). next/font self-hosts it at build time.
+const almarai = Almarai({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'], // Add more if needed
-  variable: '--font-poppins',
+  weight: ['300', '400', '700', '800'],
+  variable: '--font-almarai',
   display: 'swap',
 })
 
@@ -28,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={almarai.variable}>
       <body>
         <ThemeProvider>
           <LanguageProvider>

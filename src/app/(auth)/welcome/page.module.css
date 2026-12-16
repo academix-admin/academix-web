@@ -1,243 +1,222 @@
+/*
+ * Welcome (ACADEMIX_PLAN Part VIII 5.4, pair E2). Phone: one column, the animation in the middle,
+ * the two ways in at the bottom, as the app's WelcomeScreen. Wide page (the `page` container is
+ * this screen): the animation on a deep-green brand panel at the left, the form column at the right.
+ */
 .container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.container_light {
-  background-color: var(--bg);
+  container: page / inline-size;
+  min-height: 100dvh;
+  background: var(--bg);
   color: var(--ink);
 }
 
+.container_light,
 .container_dark {
-  background-color: var(--bg);
+  background: var(--bg);
   color: var(--ink);
 }
 
-.header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 10;
-  display: flex;
-  backdrop-filter: blur(8px);
-  box-sizing: box-border;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'top' 'art' 'panel';
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
-.header_light {
-  background-color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid var(--line);
-}
-
-.header_dark {
-  background-color: rgba(18, 18, 18, 0.8);
-  border-bottom: 1px solid var(--line);
-}
-
-.headerContent {
+.top {
+  grid-area: top;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  gap: 1rem;
-  margin: 0 20%;
-  box-sizing: border-box;
-  min-width: 0;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-.innerBody {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2rem;
-  padding-top: 6rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.backButton {
-  min-width: 44px;
   min-height: 44px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-color);
-  border-radius: 50%;
-  display: flex;
+}
+
+.back {
+  display: inline-flex;
   align-items: center;
-  padding: 12px;
   justify-content: center;
-  margin-left: -8px;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
 }
 
-.backButton:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.backIcon {
-  width: 20px;
-  height: 20px;
-}
-
-.title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-  flex-grow: 1;
-  text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-sizing: box-border;
-
-}
-
-.logoContainer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  box-sizing: box-border;
+.back:hover {
+  background: var(--surface);
 }
 
 .logo {
-  width: 35px;
-  height: 35px;
+  display: inline-flex;
+  border-radius: 10px;
 }
 
-.welcome_wrapper {
-  width: 65%;
+.logo img {
+  display: block;
+  border-radius: 10px;
 }
 
-.greeting {
-  font-size: 1.25rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
-}
-
-.terms {
-  font-size: 0.9rem;
-  max-width: 400px;
-  margin-bottom: 1rem;
-  line-height: 1.5;
-}
-
-.altPrompt {
-  font-size: 0.9rem;
-  margin-bottom: 2rem;
-}
-
-.buttonGroup {
+.art {
+  grid-area: art;
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px 0;
 }
 
-.loginBtn,
-.signupBtn {
-  font-size: 1rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  cursor: pointer;
-  border: none;
-  font-weight: 500;
-  transition: background 0.2s ease;
+.lottie {
+  width: min(78%, 320px);
+}
+
+.brandLine {
+  display: none;
+}
+
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.lead {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
   text-decoration: none;
-  box-sizing: border-box;
+  transition: background-color 0.15s ease;
 }
 
-.loginBtn {
-  background-color: var(--neutral-fill);
-  color: #ffffff;
-}
-
-.signupBtn {
-  background-color: var(--accent-fill);
+.primary {
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 
-.loginBtn:hover,
-.signupBtn:hover {
-  opacity: 0.9;
+.primary:hover {
+  background: var(--accent-deep);
 }
 
-/* Tablet */
-@media screen and (min-width: 500px) and (max-width: 800px) {
-  .headerContent {
-    margin: 0;
-  }
-
-  .logo {
-    width: 35px;
-    height: 35px;
-  }
-
-  .innerBody {
-    padding: 1.5rem;
-    padding-top: 4rem;
-  }
-
-  .welcome_wrapper {
-    width: 75%;
-  }
+.secondary {
+  background: var(--sunken);
+  color: var(--ink);
 }
 
-/* Mobile */
-@media screen and (max-width: 500px) {
-  .headerContent {
+.secondary:hover {
+  background: var(--line);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.back:focus-visible,
+.logo:focus-visible,
+.legal a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.legal {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+.legal a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal a:hover {
+  text-decoration: underline;
+}
+
+/* Wide page: brand panel | form. */
+@container page (min-width: 900px) {
+  .layout {
+    max-width: 1400px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 440px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'art top'
+      'art panel';
+    column-gap: clamp(40px, 6cqi, 112px);
+    padding: 24px 32px;
+  }
+
+  .art {
+    align-self: stretch;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+    padding: 48px 32px;
+    gap: 24px;
+  }
+
+  .lottie {
+    width: min(70%, 420px);
+  }
+
+  .brandLine {
+    display: block;
     margin: 0;
+    font-size: clamp(24px, 2.6cqi, 36px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff; /* on the green panel: 8.2:1 or better */
+    text-align: center;
   }
 
-  .innerBody {
-    padding: 1rem;
-    padding-top: 5rem;
-  }
-
-  .welcome_wrapper {
-    width: 80%;
-  }
-
-  .backIcon {
-    width: 16px;
-    height: 16px;
+  .panel {
+    align-self: center;
+    padding-bottom: 8vh;
   }
 
   .title {
-    font-size: 1.2rem;
-  }
-
-  .logo {
-    width: 28px;
-    height: 28px;
-  }
-
-  .buttonGroup {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .loginBtn,
-  .signupBtn {
-    width: 100%;
-  }
-
-  .greeting {
-    font-size: 1.1rem;
-  }
-
-  .terms,
-  .altPrompt {
-    font-size: 0.85rem;
+    font-size: 34px;
   }
 }
 
-/* Web */
-@media screen and (min-width: 800px) {
-  .innerBody {
-    max-width: 800px;
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary {
+    transition: none;
   }
 }
