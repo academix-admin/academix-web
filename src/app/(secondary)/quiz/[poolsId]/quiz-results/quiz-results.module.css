@@ -14,11 +14,11 @@
 }
 
 .resultsText_light {
-  color: #333333;
+  color: var(--ink);
 }
 
 .resultsText_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 /* Tab Switcher */
@@ -30,7 +30,7 @@
 }
 
 .tabSwitcher_light {
-  background-color: #f5f5f5;
+  background-color: var(--surface);
 }
 
 .tabSwitcher_dark {
@@ -49,11 +49,11 @@
 }
 
 .tab_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .tab_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .tabActive {
@@ -113,11 +113,11 @@
 }
 
 .username_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .username_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .avatarContainer {
@@ -307,11 +307,11 @@
 }
 
 .participantItem_light {
-  border-bottom-color: #f0f0f0;
+  border-bottom-color: var(--line);
 }
 
 .participantItem_dark {
-  border-bottom-color: #404040;
+  border-bottom-color: var(--line);
 }
 
 .rankViewItem {
@@ -326,11 +326,11 @@
 }
 
 .rankViewItem .rankPosition_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .rankViewItem .rankPosition_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .participantAvatar {
@@ -349,11 +349,11 @@
 }
 
 .rankViewItem .participantName_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .rankViewItem .participantName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .rewardViewItem {
@@ -373,11 +373,11 @@
 }
 
 .rewardViewItem .participantName_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .rewardViewItem .participantName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .statsGrid {
@@ -395,11 +395,11 @@
 }
 
 .stat_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .stat_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 /* Participants Grid - Web (3 columns) */
@@ -429,13 +429,13 @@
 }
 
 .participantCard_light {
-  background: #f8f9fa;
-  color: #333;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .participantCard_dark {
-  background: #2d2d2d;
-  color: #fff;
+  background: var(--sunken);
+  color: var(--ink);
 }
 
 .cardHeader {
@@ -479,7 +479,7 @@
 }
 
 .moreSpinner {
-  border: 3px solid #1D3D1E;
+  border: 3px solid var(--accent-deep);
   border-top: 3px solid white;
   border-radius: 50%;
   width: 10px;
@@ -526,13 +526,13 @@
   }
 
   .webQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .webQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webQuizHeader {
@@ -544,13 +544,13 @@
   }
 
   .webQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .webQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .webHeaderLeft {
@@ -571,8 +571,8 @@
   }
 
   .webMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webMenuButton_dark {
@@ -592,7 +592,7 @@
   }
 
   .webExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .webExitButton_dark {
@@ -629,13 +629,13 @@
   }
 
   .tabletQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .tabletQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletQuizHeader {
@@ -647,13 +647,13 @@
   }
 
   .tabletQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .tabletQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .tabletHeaderMain {
@@ -673,8 +673,8 @@
   }
 
   .tabletMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletMenuButton_dark {
@@ -693,7 +693,7 @@
   }
 
   .tabletExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .tabletExitButton_dark {
@@ -751,7 +751,7 @@
   .mobileMenuButton_light,
   .mobileExitButton_light {
     color: black;
-    background-color: #F0EFEF;
+    background-color: var(--surface);
   }
 
   .mobileMenuButton_dark,
@@ -761,7 +761,7 @@
   }
 
   .mobileExitButton {
-    color: #f44336;
+    color: var(--danger);
   }
 
   .mobileContent {

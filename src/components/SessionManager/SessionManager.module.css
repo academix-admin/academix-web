@@ -3,7 +3,7 @@
 .section {
   border-radius: 16px;
   padding: 4px 16px;
-  border: 1px solid var(--border-color, #cecece);
+  border: 1px solid var(--border-color, var(--line));
   background: var(--section-bg, #f7f6f6);
 }
 
@@ -17,7 +17,7 @@
 .subtext {
   margin: 0 0 4px;
   font-size: 0.8125rem;
-  color: var(--text-secondary, #666);
+  color: var(--text-secondary, var(--muted));
 }
 
 .list { list-style: none; margin: 0; padding: 0; }
@@ -27,7 +27,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid var(--border-color, #eee);
+  border-top: 1px solid var(--border-color, var(--line));
 }
 .list .row:first-child { border-top: none; }
 
@@ -48,7 +48,7 @@
 .meta {
   margin-top: 3px;
   font-size: 0.75rem;
-  color: var(--text-secondary, #666);
+  color: var(--text-secondary, var(--muted));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -77,10 +77,10 @@
   cursor: pointer;
   border: 1px solid var(--danger, #dc2626);
   background: transparent;
-  color: var(--danger, #dc2626);
+  color: var(--danger, var(--danger));
 }
 .logoutAllBtn:disabled { opacity: 0.6; cursor: default; }
 
-.rowMuted { padding: 14px 0; font-size: 0.875rem; color: var(--text-secondary, #666); }
+.rowMuted { padding: 14px 0; font-size: 0.875rem; color: var(--text-secondary, var(--muted)); }
 
-.error { margin: 8px 0; font-size: 0.8125rem; color: var(--danger, #dc2626); }
+.error { margin: 8px 0; font-size: 0.8125rem; color: var(--danger, var(--danger)); }

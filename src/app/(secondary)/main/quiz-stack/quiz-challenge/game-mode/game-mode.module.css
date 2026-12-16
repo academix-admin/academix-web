@@ -13,11 +13,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .experienceDesc {
@@ -28,11 +28,11 @@
 }
 
 .experienceDesc_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceDesc_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .gameModeList{
@@ -57,13 +57,13 @@
 }
 
 .gameModeItem_light {
-  border: 1px solid #CECECE;
-  background-color: #F7F6F6;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
 }
 
 .gameModeItem_dark {
-  border: 1px solid #424242;
-  background-color: #1c1c1c;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
 }
 
 .selected{

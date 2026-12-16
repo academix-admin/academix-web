@@ -29,11 +29,11 @@
 }
 
 .loading_text_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .loading_text_dark {
-  color: #f0f0f0;
+  color: var(--ink);
 }
 
 /* Tablet */

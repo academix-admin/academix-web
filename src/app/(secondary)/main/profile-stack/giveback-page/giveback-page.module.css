@@ -4,10 +4,10 @@
 .header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  flex-direction: column;  backdrop-filter: blur(8px);  box-sizing: border-box;
 }
 
-.header_light {  background-color: rgba(255, 255, 255, 0.95);  border-bottom: 1px solid #E5E5E5;
+.header_light {  background-color: rgba(255, 255, 255, 0.95);  border-bottom: 1px solid var(--line);
 }
 
-.header_dark {  background-color: rgba(18, 18, 18, 0.95);  border-bottom: 1px solid #333;
+.header_dark {  background-color: rgba(18, 18, 18, 0.95);  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
@@ -44,25 +44,25 @@
 .tabBar {  display: flex;  padding: 0 2rem;  gap: 0;  box-sizing: border-box;
 }
 
-.tabBar_light {  border-top: 1px solid #E5E5E5;
+.tabBar_light {  border-top: 1px solid var(--line);
 }
 
-.tabBar_dark {  border-top: 1px solid #333;
+.tabBar_dark {  border-top: 1px solid var(--line);
 }
 
 .tab {  flex: 1;  padding: 10px 0;  background: none;  border: none;  border-bottom: 2px solid transparent;  cursor: pointer;  font-size: 0.95rem;  font-weight: 500;  display: flex;  align-items: center;  justify-content: center;  gap: 6px;  transition: border-color 0.2s, color 0.2s;
 }
 
-.tab_light {  color: #888;
+.tab_light {  color: var(--muted);
 }
 
-.tab_dark {  color: #888;
+.tab_dark {  color: var(--muted);
 }
 
-.tabActive {  border-bottom-color: #1C6B1E;  color: #1C6B1E !important;  font-weight: 600;
+.tabActive {  border-bottom-color: var(--accent);  color: var(--accent) !important;  font-weight: 600;
 }
 
-.tabBadge {  background-color: #1C6B1E;  color: white;  border-radius: 10px;  font-size: 0.75rem;  font-weight: 700;  padding: 1px 7px;  line-height: 1.4;
+.tabBadge {  background-color: var(--accent-fill);  color: white;  border-radius: 10px;  font-size: 0.75rem;  font-weight: 700;  padding: 1px 7px;  line-height: 1.4;
 }
 
 /* Content */
@@ -170,7 +170,7 @@
 .eyeButton:hover {  background: rgba(255, 255, 255, 0.08);
 }
 
-.eyeButton_light {  color: #475569;
+.eyeButton_light {  color: var(--muted);
 }
 
 .eyeButton_light:hover {  background: rgba(17, 24, 39, 0.08);
@@ -196,10 +196,10 @@
 .passwordInput {  width: 100%;  padding: 12px 14px;  padding-right: 44px;  border-radius: 8px;  font-size: 16px;  outline: none;  box-sizing: border-box;
 }
 
-.passwordInput_light {  border: 1px solid #d1d5db;  background: #f9fafb;  color: #1a1a1a;
+.passwordInput_light {  border: 1px solid var(--line);  background: var(--surface);  color: var(--ink);
 }
 
-.passwordInput_dark {  border: 1px solid #444;  background: #2a2a2a;  color: #fff;
+.passwordInput_dark {  border: 1px solid var(--line);  background: var(--sunken);  color: var(--ink);
 }
 
 .loadMoreSentinel {  height: 1px;

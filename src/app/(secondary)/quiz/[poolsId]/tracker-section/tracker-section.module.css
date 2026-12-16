@@ -34,12 +34,12 @@
 
 .questionCard_light {
   background: rgba(248, 249, 250, 0.8);
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--line);
 }
 
 .questionCard_dark {
   background: rgba(45, 45, 45, 0.8);
-  border: 1px solid #404040;
+  border: 1px solid var(--line);
 }
 
 .questionHeader {
@@ -54,7 +54,7 @@
   font-size: 14px;
   font-weight: 600;
   color: white;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   white-space: nowrap;
   margin-right: 4px;
 }
@@ -75,11 +75,11 @@
 }
 
 .questionText_light {
-  color: #333333;
+  color: var(--ink);
 }
 
 .questionText_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .questionStatus {
@@ -135,7 +135,7 @@
 }
 
 .retryButton_light {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
@@ -164,11 +164,11 @@
 }
 
 .statusCompleted_light {
-  color: #333333;
+  color: var(--ink);
 }
 
 .statusCompleted_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .completedContent {
@@ -213,7 +213,7 @@
 }
 
 .timeBadge_light {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
@@ -266,8 +266,8 @@
 }
 
 .statusInitial_light {
-  background-color: #f5f5f5;
-  color: #666666;
+  background-color: var(--surface);
+  color: var(--muted);
 }
 
 .statusInitial_dark {

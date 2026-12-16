@@ -19,7 +19,7 @@
 
 .trigger_light {
   border-color: rgba(0, 0, 0, 0.1);
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .trigger_light:hover {
@@ -29,7 +29,7 @@
 
 .trigger_dark {
   border-color: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: var(--ink);
 }
 
 .trigger_dark:hover {
@@ -81,12 +81,12 @@
 }
 
 .dropdown_light {
-  background: #fff;
+  background: var(--bg);
   border-color: rgba(0, 0, 0, 0.1);
 }
 
 .dropdown_dark {
-  background: #1a1a1a;
+  background: var(--surface);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -105,7 +105,7 @@
 }
 
 .option_light {
-  color: #1a1a1a;
+  color: var(--ink);
 }
 
 .option_light:hover {
@@ -113,7 +113,7 @@
 }
 
 .option_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .option_dark:hover {
@@ -136,9 +136,9 @@
 
 .checkIcon {
   flex-shrink: 0;
-  color: #1C6B1E;
+  color: var(--accent);
 }
 
 .option_dark .checkIcon {
-  color: #34D399;
+  color: var(--accent);
 }

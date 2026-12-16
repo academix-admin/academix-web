@@ -29,7 +29,7 @@
 }
 
 .status_light {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .status_dark {
@@ -52,11 +52,11 @@
 }
 
 .timerValue_light {
-  color: #2d2d2d;
+  color: var(--ink);
 }
 
 .timerValue_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .remainingLabel {
@@ -69,11 +69,11 @@
 }
 
 .remainingLabel_light {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .remainingLabel_dark {
-  color: #a0a0a0;
+  color: var(--muted);
 }
 
 .skipButtonContainer {
@@ -91,7 +91,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 120px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
@@ -112,11 +112,11 @@
 }
 
 .timerText_light {
-  color: #333333;
+  color: var(--ink);
 }
 
 .timerText_dark {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 /* Web Design */
@@ -136,13 +136,13 @@
   }
 
   .webQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .webQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webQuizHeader {
@@ -154,13 +154,13 @@
   }
 
   .webQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .webQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .webHeaderLeft {
@@ -181,8 +181,8 @@
   }
 
   .webMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webMenuButton_dark {
@@ -202,7 +202,7 @@
   }
 
   .webExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .webExitButton_dark {
@@ -265,13 +265,13 @@
   }
 
   .tabletQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .tabletQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletQuizHeader {
@@ -283,13 +283,13 @@
   }
 
   .tabletQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .tabletQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .tabletHeaderMain {
@@ -309,8 +309,8 @@
   }
 
   .tabletMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletMenuButton_dark {
@@ -329,7 +329,7 @@
   }
 
   .tabletExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .tabletExitButton_dark {
@@ -413,7 +413,7 @@
   .mobileMenuButton_light,
   .mobileExitButton_light {
     color: black;
-    background-color: #F0EFEF;
+    background-color: var(--surface);
   }
 
   .mobileMenuButton_dark,
@@ -423,7 +423,7 @@
   }
 
   .mobileExitButton {
-    color: #f44336;
+    color: var(--danger);
   }
 
   .mobileTimerSection {

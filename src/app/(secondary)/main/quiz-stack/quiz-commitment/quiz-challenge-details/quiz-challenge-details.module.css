@@ -21,19 +21,19 @@
 }
 
 .details_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .details_light {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .performanceItem_light {
-  background-color: #F7F6F6;
+  background-color: var(--surface);
 }
 
 .performanceItem_dark {
-  background-color: #1c1c1c;
+  background-color: var(--surface);
 }
 
 .membersSection {
@@ -182,12 +182,12 @@
 .performanceItem_light .membersText,
 .performanceItem_light .feeAmount,
 .performanceItem_light .timer {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .performanceItem_light .detailLabel,
 .performanceItem_light .statusLabel {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 /* Text colors for dark theme */
@@ -196,12 +196,12 @@
 .performanceItem_dark .membersText,
 .performanceItem_dark .feeAmount,
 .performanceItem_dark .timer {
-  color: #fff;
+  color: var(--ink);
 }
 
 .performanceItem_dark .detailLabel,
 .performanceItem_dark .statusLabel {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Responsive Styles */
@@ -284,11 +284,11 @@
 }
 
 .performanceItem_light .localeValue {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .performanceItem_dark .localeValue {
-  color: #fff;
+  color: var(--ink);
 }
 
 @media screen and (max-width: 500px) {

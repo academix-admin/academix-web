@@ -14,10 +14,10 @@
 }
 
 .titleTop_light {
-  color: #000;
+  color: var(--ink);
 }
 .titleTop_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .titleBottom {
@@ -29,10 +29,10 @@
 }
 
 .titleBottom_light {
-  color: #1C6B1E;
+  color: var(--accent);
 }
 .titleBottom_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .description {
@@ -45,10 +45,10 @@
 }
 
 .description_light {
-  color: #000;
+  color: var(--ink);
 }
 .description_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Tablet */

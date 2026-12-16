@@ -42,7 +42,7 @@
 
 /* Theme variations */
 .no_results_text_light {
-  color: #555;
+  color: var(--muted);
 }
 
 .no_results_text_dark {
@@ -50,16 +50,16 @@
 }
 
 .action_button_light {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
 .action_button:hover {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .action_button_dark {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 

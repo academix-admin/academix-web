@@ -5,13 +5,13 @@
 }
 
 .footer_light {
-  background: #f8f8f8;
-  color: #333;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .footer_dark {
-  background: #1a1a1a;
-  color: #f0f0f0;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .footerContainer {
@@ -62,11 +62,11 @@
 }
 
 .socialLink_light {
-  background: #f0f0f0;
+  background: var(--surface);
 }
 
 .socialLink_dark {
-  background: #333;
+  background: var(--sunken);
 }
 
 .socialLink:hover {
@@ -74,7 +74,7 @@
 }
 
 .socialLink_light:hover {
-  background: #e0e0e0;
+  background: var(--sunken);
 }
 
 .socialLink_dark:hover {
@@ -87,11 +87,11 @@
 }
 
 .socialLink_light svg {
-  color: #555;
+  color: var(--muted);
 }
 
 .socialLink_dark svg {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .socialLink:hover svg {
@@ -127,11 +127,11 @@
 }
 
 .footerLink_light {
-  color: #555;
+  color: var(--muted);
 }
 
 .footerLink_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .footerLink:hover {
@@ -174,13 +174,13 @@
 }
 
 .emailInput_light {
-  background: #f0f0f0;
-  color: #333;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .emailInput_dark {
-  background: #333;
-  color: #f0f0f0;
+  background: var(--sunken);
+  color: var(--ink);
 }
 
 .subscribeButton {
@@ -254,7 +254,7 @@
 }
 
 .footer_dark .footerBottom {
-  border-color: #333;
+  border-color: var(--line);
 }
 
 .copyright {
@@ -277,11 +277,11 @@
 }
 
 .legalLink_light {
-  color: #555;
+  color: var(--muted);
 }
 
 .legalLink_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .legalLink:hover {

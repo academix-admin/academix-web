@@ -24,11 +24,11 @@
 }
 
 .title_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .title_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .description {
@@ -41,11 +41,11 @@
 }
 
 .description_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .description_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .featuresContainer {

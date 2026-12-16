@@ -8,8 +8,8 @@
   padding-bottom: var(--nav-height);
 }
 
-.container_light { color: #000; }
-.container_dark  { color: #fff; }
+.container_light { color: var(--ink); }
+.container_dark  { color: var(--ink); }
 
 /* ─── Header ─────────────────────────────────────────────────── */
 .header {
@@ -25,12 +25,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid #C4C4C4;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.8);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -104,8 +104,8 @@
   margin: 0;
 }
 
-.sectionTitle_light { color: #6B7280; }
-.sectionTitle_dark  { color: #9CA3AF; }
+.sectionTitle_light { color: var(--muted); }
+.sectionTitle_dark  { color: var(--muted); }
 
 /* ─── Period chips ───────────────────────────────────────────── */
 .periodGrid {
@@ -126,21 +126,21 @@
 }
 
 .periodChip_light {
-  background-color: #F3F4F6;
-  color: #374151;
-  border-color: #E5E7EB;
+  background-color: var(--surface);
+  color: var(--muted);
+  border-color: var(--line);
 }
 
 .periodChip_dark {
-  background-color: #1F2937;
-  color: #D1D5DB;
-  border-color: #374151;
+  background-color: var(--surface);
+  color: var(--muted);
+  border-color: var(--line);
 }
 
 .periodChipActive {
-  background-color: #1C6B1E !important;
-  color: #fff !important;
-  border-color: #1C6B1E !important;
+  background-color: var(--accent-fill) !important;
+  color: var(--on-accent) !important;
+  border-color: var(--accent-fill) !important;
 }
 
 /* ─── Custom date range ──────────────────────────────────────── */
@@ -167,7 +167,7 @@
 .input {
   padding: 0.65rem 0.875rem;
   border-radius: 8px;
-  border: 1px solid #C4C4C4;
+  border: 1px solid var(--line);
   font-size: 16px;
   width: 100%;
   box-sizing: border-box;
@@ -175,16 +175,16 @@
 
 .input:focus {
   outline: none;
-  border-color: #1C6B1E;
+  border-color: var(--accent);
 }
 
-.input_light { background-color: #fff;    color: #000; }
-.input_dark  { background-color: #1E1E1E; color: #fff; border-color: #444; }
+.input_light { background-color: var(--bg);    color: var(--ink); }
+.input_dark  { background-color: var(--surface); color: var(--ink); border-color: var(--line); }
 
 .select {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  border: 1px solid #C4C4C4;
+  border: 1px solid var(--line);
   font-size: 1rem;
   width: 100%;
   display: flex;
@@ -198,14 +198,14 @@
 }
 
 .container_dark .select {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23fff' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
 .container_light .select {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23000' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
@@ -221,8 +221,8 @@
   font-weight: 500;
 }
 
-.errorText_light { color: #DC2626; }
-.errorText_dark  { color: #F87171; }
+.errorText_light { color: var(--danger); }
+.errorText_dark  { color: var(--danger); }
 
 /* ─── Date summary pill ──────────────────────────────────────── */
 .summaryPill {
@@ -267,19 +267,19 @@
 }
 
 .formatCard_light {
-  background-color: #F9FAFB;
-  border-color: #E5E7EB;
-  color: #374151;
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 .formatCard_dark {
-  background-color: #1a1a1a;
-  border-color: #333;
-  color: #D1D5DB;
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 .formatCardActive {
-  border-color: #1C6B1E !important;
+  border-color: var(--accent) !important;
   background-color: #F0FDF4 !important;
 }
 
@@ -288,12 +288,12 @@
 }
 
 .formatIcon {
-  color: #9CA3AF;
+  color: var(--muted);
   transition: color 0.18s;
 }
 
 .formatIconActive {
-  color: #1C6B1E;
+  color: var(--accent);
 }
 
 .formatLabel {
@@ -308,8 +308,8 @@
   line-height: 1.3;
 }
 
-.formatDesc_light { color: #6B7280; }
-.formatDesc_dark  { color: #9CA3AF; }
+.formatDesc_light { color: var(--muted); }
+.formatDesc_dark  { color: var(--muted); }
 
 /* ─── Toggle row ─────────────────────────────────────────────── */
 .toggleRow {
@@ -326,15 +326,15 @@
 }
 
 .toggleRow_light {
-  background-color: #F9FAFB;
-  border-color: #E5E7EB;
-  color: #374151;
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 .toggleRow_dark {
-  background-color: #1a1a1a;
-  border-color: #333;
-  color: #D1D5DB;
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 .toggleLeft {
@@ -358,9 +358,9 @@
   flex-shrink: 0;
 }
 
-.switch_light { background: #e0e0e0; border: 1px solid #d0d0d0; }
-.switch_dark  { background: #444;    border: 1px solid #555; }
-.switch_active { background: #1C6B1E; border-color: #1C6B1E; }
+.switch_light { background: var(--sunken); border: 1px solid #d0d0d0; }
+.switch_dark  { background: #444;    border: 1px solid var(--line); }
+.switch_active { background: var(--accent-fill); border-color: var(--accent-fill); }
 
 .switchHandle {
   position: absolute;
@@ -372,7 +372,7 @@
   transition: all 0.3s ease;
 }
 
-.switchHandle_light { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.switchHandle_light { background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
 .switchHandle_dark  { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
 .switchHandle_active { transform: translateX(20px); }
 
@@ -392,13 +392,13 @@
 }
 
 .emailDisplay_light {
-  background-color: #F3F4F6;
-  color: #374151;
+  background-color: var(--surface);
+  color: var(--muted);
 }
 
 .emailDisplay_dark {
-  background-color: #1F2937;
-  color: #D1D5DB;
+  background-color: var(--surface);
+  color: var(--muted);
 }
 
 /* ─── Submit button ──────────────────────────────────────────── */
@@ -409,8 +409,8 @@
   gap: 10px;
   padding: 0.875rem 1rem;
   border-radius: 10px;
-  background-color: #1C6B1E;
-  color: #fff;
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
   font-size: 1rem;
   font-weight: 600;
   border: none;
@@ -420,7 +420,7 @@
   width: 100%;
 }
 
-.submitButton:hover    { background-color: #1D3D1E; }
+.submitButton:hover    { background-color: var(--accent-deep); }
 .submitButton:disabled { background-color: #9CA3AF; cursor: not-allowed; opacity: 0.7; }
 
 /* ─── Spinner ────────────────────────────────────────────────── */
@@ -441,8 +441,8 @@
   padding: 0px 16px 48px 16px;
 }
 
-.dialogContainer_light { background-color: #fff; }
-.dialogContainer_dark  { background-color: #121212; }
+.dialogContainer_light { background-color: var(--bg); }
+.dialogContainer_dark  { background-color: var(--bg); }
 
 .dialogHeaderContainer {
   align-items: center;
@@ -461,13 +461,13 @@
   margin: 0px;
 }
 
-.dialogTitle_light { color: #000; }
-.dialogTitle_dark  { color: #fff; }
+.dialogTitle_light { color: var(--ink); }
+.dialogTitle_dark  { color: var(--ink); }
 
 .selectButton {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -478,7 +478,7 @@
   margin-bottom: 1rem;
 }
 
-.selectButton:hover { background-color: #1D3D1E; }
+.selectButton:hover { background-color: var(--accent-deep); }
 
 /* ─── Tablet ─────────────────────────────────────────────────── */
 @media screen and (min-width: 500px) and (max-width: 800px) {

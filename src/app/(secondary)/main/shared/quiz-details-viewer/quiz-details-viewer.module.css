@@ -22,19 +22,19 @@
 }
 
 .details_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .details_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .itemTitle_light {
-  color: #6d6c6c;
+  color: var(--muted);
 }
 
 .itemTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .codeContainer {
@@ -67,7 +67,7 @@
 }
 
 .details_light .codeText .codeIcon {
-  color: #000;
+  color: var(--ink);
 }
 .details_dark .codeText .codeIcon {
   color: white;
@@ -83,11 +83,11 @@
 }
 
 .dialogContainer_light {
-  background: #fff;
+  background: var(--bg);
 }
 
 .dialogContainer_dark {
-  background: #121212;
+  background: var(--bg);
 }
 
 .dialogTitle {
@@ -98,11 +98,11 @@
 }
 
 .dialogTitle_light {
-  color: #333;
+  color: var(--ink);
 }
 
 .dialogTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .dialogCancel {
@@ -113,11 +113,11 @@
 }
 
 .dialogCancel_light {
-  color: #666;
+  color: var(--muted);
 }
 
 .dialogCancel_dark {
-  color: #ccc;
+  color: var(--muted);
 }
 
 .dialogCancel:hover {
@@ -136,7 +136,7 @@
   width: 200px;
   height: 200px;
   background: #f5f5f5;
-  border: 2px dashed #ccc;
+  border: 2px dashed var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,9 +147,9 @@
 }
 
 .dialogContainer_dark .qrPlaceholder {
-  background: #2a2a2a;
-  border-color: #444;
-  color: #ccc;
+  background: var(--sunken);
+  border-color: var(--line);
+  color: var(--muted);
 }
 
 /* Code Copy Container */
@@ -197,11 +197,11 @@
 }
 
 .performanceItem_light {
-  background-color: #F7F6F6;
+  background-color: var(--surface);
 }
 
 .performanceItem_dark {
-  background-color: #1c1c1c;
+  background-color: var(--surface);
 }
 
 .creatorInfo {
@@ -251,11 +251,11 @@
 }
 
 .creatorName_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .creatorName_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .followButton {

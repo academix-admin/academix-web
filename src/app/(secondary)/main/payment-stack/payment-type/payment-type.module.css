@@ -12,11 +12,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .formGroup {
@@ -32,7 +32,7 @@
   width: 100%;
   padding: 16px;
   gap: 16px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
@@ -40,13 +40,13 @@
 }
 
 .selectButton_light {
-  border-color: #e0e0e0;
-  background: #fff;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .selectButton_dark {
-  border-color: #444;
-  background: #1a1a1a;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .selectButton:hover {
@@ -60,11 +60,11 @@
 }
 
 .optionText_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .optionText_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Switch Container */
@@ -77,13 +77,13 @@
 }
 
 .switch_light {
-  background: #e0e0e0;
+  background: var(--sunken);
   border: 1px solid #d0d0d0;
 }
 
 .switch_dark {
   background: #444;
-  border: 1px solid #555;
+  border: 1px solid var(--line);
 }
 
 .switch_active {
@@ -103,7 +103,7 @@
 }
 
 .switchHandle_light {
-  background: #fff;
+  background: var(--bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 

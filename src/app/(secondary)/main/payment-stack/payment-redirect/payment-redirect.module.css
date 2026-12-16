@@ -29,13 +29,13 @@
 }
 
 .dialog_light {
-  background-color: #fff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .dialog_dark {
-  background-color: #121212;
-  color: #fff;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .buttonGroup{

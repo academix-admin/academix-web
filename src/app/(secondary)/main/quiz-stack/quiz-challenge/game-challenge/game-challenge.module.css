@@ -18,11 +18,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .experienceDesc {
@@ -34,11 +34,11 @@
 }
 
 .experienceDesc_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceDesc_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Carousel Container */

@@ -6,10 +6,10 @@
 }
 
 .container_light {
-  --text-color: #000000;
-  --text-secondary: #666666;
-  --border-color: #cecece;
-  --section-bg: #f7f6f6;
+  --text-color: var(--ink);
+  --text-secondary: var(--muted);
+  --border-color: var(--line);
+  --section-bg: var(--surface);
   --hover-bg: rgba(0, 0, 0, 0.05);
   --accent: #1c6b1e;
   --badge-approved-bg: rgba(28, 107, 30, 0.12);
@@ -18,15 +18,15 @@
   --badge-rejected: #dc2626;
   --badge-pending-bg: rgba(217, 119, 6, 0.12);
   --badge-pending: #b45309;
-  background: #ffffff;
-  color: #000000;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  --text-color: #ffffff;
-  --text-secondary: #a0a0a0;
-  --border-color: #424242;
-  --section-bg: #1c1c1c;
+  --text-color: var(--ink);
+  --text-secondary: var(--muted);
+  --border-color: var(--line);
+  --section-bg: var(--surface);
   --hover-bg: rgba(255, 255, 255, 0.1);
   --accent: #34d399;
   --badge-approved-bg: rgba(52, 211, 153, 0.16);
@@ -35,8 +35,8 @@
   --badge-rejected: #f87171;
   --badge-pending-bg: rgba(251, 191, 36, 0.14);
   --badge-pending: #fbbf24;
-  background: #121212;
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .content {
@@ -208,8 +208,8 @@
   margin-top: 6px;
   align-self: center;
   border: none;
-  background: #1c6b1e;
-  color: #fff;
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font-weight: 600;
   padding: 8px 22px;
   border-radius: 10px;
@@ -392,7 +392,7 @@
 .compactCard { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
 .compactCardHeader { display: flex; align-items: center; gap: 8px; }
 .compactCardUsername { font-size: 12px; font-weight: 700; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.compactCardTime { font-size: 11px; font-weight: 700; color: #888888; white-space: nowrap; }
+.compactCardTime { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .compactCardBody { display: flex; align-items: flex-start; gap: 8px; }
 .compactCardAvatar {
   flex: 0 0 auto;

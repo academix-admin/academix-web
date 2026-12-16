@@ -8,13 +8,13 @@
 }
 
 .container_light {
-  background: #ffffff;
-  color: #000000;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  background: #121212;
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .loading {

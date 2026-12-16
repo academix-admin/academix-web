@@ -9,13 +9,13 @@
 }
 
 .container_light {
-    background-color: #ffffff;
-    color: #000;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .container_dark {
-    background-color: #121212;
-    color: #ffffff;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .header {
@@ -31,12 +31,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.92);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -155,11 +155,11 @@
 }
 
 .bigTitle_light {
-    color: #000;
+    color: var(--ink);
 }
 
 .bigTitle_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .description {
@@ -171,11 +171,11 @@
 }
 
 .description_light {
-    color: #000;
+    color: var(--ink);
 }
 
 .description_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .logoContainer {
@@ -255,13 +255,13 @@
 }
 
 .section_light {
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background: var(--surface);
+    border: 1px solid var(--line);
 }
 
 .section_dark {
-    background: #1e1e1e;
-    border: 1px solid #333;
+    background: var(--surface);
+    border: 1px solid var(--line);
 }
 
 .sectionTitle {

@@ -16,11 +16,11 @@
 
 
 .details_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .details_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 

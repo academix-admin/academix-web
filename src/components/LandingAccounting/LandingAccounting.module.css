@@ -18,11 +18,11 @@
 
 /* Theme styles */
 .btn_con_light {
-  border-color: #000;
+  border-color: var(--ink);
 }
 
 .btn_con_dark {
-  border-color: #fff;
+  border-color: var(--ink);
 }
 
 /* Left button */
@@ -59,10 +59,10 @@
 }
 
 .login_light {
-  color: #1C6B1E;
+  color: var(--accent);
 }
 .login_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Tab section  */

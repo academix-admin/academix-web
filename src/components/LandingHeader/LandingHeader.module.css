@@ -29,13 +29,13 @@
 }
 
 .headerContainer_light {
-  background: #fff;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .headerContainer_dark {
-  background: #121212;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .headerFixed {
@@ -52,14 +52,14 @@
 }
 
 .headerFixed_light {
-  background: #fff;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .headerFixed_dark {
-  background: #121212;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -95,11 +95,11 @@
 }
 
 .menuButton_light {
-  fill: #000;
+  fill: var(--ink);
 }
 
 .menuButton_dark {
-  fill: #fff;
+  fill: var(--ink);
 }
 
 .menuIcon {
@@ -166,11 +166,11 @@
 }
 
 .lanSwitch_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .lanSwitch_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .desktopMenu {
@@ -190,11 +190,11 @@
 }
 
 .link_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .link_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .startButton {
@@ -303,14 +303,14 @@
 }
 
 .mobileNav_light {
-  background: #fff;
-  color: #000;
+  background: var(--bg);
+  color: var(--ink);
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .mobileNav_dark {
-  background: #121212;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
 }
 
@@ -338,11 +338,11 @@
 }
 
 .mobileLink_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .mobileLink_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .mobileFooter {

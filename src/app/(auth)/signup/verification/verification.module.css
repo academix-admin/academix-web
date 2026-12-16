@@ -6,13 +6,13 @@
 }
 
 .container_light {
-    background-color: #ffffff;
-    color: #000;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .container_dark {
-    background-color: #121212;
-    color: #ffffff;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .header {
@@ -28,12 +28,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.8);
-    border-bottom: 1px solid #C4C4C4;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.8);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -117,7 +117,7 @@
 
 .titleSmall {
     font-size: 0.875rem;
-    color: #6B7280;
+    color: var(--muted);
     margin: 0;
     margin-top: 2rem;
     text-align: start;
@@ -173,14 +173,14 @@
 }
 
 .container_light .input {
-    background-color: #ffffff;
-    color: #000;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .container_dark .input {
-    background-color: #1E1E1E;
-    color: #ffffff;
-    border-color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
 }
 
 .errorText {
@@ -196,11 +196,11 @@
 }
 
 .container_light .errorText {
-    color: #DC2626;
+    color: var(--danger);
 }
 
 .container_dark .errorText {
-    color: #F87171;
+    color: var(--danger);
 }
 
 .radioGroup {
@@ -214,18 +214,18 @@
     display: flex;
     align-items: flex-start;
     padding: 1rem;
-    border: 1px solid #E5E7EB;
+    border: 1px solid var(--line);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .radioLabel:hover {
-    border-color: #1C6B1E;
+    border-color: var(--accent);
 }
 
 .radioLabelSelected {
-    border-color: #1C6B1E;
+    border-color: var(--accent);
     background-color: rgba(28, 107, 30, 0.05);
 }
 
@@ -245,12 +245,12 @@
 }
 
 .container_light .radioLabel {
-    background-color: #FFFFFF;
+    background-color: var(--bg);
 }
 
 .container_dark .radioLabel {
-    background-color: #1E1E1E;
-    border-color: #333;
+    background-color: var(--surface);
+    border-color: var(--line);
 }
 
 .container_dark .radioLabelSelected {
@@ -260,7 +260,7 @@
 .sendButton {
     padding: 0.75rem 1rem;
     border-radius: 8px;
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     font-size: 1rem;
     font-weight: 600;
@@ -272,7 +272,7 @@
 }
 
 .sendButton:hover {
-    background-color: #1D3D1E;
+    background-color: var(--accent-deep);
 }
 
 .sendButton:disabled {

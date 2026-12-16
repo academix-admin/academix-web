@@ -12,15 +12,15 @@
 }
 
 .historyContainer_light {
-  border: 1px solid #CECECE;
-  background-color: #F7F6F6;
-  color: #333333;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 .historyContainer_dark {
-  border: 1px solid #424242;
-  background-color: #1c1c1c;
-  color: #ffffff;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 /* iOS-style Checkbox */
@@ -41,7 +41,7 @@
 
 .checkbox_light {
   border-color: #8E8E93;
-  background-color: #ffffff;
+  background-color: var(--bg);
 }
 
 .checkbox_dark {

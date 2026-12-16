@@ -33,9 +33,9 @@
 }
 
 .dark .button {
-  background: #1e1e1e;
-  color: #f1f5f9;
-  border-color: #333;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 .dark .button:hover:not(:disabled) {

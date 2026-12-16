@@ -4,7 +4,7 @@
 /* Add to your CSS file - options count styles */
 .optionsCount {
   display: inline-block;
-  background: #1C6B1E;
+  background: var(--accent-fill);
   color: white;
   padding: 8px 16px;
   border-radius: 12px;
@@ -61,13 +61,13 @@
   }
 
   .webQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .webQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webQuizHeader {
@@ -79,13 +79,13 @@
   }
 
   .webQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .webQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .webHeaderLeft {
@@ -106,8 +106,8 @@
   }
 
   .webMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .webMenuButton_dark {
@@ -127,11 +127,11 @@
   }
 
   .webQuestionCounter_light {
-    color: #666;
+    color: var(--muted);
   }
 
   .webQuestionCounter_dark {
-    color: #ccc;
+    color: var(--muted);
   }
 
   .webQuestionType {
@@ -143,11 +143,11 @@
   }
 
   .webQuestionType_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .webQuestionType_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .webTimerSection {
@@ -170,11 +170,11 @@
   }
 
   .webRemainingText_light {
-    color: #666;
+    color: var(--muted);
   }
 
   .webRemainingText_dark {
-    color: #ccc;
+    color: var(--muted);
   }
 
   .webTimeValue {
@@ -183,11 +183,11 @@
   }
 
   .webTimeValue_light {
-    color: #1C6B1E;
+    color: var(--accent);
   }
 
   .webTimeValue_dark {
-    color: #4CAF50;
+    color: var(--accent);
   }
 
   .webProgressContainer {
@@ -202,7 +202,7 @@
   }
 
   .webProgressBar_light {
-    background-color: #f0f0f0;
+    background-color: var(--surface);
   }
 
   .webProgressBar_dark {
@@ -235,7 +235,7 @@
   }
 
   .webExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .webExitButton_dark {
@@ -285,17 +285,17 @@
   }
 
   .webQuestionCard_light {
-    background: #ffffff;
-    border: 1px solid #f0f0f0;
+    background: var(--bg);
+    border: 1px solid var(--line);
   }
 
   .webQuestionCard_dark {
-    background: #2d2d2d;
-    border: 1px solid #404040;
+    background: var(--sunken);
+    border: 1px solid var(--line);
   }
 
   .webQuestionNumber {
-    background: #1C6B1E;
+    background: var(--accent-fill);
     color: white;
     padding: 8px 16px;
     border-radius: 12px;
@@ -314,11 +314,11 @@
   }
 
   .webQuestionText_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .webQuestionText_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .webOptionsPanel {
@@ -330,13 +330,13 @@
   }
 
   .webOptionsPanel_light {
-    border-left-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-left-color: var(--line);
+    background-color: var(--surface);
   }
 
   .webOptionsPanel_dark {
-    border-left-color: #404040;
-    background-color: #2d2d2d;
+    border-left-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .webOptionsCard {
@@ -351,13 +351,13 @@
   }
 
   .webOptionsCard_light {
-    background: #ffffff;
-    border: 1px solid #f0f0f0;
+    background: var(--bg);
+    border: 1px solid var(--line);
   }
 
   .webOptionsCard_dark {
     background: #363636;
-    border: 1px solid #404040;
+    border: 1px solid var(--line);
   }
 
  .webOptionsWrapper {
@@ -396,14 +396,14 @@
 
   .trueFalseButton_light {
     background: white;
-    color: #1C6B1E;
-    border-color: #1C6B1E;
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
   .trueFalseButton_dark {
-    background: #2d2d2d;
-    color: #4CAF50;
-    border-color: #4CAF50;
+    background: var(--sunken);
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
   .trueFalseButtonWeb:hover {
@@ -411,7 +411,7 @@
   }
 
   .trueFalseSelected {
-    background: #1C6B1E !important;
+    background: var(--accent-fill) !important;
     color: white !important;
   }
 
@@ -438,15 +438,15 @@
   }
 
   .multipleChoiceOption_light {
-    border-color: #e0e0e0;
+    border-color: var(--line);
     background: white;
-    color: #333;
+    color: var(--ink);
   }
 
   .multipleChoiceOption_dark {
-    border-color: #404040;
-    background: #2d2d2d;
-    color: #fff;
+    border-color: var(--line);
+    background: var(--sunken);
+    color: var(--ink);
   }
 
   .multipleChoiceOptionWeb:hover {
@@ -454,8 +454,8 @@
   }
 
   .multipleChoiceSelected {
-    border-color: #1C6B1E !important;
-    background: #1C6B1E !important;
+    border-color: var(--accent-fill) !important;
+    background: var(--accent-fill) !important;
     color: white !important;
   }
 
@@ -496,7 +496,7 @@
   }
 
   .slider_light {
-    background: #1C6B1E;
+    background: var(--accent-fill);
   }
 
   .slider_dark {
@@ -511,11 +511,11 @@
   }
 
   .sliderLabelsWeb_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .sliderLabelsWeb_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .fillGapContainerWeb {
@@ -533,19 +533,19 @@
   }
 
   .fillGapInput_light {
-    border-color: #e0e0e0;
+    border-color: var(--line);
     background: white;
-    color: #333;
+    color: var(--ink);
   }
 
   .fillGapInput_dark {
-    border-color: #404040;
-    background: #2d2d2d;
-    color: #fff;
+    border-color: var(--line);
+    background: var(--sunken);
+    color: var(--ink);
   }
 
   .fillGapInputWeb:focus {
-    border-color: #1C6B1E;
+    border-color: var(--accent);
   }
 
   .webSubmitSection {
@@ -558,11 +558,11 @@
   }
 
   .webSubmitSection_light {
-    border-top-color: #e0e0e0;
+    border-top-color: var(--line);
   }
 
   .webSubmitSection_dark {
-    border-top-color: #404040;
+    border-top-color: var(--line);
   }
 
   .webSubmitButton {
@@ -595,11 +595,11 @@
   }
 
   .webProgressHint_light {
-    color: #666;
+    color: var(--muted);
   }
 
   .webProgressHint_dark {
-    color: #ccc;
+    color: var(--muted);
   }
 }
 
@@ -620,13 +620,13 @@
   }
 
   .tabletQuizContainer_light {
-    background-color: #ffffff;
-    color: #333333;
+    background-color: var(--bg);
+    color: var(--ink);
   }
 
   .tabletQuizContainer_dark {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletQuizHeader {
@@ -638,13 +638,13 @@
   }
 
   .tabletQuizHeader_light {
-    border-bottom-color: #e0e0e0;
-    background-color: #f8f9fa;
+    border-bottom-color: var(--line);
+    background-color: var(--surface);
   }
 
   .tabletQuizHeader_dark {
-    border-bottom-color: #404040;
-    background-color: #2d2d2d;
+    border-bottom-color: var(--line);
+    background-color: var(--sunken);
   }
 
   .tabletHeaderMain {
@@ -664,8 +664,8 @@
   }
 
   .tabletMenuButton_light {
-    background-color: #f5f5f5;
-    color: #333;
+    background-color: var(--surface);
+    color: var(--ink);
   }
 
   .tabletMenuButton_dark {
@@ -684,11 +684,11 @@
   }
 
   .tabletQuestionCounter_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .tabletQuestionCounter_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .tabletQuestionType {
@@ -700,11 +700,11 @@
   }
 
   .tabletQuestionType_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .tabletQuestionType_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .tabletTimerSection {
@@ -721,11 +721,11 @@
   }
 
   .tabletTimeDisplay_light {
-    color: #1C6B1E;
+    color: var(--accent);
   }
 
   .tabletTimeDisplay_dark {
-    color: #4CAF50;
+    color: var(--accent);
   }
 
   .tabletProgressContainer {
@@ -740,7 +740,7 @@
   }
 
   .tabletProgressBar_light {
-    background-color: #f0f0f0;
+    background-color: var(--surface);
   }
 
   .tabletProgressBar_dark {
@@ -772,7 +772,7 @@
   }
 
   .tabletExitButton_light {
-    background-color: #f5f5f5;
+    background-color: var(--surface);
   }
 
   .tabletExitButton_dark {
@@ -815,13 +815,13 @@
   }
 
   .tabletQuestionCard_light {
-    background: #ffffff;
-    border: 1px solid #f0f0f0;
+    background: var(--bg);
+    border: 1px solid var(--line);
   }
 
   .tabletQuestionCard_dark {
-    background: #2d2d2d;
-    border: 1px solid #404040;
+    background: var(--sunken);
+    border: 1px solid var(--line);
   }
 
   .tabletQuestionText {
@@ -833,7 +833,7 @@
   }
 
   .tabletQuestionCounterInline {
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     padding: 4px 8px;
     border-radius: 8px;
@@ -841,11 +841,11 @@
   }
 
   .tabletQuestionText_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .tabletQuestionText_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .tabletOptionsSection {
@@ -950,11 +950,11 @@
   }
 
   .sliderLabelsTablet_light {
-    color: #333;
+    color: var(--ink);
   }
 
   .sliderLabelsTablet_dark {
-    color: #fff;
+    color: var(--ink);
   }
 
   .fillGapContainerTablet {
@@ -972,7 +972,7 @@
   }
 
   .fillGapInputTablet:focus {
-    border-color: #1C6B1E;
+    border-color: var(--accent);
   }
 
   .tabletFooter {
@@ -1046,7 +1046,7 @@
   .mobileExitButton_light,
   .mobileQuestionTypeIndicator_light {
     color: black;
-      background-color: #F0EFEF;
+      background-color: var(--surface);
   }
 
   .mobileMenuButton_dark,
@@ -1057,7 +1057,7 @@
   }
 
   .mobileExitButton {
-    color: #f44336;
+    color: var(--danger);
   }
 
   .mobileQuestionTypeIndicator {
@@ -1122,7 +1122,7 @@
 
   .mobileQuestionTextContainer_light {
     color: black;
-      background-color: #F0EFEF;
+      background-color: var(--surface);
   }
 
   .mobileQuestionTextContainer_dark {
@@ -1131,7 +1131,7 @@
   }
 
   .mobileQuestionCounterInline {
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     padding: 4px 8px;
     border-radius: 8px;
@@ -1169,7 +1169,7 @@
     cursor: pointer;
     position: relative;
     transition: all 0.3s ease;
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     min-height: 80px; /* Set a minimum height */
     width: 100%; /* Ensure full width within grid cell */
@@ -1204,7 +1204,7 @@
     flex-direction: column;
     align-items: center;
     padding: 8px;
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     border-radius: 12px;
     cursor: pointer;
@@ -1247,7 +1247,7 @@
     height: 32px;
     border-radius: 3px;
     outline: none;
-    background: #1C6B1E;
+    background: var(--accent-fill);
   }
 
   .mobileSliderLabels {
@@ -1266,7 +1266,7 @@
   .mobileFillGapInput {
     width: 100%;
     padding: 16px;
-    border: 2px solid  #e0e0e0;
+    border: 2px solid  var(--line);
     border-radius: 12px;
     font-size: 16px;
     outline: none;
@@ -1327,7 +1327,7 @@
 
   .mobileFooterContent_light {
     color: black;
-      background-color: #F0EFEF;
+      background-color: var(--surface);
   }
 
   .mobileFooterContent_dark {
@@ -1354,7 +1354,7 @@
 
   .mobileSubmitButton {
     padding: 12px 24px;
-    background-color: #1C6B1E;
+    background-color: var(--accent-fill);
     color: white;
     border: none;
     border-radius: 8px;

@@ -13,7 +13,7 @@
 
 .rewardInfo_light {
   color: #F7E7B7B;
-    background-color: #F0EFEF;
+    background-color: var(--surface);
 
 }
 

@@ -4,9 +4,9 @@
 }
 
 .landingContainer_light {
-  background: #ffffff;
+  background: var(--bg);
 }
 
 .landingContainer_dark {
-  background: #121212;
+  background: var(--bg);
 }

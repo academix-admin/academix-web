@@ -9,13 +9,13 @@
 }
 
 .container_light {
-    background-color: #ffffff;
-    color: #000;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .container_dark {
-    background-color: #121212;
-    color: #ffffff;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .header {
@@ -31,12 +31,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.92);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -66,14 +66,14 @@
 }
 
 .innerBody_light {
-    border: 1px solid #e0e0e0;
-    background-color: #ffffff;
+    border: 1px solid var(--line);
+    background-color: var(--bg);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .innerBody_dark {
-    border: 1px solid #444444;
-    background-color: #2d2d2d;
+    border: 1px solid var(--line);
+    background-color: var(--sunken);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -180,11 +180,11 @@
 }
 
 .container_light .faqItem {
-    border-bottom-color: #e0e0e0;
+    border-bottom-color: var(--line);
 }
 
 .container_dark .faqItem {
-    border-bottom-color: #333;
+    border-bottom-color: var(--line);
 }
 
 .faqQuestion {
@@ -206,11 +206,11 @@
 }
 
 .container_light .contactSection {
-    background-color: #f8f9fa;
+    background-color: var(--surface);
 }
 
 .container_dark .contactSection {
-    background-color: #1e1e1e;
+    background-color: var(--surface);
 }
 
 .contactTitle {

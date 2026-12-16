@@ -1,9 +1,9 @@
 .sideDrawer_light{
-  background: #ffffff !important;
+  background: var(--bg) !important;
 }
 
 .sideDrawer_dark{
-  background: #121212 !important;
+  background: var(--bg) !important;
 }
 
 

@@ -4,10 +4,10 @@
 .header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: border-box;
 }
 
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid #C4C4C4;
+.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
 }
 
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid #333;
+.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
@@ -32,16 +32,16 @@
 .logo{  width: 35px;  height: 35px;
 }
 
-.container_light .input {  background-color: #ffffff;  color: #000;
+.container_light .input {  background-color: var(--bg);  color: var(--ink);
 }
 
-.container_dark .input {  background-color: #1E1E1E;  color: #ffffff;  border-color: #333;
+.container_dark .input {  background-color: var(--surface);  color: var(--ink);  border-color: var(--line);
 }
 
 .errorText, .validText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.15rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  /* break long words */  white-space: normal;  /* allow wrapping */
 }
 
-.spinner {  border: 3px solid #1D3D1E;  border-top: 3px solid white;  border-bottom: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
+.spinner {  border: 3px solid var(--accent-deep);  border-top: 3px solid white;  border-bottom: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
 }
 
 @keyframes spin {  to { transform: rotate(360deg); }
@@ -49,16 +49,16 @@
 
 .loadingOverlay {  position: fixed;  inset: 0;  z-index: 9999;
 }  .errorSection {  display: flex;  align-items: center;  justify-content: center;  width: 100%;  margin-top: 0.25rem;
-}  .moreSpinner {  border: 3px solid #1D3D1E;  border-top: 3px solid white;  border-bottom: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
+}  .moreSpinner {  border: 3px solid var(--accent-deep);  border-top: 3px solid white;  border-bottom: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
 }
 
 @keyframes spin {  to { transform: rotate(360deg); }
 }
 
-.continueButton {  padding: 0.75rem 3rem;  border-radius: 8px;  background-color: #1C6B1E;  color: white;  font-size: 1rem;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 2rem;
+.continueButton {  padding: 0.75rem 3rem;  border-radius: 8px;  background-color: var(--accent-fill);  color: white;  font-size: 1rem;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 2rem;
 }
 
-.continueButton:hover {  background-color: #1D3D1E;
+.continueButton:hover {  background-color: var(--accent-deep);
 }
 
 .continueButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;
@@ -66,10 +66,10 @@
 .dialogContainer {  padding: 20px;  min-height: 300px;
 }
 
-.dialogContainer_light {  background-color: #ffffff;  color: #000000;
+.dialogContainer_light {  background-color: var(--bg);  color: var(--ink);
 }
 
-.dialogContainer_dark {  background-color: #121212;  color: #ffffff;
+.dialogContainer_dark {  background-color: var(--bg);  color: var(--ink);
 }
 
 /* Payment Confirmation Styles */
@@ -85,10 +85,10 @@
 .divider {  height: 1px;  width: 100%;  margin: 12px 0;
 }
 
-.dialogContainer_light .divider {  background-color: #e5e7eb;
+.dialogContainer_light .divider {  background-color: var(--sunken);
 }
 
-.dialogContainer_dark .divider {  background-color: #374151;
+.dialogContainer_dark .divider {  background-color: var(--sunken);
 }
 
 .amountSection {  display: flex;  flex-direction: column;  align-items: center;  gap: 8px;
@@ -100,7 +100,7 @@
 .academixAmount {  font-size: 32px;  font-weight: bold;  display: flex;  align-items: center;  gap: 4px;
 }
 
-.academixIcon {  font-size: 24px;  font-weight: bold;  color: #1C6B1E;
+.academixIcon {  font-size: 24px;  font-weight: bold;  color: var(--accent);
 }
 
 .infoRow {  display: flex;  justify-content: space-between;  align-items: flex-start;  gap: 16px;
@@ -121,10 +121,10 @@
 .walletCard {  display: flex;  align-items: center;  gap: 8px;  padding: 12px;  border-radius: 12px;
 }
 
-.dialogContainer_light .walletCard {  background-color: #f9fafb;
+.dialogContainer_light .walletCard {  background-color: var(--surface);
 }
 
-.dialogContainer_dark .walletCard {  background-color: #1f2937;
+.dialogContainer_dark .walletCard {  background-color: var(--surface);
 }
 
 .walletIcon {  width: 35px;  height: 35px;  border-radius: 50%;  display: flex;  align-items: center;  justify-content: center;  background-color: rgba(28, 107, 30, 0.2);  color: #1C6B1E;
@@ -136,28 +136,28 @@
 .walletName {  font-size: 16px;  font-weight: bold;
 }
 
-.academixBalance {  color: #1C6B1E;
+.academixBalance {  color: var(--accent);
 }
 
-.walletAddButton {  background: none;  border: none;  cursor: pointer;  color: #1C6B1E;  font-size: 22px;  font-weight: 600;  line-height: 1;  padding: 4px 8px;  border-radius: 6px;  display: flex;  align-items: center;  justify-content: center;  flex-shrink: 0;
+.walletAddButton {  background: none;  border: none;  cursor: pointer;  color: var(--accent);  font-size: 22px;  font-weight: 600;  line-height: 1;  padding: 4px 8px;  border-radius: 6px;  display: flex;  align-items: center;  justify-content: center;  flex-shrink: 0;
 }
 
 .walletAddButton:hover {  background-color: rgba(28, 107, 30, 0.1);
 }
 
-.errorText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.25rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  white-space: normal;  color: #DC2626;  display: block;  padding: 0.5rem;  border-radius: 4px;
+.errorText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.25rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  white-space: normal;  color: var(--danger);  display: block;  padding: 0.5rem;  border-radius: 4px;
 }
 
 .container_light .errorText {  background-color: #FEE2E2;  border: 1px solid #FECACA;  color: #991B1B;
 }
 
-.container_dark .errorText {  background-color: #7F1D1D;  border: 1px solid #DC2626;  color: #FEE2E2;
+.container_dark .errorText {  background-color: #7F1D1D;  border: 1px solid var(--danger);  color: #FEE2E2;
 }
 
-.payButton {  padding: 16px;  border-radius: 12px;  background-color: #1C6B1E;  color: white;  font-size: 16px;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 24px;
+.payButton {  padding: 16px;  border-radius: 12px;  background-color: var(--accent-fill);  color: white;  font-size: 16px;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 24px;
 }
 
-.payButton:hover {  background-color: #1D3D1E;
+.payButton:hover {  background-color: var(--accent-deep);
 }
 
 .payButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;

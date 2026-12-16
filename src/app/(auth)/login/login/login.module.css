@@ -6,13 +6,13 @@
 }
 
 .container_light {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .header {
@@ -28,12 +28,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid #C4C4C4;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.8);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -116,7 +116,7 @@
 
 .titleSmall {
   font-size: 0.875rem;
-  color: #6B7280;
+  color: var(--muted);
   margin: 0;
   margin-top: 2rem;
   text-align: start;
@@ -174,7 +174,7 @@
 .input {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  border: 1px solid #C4C4C4;
+  border: 1px solid var(--line);
   font-size: 1rem;
   width: 100%;
   box-sizing: border-box;
@@ -186,14 +186,14 @@
 }
 
 .container_light .input {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark .input {
-  background-color: #1E1E1E;
-  color: #ffffff;
-  border-color: #333;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
 }
 
 .errorText,
@@ -211,11 +211,11 @@
 }
 
 .container_light .errorText {
-  color: #DC2626;
+  color: var(--danger);
 }
 
 .container_dark .errorText {
-  color: #F87171;
+  color: var(--danger);
 }
 
 .container_light .validText {
@@ -229,7 +229,7 @@
 .loginButton {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -241,7 +241,7 @@
 }
 
 .loginButton:hover {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .loginButton:disabled {
@@ -285,7 +285,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: #1C6B1E;
+  color: var(--accent);
   padding: 4px;
   display: flex;
   align-items: center;
@@ -405,7 +405,7 @@
   display: flex;
   align-items: center;
   text-align: center;
-  color: var(--text-secondary, #9ca3af);
+  color: var(--text-secondary, var(--muted));
   font-size: 0.8125rem;
   margin: 0.25rem 0;
 }

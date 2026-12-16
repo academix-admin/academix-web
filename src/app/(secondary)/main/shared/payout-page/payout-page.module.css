@@ -4,10 +4,10 @@
 .header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: border-box;
 }
 
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid #C4C4C4;
+.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
 }
 
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid #333;
+.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
@@ -32,10 +32,10 @@
 .logo{  width: 35px;  height: 35px;
 }
 
-.container_light .input {  background-color: #ffffff;  color: #000;
+.container_light .input {  background-color: var(--bg);  color: var(--ink);
 }
 
-.container_dark .input {  background-color: #1E1E1E;  color: #ffffff;  border-color: #333;
+.container_dark .input {  background-color: var(--surface);  color: var(--ink);  border-color: var(--line);
 }
 
 .errorText, .validText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.15rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  /* break long words */  white-space: normal;  /* allow wrapping */
@@ -57,10 +57,10 @@
 }  .tab {  padding: 0.5rem 1rem;  border-radius: 8px;  cursor: pointer;  white-space: nowrap;  font-weight: 600;  transition: all 0.3s ease;  border: 2px solid transparent;
 }
 
-.tab_light {  background-color: #f5f5f5;  color: #555555;  border-color: #dddddd;
+.tab_light {  background-color: var(--surface);  color: var(--muted);  border-color: var(--line);
 }
 
-.tab_dark {  background-color: #3a3a3a;  color: #cccccc;  border-color: #555555;
+.tab_dark {  background-color: var(--sunken);  color: var(--muted);  border-color: var(--line);
 }
 
 .tab_active {  border-color: #4CAF50;
@@ -173,7 +173,7 @@
 .moreSpinnerContainer {  display: flex;  justify-content: center;  margin-top: 16px;
 }
 
-.moreSpinner {  border: 3px solid #1D3D1E;  border-top: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
+.moreSpinner {  border: 3px solid var(--accent-deep);  border-top: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
 }
 
 @keyframes spin {  to { transform: rotate(360deg); }

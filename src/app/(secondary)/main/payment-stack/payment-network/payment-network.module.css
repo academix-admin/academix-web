@@ -12,11 +12,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .formGroup {
@@ -31,7 +31,7 @@
   justify-content: space-between;
   width: 100%;
   padding: 16px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
@@ -39,13 +39,13 @@
 }
 
 .selectButton_light {
-  border-color: #e0e0e0;
-  background: #fff;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .selectButton_dark {
-  border-color: #444;
-  background: #1a1a1a;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .selectButton:hover {
@@ -88,11 +88,11 @@
 }
 
 .networkInfo_light{
-  color: #000;
+  color: var(--ink);
 }
 
 .networkInfo_dark{
-  color: #fff;
+  color: var(--ink);
 }
 
 .networkName {
@@ -102,11 +102,11 @@
 }
 
 .selectButton_light  {
-  color: #000;
+  color: var(--ink);
 }
 
 .selectButton_dark  {
-  color: #fff;
+  color: var(--ink);
 }
 
 .networkCountry {
@@ -122,11 +122,11 @@
 }
 
 .selectButton_light .placeholder {
-  color: #666;
+  color: var(--muted);
 }
 
 .selectButton_dark .placeholder {
-  color: #999;
+  color: var(--muted);
 }
 
 .chevron {
@@ -175,11 +175,11 @@
 }
 
 .networkItem_light .networkItemName {
-  color: #000;
+  color: var(--ink);
 }
 
 .networkItem_dark .networkItemName {
-  color: #fff;
+  color: var(--ink);
 }
 
 .networkItemCountry {
@@ -188,7 +188,7 @@
 }
 
 .networkItemCheckmark {
-  color: #3b82f6;
+  color: var(--info);
   margin-left: 8px;
 }
 

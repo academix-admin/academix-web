@@ -1,19 +1,19 @@
 .container {  display: flex;  flex-direction: column;  align-items: center;  text-align: center;  min-height: 100vh;
 }
 
-.container_light {  background-color: #ffffff;  color: #000;
+.container_light {  background-color: var(--bg);  color: var(--ink);
 }
 
-.container_dark {  background-color: #121212;  color: #ffffff;
+.container_dark {  background-color: var(--bg);  color: var(--ink);
 }
 
 .header {  position: fixed;  top: 0;  left:0;  width: 100%;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: box-border;
 }
 
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid #C4C4C4;
+.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
 }
 
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid #333;
+.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  margin: 0 20%;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
@@ -42,7 +42,7 @@
 .welcome_wrapper{  width: 65%;
 }
 
-.titleSmall {  font-size: 0.875rem;  color: #6B7280;  margin: 0;  margin-top: 2rem;  text-align: start;  align-self: flex-start;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;  box-sizing: box-border;
+.titleSmall {  font-size: 0.875rem;  color: var(--muted);  margin: 0;  margin-top: 2rem;  text-align: start;  align-self: flex-start;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;  box-sizing: box-border;
 }
 
 .titleBig {  font-size: 1.5rem;  font-weight: 600;  text-align: start;  align-self: flex-start;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;  box-sizing: box-border;
@@ -55,31 +55,31 @@
 .label {  font-size: 0.875rem;  font-weight: 600;  text-align: left;  color: var(--text-color);
 }
 
-.input {  padding: 0.75rem 1rem;  border-radius: 8px;  border: 1px solid #C4C4C4;  font-size: 1rem;  width: 100%;  box-sizing: border-box;
+.input {  padding: 0.75rem 1rem;  border-radius: 8px;  border: 1px solid var(--line);  font-size: 1rem;  width: 100%;  box-sizing: border-box;
 }
 
 .input:focus {  outline: none;  border-color: #4F46E5;
 }
 
-.container_light .input {  background-color: #ffffff;  color: #000;
+.container_light .input {  background-color: var(--bg);  color: var(--ink);
 }
 
-.container_dark .input {  background-color: #1E1E1E;  color: #ffffff;  border-color: #333;
+.container_dark .input {  background-color: var(--surface);  color: var(--ink);  border-color: var(--line);
 }
 
 .errorText {  font-size: 0.75rem;  margin-top: 0.25rem;  text-align: left;  font-weight: 500;  line-height: 1.25;
 }
 
-.container_light .errorText {  color: #DC2626;
+.container_light .errorText {  color: var(--danger);
 }
 
-.container_dark .errorText {  color: #F87171;
+.container_dark .errorText {  color: var(--danger);
 }
 
-.continueButton {  padding: 0.75rem 1rem;  border-radius: 8px;  background-color: #1C6B1E;  color: white;  font-size: 1rem;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 1rem;
+.continueButton {  padding: 0.75rem 1rem;  border-radius: 8px;  background-color: var(--accent-fill);  color: white;  font-size: 1rem;  font-weight: 600;  border: none;  cursor: pointer;  transition: background-color 0.2s;  margin-top: 1rem;
 }
 
-.continueButton:hover {  background-color: #1D3D1E;
+.continueButton:hover {  background-color: var(--accent-deep);
 }
 
 .continueButton:disabled {  background-color: #9CA3AF;  cursor: not-allowed;  opacity: 0.7;

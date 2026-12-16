@@ -4,10 +4,10 @@
 .header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: border-box;
 }
 
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid #C4C4C4;
+.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
 }
 
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid #333;
+.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
@@ -35,10 +35,10 @@
 .refreshSpinner {  display: inline-block;  width: 20px;  height: 20px;  border: 2px solid transparent;  border-top-color: currentColor;  border-radius: 50%;  animation: spin 0.8s linear infinite;
 }
 
-.refreshSpinner_light {  color: #333;
+.refreshSpinner_light {  color: var(--ink);
 }
 
-.refreshSpinner_dark {  color: #fff;
+.refreshSpinner_dark {  color: var(--ink);
 }
 
 @keyframes spin {  to { transform: rotate(360deg); }
@@ -48,20 +48,20 @@
 .transactionCard {  border-radius: 16px;  display: flex;  flex-direction: column;  gap: 1.5rem;  padding: 24px;  padding-top: 50px;  position: relative;  box-sizing: border-box;
 }
 
-.transactionCard_light {  border: 1px solid #CECECE;  background-color: #F7F6F6;
+.transactionCard_light {  border: 1px solid var(--line);  background-color: var(--surface);
 }
 
-.transactionCard_dark {  border: 1px solid #424242;  background-color: #1c1c1c;
+.transactionCard_dark {  border: 1px solid var(--line);  background-color: var(--surface);
 }  .transactionHeader {  display: flex;  flex-direction: column;  align-items: center;  gap: 0.5rem;
 }
 
 .transactionTypeIcon {  top: 0;  left: 50%;  width: 50px;  height: 50px;  transform: translateX(-50%) translateY(-50%);  position: absolute;  border-radius: 50%;  display: flex;  align-items: center;  justify-content: center;  font-size: 0.8rem;  font-weight: 600;
 }
 
-.transactionTypeIcon_light{  border: 1px solid #CECECE;  background-color: #F7F6F6;
+.transactionTypeIcon_light{  border: 1px solid var(--line);  background-color: var(--surface);
 }
 
-.transactionTypeIcon_dark{  background-color: #1c1c1c;  border: 1px solid #424242;
+.transactionTypeIcon_dark{  background-color: var(--surface);  border: 1px solid var(--line);
 }
 
 .transactionTitle {  font-size: 1.2rem;  font-weight: 600;  margin: 0;  text-align: center;
@@ -97,16 +97,16 @@
 .statusCompleted {  color: #16a34a;
 }
 
-.statusFailed {  color: #dc2626;
+.statusFailed {  color: var(--danger);
 }
 
-.statusPending {  color: #d97706;
+.statusPending {  color: var(--wait);
 }
 
-.statusCancelled {  color: #6b7280;
+.statusCancelled {  color: var(--muted);
 }
 
-.statusUnknown {  color: #9ca3af;
+.statusUnknown {  color: var(--muted);
 }
 
 .statusIcon {  width: 24px;  height: 24px;
@@ -149,10 +149,10 @@
 .detailsCard {  width: 100%;  border-radius: 16px;  margin-top: 24px;  padding: 24px;  box-sizing: border-box;
 }
 
-.detailsCard_light {  border: 1px solid #CECECE;  background-color: #F7F6F6;
+.detailsCard_light {  border: 1px solid var(--line);  background-color: var(--surface);
 }
 
-.detailsCard_dark {  border: 1px solid #424242;  background-color: #1c1c1c;
+.detailsCard_dark {  border: 1px solid var(--line);  background-color: var(--surface);
 }
 
 .detailsTitle {  font-size: 1.2rem;  font-weight: 600;  margin: 0 0 1rem 0;
@@ -168,13 +168,13 @@
 }
 
 .detailItemValue {  font-size: 1rem;  font-weight: 600;  word-break: break-all;  text-align: right;
-}  .selectButton {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  padding: 16px;  border: 1px solid #e0e0e0;  border-radius: 12px;  background: transparent;  cursor: pointer;  transition: all 0.2s ease;
+}  .selectButton {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  padding: 16px;  border: 1px solid var(--line);  border-radius: 12px;  background: transparent;  cursor: pointer;  transition: all 0.2s ease;
 }
 
-.selectButton_light {  border-color: #e0e0e0;  background: #fff;
+.selectButton_light {  border-color: var(--line);  background: var(--bg);
 }
 
-.selectButton_dark {  border-color: #444;  background: #1a1a1a;
+.selectButton_dark {  border-color: var(--line);  background: var(--surface);
 }
 
 .selectButton:hover {  border-color: #3b82f6;
@@ -189,10 +189,10 @@
 .profileMainText {  font-size: 16px;  font-weight: 600;  margin-bottom: 2px;
 }
 
-.selectButton_light .profileMainText {  color: #000;
+.selectButton_light .profileMainText {  color: var(--ink);
 }
 
-.selectButton_dark .profileMainText {  color: #fff;
+.selectButton_dark .profileMainText {  color: var(--ink);
 }
 
 .profileSubText {  font-size: 14px;  opacity: 0.7;
@@ -201,10 +201,10 @@
 .placeholder {  flex: 1;  text-align: left;  font-size: 16px;  opacity: 0.7;
 }
 
-.selectButton_light .placeholder {  color: #666;
+.selectButton_light .placeholder {  color: var(--muted);
 }
 
-.selectButton_dark .placeholder {  color: #999;
+.selectButton_dark .placeholder {  color: var(--muted);
 }
 
 .chevron {  width: 20px;  height: 20px;  opacity: 0.7;  flex-shrink: 0;
@@ -217,10 +217,10 @@
 .profileLabel {  font-size: 14px;  opacity: 0.8;
 }
 
-.profileItemContainer_light  {  color: #000;
+.profileItemContainer_light  {  color: var(--ink);
 }
 
-.profileItemContainer_dark {  color: #fff;
+.profileItemContainer_dark {  color: var(--ink);
 }
 
 .profileItemRight {  display: flex;  align-items: center;  gap: 8px;
@@ -235,10 +235,10 @@
 .bankDetailRow {  font-size: 14px;  font-weight: 600;  margin-bottom: 2px;
 }
 
-.profileItemContainer_light  {  color: #000;
+.profileItemContainer_light  {  color: var(--ink);
 }
 
-.profileItemContainer_dark  {  color: #fff;
+.profileItemContainer_dark  {  color: var(--ink);
 }
 
 .infoIcon {  width: 18px;  height: 18px;  opacity: 0.7;

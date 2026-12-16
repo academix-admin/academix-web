@@ -6,13 +6,13 @@
 }
 
 .container_light {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .header {
@@ -28,12 +28,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid #C4C4C4;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.8);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -130,7 +130,7 @@
 
 .stepSubtitle {
   font-size: 0.875rem;
-  color: #6B7280;
+  color: var(--muted);
   margin-bottom: 2rem;
   align-self: flex-start;
   word-break: break-word;
@@ -171,17 +171,17 @@
 }
 
 .fieldDescription_light {
-  color: #6B7280;
+  color: var(--muted);
 }
 
 .fieldDescription_dark {
-  color: #9CA3AF;
+  color: var(--muted);
 }
 
 .select {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  border: 1px solid #C4C4C4;
+  border: 1px solid var(--line);
   font-size: 1rem;
   width: 100%;
   display: flex;
@@ -197,14 +197,14 @@
 }
 
 .container_dark .select {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23fff' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
 .container_light .select {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23000' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
@@ -216,7 +216,7 @@
 .continueButton {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -229,7 +229,7 @@
 }
 
 .continueButton:hover {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .continueButton:disabled {
@@ -271,11 +271,11 @@
 }
 
 .item_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .item_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .itemContent {
@@ -298,13 +298,13 @@
 }
 
 .itemCode_light {
-  background-color: #F3F4F6;
-  color: #6B7280;
+  background-color: var(--surface);
+  color: var(--muted);
 }
 
 .itemCode_dark {
-  background-color: #374151;
-  color: #9CA3AF;
+  background-color: var(--sunken);
+  color: var(--muted);
 }
 
 .countryImage {

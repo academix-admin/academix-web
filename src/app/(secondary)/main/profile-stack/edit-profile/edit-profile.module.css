@@ -18,12 +18,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.95);
-  border-bottom: 1px solid #E5E5E5;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.95);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -180,7 +180,7 @@
 }
 
 .profileField:hover {
-  border-color: #1C6B1E;
+  border-color: var(--accent);
 }
 
 .fieldContent {
@@ -286,17 +286,17 @@
 
 .input:focus {
   outline: none;
-  border-color: #1C6B1E;
+  border-color: var(--accent);
 }
 
 .container_light .input {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark .input {
-  background-color: #1E1E1E;
-  color: #FFFFFF;
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 .phoneInputContainer,
@@ -328,11 +328,11 @@
 }
 
 .container_light .errorText {
-  color: #DC2626;
+  color: var(--danger);
 }
 
 .container_dark .errorText {
-  color: #F87171;
+  color: var(--danger);
 }
 
 .container_light .validText {
@@ -340,7 +340,7 @@
 }
 
 .container_dark .validText {
-  color: #34D399;
+  color: var(--accent);
 }
 
 .actionsRow {
@@ -369,7 +369,7 @@
 .saveButton {
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -380,7 +380,7 @@
 }
 
 .saveButton:hover:not(:disabled) {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .saveButton:disabled {
@@ -400,7 +400,7 @@
 }
 
 .usernameSpinner {
-  border: 2px solid #1C6B1E;
+  border: 2px solid var(--accent);
   border-top: 2px solid transparent;
   border-radius: 50%;
   width: 16px;
@@ -424,7 +424,7 @@
 }
 
 .imageUploadContainer:hover {
-  border-color: #1C6B1E;
+  border-color: var(--accent);
 }
 
 .fileInput {
@@ -442,7 +442,7 @@
 }
 
 .imageUploadContainer:hover {
-  border-color: #1C6B1E;
+  border-color: var(--accent);
   background-color: var(--hover-bg);
 }
 
@@ -522,8 +522,8 @@
 
 .changeImageButton {
   background: none;
-  border: 1px solid #1C6B1E;
-  color: #1C6B1E;
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 0.5rem 1rem;
   border-radius: 6px;
   cursor: pointer;
@@ -533,7 +533,7 @@
 }
 
 .changeImageButton:hover {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
@@ -556,8 +556,8 @@
 
 .viewTransactionButton {
   background: none;
-  border: 1px solid #1C6B1E;
-  color: #1C6B1E;
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 0.5rem 1rem;
   border-radius: 6px;
   cursor: pointer;
@@ -567,7 +567,7 @@
 }
 
 .viewTransactionButton:hover {
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
 }
 
@@ -704,17 +704,17 @@
 
 /* Theme Variables */
 .container_light {
-  --text-color: #000000;
-  --text-secondary: #666666;
+  --text-color: var(--ink);
+  --text-secondary: var(--muted);
   --card-bg: #FFFFFF;
-  --border-color: #E5E5E5;
+  --border-color: var(--line);
   --hover-bg: #F8F8F8;
 }
 
 .container_dark {
-  --text-color: #FFFFFF;
-  --text-secondary: #A0A0A0;
+  --text-color: var(--ink);
+  --text-secondary: var(--muted);
   --card-bg: #1E1E1E;
-  --border-color: #333333;
+  --border-color: var(--line);
   --hover-bg: #2A2A2A;
 }

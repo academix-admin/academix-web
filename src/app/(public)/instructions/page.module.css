@@ -23,12 +23,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.92);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -143,19 +143,19 @@
 }
 
 .title_light {
-    color: #000;
+    color: var(--ink);
 }
 
 .title_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .bigTitle_light {
-    color: #000;
+    color: var(--ink);
 }
 
 .bigTitle_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .academixText {
@@ -163,11 +163,11 @@
 }
 
 .academixText_light {
-    color: #1C6B1E;
+    color: var(--accent);
 }
 
 .academixText_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .logoContainer {
@@ -198,11 +198,11 @@
 }
 
 .description_light {
-    color: #000;
+    color: var(--ink);
 }
 
 .description_dark {
-    color: #fff;
+    color: var(--ink);
 }
 
 .stepsContainer {

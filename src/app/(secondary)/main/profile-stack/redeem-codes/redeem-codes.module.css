@@ -19,12 +19,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.95);
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.95);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -250,7 +250,7 @@
 }
 
 .moreSpinner {
-    border: 3px solid #1D3D1E;
+    border: 3px solid var(--accent-deep);
     border-top: 3px solid white;
     border-radius: 50%;
     width: 10px;

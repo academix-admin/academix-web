@@ -14,13 +14,13 @@
 
 /* Default theme backgrounds - only applied when no config background */
 .container_light {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .header {
@@ -36,12 +36,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid #E5E5E5;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.92);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -144,7 +144,7 @@
 }
 
 .container_dark .heroSubtitle {
-  color: #999;
+  color: var(--muted);
 }
 
 /* Quick Navigation */
@@ -259,7 +259,7 @@
 }
 
 .container_dark .description {
-  color: #ccc;
+  color: var(--muted);
 }
 
 /* Academix Ratio Styles */
@@ -304,11 +304,11 @@
   justify-content: space-between;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #666;
+  color: var(--muted);
 }
 
 .container_dark .ratioLabels {
-  color: #999;
+  color: var(--muted);
 }
 
 .factorsGrid {
@@ -394,12 +394,12 @@
 
 .infoLabel {
   font-weight: 600;
-  color: #666;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .container_dark .infoLabel {
-  color: #999;
+  color: var(--muted);
 }
 
 .infoValue {
@@ -469,16 +469,16 @@
 
 .totalLabel {
   font-weight: 600;
-  color: #666;
+  color: var(--muted);
 }
 
 .container_dark .totalLabel {
-  color: #999;
+  color: var(--muted);
 }
 
 .totalValue {
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--wait);
   font-size: 1.2rem;
 }
 
@@ -543,13 +543,13 @@
 }
 
 .milestoneDescription {
-  color: #666;
+  color: var(--muted);
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
 
 .container_dark .milestoneDescription {
-  color: #999;
+  color: var(--muted);
 }
 
 .redeemNote {
@@ -719,12 +719,12 @@
 
 .rewardDescription {
   font-weight: 600;
-  color: #666;
+  color: var(--muted);
   font-size: 1.1rem;
 }
 
 .container_dark .rewardDescription {
-  color: #999;
+  color: var(--muted);
 }
 
 /* Animations */

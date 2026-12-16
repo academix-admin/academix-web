@@ -13,11 +13,11 @@
 }
 
 .experienceTitle_light {
-  color: #000;
+  color: var(--ink);
 }
 
 .experienceTitle_dark {
-  color: #fff;
+  color: var(--ink);
 }
 
 .paymentWalletContainer {
@@ -258,11 +258,11 @@
 }
 
 .walletItem_light .walletItemCurrency {
-  color: #000;
+  color: var(--ink);
 }
 
 .walletItem_dark .walletItemCurrency {
-  color: #fff;
+  color: var(--ink);
 }
 
 .walletItemName {
@@ -271,7 +271,7 @@
 }
 
 .walletItemCheckmark {
-  color: #3b82f6;
+  color: var(--info);
   margin-left: 8px;
 }
 
@@ -288,7 +288,7 @@
   width: 100%;       /* Always full width */
   padding: 16px;
   min-width: 0;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
@@ -298,13 +298,13 @@
 
 
 .selectButton_light {
-  border-color: #e0e0e0;
-  background: #fff;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .selectButton_dark {
-  border-color: #444;
-  background: #1a1a1a;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .selectButton:hover {
@@ -347,11 +347,11 @@
 }
 
 .methodInfo_light{
-  color: #000;
+  color: var(--ink);
 }
 
 .methodInfo_dark{
-  color: #fff;
+  color: var(--ink);
 }
 
 .methodName {
@@ -361,11 +361,11 @@
 }
 
 .selectButton_light  {
-  color: #000;
+  color: var(--ink);
 }
 
 .selectButton_dark  {
-  color: #fff;
+  color: var(--ink);
 }
 
 .methodCountry {
@@ -381,11 +381,11 @@
 }
 
 .selectButton_light .placeholder {
-  color: #666;
+  color: var(--muted);
 }
 
 .selectButton_dark .placeholder {
-  color: #999;
+  color: var(--muted);
 }
 
 .chevron {

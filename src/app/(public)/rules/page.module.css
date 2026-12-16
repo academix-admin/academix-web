@@ -12,13 +12,13 @@
 
 /* Default theme backgrounds - only applied when no config background */
 .container_light {
-    background-color: #ffffff;
-    color: #000;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .container_dark {
-    background-color: #121212;
-    color: #ffffff;
+    background-color: var(--bg);
+    color: var(--ink);
 }
 
 .header {
@@ -34,12 +34,12 @@
 
 .header_light {
     background-color: rgba(255, 255, 255, 0.92);
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
     background-color: rgba(18, 18, 18, 0.92);
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -188,15 +188,15 @@
 }
 
 .sectionCard_light {
-    background: #ffffff;
+    background: var(--bg);
     border: 1px solid #e2e8f0;
-    color: #000000;
+    color: var(--ink);
 }
 
 .sectionCard_dark {
-    background: #1e1e1e;
-    border: 1px solid #333;
-    color: #ffffff;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
 }
 
 .sectionCard:hover {

@@ -6,13 +6,13 @@
 }
 
 .container_light {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .container_dark {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 .header {
@@ -28,12 +28,12 @@
 
 .header_light {
   background-color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid #C4C4C4;
+  border-bottom: 1px solid var(--line);
 }
 
 .header_dark {
   background-color: rgba(18, 18, 18, 0.8);
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
@@ -130,7 +130,7 @@
 
 .stepSubtitle {
   font-size: 0.875rem;
-  color: #6B7280;
+  color: var(--muted);
   margin-bottom: 2rem;
   align-self: flex-start;
   word-break: break-word;
@@ -164,14 +164,14 @@
 }
 
 .container_dark .select {
-  background-color: #121212;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23fff' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
 .container_light .select {
-  background-color: #ffffff;
-  color: #000;
+  background-color: var(--bg);
+  color: var(--ink);
   background-image: url("data:image/svg+xml;utf8,<svg fill='%23000' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5.5 7l4.5 4.5L14.5 7z'/></svg>");
 }
 
@@ -183,7 +183,7 @@
 .continueButton {
   padding: 0.75rem 1rem;
   border-radius: 8px;
-  background-color: #1C6B1E;
+  background-color: var(--accent-fill);
   color: white;
   font-size: 1rem;
   font-weight: 600;
@@ -195,7 +195,7 @@
 }
 
 .continueButton:hover {
-  background-color: #1D3D1E;
+  background-color: var(--accent-deep);
 }
 
 .continueButton:disabled {
@@ -263,8 +263,8 @@
 }
 
 .roleCardUnselected_dark {
-  background-color: #1a1a1a;
-  color: #fff;
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 .roleCardSelected {
@@ -273,11 +273,11 @@
 }
 
 .roleCard_light {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line);
 }
 
 .roleCard_dark {
-  border: 1px solid #333;
+  border: 1px solid var(--line);
 }
 
 .radioCircle {
@@ -341,11 +341,11 @@
 }
 
 .checkboxLabel_light {
-  color: #374151;
+  color: var(--muted);
 }
 
 .checkboxLabel_dark {
-  color: #d1d5db;
+  color: var(--muted);
 }
 
 .checkbox {
@@ -366,8 +366,8 @@
 }
 
 .checkbox:checked+.checkboxCustom {
-  background-color: #1C6B1E;
-  border-color: #1C6B1E;
+  background-color: var(--accent-fill);
+  border-color: var(--accent-fill);
 }
 
 .checkIcon {
@@ -383,7 +383,7 @@
 }
 
 .ratesLink {
-  color: #1C6B1E;
+  color: var(--accent);
   text-decoration: underline;
   font-weight: 600;
 }
@@ -410,7 +410,7 @@
 .walletButton {
   width: 100%;
   padding: 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
@@ -422,17 +422,17 @@
 }
 
 .walletButton_light {
-  border-color: #d1d5db;
-  background: #fff;
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .walletButton_dark {
-  border-color: #333;
-  background: #1a1a1a;
+  border-color: var(--line);
+  background: var(--surface);
 }
 
 .walletButton:hover {
-  border-color: #1C6B1E;
+  border-color: var(--accent);
 }
 
 .selectedWallet {
@@ -461,7 +461,7 @@
 .walletInitials {
   width: 32px;
   height: 32px;
-  background: #1C6B1E;
+  background: var(--accent-fill);
   color: white;
   border-radius: 6px;
   display: flex;
@@ -485,18 +485,18 @@
 
 .walletCurrency {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .walletPlaceholder {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .walletArrow {
   width: 20px;
   height: 20px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .walletItem {
@@ -515,11 +515,11 @@
 }
 
 .walletItem_dark:hover {
-  background: #374151;
+  background: var(--sunken);
 }
 
 .walletItemSelected {
-  border-color: #1C6B1E !important;
+  border-color: var(--accent) !important;
   background: rgba(28, 107, 30, 0.1) !important;
 }
 
@@ -542,7 +542,7 @@
 .walletItemInitials {
   width: 40px;
   height: 40px;
-  background: #1C6B1E;
+  background: var(--accent-fill);
   color: white;
   border-radius: 8px;
   display: flex;
@@ -568,13 +568,13 @@
 
 .walletItemCurrency {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .walletItemCheckmark {
   width: 24px;
   height: 24px;
-  color: #1C6B1E;
+  color: var(--accent);
 }
 
 /* Responsive styles */
