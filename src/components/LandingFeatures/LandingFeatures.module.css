@@ -1,15 +1,21 @@
+/*
+ * Landing features (pair E1): one card family on the tokens (surface, line, ink, muted) in a grid
+ * that follows the landing's `page` container. Images only where a file exists.
+ */
 .lsf_span {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 4rem;
-  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 48px 20px 24px;
+  box-sizing: border-box;
 }
 
 .badge {
-  background-color: #e6f4ea;
-  color: #2e7d32;
-  font-weight: 600;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
   font-size: 0.9rem;
   padding: 0.4rem 1rem;
   border-radius: 999px;
@@ -18,181 +24,112 @@
 }
 
 .title {
-  font-size: 2.5rem;
-  text-align: center;
   margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-align: center;
 }
 
-.title_light {
-  color: var(--ink);
-}
-
+.title_light,
 .title_dark {
   color: var(--ink);
 }
 
 .description {
-  margin-top: 1.5rem;
-  font-size: 1.2rem;
-  max-width: 60%;
-    font-weight: normal;
+  margin: 12px 0 0;
+  max-width: 40em;
+  font-size: 16px;
+  font-weight: normal;
+  line-height: 1.5;
   text-align: center;
-  line-height: 1.6;
 }
 
-.description_light {
-  color: var(--ink);
-}
-
+.description_light,
 .description_dark {
   color: var(--muted);
 }
 
 .featuresContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  margin-top: 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   width: 100%;
-  max-width: 60%;
-  box-sizing: border-box;
+  margin-top: 32px;
 }
 
 .featureCard {
-  width: 100%;
-  min-height: 350px;
-  height: 100;
   display: flex;
-  justify-content: center;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
 .featureContent {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  max-width: 80%;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-.reverseRow {
-  flex-direction: row-reverse;
+.featureImage {
+  display: block;
+  align-self: center;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
 }
 
 .featureText {
-  flex: 1;
-  min-width: 240px;
+  display: flex;
+  flex-direction: column;
 }
 
 .featureTitle {
   margin: 0;
-    margin-left: 1rem;
-    margin-right: 1rem;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--ink);
 }
 
 .featureDescription {
-  font-size: 1rem;
-  line-height: 1.6;
-  margin-top: 1rem;
-    margin-left: 1rem;
-    margin-right: 1rem;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
-.featureImage {
-  margin-left: 1rem;
-  margin-right: 1rem;
-  max-width: 200px;
-  width: 100%;
-  object-fit: contain;
+.featureDescription strong {
+  color: var(--ink);
 }
 
-/* Image alignment positions */
-.imageTop {
-  align-self: flex-start;
-}
-.imageMid {
-  align-self: center;
-}
-.imageBot {
-  align-self: flex-end;
-}
-
-/* Tablet */
-@media screen and (max-width: 900px) {
-.featuresContainer {
-    margin-top: 2rem;
-    width: 100%;
-    max-width: 90%;
-  }
-
-  .featureCard {
-      min-height: auto;
-      height: auto;
-    }
-
-  .featureContent {
-    flex-direction: column-reverse !important;
-    text-align: center;
-    margin-top: 2rem;
-    margin-bottom: 2rem;
-  }
-
-  .featureText {
-    text-align: center;
-  }
-
-  .featureImage {
-    max-width: 160px;
-    margin-top: 1rem;
-    align-self: center !important;
+@container page (min-width: 700px) {
+  .featuresContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Mobile */
-@media screen and (max-width: 500px) {
+@container page (min-width: 900px) {
+  .lsf_span {
+    padding: 72px 32px 32px;
+  }
+
   .title {
-    font-size: 1.8rem;
+    font-size: 36px;
   }
 
   .description {
-    font-size: 1rem;
-    max-width: 85%;
+    font-size: 18px;
   }
+}
 
+@container page (min-width: 1200px) {
   .featuresContainer {
-    margin-top: 2rem;
-    width: 100%;
-    max-width: 80%;
-  }
-
-  .featureCard {
-    min-height: auto;
-    height: auto;
-  }
-
-  .featureContent {
-    display: flex;
-    max-width: 100%;
-  }
-
-  .featureTitle {
-    font-size: 1.2rem;
-  }
-
-  .featureDescription {
-    font-size: 0.95rem;
-    max-width: 90%;
-  }
-
-  .featureImage {
-    margin-top: 0.5rem;
-    max-width: 140px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

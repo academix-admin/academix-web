@@ -6,9 +6,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import LandingHeader from '@/components/LandingHeader/LandingHeader';
 import LandingFooter from '@/components/LandingFooter/LandingFooter';
-import HeroLanding from '@/components/HeroLanding/HeroLanding';
-import LandingAccounting from '@/components/LandingAccounting/LandingAccounting';
-import LandingShortAbout from '@/components/LandingShortAbout/LandingShortAbout';
+import LandingHero from '@/components/LandingHero/LandingHero';
+import IntroPanels from '@/components/IntroPanels/IntroPanels';
 import LandingRoles from '@/components/LandingRoles/LandingRoles';
 import LandingFeatures from '@/components/LandingFeatures/LandingFeatures';
 import Instructions from './(public)/instructions/page';
@@ -22,9 +21,9 @@ export default function LandingPage() {
   return (
     <div className={`${applyTheme(styles, 'landingContainer')}`}>
       <LandingHeader />
-      <HeroLanding />
-      <LandingAccounting />
-      <LandingShortAbout />
+      {/* The app's three intro slides, in the same order (ACADEMIX_PLAN 5.4, pair E1). */}
+      <LandingHero />
+      <IntroPanels />
       <LandingRoles />
       <CachedSuspense cached={true}>
         <Instructions searchParams={Promise.resolve({ req: 'landing' })} />

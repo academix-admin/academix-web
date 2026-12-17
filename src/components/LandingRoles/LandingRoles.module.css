@@ -26,7 +26,7 @@
 }
 
 .card {
-  border-radius: 16px;
+  border-radius: 24px;
   padding: 2rem;
   color: white;
   height: 100%;
@@ -39,72 +39,15 @@
   box-sizing: border-box;
 }
 
-.card:hover {
-  transform: translateY(-8px);
-}
-
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Color classes */
-/* Every card gets a colour, so a role without its own class (translator, or any role added later)
-   never shows white text on white. The role classes below override it. */
+/* Every role on the brand panel (pair E1, the app's intro panels): the name says which role it is,
+ * not a colour per role. White on this green is 8:1 or better. */
 .card {
-  background: linear-gradient(135deg, #1f6f8b 0%, #17536a 100%);
-}
-
-.translator {
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-}
-
-.celebrity {
-  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
-}
-
-.academic_institution {
-  background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
-}
-
-.manager {
-  background: linear-gradient(135deg, #45b7d1 0%, #3498db 100%);
-}
-
-.administrator {
-  background: linear-gradient(135deg, #96ceb4 0%, #85c1a3 100%);
-}
-
-.reviewer {
-  background: linear-gradient(135deg, #ff8c00 0%, #d86f24 100%);
-}
-
-.student {
-  background: linear-gradient(135deg, #a400d6 0%, #7b00a3 100%);
-}
-
-.creator {
-  background: linear-gradient(135deg, #00c853 0%, #009b5a 100%);
-}
-
-.academix_creator {
-  background: linear-gradient(135deg, #8e44ad 0%, #732d91 100%);
-}
-
-.academix_reviewer {
-  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-}
-
-.teacher {
-  background: linear-gradient(135deg, #16a085 0%, #138d75 100%);
-}
-
-.organization {
-  background: linear-gradient(135deg, #015c2a 0%, #067a3c 100%);
-}
-
-.parent {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(160deg, #015c2a, var(--accent-deep));
 }
 
 .role {

@@ -46,12 +46,9 @@ const useAppParams = <T extends Record<string, StringOrNull> = Params>(fallbackP
 
 interface InstructionsPageProps { searchParams: Promise<Partial<Params>>; }
 
-interface StepColors { light: string; dark: string; }
 interface StepConfig {
   title: string;
-  colors: { background: StepColors; number: StepColors; title: StepColors; text: StepColors; };
   items: string[];
-  typeBackground?: StepColors;
   types?: string[];
 }
 
@@ -78,19 +75,16 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
   const stepsConfig: StepConfig[] = [
     { 
       title: t('sign_up', resolvedLang), 
-      colors: { background: { light: '#E8F0FF', dark: '#0D1B2A' }, number: { light: '#1A73E8', dark: '#1A73E8' }, title: { light: '#1A73E8', dark: '#A5CCFF' }, text: { light: '#1A73E8', dark: '#A5CCFF' } }, 
       items: [
         t('step_create_account', resolvedLang),
         ...(startRole ? [t('step_start_as_role', { role: startRole.roles_identity }, resolvedLang)] : []),
         ...(roles.length > 1 ? [t('step_explore_roles', resolvedLang)] : []),
         ...(selectedRole && selectedRole.role_route !== 'RoleRoute.signup' ? [t('step_reach_role', { role: selectedRole.roles_identity, how: (selectedRole.role_route === 'RoleRoute.earn' && describeRules(selectedRole.role_rules, tl)) || describeRoute(selectedRole, tl) }, resolvedLang)] : []),
       ], 
-      typeBackground: { light: '#1A73E8', dark: '#2563EB' }, 
       types: roles.map(role => role.roles_identity)
     },
     { 
       title: t('step_complete_account', resolvedLang), 
-      colors: { background: { light: '#EDFDF2', dark: '#0F1F17' }, number: { light: '#2F855A', dark: '#2F855A' }, title: { light: '#2F855A', dark: '#88E3B5' }, text: { light: '#2F855A', dark: '#88E3B5' } }, 
       items: [
         t('step_verify_details', resolvedLang),
         t('step_obtain_kyc', resolvedLang),
@@ -98,27 +92,22 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
     },
     { 
       title: t('step_setup_profile', resolvedLang), 
-      colors: { background: { light: '#E6FAF8', dark: '#0D1F1E' }, number: { light: '#319795', dark: '#319795' }, title: { light: '#319795', dark: '#98D7D6' }, text: { light: '#319795', dark: '#98D7D6' } }, 
       items: [t('step_setup_profile_preferences', resolvedLang), t('step_topup_wallet', resolvedLang)] 
     },
     { 
       title: t('step_play_quiz', resolvedLang), 
-      colors: { background: { light: '#F5EAFE', dark: '#1A0D2A' }, number: { light: '#9F7AEA', dark: '#9F7AEA' }, title: { light: '#9F7AEA', dark: '#C1A5FA' }, text: { light: '#9F7AEA', dark: '#C1A5FA' } }, 
       items: [t('step_join_quiz_challenge', resolvedLang), t('step_answer_best', resolvedLang)] 
     },
     { 
       title: t('step_get_rewarded', resolvedLang), 
-      colors: { background: { light: '#FFF9E6', dark: '#2A210D' }, number: { light: '#D69E2E', dark: '#D69E2E' }, title: { light: '#D69E2E', dark: '#FFDA8F' }, text: { light: '#D69E2E', dark: '#FFDA8F' } }, 
       items: [t('step_get_paid_lose', resolvedLang), t('step_refer_friends', resolvedLang), t('step_earn_streaks', resolvedLang), t('step_redeem_missions', resolvedLang)] 
     },
     { 
       title: t('step_earn_value', resolvedLang), 
-      colors: { background: { light: '#F7F7F7', dark: '#1A1A1A' }, number: { light: '#000000', dark: '#000000' }, title: { light: '#000000', dark: '#DCD5D5' }, text: { light: '#000000', dark: '#DCD5D5' } }, 
       items: [t('step_exchange_tokens', resolvedLang), t('step_view_statistics', resolvedLang)] 
     }
   ];
 
-  const getThemeColor = (colors: StepColors) => colors[resolvedTheme as keyof StepColors] || colors.light;
 
   useEffect(() => { setCanGoBack(window.history.length > 1); }, []);
 
@@ -192,19 +181,19 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
         )}
         <div className={styles.stepsContainer}>
           {stepsConfig.map((step, index) => (
-            <div key={index} className={styles.step} style={{ backgroundColor: getThemeColor(step.colors.background) }}>
+            <div key={index} className={styles.step}>
               <div className={styles.stepHeader}>
-                <span className={styles.stepNumber} style={{ backgroundColor: getThemeColor(step.colors.number), color: '#fff' }}>{index + 1}</span>
-                <h3 className={styles.stepTitle} style={{ color: getThemeColor(step.colors.title) }}>{step.title}</h3>
+                <span className={styles.stepNumber}>{index + 1}</span>
+                <h3 className={styles.stepTitle}>{step.title}</h3>
               </div>
               <ul className={styles.stepItems}>
                 {step.items.map((item, i) => (
-                  <li key={i} className={styles.stepItem} style={{ color: getThemeColor(step.colors.text) }}>
-                    <span>{renderBoldMarkup(item, { color: getThemeColor(step.colors.title) })}</span>
+                  <li key={i} className={styles.stepItem}>
+                    <span>{renderBoldMarkup(item, { color: 'var(--ink)' })}</span>
                   </li>
                 ))}
               </ul>
-              {step.types && <select className={styles.stepSelect} style={{ backgroundColor: step.typeBackground?.[resolvedTheme as keyof StepColors] || getThemeColor(step.colors.title) }} value={selectedRoleIndex} onChange={(e) => setSelectedRoleIndex(Number(e.target.value))}>{step.types.map((type, i) => <option key={i} value={i}>{type}</option>)}</select>}
+              {step.types && <select className={styles.stepSelect} value={selectedRoleIndex} onChange={(e) => setSelectedRoleIndex(Number(e.target.value))}>{step.types.map((type, i) => <option key={i} value={i}>{type}</option>)}</select>}
             </div>
           ))}
         </div>

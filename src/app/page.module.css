@@ -1,5 +1,7 @@
 
 .landingContainer{
+  /* The landing is its own `page` container, as the app shell's pages are. */
+  container: page / inline-size;
   transition: background 0.3s, color 0.3s;
 }
 

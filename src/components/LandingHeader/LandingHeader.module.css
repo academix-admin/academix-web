@@ -199,10 +199,10 @@
 
 .startButton {
   padding: 0.5rem 1.5rem;
-  border-radius: 6px;
+  border-radius: 10px;
   border: none;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 700;
   transition: opacity 0.2s;
   text-decoration: none;
 }
@@ -211,15 +211,13 @@
   opacity: 0.85;
 }
 
-.startButton_light {
-  background: #121212;
-  color: #fff;
+.startButton_light,
+.startButton_dark {
+  /* The landing's one call to action, the brand fill (pair E1). */
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
-.startButton_dark {
-  background: #fff;
-  color: #000;
-}
 
 .mobileMenu {
   display: none;

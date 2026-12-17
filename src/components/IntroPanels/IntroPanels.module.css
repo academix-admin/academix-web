@@ -1,0 +1,212 @@
+/*
+ * The app's intro panels in CSS (pair E1). Sizes are the Flutter ones (20px panel padding, 24px
+ * radius, 16px rungs, 40px icon circles, 34px day dots). The panel green is a fill, the same in
+ * light and dark; white on it is 8:1 or better. The current rung is white in both modes, so it
+ * uses the light set's ink, muted and accent-soft as fixed values.
+ */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px 56px;
+  box-sizing: border-box;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+  color: #ffffff;
+}
+
+.title {
+  margin: 24px 0 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.body {
+  margin: 8px 0 0;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Roles ladder */
+.rung {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rungIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rungText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.rungName {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.rungNote {
+  font-size: 13px;
+  color: #4f5663;
+}
+
+.rungEnd {
+  display: flex;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.current {
+  background: #ffffff;
+  color: #111418;
+}
+
+.current .rungIcon {
+  background: #e3f0e3;
+  color: #1c6b1e;
+}
+
+.current .rungEnd {
+  color: #1c6b1e;
+}
+
+.step {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Streak */
+.streakHead {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.streakCount {
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.streakLabel {
+  padding-bottom: 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.week {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+}
+
+.played {
+  border: 0;
+  background: #ffffff;
+  color: #1c6b1e;
+}
+
+.letter {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.statValue {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.statLabel {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Wide page: the two side by side. A subgrid shares the rows, so both panels are the same height
+   whatever their captions wrap to. */
+@container page (min-width: 900px) {
+  .band {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(24px, 3cqi, 48px);
+    row-gap: 0;
+    padding: 24px 32px 80px;
+  }
+
+  .item {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .panel {
+    justify-content: center;
+    padding: 28px;
+  }
+}
