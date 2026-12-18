@@ -1,46 +1,52 @@
 'use client';
 
 /**
- * Shared error dialog for auth (and other) screens — replaces inline `{error && (...)}` blocks with
- * the app's standard dialog (useDialog / DialogViewer), matching the existing style used across the
- * app (e.g. roles-page). Keep driving your existing `error` state; mirror it into the dialog:
+ * A short error at the top of the screen (ACADEMIX_PLAN 5.4 shared pieces), the same notice as the
+ * app's AcademixInvalidOverlay: it goes after 4 seconds, or with its close button. The name and API
+ * are unchanged (it used to open a modal dialog with an OK button):
  *
  *   const { showError, close, errorDialogNode } = useErrorDialog();
- *   useEffect(() => { if (error) showError(error); else close(); }, [error]);  // eslint-disable-line
+ *   showError(t('invalid_login_credentials'));
  *   ...
  *   {errorDialogNode}
+ *
+ * The node renders into <body>, so where it sits in the page (even inside a <form>) does not matter.
  */
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDialog } from '@academix-admin/dialog-viewer';
 import { useLanguage } from '@/context/LanguageContext';
-import { dialogLayout } from '@/styles/dialog-layout';
+import Notice from '@/components/Notice/Notice';
+
+const SHOWN_FOR_MS = 4000;
 
 export function useErrorDialog(onDismiss?: () => void) {
-  const dialog = useDialog();
   const { t } = useLanguage();
+  const [notice, setNotice] = useState<{ message: string; id: number } | null>(null);
 
-  const showError = (message: string | null | undefined) => {
+  const showError = useCallback((message: string | null | undefined) => {
     if (!message) return;
-    dialog.open(<div style={{ textAlign: 'center' }}><p>{message}</p></div>);
-  };
+    setNotice({ message, id: Date.now() });
+  }, []);
 
-  // Dismiss = close + let the caller clear any driving error state (so it can't re-open).
-  const dismiss = () => { dialog.close(); onDismiss?.(); };
+  const dismiss = useCallback(() => {
+    setNotice(null);
+    onDismiss?.();
+  }, [onDismiss]);
 
-  const viewer = (
-    <dialog.DialogViewer
-      title={t('error_text')}
-      buttons={[{ text: t('ok_text'), variant: 'primary', onClick: dismiss }]}
-      showCancel={false}
-      closeOnBackdrop={false}
-      layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-    />
-  );
+  // Each new message gets its own 4 seconds.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(dismiss, SHOWN_FOR_MS);
+    return () => clearTimeout(timer);
+  }, [notice, dismiss]);
 
-  // Portal to <body>: the DialogViewer renders inline and its OK button has no type (=submit), so if
-  // the node sits inside a <form>, clicking OK would submit the form and re-run the handler (the
-  // "loading restarts after dismiss" bug). Rendering at body keeps it out of any form.
-  const errorDialogNode = typeof document !== 'undefined' ? createPortal(viewer, document.body) : null;
+  const errorDialogNode =
+    notice && typeof document !== 'undefined'
+      ? createPortal(
+          <Notice key={notice.id} message={notice.message} onClose={dismiss} closeLabel={t('close_text')} />,
+          document.body,
+        )
+      : null;
 
   return { showError, close: dismiss, errorDialogNode };
 }
