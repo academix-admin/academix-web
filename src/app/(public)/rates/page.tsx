@@ -23,7 +23,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import DialogCancel from '@/components/DialogCancel';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 
 
 interface Config {
@@ -707,7 +707,7 @@ export default function Rates({ searchParams }: RatesPageProps) {
       style={getBackgroundStyle()}
     >
       {config.showHeader && (
-        <Header
+        <PinnedHeader
           title={t('rates_text', resolvedLang)}
           theme={resolvedTheme as 'light' | 'dark'}
           showBack={(canGoBack || hasValidSession)}

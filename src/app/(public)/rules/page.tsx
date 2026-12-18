@@ -9,7 +9,7 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { useAuthContext } from '@/providers/AuthProvider'
 import { WarningIcon } from '@/components/Icons/Icons';
 
@@ -270,7 +270,7 @@ export default function Rules({ searchParams }: RulesPageProps) {
       style={getBackgroundStyle()}
     >
       {config.showHeader && (
-        <Header
+        <PinnedHeader
           title={t('rules_text', resolvedLang)}
           theme={resolvedTheme as 'light' | 'dark'}
           showBack={(canGoBack || hasValidSession)}

@@ -21,7 +21,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 
 interface Config {
   showHeader: boolean;
@@ -974,7 +974,7 @@ export default function Payout({ searchParams }: PayoutPageProps) {
   return (
     <main className={getContainerClass()} style={getBackgroundStyle()}>
       {config.showHeader && (
-        <Header
+        <PinnedHeader
         title={t('payout_text', resolvedLang)}
         theme={resolvedTheme as 'light' | 'dark'}
         showBack={(canGoBack || hasValidSession)}

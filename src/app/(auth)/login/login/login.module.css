@@ -1,7 +1,0 @@
-/* Login (pair E3). The layout, fields and buttons are AuthShell's; this holds only the page's own
-   part: the clear layer that blocks a second submit while signing in. */
-.loginLoadingOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-}

@@ -9,7 +9,7 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { BusinessIcon, FlagIcon, SchoolIcon, TrendingUpIcon } from '@/components/Icons/Icons';
 
 interface Config {
@@ -112,7 +112,7 @@ export default function About({ searchParams }: AboutPageProps) {
   return (
     <main className={getContainerClass()} style={getBackgroundStyle()}>
       {config.showHeader && (
-        <Header
+        <PinnedHeader
         title={t('about_text', resolvedLang)}
         theme={resolvedTheme as 'light' | 'dark'}
         showBack={(canGoBack || hasValidSession)}

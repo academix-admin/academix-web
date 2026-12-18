@@ -12,7 +12,7 @@ import { signInGateStatus } from '@/utils/gate';
 import { useErrorDialog } from '@/hooks/useErrorDialog';
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 import { useLoginModel } from './useLoginModel';
-import styles from './login.module.css';
+import { IdentifierField } from '../../shared/IdentifierField';
 
 /**
  * Login's view (ACADEMIX_PLAN 5.5). It draws `useLoginModel` and turns its results into messages
@@ -85,37 +85,19 @@ export default function LoginUser() {
   };
 
   const loginLoading = model.busy;
-  const loginState = model.loginKind;
-  const loginStatus = model.loginStatus;
   const isFormValid = model.canSubmit;
 
   // ACADEMIX_PLAN Part VIII 5.4, pair E3: the app's UserLoginScreen has the same layout.
   return (
-    <AuthShell showBack={canGoBack} onBack={cancelLogin}>
-      {loginLoading && <div className={styles.loginLoadingOverlay} aria-hidden="true" />}
-
+    <AuthShell showBack={canGoBack} onBack={cancelLogin} busy={loginLoading}>
       <AuthHeading title={t('great_seeing_again')} subtitle={t('login_subtitle')} />
 
       <form className={authStyles.form} onSubmit={handleSubmit}>
-        <TextInput
+        <IdentifierField
           id="login"
-          name="login"
-          label={t('login_field_label')}
-          hint={t('login_placeholder')}
-          value={model.loginText}
-          onChange={(_, e) => { closeError(); model.setLogin(e.target.value); }}
-          required
-          autoComplete="username"
-          autoCapitalize="none"
-          status={loginStatus}
-          helperText={
-            loginState === 'error' ? t('login_error')
-              : loginState === 'username' ? t('login_username')
-                : loginState === 'phone' ? t('login_phone')
-                  : loginState === 'email' ? t('login_email')
-                    : undefined
-          }
-          classNames={authFieldClasses(loginStatus)}
+          value={model.identifier.text}
+          kind={model.identifier.kind}
+          onChange={(value) => { closeError(); model.identifier.set(value); }}
         />
 
         <TextInput

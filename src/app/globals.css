@@ -80,6 +80,13 @@ body {
   overflow-x: hidden;
 }
 
+/* No rubber-band on the page itself: pulling past the top or bottom used to drag the whole
+   page, header included, down the screen. Inner scrollers keep their own (contain). */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 /* Form controls take the page font too (browsers default them to the system font). */
 button, input, select, textarea {
   font-family: inherit;

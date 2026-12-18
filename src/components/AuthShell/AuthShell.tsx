@@ -6,7 +6,8 @@ import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import CachedLottie from '@/components/CachedLottie';
-import { ChevronLeftIcon } from '@/components/Icons/Icons';
+import { CheckCircleIcon, ChevronLeftIcon, CircleIcon } from '@/components/Icons/Icons';
+import { passwordRules } from '@/utils/password-rules';
 import styles from './AuthShell.module.css';
 import actions from '@/styles/actions.module.css';
 
@@ -14,22 +15,27 @@ import actions from '@/styles/actions.module.css';
  * The frame of the sign-in and sign-up pages (ACADEMIX_PLAN Part VIII 5.4, pairs E3-E6), the same as
  * the app's AcademixAuthScaffold: a top bar (back when there is somewhere to go, the logo at the end)
  * over one column of content. On a wide page the Welcome page's green brand panel sits at the left.
- * The page scrolls inside itself, since the auth stacks hold a 100dvh, overflow-hidden frame.
+ * The top bar stays put and only the content under it scrolls (no rubber-band), so the bar never
+ * scrolls away or drags down; the auth stacks hold a 100dvh, overflow-hidden frame.
  */
 export default function AuthShell({
   children,
   onBack,
   showBack = true,
+  busy = false,
 }: {
   children: React.ReactNode;
   onBack?: () => void;
   showBack?: boolean;
+  /** While true, a clear layer takes every tap, so nothing is sent twice. */
+  busy?: boolean;
 }) {
   const { theme } = useTheme();
   const { t } = useLanguage();
 
   return (
-    <main className={styles.shell}>
+    <main className={styles.shell} aria-busy={busy || undefined}>
+      {busy && <div className={styles.busyLayer} aria-hidden="true" />}
       <div className={styles.layout}>
         <aside className={styles.art} aria-hidden="true">
           <CachedLottie id="welcome" src="/assets/lottie/welcome_lottie_1.json" className={styles.lottie} restoreProgress />
@@ -40,6 +46,7 @@ export default function AuthShell({
             theme={theme === 'dark' ? 'dark' : 'light'}
             position="static"
             showBack={showBack && !!onBack}
+            backDisabled={busy}
             onBack={onBack}
             backIcon={<ChevronLeftIcon size={26} />}
             backAriaLabel={t('back')}
@@ -50,7 +57,9 @@ export default function AuthShell({
             }
             classNames={{ root: styles.header, content: styles.headerContent, backButton: styles.back }}
           />
-          <div className={styles.body}>{children}</div>
+          <div className={styles.body}>
+            <div className={styles.bodyInner}>{children}</div>
+          </div>
         </div>
       </div>
     </main>
@@ -89,3 +98,54 @@ export const authStyles = {
   form: styles.form,
   end: styles.end,
 };
+
+/**
+ * The new-password rules as a checklist that fills in while the person types (a met rule turns into
+ * an accent check; nothing turns red mid-typing). The rules are `password-rules.ts`; the app's
+ * AcademixPasswordChecklist is the same list.
+ */
+export function AuthPasswordChecklist({ password, minLength }: { password: string; minLength: number }) {
+  const { t } = useLanguage();
+  const rules = passwordRules(password, minLength);
+  const items: [boolean, string][] = [
+    [rules.hasMinLength, t('rule_length', { n: String(minLength) })],
+    [rules.hasUppercase, t('rule_upper')],
+    [rules.hasLowercase, t('rule_lower')],
+    [rules.hasNumber, t('rule_number')],
+    [rules.hasSpecialChar, t('rule_symbol')],
+  ];
+  return (
+    <ul className={styles.checklist} aria-label={t('rules_title')}>
+      {items.map(([met, text]) => (
+        <li key={text} className={met ? styles.ruleMet : styles.rule}>
+          {met ? <CheckCircleIcon size={18} /> : <CircleIcon size={18} />}
+          <span>{text}</span>
+          <span className={styles.srOnly}>{met ? t('rule_met') : t('rule_not_met')}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** `classNames` for a RadioGroup from @academix-admin/forms drawn as selectable cards. */
+export const authChoiceClasses = {
+  group: styles.choices,
+  item: styles.choice,
+  itemSelected: styles.choiceSelected,
+  input: styles.choiceInput,
+  content: styles.choiceContent,
+  text: styles.choiceText,
+};
+
+/** One card's content: an icon, a title and a line under it (an address, a number). */
+export function AuthChoiceLabel({ icon, title, detail }: { icon: React.ReactNode; title: React.ReactNode; detail?: React.ReactNode }) {
+  return (
+    <span className={styles.choiceLabel}>
+      <span className={styles.choiceIcon} aria-hidden="true">{icon}</span>
+      <span className={styles.choiceWords}>
+        <span className={styles.choiceTitle}>{title}</span>
+        {detail && <span className={styles.choiceDetail}>{detail}</span>}
+      </span>
+    </span>
+  );
+}

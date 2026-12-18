@@ -10,7 +10,7 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { useAuthContext } from '@/providers/AuthProvider'
 import { CheckIcon, FlagIcon, KeyIcon, TipIcon, TrophyIcon } from '@/components/Icons/Icons';
 
@@ -314,7 +314,7 @@ export default function Rewards({ searchParams }: RewardsPageProps) {
       style={getBackgroundStyle()}
     >
       {config.showHeader && (
-        <Header
+        <PinnedHeader
           title={t('reward_text', resolvedLang)}
           theme={resolvedTheme as 'light' | 'dark'}
           showBack={(canGoBack || hasValidSession)}

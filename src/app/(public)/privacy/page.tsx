@@ -9,7 +9,7 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { Header } from '@academix-admin/header';
+import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 
 interface Config {
   showHeader: boolean;
@@ -111,7 +111,7 @@ export default function Privacy({ searchParams }: PrivacyPageProps) {
   return (
     <main className={getContainerClass()} style={getBackgroundStyle()}>
       {config.showHeader && (
-        <Header
+        <PinnedHeader
         title={t('privacy_policy', resolvedLang)}
         theme={resolvedTheme as 'light' | 'dark'}
         showBack={(canGoBack || hasValidSession)}

@@ -1,13 +1,13 @@
 /*
  * Auth frame (pairs E3-E6), mirroring the app's AcademixAuthScaffold and the Welcome page: 44px top
  * bar, 28px/800 title, 16px muted lead, 12px boxed fields, 52px buttons. The page is its own `page`
- * container; at 900px the brand panel opens at the left.
+ * container; at 900px the brand panel opens at the left. The frame does not scroll: the top bar is a
+ * fixed row and only `.body` scrolls, without rubber-band, so the bar is always pinned.
  */
 .shell {
   container: page / inline-size;
-  height: 100%;
-  min-height: 100dvh;
-  overflow-y: auto;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
   color: var(--ink);
   text-align: start;
@@ -16,7 +16,8 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
   max-width: 560px;
   margin: 0 auto;
   box-sizing: border-box;
@@ -30,6 +31,11 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+}
+
+.column > :first-child {
+  flex: none;
 }
 
 /* The package header, made a plain top bar. Its background is set by `.ax-header[data-theme]`
@@ -62,6 +68,16 @@
 }
 
 .body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bodyInner {
   display: flex;
   flex-direction: column;
   padding: 16px 20px max(24px, env(safe-area-inset-bottom));
@@ -223,6 +239,149 @@
   font-size: 15px;
 }
 
+/* While a request is out (AuthShell busy) */
+.busyLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+/* New-password checklist (AuthPasswordChecklist) */
+.checklist {
+  display: grid;
+  gap: 8px;
+  margin: -4px 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.rule,
+.ruleMet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rule {
+  color: var(--muted);
+}
+
+.ruleMet {
+  color: var(--ink);
+}
+
+.ruleMet svg {
+  color: var(--accent);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Choice cards (RadioGroup via authChoiceClasses) */
+.choices {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--surface);
+}
+
+.choiceSelected {
+  border: 1.5px solid var(--accent);
+  padding: 13.5px 15.5px;
+  background: var(--accent-soft);
+}
+
+.choiceSelected:hover {
+  background: var(--accent-soft);
+}
+
+.choiceInput {
+  order: 2;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent-fill);
+  flex: none;
+}
+
+.choice:has(.choiceInput:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.choiceContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.choiceText {
+  display: block;
+}
+
+.choiceLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.choiceIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sunken);
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.choiceSelected .choiceIcon {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.choiceWords {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choiceTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.choiceDetail {
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 /* Wide page: the brand panel at the left, the form column at the right. */
 @container page (min-width: 900px) {
   .layout {
@@ -230,7 +389,7 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(360px, 440px);
     column-gap: clamp(40px, 6cqi, 112px);
     padding: 24px 32px;
-    min-height: 100dvh;
+    box-sizing: border-box;
   }
 
   .art {
@@ -257,16 +416,15 @@
     text-align: center;
   }
 
-  .column {
-    justify-content: center;
-  }
 
   .headerContent {
     padding-left: 0;
     padding-right: 0;
   }
 
-  .body {
+  /* The form sits in the middle of the space under the bar; auto margins never clip when it scrolls. */
+  .bodyInner {
+    margin: auto 0;
     padding-left: 0;
     padding-right: 0;
     padding-bottom: 8vh;
