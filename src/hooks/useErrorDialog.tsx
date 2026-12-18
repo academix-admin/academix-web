@@ -13,12 +13,11 @@
 import { createPortal } from 'react-dom';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useLanguage } from '@/context/LanguageContext';
-import { useTheme } from '@/context/ThemeContext';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 export function useErrorDialog(onDismiss?: () => void) {
   const dialog = useDialog();
   const { t } = useLanguage();
-  const { theme } = useTheme();
 
   const showError = (message: string | null | undefined) => {
     if (!message) return;
@@ -34,11 +33,7 @@ export function useErrorDialog(onDismiss?: () => void) {
       buttons={[{ text: t('ok_text'), variant: 'primary', onClick: dismiss }]}
       showCancel={false}
       closeOnBackdrop={false}
-      layoutProp={{
-        backgroundColor: theme === 'light' ? '#fff' : '#121212',
-        margin: '16px 16px',
-        titleColor: theme === 'light' ? '#1a1a1a' : '#fff',
-      }}
+      layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
     />
   );
 
