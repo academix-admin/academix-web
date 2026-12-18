@@ -895,5 +895,15 @@
   "signup_email_hint": "you@example.com",
   "signup_email_invalid": "Enter an email like you@example.com.",
   "signup_email_taken": "An account already uses this email. Log in, or use another email.",
-  "have_account": "Already have an account?"
+  "have_account": "Already have an account?",
+  "signup_place_title": "Country and language",
+  "signup_place_subtitle": "Hi {name}. Payments are processed in your country; your language is the one you create content in.",
+  "signup_country_label": "Country",
+  "signup_language_label": "Language",
+  "choose": "Choose",
+  "search_countries": "Search countries",
+  "search_languages": "Search languages",
+  "picker_empty": "Nothing matches that.",
+  "picker_failed": "Couldn't load the list.",
+  "signup_place_subtitle_plain": "Payments are processed in your country; your language is the one you create content in."
 }

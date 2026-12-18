@@ -2,33 +2,62 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 
-import { checkEmail, type SignupDeps } from './signup-service';
+import { checkEmail, fetchCountries, fetchLanguages, type SignupDeps } from './signup-service';
 
-const deps = (answer: { data: unknown; error: unknown } | Error): SignupDeps & { asked: string[] } => {
+type Answer = { data: unknown; error: unknown } | Error;
+const reply = async (answer: Answer) => {
+  if (answer instanceof Error) throw answer;
+  return answer;
+};
+
+function deps(over: { email?: Answer; countries?: Answer; languages?: Answer } = {}): SignupDeps & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
-    emailExists: async (email) => {
-      asked.push(email);
-      if (answer instanceof Error) throw answer;
-      return answer;
+    emailExists: (email) => {
+      asked.push(`email:${email}`);
+      return reply(over.email ?? { data: false, error: null });
+    },
+    countries: (locale) => {
+      asked.push(`countries:${locale}`);
+      return reply(over.countries ?? { data: [], error: null });
+    },
+    languages: (locale) => {
+      asked.push(`languages:${locale}`);
+      return reply(over.languages ?? { data: [], error: null });
     },
   };
-};
+}
 
-describe('checkEmail', () => {
+describe('checkEmail (step 1)', () => {
   it('free, trimmed before asking', async () => {
-    const d = deps({ data: false, error: null });
+    const d = deps();
     expect(await checkEmail('  ada@example.com ', d)).toEqual({ kind: 'free' });
-    expect(d.asked).toEqual(['ada@example.com']);
+    expect(d.asked).toEqual(['email:ada@example.com']);
   });
 
   it('taken', async () => {
-    expect(await checkEmail('ada@example.com', deps({ data: true, error: null }))).toEqual({ kind: 'taken' });
+    expect(await checkEmail('ada@example.com', deps({ email: { data: true, error: null } }))).toEqual({ kind: 'taken' });
   });
 
   it('a server error or a thrown error fails, instead of silently stopping', async () => {
-    expect((await checkEmail('a@b.co', deps({ data: null, error: { message: 'gate' } }))).kind).toBe('failed');
-    expect((await checkEmail('a@b.co', deps(new Error('offline')))).kind).toBe('failed');
+    expect((await checkEmail('a@b.co', deps({ email: { data: null, error: { message: 'gate' } } }))).kind).toBe('failed');
+    expect((await checkEmail('a@b.co', deps({ email: new Error('offline') }))).kind).toBe('failed');
+  });
+});
+
+describe('country and language lists (step 2)', () => {
+  const nigeria = { country_id: 'ng', country_identity: 'Nigeria', country_image: null, country_phone_code: '+234', country_phone_digit: 10, country_two_iso_code: 'NG' };
+
+  it('asks in the page language and returns the items', async () => {
+    const d = deps({ countries: { data: [nigeria], error: null } });
+    expect(await fetchCountries('fr', d)).toEqual({ kind: 'data', items: [nigeria] });
+    expect(d.asked).toEqual(['countries:fr']);
+  });
+
+  it('an empty list is told apart from a failure', async () => {
+    expect(await fetchLanguages('en', deps())).toEqual({ kind: 'empty' });
+    expect((await fetchLanguages('en', deps({ languages: { data: null, error: { message: 'x' } } }))).kind).toBe('failed');
+    expect((await fetchCountries('en', deps({ countries: new Error('offline') }))).kind).toBe('failed');
   });
 });

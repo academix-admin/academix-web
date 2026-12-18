@@ -21,3 +21,14 @@ export function emailState(value: string): 'initial' | 'invalid' | 'valid' {
   if (value.trim().length === 0) return 'initial';
   return isSignupEmail(value) ? 'valid' : 'invalid';
 }
+
+/**
+ * Step 2's picker search: items with any of their texts containing the query, any case. An empty query
+ * keeps all. A country is found by its name, phone code or ISO code; a language by its name or code
+ * (the app's countryMatches / languageMatches).
+ */
+export function filterByText<T>(items: T[], query: string, texts: (item: T) => string[]): T[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return items;
+  return items.filter((item) => texts(item).some((text) => text.toLowerCase().includes(q)));
+}

@@ -895,5 +895,15 @@
   "signup_email_hint": "vous@exemple.com",
   "signup_email_invalid": "Saisissez un e-mail comme vous@exemple.com.",
   "signup_email_taken": "Un compte utilise déjà cet e-mail. Connectez-vous ou utilisez un autre e-mail.",
-  "have_account": "Vous avez déjà un compte ?"
+  "have_account": "Vous avez déjà un compte ?",
+  "signup_place_title": "Pays et langue",
+  "signup_place_subtitle": "Bonjour {name}. Les paiements sont traités dans votre pays ; votre langue est celle de vos contenus.",
+  "signup_country_label": "Pays",
+  "signup_language_label": "Langue",
+  "choose": "Choisir",
+  "search_countries": "Rechercher un pays",
+  "search_languages": "Rechercher une langue",
+  "picker_empty": "Aucun résultat.",
+  "picker_failed": "Impossible de charger la liste.",
+  "signup_place_subtitle_plain": "Les paiements sont traités dans votre pays ; votre langue est celle de vos contenus."
 }

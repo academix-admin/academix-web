@@ -88,6 +88,15 @@ export function authFieldClasses(status: 'default' | 'valid' | 'error' = 'defaul
   };
 }
 
+/** `classNames` for a `SelectField` from @academix-admin/forms in the auth look (a field-shaped button). */
+export const authSelectClasses = {
+  root: styles.field,
+  label: styles.fieldLabel,
+  description: styles.fieldDescription,
+  control: styles.select,
+  trailing: styles.selectChevron,
+};
+
 /** The auth pages' buttons and small parts, so every page draws them the same way. */
 export const authStyles = {
   primary: `${actions.primary} ${styles.fullWidth}`,

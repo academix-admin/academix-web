@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailState, isSignupEmail, nameState, SIGNUP_STEPS } from './signup-rules';
+import { emailState, filterByText, isSignupEmail, nameState, SIGNUP_STEPS } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -23,5 +23,21 @@ describe('step 1', () => {
 
   it('sign-up has seven steps', () => {
     expect(SIGNUP_STEPS).toBe(7);
+  });
+});
+
+describe('step 2', () => {
+  const countries = [
+    { n: 'Nigeria', code: '+234', iso: 'NG' },
+    { n: 'Niger', code: '+227', iso: 'NE' },
+    { n: 'Ghana', code: '+233', iso: 'GH' },
+  ];
+  const texts = (c: (typeof countries)[number]) => [c.n, c.code, c.iso];
+  it('finds a country by name, phone code or ISO code, any case; empty keeps all', () => {
+    expect(filterByText(countries, 'NIG', texts).map((x) => x.n)).toEqual(['Nigeria', 'Niger']);
+    expect(filterByText(countries, '+234', texts).map((x) => x.n)).toEqual(['Nigeria']);
+    expect(filterByText(countries, 'gh', texts).map((x) => x.n)).toEqual(['Ghana']);
+    expect(filterByText(countries, '', texts)).toHaveLength(3);
+    expect(filterByText(countries, 'zz', texts)).toEqual([]);
   });
 });
