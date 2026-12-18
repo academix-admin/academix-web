@@ -34,6 +34,7 @@ import { SelectionViewer, useSelectionController } from "@academix-admin/selecti
 import { useDemandState } from '@academix-admin/state-stack';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 
 interface BankModel {
@@ -473,7 +474,7 @@ const BankView = ({ onSubmit, methodId }: BankViewProps) => {
           gapBetweenHandleAndTitle: "16px",
           gapBetweenTitleAndSearch: "8px",
           gapBetweenSearchAndContent: "16px",
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -956,11 +957,7 @@ export default function NewProfilePage(props: NewProfileProps) {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <successDialog.DialogViewer
@@ -977,11 +974,7 @@ export default function NewProfilePage(props: NewProfileProps) {
         ]}
         showCancel={false}
         closeOnBackdrop={false}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </main>
   );

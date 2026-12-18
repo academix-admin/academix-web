@@ -26,6 +26,7 @@ import SideTracker from './side-tracker/side-tracker'
 import QuizResults from './quiz-results/quiz-results'
 import { useAwaitableRouter } from "@/hooks/useAwaitableRouter";
 import { useDialog, createConfirmDialog } from '@academix-admin/dialog-viewer';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 // Quiz state types
 type QuizState =
@@ -958,6 +959,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
         showCancel={true}
         cancelText={t('no_text')}
         closeOnBackdrop={!isNavigating}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </>
   );

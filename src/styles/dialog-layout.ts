@@ -4,6 +4,8 @@
  *
  *   <dialog.DialogViewer layoutProp={{ ...dialogLayout, margin: '16px' }} ... />
  *
+ * Danger buttons (`variant: 'danger'`) take `--danger`.
+ *
  * CSS variables work here because the package writes these values into its styles. Light and dark
  * follow the tokens, so no `theme === 'light' ? … : …`.
  */
@@ -12,13 +14,15 @@ export const dialogButtons = {
   primaryTextColor: 'var(--on-accent)',
   secondaryColor: 'var(--sunken)',
   secondaryTextColor: 'var(--ink)',
+  dangerColor: 'var(--danger)',
+  dangerTextColor: '#ffffff',
   buttonRadius: '12px',
   buttonFontWeight: 700,
 } as const;
 
 export const dialogLayout = {
   ...dialogButtons,
-  backgroundColor: 'var(--surface)',
+  backgroundColor: 'var(--bg)',
   titleColor: 'var(--ink)',
   messageColor: 'var(--muted)',
 } as const;

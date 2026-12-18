@@ -11,6 +11,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { fetchWithTimeout } from '@/utils/timeout';
 import { hardLocalSignOut } from '@/utils/checkers';
 import styles from './AppLock.module.css';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 /**
  * AppLock — fintech idle app-lock (Workstream G1).
@@ -336,11 +337,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
         showCancel={false}
         closeOnBackdrop={!signingOut}
         zIndex={2147483647}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff',
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </>
   );

@@ -28,6 +28,7 @@
     "@academix-admin/side-drawer": "^0.2.1",
     "@academix-admin/sidebar": "^0.2.1",
     "@academix-admin/state-stack": "^0.7.0",
+    "@academix-admin/toast": "^0.1.0",
     "@supabase/supabase-js": "^2.53.0",
     "@yudiel/react-qr-scanner": "^2.5.1",
     "jsonwebtoken": "^9.0.2",

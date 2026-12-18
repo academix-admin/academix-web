@@ -16,6 +16,7 @@ import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface ViewProps {
   onEditing: (id: string | null) => void;
@@ -284,7 +285,7 @@ const UserNameView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px 16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </div>
   );
@@ -569,7 +570,7 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px 16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </div>
   );
@@ -684,7 +685,7 @@ const EmailView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px 16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </div>
   );
@@ -793,7 +794,7 @@ const FullnameView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px 16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </div>
   );
@@ -1078,7 +1079,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => previewDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ backgroundColor: 'var(--bg)', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
       <deleteDialog.DialogViewer
         historyRoute="edit-profile-delete"
@@ -1089,7 +1090,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ backgroundColor: 'var(--bg)', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
       </div>
     );
@@ -1176,7 +1177,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => previewDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ backgroundColor: 'var(--bg)', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
       <errorDialog.DialogViewer
         historyRoute="edit-profile-error-5"
@@ -1184,7 +1185,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ backgroundColor: 'var(--bg)', margin: '16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
       />
     </div>
   );

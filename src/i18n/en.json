@@ -883,5 +883,6 @@
   "rule_met": "done",
   "rule_not_met": "not yet",
   "passwords_match": "Passwords match",
-  "passwords_differ": "Passwords don't match"
+  "passwords_differ": "Passwords don't match",
+  "notifications_label": "Notifications"
 }

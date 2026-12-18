@@ -11,6 +11,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { SelectionViewer, useSelectionController } from "@academix-admin/selection-viewer";
 import DialogCancel from '@/components/DialogCancel';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface LanguageOption {
   code: SupportedLang;
@@ -180,11 +181,7 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
         ]}
         showCancel={false}
         closeOnBackdrop={!signingOut}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <SelectionViewer
@@ -205,7 +202,7 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
           gapBetweenHandleAndTitle: "16px",
           gapBetweenTitleAndSearch: "8px",
           gapBetweenSearchAndContent: "16px",
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -248,11 +245,7 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
         ]}
         showCancel={false}
         closeOnBackdrop={!changingLanguage}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </>
   );

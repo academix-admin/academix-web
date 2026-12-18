@@ -47,6 +47,7 @@ import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { refreshSessionIfNeeded } from '@/utils/sessionRefresh';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface LeaveQuizResponse {
   status: string;
@@ -657,11 +658,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
         ]}
         showCancel={false}
         closeOnBackdrop={!quizLoading}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       {showBottom && action != 'active' && <BottomViewer
@@ -675,7 +672,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
           maxWidth: '800px',
@@ -830,7 +827,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}

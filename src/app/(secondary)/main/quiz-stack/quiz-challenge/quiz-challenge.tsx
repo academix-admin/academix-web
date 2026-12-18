@@ -44,6 +44,7 @@ import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import QuizDetailsViewer from "../../shared/quiz-details-viewer/quiz-details-viewer";
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface QuizChallengeProps {
     topicsId: string;
@@ -346,7 +347,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
                     view: <DialogCancel />
                 }}
                 layoutProp={{
-                    backgroundColor: theme === 'light' ? "#fff" : "#121212",
+                    backgroundColor: 'var(--bg)',
                     handleColor: "#888",
                     handleWidth: "48px",
                     maxWidth: '800px',
@@ -515,11 +516,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
                 showCancel={true}
                 cancelText={t('cancel_text')}
                 closeOnBackdrop={false}
-                layoutProp={{
-                    backgroundColor: theme === 'light' ? '#fff' : '#121212',
-                    margin: '16px 16px',
-                    titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-                }}
+                layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
             />
 
             <errorDialog.DialogViewer
@@ -534,11 +531,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
                 ]}
                 showCancel={false}
                 closeOnBackdrop={true}
-                layoutProp={{
-                    backgroundColor: theme === 'light' ? '#fff' : '#121212',
-                    margin: '16px 16px',
-                    titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-                }}
+                layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
             />
         </main>
     );

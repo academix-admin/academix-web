@@ -43,6 +43,11 @@ export async function findRecovery(login: LoginModel, deps: RecoveryDeps = brows
   try {
     const account = await deps.lookupAccount(login);
     if (!account) return { kind: 'notFound' };
+    // An email or phone typed must be the account's own kind (a username can be either); the app
+    // refuses the same way (decided 18 Dec 2026).
+    if (login.loginType !== 'UserLoginType.username' && login.loginType !== account.users_login_type) {
+      return { kind: 'notFound' };
+    }
     // Recovery's server-side region/feature gate is deferred: the OTP-send endpoint has no gate_check yet.
     if (account.users_login_type === 'UserLoginType.email') {
       return { kind: 'found', names: account.users_names, methods: [{ type: account.users_login_type, value: account.users_email }] };

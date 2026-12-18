@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { useNav } from "@academix-admin/navigation-stack";
 import { QRCodeSVG } from 'qrcode.react';
 import { useDialog } from '@academix-admin/dialog-viewer';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 export default function ProfileOverview({ onStateChange }: ComponentStateProps) {
   const { theme, applyTheme } = useTheme();
@@ -223,11 +224,7 @@ export default function ProfileOverview({ onStateChange }: ComponentStateProps) 
         title="QR Code"
         showCancel={false}
         buttons={[{ text: 'Close', variant: 'secondary', onClick: close }]}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </div>
   );

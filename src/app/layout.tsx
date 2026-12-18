@@ -6,6 +6,7 @@ import { Almarai } from 'next/font/google'
 import { AuthProvider } from '@/providers/AuthProvider'
 import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
+import AppToasts from '@/providers/AppToasts'
 import { NavigationDevtools } from "@academix-admin/navigation-stack/devtools";
 
 // The app's font (academix-app sets Almarai through google_fonts), so a screen reads the same on
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider>
           <LanguageProvider>
+            <AppToasts>
             <AuthProvider>
               <AppLock>
                 <ViewportInsetsProvider>
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </ViewportInsetsProvider>
               </AppLock>
             </AuthProvider>
+            </AppToasts>
           </LanguageProvider>
         </ThemeProvider>
       </body>

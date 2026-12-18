@@ -80,6 +80,21 @@ body {
   overflow-x: hidden;
 }
 
+/* @academix-admin/toast in the tokens (set on the viewport, so dark values resolve there). */
+.ax-toast-viewport {
+  --ax-toast-bg: var(--bg);
+  --ax-toast-fg: var(--ink);
+  --ax-toast-muted: var(--muted);
+  --ax-toast-border: var(--line);
+  --ax-toast-hover: var(--surface);
+  --ax-toast-error: var(--danger);
+  --ax-toast-error-soft: var(--danger-soft);
+  --ax-toast-success: var(--accent);
+  --ax-toast-success-soft: var(--accent-soft);
+  --ax-toast-info: var(--ink);
+  --ax-toast-info-soft: var(--sunken);
+}
+
 /* No rubber-band on the page itself: pulling past the top or bottom used to drag the whole
    page, header included, down the screen. Inner scrollers keep their own (contain). */
 html,

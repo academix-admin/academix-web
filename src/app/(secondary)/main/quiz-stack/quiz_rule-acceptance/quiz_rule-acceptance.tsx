@@ -58,7 +58,7 @@ export default function QuizRuleAcceptance({ }: QuizRuleAcceptanceProps) {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
           maxWidth: '800px',

@@ -23,6 +23,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { Header } from '@academix-admin/header';
 import { SearchViewer, useSearchController } from '@academix-admin/search-viewer';
 import type { SearchResult } from '@academix-admin/search-viewer';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 type Tab = 'unclaimed' | 'claimed';
 
@@ -600,11 +601,7 @@ export default function GiveBackPage() {
         ].filter(Boolean) as any}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff',
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <SearchViewer<GiveBackModel, PaginateModel>
@@ -635,7 +632,7 @@ export default function GiveBackPage() {
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{
           gapBetweenSearchAndContent: '12px',
-          searchBackground: theme === 'light' ? '#fff' : '#121212',
+          searchBackground: 'var(--bg)',
           maxWidth: '800px',
         }}
         childrenDirection="vertical"

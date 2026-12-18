@@ -14,6 +14,7 @@ import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer
 import CustomScrollDatePicker from "@academix-admin/scroll-date-picker";
 import DialogCancel from '@/components/DialogCancel';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 type StatementFormat = 'pdf' | 'csv';
 type StatementPeriod = 'custom' | '7d' | '30d' | '90d' | '180d' | '365d';
@@ -374,11 +375,7 @@ export default function StatementsPage() {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <successDialog.DialogViewer
@@ -394,11 +391,7 @@ export default function StatementsPage() {
         ]}
         showCancel={false}
         closeOnBackdrop={false}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <BottomViewer
@@ -412,7 +405,7 @@ export default function StatementsPage() {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -459,7 +452,7 @@ export default function StatementsPage() {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}

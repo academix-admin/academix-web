@@ -403,7 +403,7 @@ export default function RedeemCodes() {
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{
           gapBetweenSearchAndContent: '12px',
-          searchBackground: theme === 'light' ? '#fff' : '#121212',
+          searchBackground: 'var(--bg)',
           maxWidth: '800px',
         }}
         childrenDirection="vertical"

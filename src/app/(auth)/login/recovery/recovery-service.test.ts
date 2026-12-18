@@ -13,6 +13,7 @@ const account = (type: 'email' | 'phone' | 'username'): UserLoginAccount => ({
   users_login_type: `UserLoginType.${type}`,
 });
 const login = { loginType: 'UserLoginType.username', loginDetails: '@ada' };
+const byEmail = { loginType: 'UserLoginType.email', loginDetails: 'ada@example.com' };
 
 function deps(over: Partial<RecoveryDeps> = {}): RecoveryDeps & { calls: string[] } {
   const calls: string[] = [];
@@ -38,6 +39,15 @@ describe('findRecovery', () => {
   it('a phone account offers its phone', async () => {
     const r = await findRecovery(login, deps({ lookupAccount: async () => account('phone') }));
     expect(r).toMatchObject({ kind: 'found', methods: [{ type: 'UserLoginType.phone', value: '+2348000000000' }] });
+  });
+
+  it('an email typed for a phone account is not found (as on the app)', async () => {
+    const r = await findRecovery(byEmail, deps({ lookupAccount: async () => account('phone') }));
+    expect(r).toEqual({ kind: 'notFound' });
+  });
+
+  it('an email typed for an email account is found', async () => {
+    expect((await findRecovery(byEmail, deps())).kind).toBe('found');
   });
 
   it('no account', async () => {

@@ -194,7 +194,7 @@ export default function PaymentNetwork({ paymentMethodId, onNetworkSelect, scope
           gapBetweenHandleAndTitle: "16px",
           gapBetweenTitleAndSearch: "8px",
           gapBetweenSearchAndContent: "16px",
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}

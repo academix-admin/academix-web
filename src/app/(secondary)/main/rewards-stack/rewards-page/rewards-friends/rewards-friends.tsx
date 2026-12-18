@@ -543,7 +543,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
         }}
         layoutProp={{
           gapBetweenSearchAndContent: '16px',
-          searchBackground: theme === 'light' ? '#fff' : '#121212',
+          searchBackground: 'var(--bg)',
           maxWidth: '800px',
         }}
         childrenDirection="vertical"

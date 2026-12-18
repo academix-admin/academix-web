@@ -883,5 +883,6 @@
   "rule_met": "fait",
   "rule_not_met": "pas encore",
   "passwords_match": "Les mots de passe correspondent",
-  "passwords_differ": "Les mots de passe ne correspondent pas"
+  "passwords_differ": "Les mots de passe ne correspondent pas",
+  "notifications_label": "Notifications"
 }

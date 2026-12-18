@@ -34,6 +34,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { refreshSessionIfNeeded } from '@/utils/sessionRefresh';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface LeaveQuizResponse {
   status: string;
@@ -686,11 +687,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
         ]}
         showCancel={false}
         closeOnBackdrop={!leaving}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       {/* QR Code Bottom Sheet */}
@@ -705,7 +702,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -766,7 +763,7 @@ function CurrentQuizCard({ topic, getInitials, onClick, onLeave, showContinue }:
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}

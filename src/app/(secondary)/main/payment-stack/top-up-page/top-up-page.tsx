@@ -32,6 +32,7 @@ import { PinData } from '@/models/pin-data';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 
 interface PaymentResponse {
@@ -611,7 +612,7 @@ export default function TopUpPage() {
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -720,11 +721,7 @@ export default function TopUpPage() {
         showCancel={true}
         cancelText={t('cancel_text')}
         closeOnBackdrop={false}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <ussdDialog.DialogViewer
@@ -744,11 +741,7 @@ export default function TopUpPage() {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <bankTransferDialog.DialogViewer
@@ -768,11 +761,7 @@ export default function TopUpPage() {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
       <errorDialog.DialogViewer
@@ -787,11 +776,7 @@ export default function TopUpPage() {
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
     </main>
   );

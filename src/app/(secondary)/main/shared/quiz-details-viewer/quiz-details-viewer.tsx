@@ -15,6 +15,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 interface QuizDetailsViewerProps {
   topicsModel: UserDisplayQuizTopicModel;
@@ -215,7 +216,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
           view: <DialogCancel />
         }}
         layoutProp={{
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}
@@ -277,11 +278,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
         ]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff'
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
 
     </div>

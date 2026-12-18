@@ -24,6 +24,7 @@ import { useRedeemCodeModel } from '@/lib/stacks/redeem-code-stack';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
+import { dialogLayout } from '@/styles/dialog-layout';
 
 
 interface QuizRedeemCodeProps {
@@ -225,11 +226,7 @@ const RedeemCodeView = ({
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{
-          backgroundColor: theme === 'light' ? '#fff' : '#121212',
-          margin: '16px 16px',
-          titleColor: theme === 'light' ? '#1a1a1a' : '#fff',
-        }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
       <TextInput
         id="redeemCode"
@@ -522,7 +519,7 @@ export default function QuizRedeemCode({ onRedeemCodeSelect, onSkip, onRegisterO
           gapBetweenHandleAndTitle: "16px",
           gapBetweenTitleAndSearch: "8px",
           gapBetweenSearchAndContent: "16px",
-          backgroundColor: theme === 'light' ? "#fff" : "#121212",
+          backgroundColor: 'var(--bg)',
           handleColor: "#888",
           handleWidth: "48px",
         }}

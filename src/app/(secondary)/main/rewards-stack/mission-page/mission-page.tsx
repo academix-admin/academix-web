@@ -32,6 +32,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { Header } from '@academix-admin/header';
 import { FlagIcon } from '@/components/Icons/Icons';
 
+import { dialogLayout } from '@/styles/dialog-layout';
 interface MissionContainerProps {
   tab: string;
   missionModel: MissionModel[];
@@ -170,7 +171,7 @@ const MissionCard: React.FC<{ mission: MissionModel, tab: string, handleCollecte
         buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
         closeOnBackdrop={true}
-        layoutProp={{ backgroundColor: theme === 'light' ? '#fff' : '#121212', margin: '16px 16px', titleColor: theme === 'light' ? '#1a1a1a' : '#fff' }}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
       <div className={styles.missionCard} role="group" aria-labelledby={`mission-${mission.missionId}`}>
         {/* TOP SECTION (lighter/green) */}
