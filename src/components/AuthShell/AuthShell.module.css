@@ -1,0 +1,344 @@
+/*
+ * Auth frame (pairs E3-E6), mirroring the app's AcademixAuthScaffold and the Welcome page: 44px top
+ * bar, 28px/800 title, 16px muted lead, 12px boxed fields, 52px buttons. The page is its own `page`
+ * container; at 900px the brand panel opens at the left.
+ */
+.shell {
+  container: page / inline-size;
+  height: 100%;
+  min-height: 100dvh;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: start;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.art {
+  display: none;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The package header, made a plain top bar. Its background is set by `.ax-header[data-theme]`
+   (0,2,0) with no variable to change it, so this needs (0,3,0): see header's Gaps in
+   USAGE_PATTERN.md. */
+.shell .header.header {
+  background: transparent;
+  backdrop-filter: none;
+  border: 0;
+}
+
+.headerContent {
+  min-height: 44px;
+  padding: 12px 20px 0 10px;
+  box-sizing: content-box;
+}
+
+.back {
+  color: var(--ink);
+}
+
+.logo {
+  display: inline-flex;
+  border-radius: 10px;
+}
+
+.logo img {
+  display: block;
+  border-radius: 10px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.heading {
+  margin-bottom: 28px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.lead {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fields (TextInput classNames) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.fieldLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.fieldBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.fieldInput {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.fieldBox .fieldInput {
+  padding-right: 48px;
+}
+
+.fieldInput::placeholder {
+  color: var(--faint);
+}
+
+.fieldInput:focus {
+  border: 1.5px solid var(--accent);
+  padding-left: 13.5px;
+}
+
+.fieldToggle {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fieldToggle:hover {
+  background: var(--surface);
+}
+
+.fieldHelper,
+.fieldValid,
+.fieldError {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.fieldHelper {
+  color: var(--muted);
+}
+
+.fieldValid {
+  color: var(--accent);
+}
+
+.fieldError {
+  color: var(--danger);
+}
+
+/* Buttons and small parts */
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-deep);
+}
+
+.primary:disabled {
+  background: var(--neutral-fill);
+  cursor: not-allowed;
+}
+
+.linkButton {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.end {
+  align-self: flex-end;
+  margin: -8px 0 16px;
+}
+
+.primary:focus-visible,
+.linkButton:focus-visible,
+.back:focus-visible,
+.logo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wide page: the brand panel at the left, the form column at the right. */
+@container page (min-width: 900px) {
+  .layout {
+    max-width: 1400px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 440px);
+    column-gap: clamp(40px, 6cqi, 112px);
+    padding: 24px 32px;
+    min-height: 100dvh;
+  }
+
+  .art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+    padding: 48px 32px;
+  }
+
+  .lottie {
+    width: min(70%, 420px);
+  }
+
+  .brandLine {
+    margin: 0;
+    font-size: clamp(24px, 2.6cqi, 36px);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff; /* on the green panel: 8.2:1 or better */
+    text-align: center;
+  }
+
+  .column {
+    justify-content: center;
+  }
+
+  .headerContent {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .body {
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 8vh;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 2s;
+  }
+}

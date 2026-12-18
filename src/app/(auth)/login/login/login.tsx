@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
 import styles from './login.module.css';
 import Link from 'next/link'
-import CachedLottie from '@/components/CachedLottie';
+import AuthShell, { AuthHeading, authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { TextInput } from '@academix-admin/forms';
 import { SocialAuthButtons } from '@/components/SocialAuthButtons';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -22,7 +21,6 @@ import { signInGateStatus } from '@/utils/gate';
 import { useErrorDialog } from '@/hooks/useErrorDialog';
 import { useOtp } from '@/lib/stacks/otp-stack';
 import { useAwaitableRouter } from "@/hooks/useAwaitableRouter";
-import { Header } from '@academix-admin/header';
 
 
 const validatePassword = (value: string) => {
@@ -412,110 +410,71 @@ export default function LoginUser() {
     nav.push('forgot_password');
   };
 
+  const loginStatus = loginState === 'error' ? 'error'
+    : loginState === 'username' || loginState === 'phone' || loginState === 'email' ? 'valid' : 'default';
+
+  // ACADEMIX_PLAN Part VIII 5.4, pair E3: the app's UserLoginScreen has the same layout.
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
+    <AuthShell showBack={canGoBack} onBack={cancelLogin}>
       {loginLoading && <div className={styles.loginLoadingOverlay} aria-hidden="true" />}
 
-      <Header
-        title={t('login')}
-        theme={theme}
-        showBack={canGoBack}
-        onBack={cancelLogin}
-        rightContent={(
-          <Link className={styles.logoContainer} href="/">
-            <Image
-              className={styles.logo}
-              src="/assets/image/academix-logo.png"
-              alt="Academix Logo"
-              width={40}
-              height={40}
-              priority
-            />
-          </Link>
-        )}
-      />
+      <AuthHeading title={t('great_seeing_again')} subtitle={t('login_subtitle')} />
 
-      <div className={styles.innerBody}>
-        <CachedLottie
+      <form className={authStyles.form} onSubmit={handleSubmit}>
+        <TextInput
           id="login"
-          src="/assets/lottie/login_lottie_1.json"
-          className={styles.welcome_wrapper}
-          restoreProgress
+          name="login"
+          label={t('login_field_label')}
+          hint={t('login_placeholder')}
+          value={loginInputValue}
+          onChange={(_, e) => handleLoginChange(e)}
+          required
+          autoComplete="username"
+          autoCapitalize="none"
+          status={loginStatus}
+          helperText={
+            loginState === 'error' ? t('login_error')
+              : loginState === 'username' ? t('login_username')
+                : loginState === 'phone' ? t('login_phone')
+                  : loginState === 'email' ? t('login_email')
+                    : undefined
+          }
+          classNames={authFieldClasses(loginStatus)}
         />
 
-        <p className={styles.titleSmall}>{t('greetings')}</p>
-        <h2 className={styles.titleBig}>{t('great_seeing_again')}</h2>
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <TextInput
+          id="password"
+          name="password"
+          label={t('password_field_label')}
+          hint={t('password_placeholder')}
+          value={passwordInputValue}
+          onChange={(_, e) => handlePasswordChange(e)}
+          secureToggle
+          disabled={loginLoading}
+          // current-password, so password managers offer the saved one (it said new-password).
+          autoComplete="current-password"
+          required
+          inputProps={{ 'aria-invalid': !passwordChecks.valid }}
+          classNames={authFieldClasses()}
+        />
+        <button type="button" className={`${authStyles.linkButton} ${authStyles.end}`} onClick={handleForgotPassword}>
+          {t('forgot_password_short')}
+        </button>
 
-          <TextInput
-            id="login"
-            name="login"
-            label={t('login_label')}
-            hint={t('login_placeholder')}
-            value={loginInputValue}
-            onChange={(_, e) => handleLoginChange(e)}
-            required
-            autoComplete="username"
-            autoCapitalize="none"
-            status={loginState === 'error' ? 'error' : loginState === 'username' || loginState === 'phone' || loginState === 'email' ? 'valid' : 'default'}
-            helperText={
-              loginState === 'error' ? t('login_error')
-                : loginState === 'username' ? t('login_username')
-                  : loginState === 'phone' ? t('login_phone')
-                    : loginState === 'email' ? t('login_email')
-                      : undefined
-            }
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              input: styles.input,
-              helper: loginState === 'error' ? styles.errorText : styles.validText,
-            }}
-          />
+        {errorDialogNode}
 
-          {/* Password */}
-          <TextInput
-            id="password"
-            name="password"
-            label={t('password_label')}
-            hint={t('password_placeholder')}
-            value={passwordInputValue}
-            onChange={(_, e) => handlePasswordChange(e)}
-            secureToggle
-            disabled={loginLoading}
-            autoComplete="new-password"
-            required
-            inputProps={{ 'aria-invalid': !passwordChecks.valid }}
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              field: styles.inputWrapper,
-              input: styles.input,
-              toggle: styles.eyeButton,
-            }}
-          />
-          <button
-            type="button"
-            className={styles.forgotPasswordLink}
-            onClick={handleForgotPassword}
-          >
-            {t('forgot_password')}
-          </button>
+        <button type="submit" className={authStyles.primary} disabled={!isFormValid || loginLoading}>
+          {loginLoading ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('login')}
+        </button>
 
-          {errorDialogNode}
+        <div className={authStyles.divider}><span>{t('or_text')}</span></div>
+        <SocialAuthButtons providers={['google']} theme={theme} disabled={loginLoading} onError={showError} />
 
-          <button
-            type="submit"
-            className={styles.loginButton}
-            disabled={!isFormValid || loginLoading}
-          >
-            {loginLoading ? <span className={styles.spinner}></span> : t('login')}
-          </button>
-
-          <div className={styles.socialDivider}><span>{t('or_text')}</span></div>
-          <SocialAuthButtons providers={['google']} theme={theme} disabled={loginLoading} onError={showError} />
-        </form>
-      </div>
-    </main>
+        <p className={authStyles.footer}>
+          {t('no_account_yet')}
+          <Link className={authStyles.linkButton} href="/signup">{t('sign_up')}</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }
