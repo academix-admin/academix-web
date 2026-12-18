@@ -111,39 +111,6 @@
   margin-top: 28px;
 }
 
-.primary,
-.secondary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  border-radius: 12px;
-  font-size: 17px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.15s ease;
-}
-
-.primary {
-  background: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-.primary:hover {
-  background: var(--accent-deep);
-}
-
-.secondary {
-  background: var(--sunken);
-  color: var(--ink);
-}
-
-.secondary:hover {
-  background: var(--line);
-}
-
-.primary:focus-visible,
-.secondary:focus-visible,
 .back:focus-visible,
 .logo:focus-visible,
 .legal a:focus-visible {
@@ -185,7 +152,7 @@
   .art {
     align-self: stretch;
     border-radius: 24px;
-    background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+    background: var(--brand-panel);
     padding: 48px 32px;
     gap: 24px;
   }
@@ -211,12 +178,5 @@
 
   .title {
     font-size: 34px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .primary,
-  .secondary {
-    transition: none;
   }
 }

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './LandingHero.module.css';
+import actions from '@/styles/actions.module.css';
 
 /**
  * The landing's first screen (ACADEMIX_PLAN Part VIII 5.4, pair E1). The same picture, title and
@@ -29,10 +30,10 @@ export default function LandingHero() {
         <h1 className={styles.title}>{t('com.len.win')}</h1>
         <p className={styles.lead}>{t('intro_play_body')}</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/signup">
+          <Link className={actions.primary} href="/signup">
             {t('sign_up')}
           </Link>
-          <Link className={styles.secondary} href="/login">
+          <Link className={actions.secondary} href="/login">
             {t('login')}
           </Link>
         </div>

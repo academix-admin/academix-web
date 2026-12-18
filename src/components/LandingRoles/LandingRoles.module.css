@@ -47,7 +47,7 @@
 /* Every role on the brand panel (pair E1, the app's intro panels): the name says which role it is,
  * not a colour per role. White on this green is 8:1 or better. */
 .card {
-  background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+  background: var(--brand-panel);
 }
 
 .role {

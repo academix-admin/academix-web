@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './page.module.css';
+import actions from '@/styles/actions.module.css';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import CachedLottie from '@/components/CachedLottie';
@@ -56,10 +57,10 @@ export default function Welcome() {
           <p className={styles.lead}>{t('welcome_subtitle')}</p>
 
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/signup">
+            <Link className={actions.primary} href="/signup">
               {t('sign_up')}
             </Link>
-            <Link className={styles.secondary} href="/login">
+            <Link className={actions.secondary} href="/login">
               {t('login')}
             </Link>
           </div>

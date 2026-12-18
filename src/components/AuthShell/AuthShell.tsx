@@ -8,6 +8,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import CachedLottie from '@/components/CachedLottie';
 import { ChevronLeftIcon } from '@/components/Icons/Icons';
 import styles from './AuthShell.module.css';
+import actions from '@/styles/actions.module.css';
 
 /**
  * The frame of the sign-in and sign-up pages (ACADEMIX_PLAN Part VIII 5.4, pairs E3-E6), the same as
@@ -80,10 +81,10 @@ export function authFieldClasses(status: 'default' | 'valid' | 'error' = 'defaul
 
 /** The auth pages' buttons and small parts, so every page draws them the same way. */
 export const authStyles = {
-  primary: styles.primary,
-  linkButton: styles.linkButton,
+  primary: `${actions.primary} ${styles.fullWidth}`,
+  linkButton: actions.link,
   divider: styles.divider,
-  spinner: styles.spinner,
+  spinner: actions.spinner,
   footer: styles.footer,
   form: styles.form,
   end: styles.end,

@@ -22,6 +22,9 @@
   --accent-deep: #1d3d1e;      /* 12.1 / 11.2 / 10.4  the deep green */
   --accent-soft: #e3f0e3;
   --on-accent: #ffffff;
+  /* The deep-green brand panel (Welcome's art, the intro panels, roles cards, the sign-in pages'
+     wide panel). White on it is 8:1 or better, so text on it is #fff in both themes. */
+  --brand-panel: linear-gradient(160deg, #015c2a, var(--accent-deep));
   --neutral-fill: #5f6773;     /* secondary buttons; white on it 5.7 */
   --danger: #b42318;           /*  6.6 /  6.1 /  5.7 */
   --danger-fill: #c62828;      /* destructive buttons; white on it 5.6 */

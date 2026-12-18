@@ -179,47 +179,9 @@
   color: var(--danger);
 }
 
-/* Buttons and small parts */
-.primary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Small parts (the buttons are @/styles/actions.module.css) */
+.fullWidth {
   width: 100%;
-  min-height: 52px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--accent-deep);
-}
-
-.primary:disabled {
-  background: var(--neutral-fill);
-  cursor: not-allowed;
-}
-
-.linkButton {
-  padding: 8px 4px;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.linkButton:hover {
-  text-decoration: underline;
 }
 
 .end {
@@ -227,8 +189,6 @@
   margin: -8px 0 16px;
 }
 
-.primary:focus-visible,
-.linkButton:focus-visible,
 .back:focus-visible,
 .logo:focus-visible {
   outline: 2px solid var(--accent);
@@ -263,22 +223,6 @@
   font-size: 15px;
 }
 
-.spinner {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: auth-spin 0.7s linear infinite;
-}
-
-@keyframes auth-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* Wide page: the brand panel at the left, the form column at the right. */
 @container page (min-width: 900px) {
   .layout {
@@ -296,7 +240,7 @@
     justify-content: center;
     gap: 24px;
     border-radius: 24px;
-    background: linear-gradient(160deg, #015c2a, var(--accent-deep));
+    background: var(--brand-panel);
     padding: 48px 32px;
   }
 
@@ -330,15 +274,5 @@
 
   .title {
     font-size: 34px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .primary {
-    transition: none;
-  }
-
-  .spinner {
-    animation-duration: 2s;
   }
 }
