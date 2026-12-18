@@ -1,202 +1,120 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useNav } from '@academix-admin/navigation-stack';
+import { StateStack } from '@academix-admin/state-stack';
+import { TextInput } from '@academix-admin/forms';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './step1.module.css';
-import Link from 'next/link'
-import CachedLottie from '@/components/CachedLottie';
-import { TextInput } from '@academix-admin/forms';
+import AuthShell, { AuthHeading, AuthStepProgress, authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { SocialAuthButtons } from '@/components/SocialAuthButtons';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useSignup } from '@/lib/stacks/signup-stack';
-import { StateStack } from '@academix-admin/state-stack';
-import { useNav } from "@academix-admin/navigation-stack";
-import { capitalizeWords } from '@/utils/textUtils';
-import { Header } from '@academix-admin/header';
+import { useErrorDialog } from '@/hooks/useErrorDialog';
+import { SIGNUP_STEPS } from '../signup-rules';
+import { useSignupStep1Model } from './useSignupStep1Model';
 
+/**
+ * Sign-up step 1 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepOneScreen): name and email, or
+ * Google. The view draws `useSignupStep1Model`.
+ */
 export default function SignUpStep1() {
-  const { theme, applyTheme } = useTheme();
+  const { theme } = useTheme();
   const { t } = useLanguage();
-  const { signup, signup$ } = useSignup();
   const nav = useNav();
-
+  const { showError, close: closeError } = useErrorDialog();
+  const model = useSignupStep1Model();
   const [canGoBack, setCanGoBack] = useState(false);
-  const [continueLoading, setContinueLoading] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
-  const [emailExists, setEmailExists] = useState(false);
-  const [fullNameState, setFullNameState] = useState('initial');
-  const oauthAdvancedRef = useRef(false);
+  const socialAdvanced = useRef(false);
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
   }, []);
 
-  // Social onboarding: AuthProvider (the single auth resolver) prefills `provider` + verified
-  // name/email for a first-time social sign-up and lands the user here. Step 1 just forwards
-  // to step 2 — no email entry, no email-OTP, and step 7 collects a PIN only (no password).
+  // Social onboarding: AuthProvider prefills the provider and the verified name and email for a
+  // first-time social sign-up and lands here; step 1 forwards to step 2 (no email to type or verify).
   useEffect(() => {
-    if (oauthAdvancedRef.current) return;
-    if (signup.provider && signup.email && nav.isTop()) {
-      oauthAdvancedRef.current = true;
-      signup$.setStep(2);
-      nav.push('step2');
-    }
-  }, [signup.provider, signup.email]);
+    if (socialAdvanced.current || !model.social || !nav.isTop()) return;
+    socialAdvanced.current = true;
+    model.skipStep1();
+    nav.push('step2');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model.social]);
 
-  useEffect(() => {
-      validateForm(signup.fullName,signup.email);
-    }, [signup.fullName, signup.email]);
-
-  const validateForm = (fullName: string, email: string) => {
-    const isFullNameValid = fullName.trim().length > 3;
-    const isEmailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
-    
-    if (fullName.trim().length > 0 && fullName.trim().length <= 3) {
-      setFullNameState('invalid');
-    } else if (fullName.trim().length > 3) {
-      setFullNameState('valid');
-    } else {
-      setFullNameState('initial');
-    }
-    
-    setIsFormValid(isFullNameValid && isEmailValid);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    if (name === 'email') {
-      setEmailExists(false);
-      signup$.setField({ field: 'email', value: value });
-    }else{
-      signup$.setField({ field: 'fullName', value: capitalizeWords(value)});
-    }
-
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isFormValid) return;
-
-    setContinueLoading(true);
-    try {
-      const { data: rpcResult, error } = await supabaseBrowser.rpc('check_email_exist', {
-        p_email: signup.email
-      });
-
-      if (error) {
-        console.error('RPC Error:', error);
-      } else if (rpcResult === true) {
-        setEmailExists(true);
-        setIsFormValid(false);
-      } else {
-        signup$.setStep(2);
-        nav.push('step2');
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setContinueLoading(false);
-    }
-  };
-
-  const cancelSignUp = async () => {
+  const cancel = async () => {
     await nav.pop();
     nav.dispose();
     await StateStack.core.clearScope('signup_flow');
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    closeError();
+    const result = await model.submit();
+    if (!result) return;
+    if (result.kind === 'free') nav.push('step2');
+    else if (result.kind === 'failed') {
+      if (result.error) console.error(result.error);
+      showError(t('error_occurred'));
+    }
+  };
+
+  const nameStatus = model.nameState === 'short' ? 'error' : model.nameState === 'valid' ? 'valid' : 'default';
+  const emailStatus = model.emailState === 'taken' || model.emailState === 'invalid' ? 'error' : 'default';
+
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-        {continueLoading && <div className={styles.continueLoadingOverlay} aria-hidden="true" />}
+    <AuthShell showBack={canGoBack} onBack={cancel} busy={model.busy}>
+      <AuthStepProgress step={1} total={SIGNUP_STEPS} />
+      <AuthHeading title={t('signup_title')} subtitle={t('signup_subtitle')} />
 
-      <Header
-        title={t('sign_up')}
-        theme={theme}
-        showBack={canGoBack}
-        onBack={cancelSignUp}
-        rightContent={(
-          <Link className={styles.logoContainer} href="/">
-            <Image
-              className={styles.logo}
-              src="/assets/image/academix-logo.png"
-              alt="Academix Logo"
-              width={40}
-              height={40}
-              priority
-            />
-          </Link>
-        )}
-      />
-
-      <div className={styles.innerBody}>
-        <CachedLottie
-          id="signup-step1"
-          src="/assets/lottie/sign_up_step_1_lottie_1.json"
-          className={styles.welcome_wrapper}
-          restoreProgress
+      <form className={authStyles.form} onSubmit={handleSubmit}>
+        <TextInput
+          id="fullName"
+          name="fullName"
+          label={t('signup_name_label')}
+          hint={t('signup_name_hint')}
+          value={model.fullName}
+          onChange={(_, e) => model.setName(e.target.value)}
+          disabled={model.busy}
+          autoComplete="name"
+          required
+          status={nameStatus}
+          helperText={model.nameState === 'short' ? t('signup_name_short') : undefined}
+          classNames={authFieldClasses(nameStatus)}
         />
 
-        <p className={styles.titleSmall}>{t('cheers_sign_up')}</p>
-        <h2 className={styles.titleBig}>{t('join_us_academix')}</h2>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <TextInput
-            id="fullName"
-            name="fullName"
-            label={t('fullname_label')}
-            hint={t('fullname_placeholder')}
-            value={signup.fullName}
-            onChange={(_, e) => handleChange(e)}
-            disabled={continueLoading}
-            required
-            status={fullNameState === 'invalid' ? 'error' : fullNameState === 'valid' ? 'valid' : 'default'}
-            helperText={
-              fullNameState === 'invalid' ? t('fullname_too_short')
-                : fullNameState === 'valid' ? t('fullname_valid')
-                  : undefined
-            }
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              input: styles.input,
-              helper: fullNameState === 'invalid' ? styles.errorText : styles.validText,
-            }}
-          />
+        <TextInput
+          id="email"
+          name="email"
+          type="email"
+          label={t('signup_email_label')}
+          hint={t('signup_email_hint')}
+          value={model.email}
+          onChange={(_, e) => model.setEmail(e.target.value)}
+          disabled={model.busy}
+          autoComplete="email"
+          autoCapitalize="none"
+          required
+          status={emailStatus}
+          helperText={
+            model.emailState === 'taken' ? t('signup_email_taken')
+              : model.emailState === 'invalid' ? t('signup_email_invalid')
+                : undefined
+          }
+          classNames={authFieldClasses(emailStatus)}
+        />
 
-          <TextInput
-            id="email"
-            name="email"
-            type="email"
-            label={t('email_label')}
-            hint={t('email_placeholder')}
-            value={signup.email}
-            onChange={(_, e) => handleChange(e)}
-            disabled={continueLoading}
-            required
-            status={emailExists ? 'error' : 'default'}
-            helperText={emailExists ? t('email_exists_error') : undefined}
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              input: styles.input,
-              helper: styles.errorText,
-            }}
-          />
+        <button type="submit" className={authStyles.primary} disabled={!model.canContinue || model.busy}>
+          {model.busy ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('continue')}
+        </button>
 
-          <button
-            type="submit"
-            className={styles.continueButton}
-            disabled={!isFormValid || continueLoading}
-          >
-                {continueLoading ? <span className={styles.spinner}></span> : t('continue')}
-          </button>
+        <div className={authStyles.divider}><span>{t('or_text')}</span></div>
+        <SocialAuthButtons providers={['google']} theme={theme} disabled={model.busy} onError={showError} />
 
-          <div className={styles.socialDivider}><span>{t('or_text')}</span></div>
-          <SocialAuthButtons providers={['google']} theme={theme} disabled={continueLoading} />
-        </form>
-      </div>
-    </main>
+        <p className={authStyles.footer}>
+          {t('have_account')}
+          <Link className={authStyles.linkButton} href="/login">{t('login')}</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }

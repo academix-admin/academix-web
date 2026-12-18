@@ -884,5 +884,16 @@
   "rule_not_met": "not yet",
   "passwords_match": "Passwords match",
   "passwords_differ": "Passwords don't match",
-  "notifications_label": "Notifications"
+  "notifications_label": "Notifications",
+  "signup_step": "Step {current} of {total}",
+  "signup_title": "Create your account",
+  "signup_subtitle": "Seven short steps, about two minutes.",
+  "signup_name_label": "Full name",
+  "signup_name_hint": "Surname first, then other names",
+  "signup_name_short": "Enter your full name (at least 4 letters).",
+  "signup_email_label": "Email",
+  "signup_email_hint": "you@example.com",
+  "signup_email_invalid": "Enter an email like you@example.com.",
+  "signup_email_taken": "An account already uses this email. Log in, or use another email.",
+  "have_account": "Already have an account?"
 }

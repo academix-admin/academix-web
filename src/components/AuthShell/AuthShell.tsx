@@ -149,3 +149,27 @@ export function AuthChoiceLabel({ icon, title, detail }: { icon: React.ReactNode
     </span>
   );
 }
+
+/**
+ * "Step 2 of 7" and a bar, above a multi-step flow's heading (sign-up). The app's
+ * AcademixStepProgress is the same.
+ */
+export function AuthStepProgress({ step, total }: { step: number; total: number }) {
+  const { t } = useLanguage();
+  const label = t('signup_step', { current: String(step), total: String(total) });
+  return (
+    <div className={styles.progress}>
+      <p className={styles.progressLabel}>{label}</p>
+      <div
+        className={styles.progressBar}
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={step}
+      >
+        <span className={styles.progressFill} style={{ width: `${(step / total) * 100}%` }} />
+      </div>
+    </div>
+  );
+}

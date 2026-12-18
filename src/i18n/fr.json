@@ -884,5 +884,16 @@
   "rule_not_met": "pas encore",
   "passwords_match": "Les mots de passe correspondent",
   "passwords_differ": "Les mots de passe ne correspondent pas",
-  "notifications_label": "Notifications"
+  "notifications_label": "Notifications",
+  "signup_step": "Étape {current} sur {total}",
+  "signup_title": "Créez votre compte",
+  "signup_subtitle": "Sept étapes courtes, environ deux minutes.",
+  "signup_name_label": "Nom complet",
+  "signup_name_hint": "Nom de famille d'abord, puis les prénoms",
+  "signup_name_short": "Saisissez votre nom complet (au moins 4 lettres).",
+  "signup_email_label": "E-mail",
+  "signup_email_hint": "vous@exemple.com",
+  "signup_email_invalid": "Saisissez un e-mail comme vous@exemple.com.",
+  "signup_email_taken": "Un compte utilise déjà cet e-mail. Connectez-vous ou utilisez un autre e-mail.",
+  "have_account": "Vous avez déjà un compte ?"
 }
