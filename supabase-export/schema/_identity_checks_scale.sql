@@ -1,4 +1,8 @@
--- ── Identity checks that scale (prepared 2026-12-18, NOT applied) ─────────────────────────────────
+-- ── Identity checks that scale (prepared 2026-12-18; APPLIED 2026-12-19 at the owner's request) ─────────────────────────────────
+-- Applied one statement at a time through the Management API; verified live: grants unchanged, answers
+-- right (an existing username matches in any case and with or without its @), index scans on email and
+-- lower(username). Rollback: _identity_checks_scale.rollback.sql.
+--
 -- Sign-up asks "is this email / phone / username free?" as people type (check_email_exist,
 -- check_phone_exist, check_username_exist), and login looks accounts up by email or phone. From the
 -- exported schema (a mirror; step 0 confirms it live):

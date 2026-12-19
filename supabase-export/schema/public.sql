@@ -1199,7 +1199,9 @@ CREATE INDEX idx_transaction_sender_profile ON public.transaction_table USING bt
 
 CREATE INDEX idx_transaction_sort_created ON public.transaction_table USING btree (sort_created_id DESC);
 
-CREATE INDEX idx_users_table_id ON public.users_table USING btree (users_id);
+CREATE INDEX users_table_users_email_idx ON public.users_table USING btree (users_email);
+CREATE INDEX users_table_users_phone_idx ON public.users_table USING btree (users_phone);
+CREATE UNIQUE INDEX users_table_username_lower_key ON public.users_table USING btree (lower(users_username));
 
 CREATE INDEX idx_wallet_balance_currency ON public.wallet_balance_table USING btree (currency);
 
