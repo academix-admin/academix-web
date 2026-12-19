@@ -949,5 +949,13 @@
   "signup_pin_ok": "Bon code PIN.",
   "pin_show": "Afficher",
   "pin_hide": "Masquer",
-  "signup_create_account": "Créer le compte"
+  "signup_create_account": "Créer le compte",
+  "otp_title": "Saisissez le code",
+  "otp_subtitle": "Nous avons envoyé un code à 6 chiffres à {value}.",
+  "otp_code_label": "Code à 6 chiffres",
+  "otp_help": "Il peut mettre une minute à arriver. Vérifiez aussi vos spams.",
+  "otp_checking": "Vérification du code…",
+  "otp_resent": "Un nouveau code est en route.",
+  "otp_resend_in": "Vous pourrez demander un nouveau code dans {time}.",
+  "otp_log_in_instead": "Se connecter"
 }

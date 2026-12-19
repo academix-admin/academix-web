@@ -196,7 +196,8 @@ export function AuthPinField({
           revealed={revealed}
           autoFocus={autoFocus}
           inputProps={{
-            autoComplete: 'off',
+            // A sent code may be filled in from the SMS by the phone; a PIN never is.
+            autoComplete: maskable ? 'off' : 'one-time-code',
             spellCheck: false,
             'aria-label': typeof label === 'string' ? label : undefined,
             'aria-invalid': status === 'error',

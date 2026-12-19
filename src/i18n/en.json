@@ -949,5 +949,13 @@
   "signup_pin_ok": "Good PIN.",
   "pin_show": "Show",
   "pin_hide": "Hide",
-  "signup_create_account": "Create account"
+  "signup_create_account": "Create account",
+  "otp_title": "Enter the code",
+  "otp_subtitle": "We sent a 6-digit code to {value}.",
+  "otp_code_label": "6-digit code",
+  "otp_help": "It can take a minute to arrive. Check your spam folder too.",
+  "otp_checking": "Checking the code…",
+  "otp_resent": "A new code is on its way.",
+  "otp_resend_in": "You can ask for a new code in {time}.",
+  "otp_log_in_instead": "Log in instead"
 }
