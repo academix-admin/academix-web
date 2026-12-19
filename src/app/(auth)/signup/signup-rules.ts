@@ -90,3 +90,10 @@ export function keptRole<T extends { roles_id: string }>(saved: T | null, offere
   if (saved && offered.some((r) => r.roles_id === saved.roles_id)) return saved;
   return offered.length === 1 ? offered[0] : null;
 }
+
+/** Step 6: an inviter's username, checked like step 3's, and never your own. */
+export function inviterFormat(value: string, ownUsername: string): 'initial' | 'invalid' | 'self' | 'ok' {
+  const format = usernameFormat(value);
+  if (format !== 'ok') return format;
+  return `@${value}` === ownUsername ? 'self' : 'ok';
+}

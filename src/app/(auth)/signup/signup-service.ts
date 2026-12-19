@@ -1,5 +1,5 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
-import type { Country, Language, Role } from '@/lib/stacks/signup-stack';
+import type { Country, Language, Referral, Role } from '@/lib/stacks/signup-stack';
 
 /**
  * Sign-up's server calls, with no React (pair E5, ACADEMIX_PLAN 5.5). Each returns a result the page
@@ -23,6 +23,8 @@ export interface SignupDeps {
   roles(locale: string): Promise<{ data: unknown; error: unknown }>;
   /** true when the username (with its @) is taken (`check_username_exist`). */
   usernameExists(username: string): Promise<{ data: unknown; error: unknown }>;
+  /** The person with this username (with its @), or null (`get_referral_data`). */
+  referral(username: string): Promise<{ data: unknown; error: unknown }>;
   /** true when the full phone number (with its country code) is taken (`check_phone_exist`). */
   phoneExists(phone: string): Promise<{ data: unknown; error: unknown }>;
 }
@@ -46,6 +48,10 @@ export const browserSignupDeps: SignupDeps = {
   },
   usernameExists: async (username) => {
     const { data, error } = await supabaseBrowser.rpc('check_username_exist', { p_username: username });
+    return { data, error };
+  },
+  referral: async (username) => {
+    const { data, error } = await supabaseBrowser.rpc('get_referral_data', { p_username: username });
     return { data, error };
   },
   phoneExists: async (phone) => {
@@ -100,6 +106,20 @@ export async function checkEmail(email: string, deps: SignupDeps = browserSignup
     const { data, error } = await deps.emailExists(email.trim());
     if (error) return { kind: 'failed', error };
     return data === true ? { kind: 'taken' } : { kind: 'free' };
+  } catch (error) {
+    return { kind: 'failed', error };
+  }
+}
+
+export type ReferralResult = { kind: 'found'; referral: Referral } | { kind: 'notFound' } | { kind: 'failed'; error?: unknown };
+
+/** Step 6: the friend who invited you, by username (pass it without the @). */
+export async function findReferral(username: string, deps: SignupDeps = browserSignupDeps): Promise<ReferralResult> {
+  try {
+    const { data, error } = await deps.referral(`@${username}`);
+    if (error) return { kind: 'failed', error };
+    const found = data as Referral | null;
+    return found && found.users_id ? { kind: 'found', referral: found } : { kind: 'notFound' };
   } catch (error) {
     return { kind: 'failed', error };
   }

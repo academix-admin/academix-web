@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 
-import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, type SignupDeps } from './signup-service';
+import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, findReferral, type SignupDeps } from './signup-service';
 
 type Answer = { data: unknown; error: unknown } | Error;
 const reply = async (answer: Answer) => {
@@ -10,7 +10,7 @@ const reply = async (answer: Answer) => {
   return answer;
 };
 
-function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer; roles?: Answer } = {}): SignupDeps & { asked: string[] } {
+function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer; roles?: Answer; referral?: Answer } = {}): SignupDeps & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
@@ -33,6 +33,10 @@ function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; us
     usernameExists: (username) => {
       asked.push(`username:${username}`);
       return reply(over.username ?? { data: false, error: null });
+    },
+    referral: (username) => {
+      asked.push(`referral:${username}`);
+      return reply(over.referral ?? { data: null, error: null });
     },
     phoneExists: (phone) => {
       asked.push(`phone:${phone}`);
@@ -97,5 +101,18 @@ describe('roles (step 5)', () => {
     expect(d.asked).toEqual(['roles:fr']);
     expect(await fetchRoles('en', deps())).toEqual({ kind: 'empty' });
     expect((await fetchRoles('en', deps({ roles: new Error('offline') }))).kind).toBe('failed');
+  });
+});
+
+describe('referral (step 6)', () => {
+  const ada = { users_id: 'u1', users_names: 'Obi Ada', users_username: '@ada' };
+  it('asks with the @ and returns the friend', async () => {
+    const d = deps({ referral: { data: ada, error: null } });
+    expect(await findReferral('ada', d)).toEqual({ kind: 'found', referral: ada });
+    expect(d.asked).toEqual(['referral:@ada']);
+  });
+  it('no one, or a failure, told apart', async () => {
+    expect(await findReferral('nobody', deps())).toEqual({ kind: 'notFound' });
+    expect((await findReferral('x', deps({ referral: new Error('offline') }))).kind).toBe('failed');
   });
 });

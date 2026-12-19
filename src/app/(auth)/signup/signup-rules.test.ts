@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
+import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, inviterFormat, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -101,5 +101,14 @@ describe('step 5 (roles are earned, not bought)', () => {
   });
   it('nothing offered, nothing kept', () => {
     expect(keptRole(student, [])).toBeNull();
+  });
+});
+
+describe('step 6', () => {
+  it('an inviter is a valid username that is not your own', () => {
+    expect(inviterFormat('', '@me')).toBe('initial');
+    expect(inviterFormat('Ada', '@me')).toBe('invalid');
+    expect(inviterFormat('me', '@me')).toBe('self');
+    expect(inviterFormat('ada', '@me')).toBe('ok');
   });
 });

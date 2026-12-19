@@ -930,5 +930,11 @@
   "gender_female": "Femme",
   "done": "Terminé",
   "signup_role_title": "Votre point de départ",
-  "signup_role_label": "Votre rôle de départ"
+  "signup_role_label": "Votre rôle de départ",
+  "signup_invite_title": "Qui vous a invité ?",
+  "signup_invite_subtitle": "Si un ami vous a invité, ajoutez son nom d'utilisateur pour être connectés dès le départ. Vous pouvez passer cette étape.",
+  "signup_invite_label": "Nom d'utilisateur de l'ami",
+  "signup_invite_not_found": "Personne n'a ce nom d'utilisateur.",
+  "signup_invite_self": "C'est votre propre nom d'utilisateur.",
+  "signup_invite_by": "Invité par"
 }

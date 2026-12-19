@@ -930,5 +930,11 @@
   "gender_female": "Female",
   "done": "Done",
   "signup_role_title": "Where you start",
-  "signup_role_label": "Your starting role"
+  "signup_role_label": "Your starting role",
+  "signup_invite_title": "Who invited you?",
+  "signup_invite_subtitle": "If a friend sent you, add their username so you start connected. You can skip this.",
+  "signup_invite_label": "Friend's username",
+  "signup_invite_not_found": "No one has that username.",
+  "signup_invite_self": "That's your own username.",
+  "signup_invite_by": "Invited by"
 }
