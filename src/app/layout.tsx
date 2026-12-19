@@ -38,7 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AppToasts>
             <AuthProvider>
               <AppLock>
-                <ViewportInsetsProvider>
+                {/* revealFocusedField: the field being typed in is scrolled clear of the keyboard by its
+                    own scroller (the auth body, a page), as on a native screen. */}
+                <ViewportInsetsProvider revealFocusedField>
                   {children}
                   {/*
                     Navigation devtools. Renders null in production builds (the dev branch is

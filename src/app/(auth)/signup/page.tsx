@@ -1,5 +1,6 @@
 'use client';
 
+import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
 import { useCallback, useEffect } from 'react';
 import { StateStack } from '@academix-admin/state-stack';
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -47,7 +48,7 @@ export default function SignUp() {
   useEffect(() => clearSignupScope, [clearSignupScope]);
 
   return (
-    <div style={{ height: '100dvh', overflow: 'hidden' }}>
+    <KeyboardSafeFrame>
       <NavigationStack
         id="signup"
         navLink={routes}
@@ -57,6 +58,6 @@ export default function SignUp() {
         syncHistory={true}
         onExitStack={clearSignupScope}
       />
-    </div>
+    </KeyboardSafeFrame>
   );
 }

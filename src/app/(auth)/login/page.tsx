@@ -1,5 +1,6 @@
 'use client';
 
+import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
 import NavigationStack from "@academix-admin/navigation-stack";
 import LoginUser from './login/login';
 import ForgotPassword from './forgot-password/forgot-password';
@@ -16,7 +17,7 @@ export default function Login() {
     reset_password: ResetPassword
   };
   return (
-    <div style={{ height: '100dvh', overflow: 'hidden' }}>
+    <KeyboardSafeFrame>
       <NavigationStack
         id="login"
         navLink={routes}
@@ -29,6 +30,6 @@ export default function Login() {
         // login → recovery → otp → reset_password and instead abandoned the whole auth flow.
         syncHistory
       />
-    </div>
+    </KeyboardSafeFrame>
   );
 }

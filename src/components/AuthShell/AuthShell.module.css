@@ -6,7 +6,8 @@
  */
 .shell {
   container: page / inline-size;
-  height: 100dvh;
+  /* The visible viewport (shrinks while the keyboard is open): see KeyboardSafeFrame. */
+  height: var(--ax-vv-height, 100dvh);
   overflow: hidden;
   background: var(--bg);
   color: var(--ink);

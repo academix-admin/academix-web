@@ -1,0 +1,10 @@
+/* Fixed to the visible viewport (navigation-stack's published variables), so the on-screen keyboard
+   shrinks the frame instead of scrolling the document: the top bar stays where it is. */
+.frame {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--ax-viewport-offset-top, 0px);
+  height: var(--ax-vv-height, 100dvh);
+  overflow: hidden;
+}
