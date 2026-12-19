@@ -11,7 +11,14 @@
 --      failed_attempts / locked_until (the 5-tries lockout) straight through PostgREST. Every real
 --      write goes through the PIN Lambdas (create/change/verify_academix_pin) with the service role.
 --
--- Apply AFTER the app no longer calls verify_login_pin (E6 item 2 moves reopening onto the idle
+-- Confirmed live 19 Dec with the CHECK queries: verify_login_pin is `if true` and executable by anon
+-- and authenticated; anon and authenticated hold every table privilege (INSERT, UPDATE, DELETE,
+-- TRUNCATE...). Direct REST writes are already refused by the RESTRICTIVE ax_rpc_only_* policies
+-- (writes only inside /rpc/ calls), and get_user_record is SECURITY INVOKER, so what it returns is
+-- still bounded by row security; the PIN check itself is what is missing. Applied 19 Dec (owner:
+-- "Check + apply now"), before the app's E6 lock change.
+--
+-- Originally: apply AFTER the app no longer calls verify_login_pin (E6 item 2 moves reopening onto the idle
 -- lock, which uses verify_academix_pin). Applied earlier, app builds that use the login-PIN screen
 -- cannot get past it. Rollback: _e6_pin_lockdown.rollback.sql.
 
@@ -35,7 +42,7 @@ BEGIN;
 
 REVOKE EXECUTE ON FUNCTION personal.verify_login_pin(text, uuid) FROM PUBLIC, anon, authenticated;
 
-REVOKE INSERT, UPDATE, DELETE ON personal.users_login_pin_table FROM anon, authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON personal.users_login_pin_table FROM anon, authenticated;
 DROP POLICY IF EXISTS "Enable insert for the authenticated original users only" ON personal.users_login_pin_table;
 DROP POLICY IF EXISTS "Enable update for authenticated original users only" ON personal.users_login_pin_table;
 
