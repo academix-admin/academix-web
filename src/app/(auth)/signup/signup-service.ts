@@ -1,5 +1,8 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { Country, Language, Referral, Role } from '@/lib/stacks/signup-stack';
+import { ensureSession, fetchUserData } from '@/utils/checkers';
+import type { UserData } from '@/models/user-data';
+import type { ProfilePayload } from './signup-rules';
 
 /**
  * Sign-up's server calls, with no React (pair E5, ACADEMIX_PLAN 5.5). Each returns a result the page
@@ -120,6 +123,57 @@ export async function findReferral(username: string, deps: SignupDeps = browserS
     if (error) return { kind: 'failed', error };
     const found = data as Referral | null;
     return found && found.users_id ? { kind: 'found', referral: found } : { kind: 'notFound' };
+  } catch (error) {
+    return { kind: 'failed', error };
+  }
+}
+
+/** Creating the account: the calls step 7 (Google) and verification (email) make. */
+export interface AccountDeps {
+  /** The signed-in session's access token, refreshed when needed, or null. */
+  sessionToken(): Promise<string | null>;
+  /** Creates the profile for an existing Google auth user (`/api/create-oauth-user`). */
+  createOAuthProfile(payload: ProfilePayload, token: string): Promise<{ ok: boolean; body: unknown }>;
+  /** The created user, as the app holds it (`fetchUserData`). */
+  loadUser(authUserId: string, locale: string): Promise<UserData | null>;
+}
+
+export const browserAccountDeps: AccountDeps = {
+  sessionToken: ensureSession,
+  createOAuthProfile: async (payload, token) => {
+    const res = await fetch('/api/create-oauth-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    return { ok: res.ok, body: await res.json().catch(() => ({})) };
+  },
+  loadUser: fetchUserData,
+};
+
+export type AccountResult = { kind: 'created'; user: UserData } | { kind: 'failed'; message?: string; error?: unknown };
+
+/**
+ * Step 7 for a Google sign-up: the auth user exists already (Google verified the email), so the
+ * profile is created straight away, with no password and no code. A retry after a profile was made
+ * (`PROFILE_EXISTS`) counts as created.
+ */
+export async function createOAuthAccount(
+  payload: ProfilePayload,
+  authUserId: string,
+  locale: string,
+  deps: AccountDeps = browserAccountDeps,
+): Promise<AccountResult> {
+  try {
+    const token = await deps.sessionToken();
+    if (!token) return { kind: 'failed' };
+    const { ok, body } = await deps.createOAuthProfile(payload, token);
+    const result = (body ?? {}) as { success?: boolean; code?: string; message?: string };
+    if ((!ok || result.success === false) && result.code !== 'PROFILE_EXISTS') {
+      return { kind: 'failed', message: result.message };
+    }
+    const user = await deps.loadUser(authUserId, locale);
+    return user ? { kind: 'created', user } : { kind: 'failed' };
   } catch (error) {
     return { kind: 'failed', error };
   }

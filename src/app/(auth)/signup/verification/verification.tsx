@@ -11,6 +11,8 @@ import CachedLottie from '@/components/CachedLottie';
 import { RadioGroup } from '@academix-admin/forms';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useSignup, UserRegistrationData } from '@/lib/stacks/signup-stack';
+import { useSignupSecrets } from '@/lib/stacks/signup-secrets-stack';
+import { profilePayload } from '../signup-rules';
 import { StateStack } from '@academix-admin/state-stack';
 import { useNav } from "@academix-admin/navigation-stack";
 import { treatSpaces } from '@/utils/textUtils';
@@ -29,6 +31,8 @@ export default function Verification() {
   const { theme, applyTheme } = useTheme();
   const { t, tNode, lang } = useLanguage();
   const { signup, signup$, __meta } = useSignup();
+  // The password and PIN are in memory only; a reload forgets them, so step 7 asks again.
+  const { signupSecrets: secrets } = useSignupSecrets();
   const { otpTimer, otpTimer$ } = useOtp();
   const nav = useNav();
   const isTop = nav.isTop();
@@ -41,10 +45,12 @@ export default function Verification() {
   const { showError, close: closeError, errorDialogNode } = useErrorDialog();
 
   useEffect(() => {
-    if (!signup.fullName && __meta.isHydrated && isTop) {
-      nav.go('step1');
-    }
-  }, [signup.fullName, __meta.isHydrated, isTop]);
+    if (!__meta.isHydrated || !isTop) return;
+    if (!signup.fullName) nav.go('step1');
+    // Back to step 7 in place (the history survives a reload); `go` would replace the stack.
+    else if (!secrets.password || !secrets.pin) nav.popUntil((entry) => entry.key === 'step7');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signup.fullName, secrets.password, secrets.pin, __meta.isHydrated, isTop]);
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
@@ -61,34 +67,13 @@ export default function Verification() {
   };
 
   const getSignupData = (): UserRegistrationData | null => {
-    if (!signup.email ||
-      !signup.phoneNumber ||
-      !signup.birthday ||
-      !signup.gender ||
-      !signup.username ||
-      !signup.fullName ||
-      !signup.country ||
-      !signup.language ||
-      !signup.role ||
-      !signup.sixDigitPin ||
-      !signup.verification ||
-      !signup.password
-    ) return null;
-
+    const profile = profilePayload(signup, secrets.pin);
+    if (!profile || !signup.email || !signup.verification || !secrets.password) return null;
     return {
+      ...profile,
       users_email: signup.email,
-      users_phone: signup.phoneNumber,
-      users_dob: formatDateToDBString(signup.birthday),
-      users_sex: signup.gender === 'Male' ? 'Gender.male' : 'Gender.female',
-      users_username: signup.username,
-      users_names: treatSpaces(signup.fullName),
-      country_id: signup.country.country_id,
-      language_id: signup.language.language_id,
-      users_referred_id: signup.referral?.users_id || null,
-      roles_id: signup.role.roles_id,
-      users_pin: signup.sixDigitPin,
       users_login_type: signup.verification === 'email' ? 'UserLoginType.email' : 'UserLoginType.phone',
-      users_password: signup.password
+      users_password: secrets.password,
     };
   };
 

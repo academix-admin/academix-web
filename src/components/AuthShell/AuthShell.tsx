@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Header } from '@academix-admin/header';
+import { PinInput } from '@academix-admin/pin-input';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import CachedLottie from '@/components/CachedLottie';
@@ -134,6 +136,83 @@ export function AuthPasswordChecklist({ password, minLength }: { password: strin
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A PIN as six boxes (PinInput from @academix-admin/pin-input) under its label, masked until Show is
+ * pressed, with a line of help under it. Sign-up step 7 and the code screens use it; the app's
+ * AcademixPinField is the same.
+ */
+export function AuthPinField({
+  id,
+  label,
+  value,
+  onChange,
+  status = 'default',
+  helperText,
+  disabled,
+  autoFocus = false,
+  maskable = true,
+}: {
+  id: string;
+  label: React.ReactNode;
+  value: string;
+  onChange: (value: string) => void;
+  status?: 'default' | 'valid' | 'error';
+  helperText?: React.ReactNode;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  /** false for a code sent by email or SMS: nothing to hide, so no Show/Hide. */
+  maskable?: boolean;
+}) {
+  const { t } = useLanguage();
+  const [revealed, setRevealed] = useState(false);
+  const labelId = `${id}-label`;
+  const helpId = `${id}-help`;
+  return (
+    <div className={styles.pinField}>
+      <div className={styles.pinLabelRow}>
+        <span id={labelId} className={styles.fieldLabel}>{label}</span>
+        {maskable && (
+          <button
+            type="button"
+            className={actions.link}
+            onClick={() => setRevealed((r) => !r)}
+            aria-pressed={revealed}
+            disabled={disabled}
+          >
+            {revealed ? t('pin_hide') : t('pin_show')}
+          </button>
+        )}
+      </div>
+      <div role="group" aria-labelledby={labelId} aria-describedby={helperText ? helpId : undefined}>
+        <PinInput
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          error={status === 'error'}
+          mask={maskable}
+          revealed={revealed}
+          autoFocus={autoFocus}
+          inputProps={{
+            autoComplete: 'off',
+            spellCheck: false,
+            'aria-label': typeof label === 'string' ? label : undefined,
+            'aria-invalid': status === 'error',
+            'data-lpignore': 'true',
+            'data-1p-ignore': true,
+            'data-bitwarden-ignore': true,
+          }}
+          classNames={{ container: styles.pinBoxes, containerError: styles.pinBoxesError, input: styles.pinBox }}
+        />
+      </div>
+      {helperText && (
+        <p id={helpId} className={status === 'error' ? styles.fieldError : status === 'valid' ? styles.fieldValid : styles.fieldHelper} aria-live="polite">
+          {helperText}
+        </p>
+      )}
+    </div>
   );
 }
 

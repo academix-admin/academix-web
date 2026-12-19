@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, inviterFormat, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
+import { ADULT_AGE, ageOn, profilePayload, birthdayPickerStart, birthdayState, inviterFormat, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -110,5 +110,29 @@ describe('step 6', () => {
     expect(inviterFormat('Ada', '@me')).toBe('invalid');
     expect(inviterFormat('me', '@me')).toBe('self');
     expect(inviterFormat('ada', '@me')).toBe('ok');
+  });
+});
+
+describe('step 7 (the profile to create)', () => {
+  const answers = {
+    currentStep: 7, fullName: '  Obi   Ada ', email: 'ada@example.com', phoneNumber: '+2348012345678', username: '@ada',
+    birthday: new Date('2000-01-02T00:00:00.000Z'), gender: 'Female',
+    language: { language_id: 'en', language_identity: 'English', language_code: 'en' },
+    country: { country_id: 'ng', country_identity: 'Nigeria', country_image: null, country_phone_code: '+234', country_phone_digit: 10, country_two_iso_code: 'NG' },
+    role: { roles_id: 'student', roles_checker: '', roles_level: 1, roles_created_at: '', roles_buy_in: null, roles_identity: 'Student', roles_perks: [] },
+    referral: null, verification: '', provider: null, authUserId: null,
+  };
+
+  it('keeps the PIN a string, so a leading 0 survives', () => {
+    const p = profilePayload(answers, '048291');
+    expect(p?.users_pin).toBe('048291');
+    expect(p?.users_names).toBe('Obi Ada');
+    expect(p?.users_sex).toBe('Gender.female');
+    expect(p?.users_referred_id).toBeNull();
+  });
+
+  it('is null while an answer or the PIN is missing (a reload forgets the PIN)', () => {
+    expect(profilePayload(answers, '')).toBeNull();
+    expect(profilePayload({ ...answers, role: null }, '048291')).toBeNull();
   });
 });

@@ -536,3 +536,57 @@
     font-size: 34px;
   }
 }
+
+/* PIN (AuthPinField): six boxes under a label with Show/Hide */
+.pinField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pinLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.pinBoxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 360px;
+}
+
+.pinBox {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1.1;
+  max-height: 60px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  box-sizing: border-box;
+  outline: none;
+  caret-color: var(--accent);
+}
+
+.pinBox:focus {
+  border: 1.5px solid var(--accent);
+}
+
+.pinBox:disabled {
+  opacity: 0.6;
+}
+
+.pinBoxesError .pinBox {
+  border-color: var(--danger);
+}

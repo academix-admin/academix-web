@@ -3,6 +3,9 @@
  * here; `signup-rules.test.ts` covers them. The app's UserSignUpViewModel has the same rules.
  */
 
+import type { SignupState } from '@/lib/stacks/signup-stack';
+import { formatDateToDBString, treatSpaces } from '@/utils/textUtils';
+
 export const SIGNUP_STEPS = 7;
 
 /** A full name is 4 or more characters once trimmed (surname first, then other names). */
@@ -96,4 +99,39 @@ export function inviterFormat(value: string, ownUsername: string): 'initial' | '
   const format = usernameFormat(value);
   if (format !== 'ok') return format;
   return `@${value}` === ownUsername ? 'self' : 'ok';
+}
+
+/** The profile fields account creation sends (`/api/create-user` and `/api/create-oauth-user`). */
+export type ProfilePayload = {
+  users_phone: string;
+  users_dob: string;
+  users_sex: 'Gender.male' | 'Gender.female';
+  users_username: string;
+  users_names: string;
+  country_id: string;
+  language_id: string;
+  users_referred_id: string | null;
+  roles_id: string;
+  users_pin: string;
+};
+
+/**
+ * Step 7: the answers and the PIN as the profile to create, or null while any answer is missing (a
+ * reload forgets the PIN; the flow then asks again). The PIN stays a string: "048291" keeps its 0.
+ */
+export function profilePayload(signup: SignupState, pin: string): ProfilePayload | null {
+  if (!signup.phoneNumber || !signup.birthday || !signup.gender || !signup.username || !signup.fullName
+    || !signup.country || !signup.language || !signup.role || !pin) return null;
+  return {
+    users_phone: signup.phoneNumber,
+    users_dob: formatDateToDBString(signup.birthday),
+    users_sex: signup.gender === 'Male' ? 'Gender.male' : 'Gender.female',
+    users_username: signup.username,
+    users_names: treatSpaces(signup.fullName),
+    country_id: signup.country.country_id,
+    language_id: signup.language.language_id,
+    users_referred_id: signup.referral?.users_id ?? null,
+    roles_id: signup.role.roles_id,
+    users_pin: pin,
+  };
 }

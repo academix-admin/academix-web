@@ -936,5 +936,18 @@
   "signup_invite_label": "Nom d'utilisateur de l'ami",
   "signup_invite_not_found": "Personne n'a ce nom d'utilisateur.",
   "signup_invite_self": "C'est votre propre nom d'utilisateur.",
-  "signup_invite_by": "Invité par"
+  "signup_invite_by": "Invité par",
+  "signup_secure_title": "Protégez votre compte",
+  "signup_secure_subtitle": "Un mot de passe pour vous connecter, et un code PIN à 6 chiffres qui déverrouille Academix et confirme les actions importantes.",
+  "signup_pin_title": "Choisissez votre code PIN",
+  "signup_pin_subtitle": "Votre code PIN à 6 chiffres déverrouille Academix et confirme les actions importantes.",
+  "signup_password_label": "Mot de passe",
+  "signup_pin_label": "Code PIN à 6 chiffres",
+  "signup_pin_help": "Évitez votre date de naissance ou votre numéro de téléphone.",
+  "signup_pin_weak": "Trop facile à deviner. Évitez les répétitions et les suites comme 123456.",
+  "signup_pin_digits": "Utilisez uniquement des chiffres.",
+  "signup_pin_ok": "Bon code PIN.",
+  "pin_show": "Afficher",
+  "pin_hide": "Masquer",
+  "signup_create_account": "Créer le compte"
 }

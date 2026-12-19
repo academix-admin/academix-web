@@ -11,7 +11,7 @@ export type UserRegistrationData = {
   language_id: string;
   users_referred_id: string | null;
   roles_id: string;
-  users_pin: number;
+  users_pin: string;
   users_login_type: 'UserLoginType.email' | 'UserLoginType.phone';
   users_password: string;
 };
@@ -47,7 +47,8 @@ export type Referral = {
   users_id: string
 };
 
-type SignupState = {
+/** Sign-up's answers. Persisted for 10 minutes, so never the password or PIN (signup-secrets-stack). */
+export type SignupState = {
   currentStep: number;
   fullName: string;
   email: string;
@@ -59,8 +60,6 @@ type SignupState = {
   gender: string | null;
   role: Role | null;
   referral: Referral | null;
-  sixDigitPin: number | null;
-  password: string;
   verification: string;
   /** OAuth onboarding: the social provider ('google'…) or null for classic email signup. */
   provider: string | null;
@@ -94,8 +93,6 @@ const signupMethods = {
       gender: null,
       role: null,
       referral: null,
-      sixDigitPin: null,
-      password: '',
       verification: '',
       provider: null,
       authUserId: null
@@ -118,8 +115,6 @@ export const signupConfig = {
     gender: null,
     role: null,
     referral: null,
-    sixDigitPin: null,
-    password: '',
     verification: '',
     provider: null,
     authUserId: null,

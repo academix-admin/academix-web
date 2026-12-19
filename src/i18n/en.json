@@ -936,5 +936,18 @@
   "signup_invite_label": "Friend's username",
   "signup_invite_not_found": "No one has that username.",
   "signup_invite_self": "That's your own username.",
-  "signup_invite_by": "Invited by"
+  "signup_invite_by": "Invited by",
+  "signup_secure_title": "Keep your account safe",
+  "signup_secure_subtitle": "A password to log in, and a 6-digit PIN that unlocks Academix and confirms important actions.",
+  "signup_pin_title": "Set your PIN",
+  "signup_pin_subtitle": "Your 6-digit PIN unlocks Academix and confirms important actions.",
+  "signup_password_label": "Password",
+  "signup_pin_label": "6-digit PIN",
+  "signup_pin_help": "Avoid your birthday or phone number.",
+  "signup_pin_weak": "Too easy to guess. Avoid repeats and runs like 123456.",
+  "signup_pin_digits": "Use digits only.",
+  "signup_pin_ok": "Good PIN.",
+  "pin_show": "Show",
+  "pin_hide": "Hide",
+  "signup_create_account": "Create account"
 }

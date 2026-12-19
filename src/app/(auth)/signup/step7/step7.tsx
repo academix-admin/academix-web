@@ -1,356 +1,124 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useErrorDialog } from '@/hooks/useErrorDialog';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './step7.module.css';
-import Link from 'next/link';
-import CachedLottie from '@/components/CachedLottie';
-import { TextInput } from '@academix-admin/forms';
-import { getLastNameOrSingle, capitalize, treatSpaces, formatDateToDBString } from '@/utils/textUtils';
-import { useSignup } from '@/lib/stacks/signup-stack';
-import { useNav } from "@academix-admin/navigation-stack";
-import { Header } from '@academix-admin/header';
 import { useRouter } from 'next/navigation';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useUserData } from '@/lib/stacks/user-stack';
-import { fetchUserData, ensureSession } from '@/utils/checkers';
-import { StateStack } from '@academix-admin/state-stack';
-import { UserData } from '@/models/user-data';
+import { useNav } from '@academix-admin/navigation-stack';
+import { TextInput } from '@academix-admin/forms';
+import { useLanguage } from '@/context/LanguageContext';
+import { useErrorDialog } from '@/hooks/useErrorDialog';
+import { useSignup } from '@/lib/stacks/signup-stack';
+import AuthShell, {
+  AuthHeading,
+  AuthPasswordChecklist,
+  AuthPinField,
+  AuthStepProgress,
+  authFieldClasses,
+  authStyles,
+} from '@/components/AuthShell/AuthShell';
+import { NEW_PASSWORD_MIN_LENGTH } from '@/utils/password-rules';
+import type { PinState } from '@/utils/pin-rules';
+import { SIGNUP_STEPS } from '../signup-rules';
+import { useSignupStep7Model } from './useSignupStep7Model';
 
-// ================== Helpers ==================
-const validatePin = (value: string | null | number) => {
-  if (!value) return { valid: false };
-  const regex = /^\d+$/;
-  return {
-    valid: regex.test(String(value)) && String(value).length === 6,
-    value
-  };
+const PIN_HELP: Record<PinState, string> = {
+  empty: 'signup_pin_help',
+  incomplete: 'signup_pin_help',
+  invalid: 'signup_pin_digits',
+  weak: 'signup_pin_weak',
+  ok: 'signup_pin_ok',
 };
 
-const validatePassword = (value: string) => {
-  const hasUppercase = /[A-Z]/.test(value);
-  const hasLowercase = /[a-z]/.test(value);
-  const hasNumber = /[0-9]/.test(value);
-  const hasSpecialChar = /[^A-Za-z0-9]/.test(value);
-  // Must match GoTrue's password_min_length (8), or signup fails server-side after the user
-  // has already passed client validation.
-  const hasMinLength = value.length >= 8;
-
-  return {
-    hasUppercase,
-    hasLowercase,
-    hasNumber,
-    hasSpecialChar,
-    hasMinLength,
-    valid: hasUppercase && hasLowercase && hasNumber && hasSpecialChar && hasMinLength,
-  };
-};
-
-// ================== Component ==================
+/**
+ * Sign-up step 7 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepSevenScreen): a password with
+ * its rules filling in, and a 6-digit PIN that refuses guessable ones. A Google sign-up has no
+ * password; its account is created here and the person lands on /main.
+ */
 export default function SignUpStep7() {
-  const { theme, applyTheme } = useTheme();
   const { t, lang } = useLanguage();
-  const { signup, signup$, __meta } = useSignup();
-  const { userData$ } = useUserData();
   const nav = useNav();
   const router = useRouter();
   const isTop = nav.isTop();
-
-  // Social (Google) onboarding: no password — the identity is already established by the
-  // OAuth provider, so this step collects only the PIN and creates the profile directly.
-  const isOAuth = signup.provider != null;
-
-  const [firstname, setFirstname] = useState('');
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [signUpLoading, setContinueLoading] = useState(false);
+  const { signup } = useSignup();
   const { showError, close: closeError, errorDialogNode } = useErrorDialog();
-
-  // PIN states
-  const [sixPinInputValue, setSixPinInputValue] = useState('');
-  const [sixPinState, setSixPinState] = useState<'initial' | 'valid' | 'invalid' | 'incomplete'>('incomplete');
-
-  // Password states
-  const [passwordInputValue, setPasswordInputValue] = useState('');
-  const [passwordChecks, setPasswordChecks] = useState(validatePassword(''));
-
-  const isFormValid = isOAuth ? sixPinState === 'valid' : (sixPinState === 'valid' && passwordChecks.valid);
-
-  // ================== Effects ==================
-  useEffect(() => {
-    if (!signup.fullName && __meta.isHydrated && isTop) {
-      nav.go('step1');
-    }
-    setFirstname(capitalize(getLastNameOrSingle(signup.fullName)));
-  }, [signup.fullName, __meta.isHydrated, isTop]);
+  const model = useSignupStep7Model(lang);
+  const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
   }, []);
 
   useEffect(() => {
-    if (signup?.sixDigitPin != null) {
-      const result = validatePin(signup.sixDigitPin);
-      setSixPinState(result.valid ? 'valid' : 'invalid');
-      setSixPinInputValue(String(signup.sixDigitPin));
-    }
-  }, [signup.sixDigitPin]);
+    if (model.needsStep1 && isTop) nav.go('step1');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model.needsStep1, isTop]);
 
-  useEffect(() => {
-    if (signup?.password) {
-      const result = validatePassword(signup.password);
-      setPasswordChecks(result);
-      setPasswordInputValue(signup.password);
-    }
-  }, [signup.password]);
-
-  // ================== Handlers ==================
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) return;
-
-    // Classic email signup → go verify the email/phone with an OTP, then create the account.
-    if (!isOAuth) {
-      setContinueLoading(true);
-      nav.push('verification');
-      setContinueLoading(false);
-      return;
-    }
-
-    // Social onboarding → the auth user already exists (verified email from Google); create
-    // the academix profile for it directly (no OTP, no password), then land on /main.
-    setContinueLoading(true);
     closeError();
-    try {
-      if (!signup.country || !signup.language || !signup.role || !signup.sixDigitPin || !signup.username || !signup.gender || !signup.authUserId) {
-        showError(t('error_occurred'));
-        setContinueLoading(false);
-        return;
-      }
-
-      const jwt = await ensureSession();
-      if (!jwt) {
-        showError(t('error_occurred'));
-        setContinueLoading(false);
-        return;
-      }
-
-      const payload = {
-        users_phone: signup.phoneNumber,
-        users_dob: formatDateToDBString(signup.birthday),
-        users_sex: signup.gender === 'Male' ? 'Gender.male' : 'Gender.female',
-        users_username: signup.username,
-        users_names: treatSpaces(signup.fullName),
-        country_id: signup.country.country_id,
-        language_id: signup.language.language_id,
-        users_referred_id: signup.referral?.users_id || null,
-        roles_id: signup.role.roles_id,
-        users_pin: String(signup.sixDigitPin),
-      };
-
-      const res = await fetch('/api/create-oauth-user', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
-        body: JSON.stringify(payload),
-      });
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok || result?.success === false) {
-        // Already onboarded (e.g. a retry) → just proceed in.
-        if (result?.code === 'PROFILE_EXISTS') {
-          // fall through to the success path below
-        } else {
-          showError(result?.message || t('unable_to_create_account'));
-          setContinueLoading(false);
-          return;
-        }
-      }
-
-      const userObj: UserData | null = await fetchUserData(signup.authUserId, lang);
-      if (!userObj) {
-        showError(t('error_occurred'));
-        setContinueLoading(false);
-        return;
-      }
-
-      await StateStack.core.clearScope('secondary_flow');
-      await userData$.set(userObj);
-      __meta.clear();
-      await StateStack.core.clearScope('signup_flow');
+    const result = await model.submit();
+    if (!result) return;
+    if (result.kind === 'verify') nav.push('verification');
+    else if (result.kind === 'home') {
       nav.dispose();
       router.replace('/main');
-    } catch (err) {
-      console.error('OAuth profile creation error:', err);
-      showError(t('error_occurred'));
-      setContinueLoading(false);
-    }
+    } else showError(result.message || t('unable_to_create_account'));
   };
 
-  const handleSixPinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
+  const pinStatus = model.pin === 'ok' ? 'valid' : model.pin === 'weak' || model.pin === 'invalid' ? 'error' : 'default';
 
-    if (!value) {
-      setSixPinState('incomplete');
-      signup$.setField({ field: 'sixDigitPin', value: null });
-      setSixPinInputValue('');
-      return;
-    }
-
-    if (value.length <= 6) setSixPinInputValue(value);
-
-    const result = validatePin(value);
-    if (result.valid) {
-      setSixPinState('valid');
-      signup$.setField({ field: 'sixDigitPin', value });
-    } else if(!result.valid) {
-      const regex = /^\d+$/;
-      const hasNumber = regex.test(String(value));
-      if(value.length < 6 && hasNumber){
-         setSixPinState('incomplete');
-      }else{
-         setSixPinState('invalid');
-      }
-      signup$.setField({ field: 'sixDigitPin', value: null });
-    }else{
-      setSixPinState('incomplete');
-      signup$.setField({ field: 'sixDigitPin', value: null });
-   }
-  };
-
-  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
-    setPasswordInputValue(value);
-
-    const result = validatePassword(value);
-    setPasswordChecks(result);
-
-    signup$.setField({ field: 'password', value: result.valid ? value : '' });
-  };
-
-
-  // ================== Render ==================
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-      {signUpLoading && <div className={styles.signUpLoadingOverlay} aria-hidden="true" />}
-
-      <Header
-        title={t('sign_up')}
-        theme={theme}
-        showBack={canGoBack}
-        onBack={() => nav.pop()}
-        backDisabled={signUpLoading}
-        rightContent={(
-          <Link className={styles.logoContainer} href="/">
-            <Image
-              className={styles.logo}
-              src="/assets/image/academix-logo.png"
-              alt="Academix Logo"
-              width={40}
-              height={40}
-              priority
-            />
-          </Link>
-        )}
+    <AuthShell showBack={canGoBack} onBack={() => nav.pop()} busy={model.busy}>
+      <AuthStepProgress step={7} total={SIGNUP_STEPS} />
+      <AuthHeading
+        title={t(model.isOAuth ? 'signup_pin_title' : 'signup_secure_title')}
+        subtitle={t(model.isOAuth ? 'signup_pin_subtitle' : 'signup_secure_subtitle')}
       />
 
-      <div className={styles.innerBody}>
-        <CachedLottie
-          id="signup-step7"
-          src="/assets/lottie/sign_up_step_7_lottie_1.json"
-          className={styles.welcome_wrapper}
-          restoreProgress
+      <form className={authStyles.form} onSubmit={handleSubmit}>
+        {!model.isOAuth && (
+          <>
+            {/* For password managers: which account this new password belongs to. */}
+            <input type="text" name="username" autoComplete="username" value={signup.email} hidden readOnly aria-hidden="true" />
+            <TextInput
+              id="password"
+              name="password"
+              label={t('signup_password_label')}
+              hint={t('new_password_hint')}
+              value={model.password}
+              onChange={(_, e) => { closeError(); model.setPassword(e.target.value); }}
+              secureToggle
+              disabled={model.busy}
+              autoComplete="new-password"
+              autoFocus
+              required
+              inputProps={{ 'aria-invalid': model.password.length > 0 && !model.rules.valid, 'aria-describedby': 'password-rules' }}
+              classNames={authFieldClasses()}
+            />
+            <div id="password-rules">
+              <AuthPasswordChecklist password={model.password} minLength={NEW_PASSWORD_MIN_LENGTH} />
+            </div>
+          </>
+        )}
+
+        <AuthPinField
+          id="pin"
+          label={t('signup_pin_label')}
+          value={model.pinValue}
+          onChange={(value) => { closeError(); model.setPin(value); }}
+          status={pinStatus}
+          helperText={t(PIN_HELP[model.pin])}
+          disabled={model.busy}
+          autoFocus={model.isOAuth}
         />
 
-        <h2 className={styles.stepTitle}>{t('hi_name', { name: firstname })}</h2>
-        <p className={styles.stepSubtitle}>{t('step_x_of_y', { current: 7, total: 7 })}</p>
+        {errorDialogNode}
 
-        <form onSubmit={handleSubmit} className={styles.form}>
-        {/* Hidden username field for accessibility */}
-                  <input
-                    type="text"
-                    name="username"
-                    autoComplete="username"
-                    style={{ display: 'none' }}
-                    aria-hidden="true"
-                  />
-          {/* PIN */}
-          <TextInput
-            id="sixDigitPin"
-            name="sixDigitPin"
-            label={t('sixDigitPin_label')}
-            hint={t('sixDigitPin_placeholder')}
-            value={sixPinInputValue}
-            onChange={(_, e) => handleSixPinChange(e)}
-            secureToggle
-            keyboardType="numeric"
-            pattern="[0-9]*"
-            maxLength={6}
-            disabled={signUpLoading}
-            autoComplete="new-password"
-            required
-            status={sixPinState === 'invalid' ? 'error' : 'default'}
-            inputProps={{ 'aria-invalid': sixPinState === 'invalid' }}
-            helperText={
-              sixPinState === 'incomplete' ? t('pin_incomplete')
-                : sixPinState === 'invalid' ? t('pin_invalid')
-                  : sixPinState === 'valid' ? t('pin_valid')
-                    : undefined
-            }
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              field: styles.inputWrapper,
-              input: styles.input,
-              toggle: styles.eyeButton,
-              helper: sixPinState === 'valid' ? styles.validText : styles.errorText,
-            }}
-          />
-
-          {/* Password — classic email signup only; social users have no password. */}
-          {!isOAuth && (
-            <div className={styles.formGroup}>
-              <TextInput
-                id="password"
-                name="password"
-                label={t('password_label')}
-                hint={t('password_placeholder')}
-                value={passwordInputValue}
-                onChange={(_, e) => handlePasswordChange(e)}
-                secureToggle
-                disabled={signUpLoading}
-                autoComplete="new-password"
-                required
-                inputProps={{ 'aria-invalid': !passwordChecks.valid }}
-                classNames={{
-                  root: styles.textInputRoot,
-                  label: styles.label,
-                  field: styles.inputWrapper,
-                  input: styles.input,
-                  toggle: styles.eyeButton,
-                }}
-              />
-              <p className={passwordChecks.hasUppercase ? styles.validText : styles.errorText}>• {t('contain_uppercase')}</p>
-              <p className={passwordChecks.hasMinLength ? styles.validText : styles.errorText}>• {t('contain_sixChar')}</p>
-              <p className={passwordChecks.hasLowercase ? styles.validText : styles.errorText}>• {t('contain_lowercase')}</p>
-              <p className={passwordChecks.hasNumber ? styles.validText : styles.errorText}>• {t('contain_number')}</p>
-              <p className={passwordChecks.hasSpecialChar ? styles.validText : styles.errorText}>• {t('contain_specialChar')}</p>
-            </div>
-          )}
-
-          {errorDialogNode}
-
-          <button
-            type="submit"
-            className={styles.signUpButton}
-            disabled={!isFormValid || signUpLoading}
-            aria-disabled={!isFormValid || signUpLoading}
-          >
-            {signUpLoading ? <span className={styles.spinner}></span> : t('sign_up')}
-          </button>
-        </form>
-      </div>
-    </main>
+        <button type="submit" className={authStyles.primary} disabled={!model.canSubmit || model.busy}>
+          {model.busy
+            ? <span className={authStyles.spinner} aria-label={t('loading')} />
+            : t(model.isOAuth ? 'signup_create_account' : 'continue')}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

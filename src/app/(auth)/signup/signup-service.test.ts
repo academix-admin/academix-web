@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
+vi.mock('@/utils/checkers', () => ({ ensureSession: vi.fn(), fetchUserData: vi.fn() }));
 
+import { createOAuthAccount, type AccountDeps } from './signup-service';
+import type { ProfilePayload } from './signup-rules';
 import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, findReferral, type SignupDeps } from './signup-service';
 
 type Answer = { data: unknown; error: unknown } | Error;
@@ -114,5 +117,41 @@ describe('referral (step 6)', () => {
   it('no one, or a failure, told apart', async () => {
     expect(await findReferral('nobody', deps())).toEqual({ kind: 'notFound' });
     expect((await findReferral('x', deps({ referral: new Error('offline') }))).kind).toBe('failed');
+  });
+});
+
+describe('createOAuthAccount (step 7, Google)', () => {
+  const payload = { users_pin: '048291' } as ProfilePayload;
+  const user = { usersId: 'u1' } as never;
+  const account = (over: Partial<AccountDeps> = {}): AccountDeps => ({
+    sessionToken: async () => 'jwt',
+    createOAuthProfile: async () => ({ ok: true, body: { success: true } }),
+    loadUser: async () => user,
+    ...over,
+  });
+
+  it('creates the profile with the session token, then loads the user', async () => {
+    const sent: string[] = [];
+    const result = await createOAuthAccount(payload, 'u1', 'en', account({
+      createOAuthProfile: async (p, token) => { sent.push(`${p.users_pin}:${token}`); return { ok: true, body: {} }; },
+    }));
+    expect(result).toEqual({ kind: 'created', user });
+    expect(sent).toEqual(['048291:jwt']);
+  });
+
+  it('a profile made on an earlier try counts as created', async () => {
+    const result = await createOAuthAccount(payload, 'u1', 'en', account({
+      createOAuthProfile: async () => ({ ok: false, body: { success: false, code: 'PROFILE_EXISTS' } }),
+    }));
+    expect(result.kind).toBe('created');
+  });
+
+  it('fails with the server message, with no session, or when the user cannot be loaded', async () => {
+    expect(await createOAuthAccount(payload, 'u1', 'en', account({
+      createOAuthProfile: async () => ({ ok: false, body: { success: false, message: 'Username taken' } }),
+    }))).toEqual({ kind: 'failed', message: 'Username taken' });
+    expect((await createOAuthAccount(payload, 'u1', 'en', account({ sessionToken: async () => null }))).kind).toBe('failed');
+    expect((await createOAuthAccount(payload, 'u1', 'en', account({ loadUser: async () => null }))).kind).toBe('failed');
+    expect((await createOAuthAccount(payload, 'u1', 'en', account({ sessionToken: async () => { throw new Error('offline'); } }))).kind).toBe('failed');
   });
 });
