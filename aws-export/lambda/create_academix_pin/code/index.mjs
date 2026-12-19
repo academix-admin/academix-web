@@ -63,16 +63,23 @@ const innerHandler = async (event) => {
 
     const hashed = await bcrypt.hash(userPin, 10);
 
+    // Create only, never overwrite. This endpoint sets a FIRST PIN; changing one goes through
+    // change_academix_pin, which checks the old PIN. As an upsert, any signed-in session (even a
+    // locked one: this Lambda checks revocation, not the idle lock) could replace the PIN and then
+    // unlock the app and confirm payments with it.
     const { error } = await supabase
       .schema("personal")
       .from("users_login_pin_table")
-      .upsert({
+      .insert({
         users_id: userId,
         pin_hash: hashed,
         failed_attempts: 0,
         users_login_pin_updated_at: new Date().toISOString()
       });
-   
+
+    if (error?.code === "23505") {
+      return { statusCode: 409, body: JSON.stringify({ success: false, code: "PIN_EXISTS", message: "A PIN is already set; change it with the current PIN" }) };
+    }
     if (error) {
       return {
         statusCode: 500,
