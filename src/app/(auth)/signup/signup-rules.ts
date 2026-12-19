@@ -81,3 +81,12 @@ export function birthdayPickerStart(today: Date): Date {
   d.setFullYear(d.getFullYear() - ADULT_AGE);
   return d;
 }
+
+/**
+ * Step 5: which offered role to keep. A role saved earlier in this sign-up stays only if it is still
+ * offered (the server refuses it at the end otherwise); with a single role, that one is chosen.
+ */
+export function keptRole<T extends { roles_id: string }>(saved: T | null, offered: T[]): T | null {
+  if (saved && offered.some((r) => r.roles_id === saved.roles_id)) return saved;
+  return offered.length === 1 ? offered[0] : null;
+}

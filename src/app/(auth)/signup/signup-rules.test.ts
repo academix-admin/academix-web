@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
+import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -85,5 +85,21 @@ describe('step 4 (D15: from 5; under 18 needs consent)', () => {
 
   it('the wheel opens at the 18th birthday, so Done without scrolling is an adult', () => {
     expect(birthdayState(birthdayPickerStart(today), today)).toBe('adult');
+  });
+});
+
+describe('step 5 (roles are earned, not bought)', () => {
+  const student = { roles_id: 'student' };
+  const creator = { roles_id: 'creator' };
+  it('a single offered role is chosen for the person', () => {
+    expect(keptRole(null, [student])).toBe(student);
+  });
+  it('a saved role stays only while it is offered', () => {
+    expect(keptRole(student, [student, creator])).toBe(student);
+    expect(keptRole(creator, [student])).toBe(student);
+    expect(keptRole(creator, [student, { roles_id: 'other' }])).toBeNull();
+  });
+  it('nothing offered, nothing kept', () => {
+    expect(keptRole(student, [])).toBeNull();
   });
 });

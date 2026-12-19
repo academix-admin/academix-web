@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 
-import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, type SignupDeps } from './signup-service';
+import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, type SignupDeps } from './signup-service';
 
 type Answer = { data: unknown; error: unknown } | Error;
 const reply = async (answer: Answer) => {
@@ -10,7 +10,7 @@ const reply = async (answer: Answer) => {
   return answer;
 };
 
-function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer } = {}): SignupDeps & { asked: string[] } {
+function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer; roles?: Answer } = {}): SignupDeps & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
@@ -25,6 +25,10 @@ function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; us
     languages: (locale) => {
       asked.push(`languages:${locale}`);
       return reply(over.languages ?? { data: [], error: null });
+    },
+    roles: (locale) => {
+      asked.push(`roles:${locale}`);
+      return reply(over.roles ?? { data: [], error: null });
     },
     usernameExists: (username) => {
       asked.push(`username:${username}`);
@@ -82,5 +86,16 @@ describe('username and phone (step 3)', () => {
     expect(await checkUsername('ada', deps({ username: { data: true, error: null } }))).toEqual({ kind: 'taken' });
     expect((await checkPhone('+234', deps({ phone: { data: null, error: { message: 'timeout' } } }))).kind).toBe('failed');
     expect((await checkUsername('ada', deps({ username: new Error('offline') }))).kind).toBe('failed');
+  });
+});
+
+describe('roles (step 5)', () => {
+  it('asks in the page language; empty and failed are told apart', async () => {
+    const student = { roles_id: 's', roles_identity: 'STUDENT' };
+    const d = deps({ roles: { data: [student], error: null } });
+    expect(await fetchRoles('fr', d)).toEqual({ kind: 'data', items: [student] });
+    expect(d.asked).toEqual(['roles:fr']);
+    expect(await fetchRoles('en', deps())).toEqual({ kind: 'empty' });
+    expect((await fetchRoles('en', deps({ roles: new Error('offline') }))).kind).toBe('failed');
   });
 });

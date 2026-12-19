@@ -928,5 +928,7 @@
   "signup_gender_label": "Gender",
   "gender_male": "Male",
   "gender_female": "Female",
-  "done": "Done"
+  "done": "Done",
+  "signup_role_title": "Where you start",
+  "signup_role_label": "Your starting role"
 }

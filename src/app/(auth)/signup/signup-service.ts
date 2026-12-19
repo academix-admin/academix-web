@@ -1,5 +1,5 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
-import type { Country, Language } from '@/lib/stacks/signup-stack';
+import type { Country, Language, Role } from '@/lib/stacks/signup-stack';
 
 /**
  * Sign-up's server calls, with no React (pair E5, ACADEMIX_PLAN 5.5). Each returns a result the page
@@ -19,6 +19,8 @@ export interface SignupDeps {
   countries(locale: string): Promise<{ data: unknown; error: unknown }>;
   /** The languages sign-up offers, named in `locale` (`fetch_languages`). */
   languages(locale: string): Promise<{ data: unknown; error: unknown }>;
+  /** The roles a person can start with, named in `locale` (`fetch_roles`; today: student). */
+  roles(locale: string): Promise<{ data: unknown; error: unknown }>;
   /** true when the username (with its @) is taken (`check_username_exist`). */
   usernameExists(username: string): Promise<{ data: unknown; error: unknown }>;
   /** true when the full phone number (with its country code) is taken (`check_phone_exist`). */
@@ -36,6 +38,10 @@ export const browserSignupDeps: SignupDeps = {
   },
   languages: async (locale) => {
     const { data, error } = await supabaseBrowser.rpc('fetch_languages', { p_locale: locale });
+    return { data, error };
+  },
+  roles: async (locale) => {
+    const { data, error } = await supabaseBrowser.rpc('fetch_roles', { p_locale: locale });
     return { data, error };
   },
   usernameExists: async (username) => {
@@ -85,6 +91,9 @@ export const fetchCountries = (locale: string, deps: SignupDeps = browserSignupD
 
 export const fetchLanguages = (locale: string, deps: SignupDeps = browserSignupDeps) =>
   list<Language>(() => deps.languages(locale));
+
+/** Step 5: the roles a person can start with (roles are earned, not bought: Part VIII §3). */
+export const fetchRoles = (locale: string, deps: SignupDeps = browserSignupDeps) => list<Role>(() => deps.roles(locale));
 
 export async function checkEmail(email: string, deps: SignupDeps = browserSignupDeps): Promise<EmailCheck> {
   try {

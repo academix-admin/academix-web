@@ -928,5 +928,7 @@
   "signup_gender_label": "Genre",
   "gender_male": "Homme",
   "gender_female": "Femme",
-  "done": "Terminé"
+  "done": "Terminé",
+  "signup_role_title": "Votre point de départ",
+  "signup_role_label": "Votre rôle de départ"
 }
