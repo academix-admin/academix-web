@@ -5,7 +5,7 @@ vi.mock('@/utils/checkers', () => ({ ensureSession: vi.fn(), fetchUserData: vi.f
 
 import { createOAuthAccount, sendSignupCode, type AccountDeps } from './signup-service';
 import type { ProfilePayload } from './signup-rules';
-import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, findReferral, type SignupDeps } from './signup-service';
+import { checkUsername, fetchCountries, fetchLanguages, fetchRoles, findReferral, type SignupDeps } from './signup-service';
 
 type Answer = { data: unknown; error: unknown } | Error;
 const reply = async (answer: Answer) => {
@@ -13,14 +13,10 @@ const reply = async (answer: Answer) => {
   return answer;
 };
 
-function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer; roles?: Answer; referral?: Answer } = {}): SignupDeps & { asked: string[] } {
+function deps(over: { countries?: Answer; languages?: Answer; username?: Answer; roles?: Answer; referral?: Answer } = {}): SignupDeps & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
-    emailExists: (email) => {
-      asked.push(`email:${email}`);
-      return reply(over.email ?? { data: false, error: null });
-    },
     countries: (locale) => {
       asked.push(`countries:${locale}`);
       return reply(over.countries ?? { data: [], error: null });
@@ -41,29 +37,8 @@ function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; us
       asked.push(`referral:${username}`);
       return reply(over.referral ?? { data: null, error: null });
     },
-    phoneExists: (phone) => {
-      asked.push(`phone:${phone}`);
-      return reply(over.phone ?? { data: false, error: null });
-    },
   };
 }
-
-describe('checkEmail (step 1)', () => {
-  it('free, trimmed before asking', async () => {
-    const d = deps();
-    expect(await checkEmail('  ada@example.com ', d)).toEqual({ kind: 'free' });
-    expect(d.asked).toEqual(['email:ada@example.com']);
-  });
-
-  it('taken', async () => {
-    expect(await checkEmail('ada@example.com', deps({ email: { data: true, error: null } }))).toEqual({ kind: 'taken' });
-  });
-
-  it('a server error or a thrown error fails, instead of silently stopping', async () => {
-    expect((await checkEmail('a@b.co', deps({ email: { data: null, error: { message: 'gate' } } }))).kind).toBe('failed');
-    expect((await checkEmail('a@b.co', deps({ email: new Error('offline') }))).kind).toBe('failed');
-  });
-});
 
 describe('country and language lists (step 2)', () => {
   const nigeria = { country_id: 'ng', country_identity: 'Nigeria', country_image: null, country_phone_code: '+234', country_phone_digit: 10, country_two_iso_code: 'NG' };
@@ -82,16 +57,14 @@ describe('country and language lists (step 2)', () => {
 });
 
 describe('username and phone (step 3)', () => {
-  it('asks with the @ and the full number', async () => {
+  it('asks with the @', async () => {
     const d = deps();
     expect(await checkUsername('ada_obi', d)).toEqual({ kind: 'free' });
-    expect(await checkPhone('+2348012345678', d)).toEqual({ kind: 'free' });
-    expect(d.asked).toEqual(['username:@ada_obi', 'phone:+2348012345678']);
+    expect(d.asked).toEqual(['username:@ada_obi']);
   });
 
   it('taken, and a failure is told apart from free', async () => {
     expect(await checkUsername('ada', deps({ username: { data: true, error: null } }))).toEqual({ kind: 'taken' });
-    expect((await checkPhone('+234', deps({ phone: { data: null, error: { message: 'timeout' } } }))).kind).toBe('failed');
     expect((await checkUsername('ada', deps({ username: new Error('offline') }))).kind).toBe('failed');
   });
 });

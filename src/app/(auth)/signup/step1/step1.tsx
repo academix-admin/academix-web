@@ -46,23 +46,17 @@ export default function SignUpStep1() {
     await StateStack.core.clearScope('signup_flow');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     closeError();
-    const result = await model.submit();
-    if (!result) return;
-    if (result.kind === 'free') nav.push('step2');
-    else if (result.kind === 'failed') {
-      if (result.error) console.error(result.error);
-      showError(t('error_occurred'));
-    }
+    if (model.submit()) nav.push('step2');
   };
 
   const nameStatus = model.nameState === 'short' ? 'error' : model.nameState === 'valid' ? 'valid' : 'default';
-  const emailStatus = model.emailState === 'taken' || model.emailState === 'invalid' ? 'error' : 'default';
+  const emailStatus = model.emailState === 'invalid' ? 'error' : 'default';
 
   return (
-    <AuthShell showBack={canGoBack} onBack={cancel} busy={model.busy}>
+    <AuthShell showBack={canGoBack} onBack={cancel}>
       <AuthStepProgress step={1} total={SIGNUP_STEPS} />
       <AuthHeading title={t('signup_title')} subtitle={t('signup_subtitle')} />
 
@@ -74,7 +68,6 @@ export default function SignUpStep1() {
           hint={t('signup_name_hint')}
           value={model.fullName}
           onChange={(_, e) => model.setName(e.target.value)}
-          disabled={model.busy}
           autoComplete="name"
           required
           status={nameStatus}
@@ -90,25 +83,20 @@ export default function SignUpStep1() {
           hint={t('signup_email_hint')}
           value={model.email}
           onChange={(_, e) => model.setEmail(e.target.value)}
-          disabled={model.busy}
           autoComplete="email"
           autoCapitalize="none"
           required
           status={emailStatus}
-          helperText={
-            model.emailState === 'taken' ? t('signup_email_taken')
-              : model.emailState === 'invalid' ? t('signup_email_invalid')
-                : undefined
-          }
+          helperText={model.emailState === 'invalid' ? t('signup_email_invalid') : undefined}
           classNames={authFieldClasses(emailStatus)}
         />
 
-        <button type="submit" className={authStyles.primary} disabled={!model.canContinue || model.busy}>
-          {model.busy ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('continue')}
+        <button type="submit" className={authStyles.primary} disabled={!model.canContinue}>
+          {t('continue')}
         </button>
 
         <div className={authStyles.divider}><span>{t('or_text')}</span></div>
-        <SocialAuthButtons providers={['google']} theme={theme} disabled={model.busy} onError={showError} />
+        <SocialAuthButtons providers={['google']} theme={theme} onError={showError} />
 
         <p className={authStyles.footer}>
           {t('have_account')}

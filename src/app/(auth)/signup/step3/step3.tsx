@@ -39,24 +39,17 @@ export default function SignUpStep3() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model.needsStep1, isTop]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     closeError();
-    const result = await model.submit();
-    if (!result) return;
-    if (result.kind === 'free') nav.push('step4');
-    else if (result.kind === 'failed') {
-      if (result.error) console.error(result.error);
-      showError(t('error_occurred'));
-    }
+    if (model.submit()) nav.push('step4');
   };
 
-  const phoneStatus = model.phone === 'valid' ? 'valid' : model.phone === 'invalid' || model.phone === 'taken' ? 'error' : 'default';
+  const phoneStatus = model.phone === 'valid' ? 'valid' : model.phone === 'invalid' ? 'error' : 'default';
   const phoneHelp =
     model.phone === 'invalid' ? t('signup_phone_invalid')
       : model.phone === 'short' ? t('signup_phone_short', { n: String(model.length) })
-        : model.phone === 'taken' ? t('signup_phone_taken')
-          : undefined;
+        : undefined;
   const usernameStatus =
     model.usernameState === 'free' ? 'valid'
       : model.usernameState === 'invalid' || model.usernameState === 'taken' || model.usernameState === 'failed' ? 'error'
@@ -64,7 +57,7 @@ export default function SignUpStep3() {
   const usernameHelp = USERNAME_HELP[model.usernameState];
 
   return (
-    <AuthShell showBack={canGoBack} onBack={() => nav.pop()} busy={model.busy}>
+    <AuthShell showBack={canGoBack} onBack={() => nav.pop()}>
       <AuthStepProgress step={3} total={SIGNUP_STEPS} />
       <AuthHeading title={t('signup_handle_title')} subtitle={t('signup_handle_subtitle')} />
 
@@ -79,7 +72,6 @@ export default function SignUpStep3() {
           prefix={model.code}
           keyboardType="numeric"
           inputProps={{ inputMode: 'numeric', autoComplete: 'tel-national' }}
-          disabled={model.busy}
           required
           status={phoneStatus}
           helperText={phoneHelp}
@@ -96,15 +88,14 @@ export default function SignUpStep3() {
           prefix="@"
           autoCapitalize="none"
           autoComplete="username"
-          disabled={model.busy}
           required
           status={usernameStatus}
           helperText={usernameHelp ? t(usernameHelp) : undefined}
           classNames={authFieldClasses(usernameStatus)}
         />
 
-        <button type="submit" className={authStyles.primary} disabled={!model.canContinue || model.busy}>
-          {model.busy ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('continue')}
+        <button type="submit" className={authStyles.primary} disabled={!model.canContinue}>
+          {t('continue')}
         </button>
       </form>
     </AuthShell>

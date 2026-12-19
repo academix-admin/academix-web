@@ -10,14 +10,10 @@ import type { ProfilePayload } from './signup-rules';
  * `signup-service.test.ts` runs them on fakes. Each step adds its own here.
  */
 
-export type EmailCheck = { kind: 'free' } | { kind: 'taken' } | { kind: 'failed'; error?: unknown };
-
 /** A list for a picker: its items, nothing to show, or a failure. */
 export type ListResult<T> = { kind: 'data'; items: T[] } | { kind: 'empty' } | { kind: 'failed'; error?: unknown };
 
 export interface SignupDeps {
-  /** true when an account already has this email (`check_email_exist`). */
-  emailExists(email: string): Promise<{ data: unknown; error: unknown }>;
   /** The countries sign-up offers, named in `locale` (`fetch_country`). */
   countries(locale: string): Promise<{ data: unknown; error: unknown }>;
   /** The languages sign-up offers, named in `locale` (`fetch_languages`). */
@@ -28,15 +24,9 @@ export interface SignupDeps {
   usernameExists(username: string): Promise<{ data: unknown; error: unknown }>;
   /** The person with this username (with its @), or null (`get_referral_data`). */
   referral(username: string): Promise<{ data: unknown; error: unknown }>;
-  /** true when the full phone number (with its country code) is taken (`check_phone_exist`). */
-  phoneExists(phone: string): Promise<{ data: unknown; error: unknown }>;
 }
 
 export const browserSignupDeps: SignupDeps = {
-  emailExists: async (email) => {
-    const { data, error } = await supabaseBrowser.rpc('check_email_exist', { p_email: email });
-    return { data, error };
-  },
   countries: async (locale) => {
     const { data, error } = await supabaseBrowser.rpc('fetch_country', { p_locale: locale });
     return { data, error };
@@ -55,10 +45,6 @@ export const browserSignupDeps: SignupDeps = {
   },
   referral: async (username) => {
     const { data, error } = await supabaseBrowser.rpc('get_referral_data', { p_username: username });
-    return { data, error };
-  },
-  phoneExists: async (phone) => {
-    const { data, error } = await supabaseBrowser.rpc('check_phone_exist', { p_phone: phone });
     return { data, error };
   },
 };
@@ -80,10 +66,6 @@ async function availability(ask: () => Promise<{ data: unknown; error: unknown }
 export const checkUsername = (username: string, deps: SignupDeps = browserSignupDeps) =>
   availability(() => deps.usernameExists(`@${username}`));
 
-/** Step 3: is the full number (country code + digits) free? */
-export const checkPhone = (phone: string, deps: SignupDeps = browserSignupDeps) =>
-  availability(() => deps.phoneExists(phone));
-
 async function list<T>(load: () => Promise<{ data: unknown; error: unknown }>): Promise<ListResult<T>> {
   try {
     const { data, error } = await load();
@@ -103,16 +85,6 @@ export const fetchLanguages = (locale: string, deps: SignupDeps = browserSignupD
 
 /** Step 5: the roles a person can start with (roles are earned, not bought: Part VIII §3). */
 export const fetchRoles = (locale: string, deps: SignupDeps = browserSignupDeps) => list<Role>(() => deps.roles(locale));
-
-export async function checkEmail(email: string, deps: SignupDeps = browserSignupDeps): Promise<EmailCheck> {
-  try {
-    const { data, error } = await deps.emailExists(email.trim());
-    if (error) return { kind: 'failed', error };
-    return data === true ? { kind: 'taken' } : { kind: 'free' };
-  } catch (error) {
-    return { kind: 'failed', error };
-  }
-}
 
 export type ReferralResult = { kind: 'found'; referral: Referral } | { kind: 'notFound' } | { kind: 'failed'; error?: unknown };
 
