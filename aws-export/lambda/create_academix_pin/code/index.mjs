@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import fetch from 'node-fetch';
 import bcrypt from 'bcryptjs';
+import { pinProblem } from './pin-rules.mjs';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -11,8 +11,13 @@ const innerHandler = async (event) => {
   try {
     const body = typeof event.body === "string" ? JSON.parse(event.body) : event.body;
     const { userPin } = body;
-    // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body.
-    const userId = event.requestContext?.authorizer?.user_id;
+    // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body. The one
+    // exception is a direct invoke (no requestContext at all): only IAM principals can make one,
+    // and only create_supabase_users does, for a sign-up whose user it has just created. Before
+    // this, that invoke had no authorizer, so every email/phone sign-up since 28 Jul 2026 was
+    // left with no PIN.
+    const direct = !event.requestContext;
+    const userId = direct ? body?.userId : event.requestContext?.authorizer?.user_id;
     // Revocation check (ACADEMIX_PLAN Part VI, Q3). The API Gateway authorizer verifies only the
     // JWT's signature and expiry, and its response is CACHED per token — its own comment defers
     // revocation to the handler. So a device logged out from elsewhere still arrives here with a
@@ -48,6 +53,12 @@ const innerHandler = async (event) => {
 
     if (!userPin || !userId) {
       return { statusCode: 400, body: JSON.stringify({ success: false, message: "Missing fields" }) };
+    }
+
+    // The PIN rule the apps apply, enforced here too (a client rule alone can be bypassed).
+    const problem = pinProblem(String(userPin));
+    if (problem) {
+      return { statusCode: 400, body: JSON.stringify({ success: false, code: problem, message: problem === "PIN_WEAK" ? "PIN too easy to guess" : "PIN must be 6 digits" }) };
     }
 
     const hashed = await bcrypt.hash(userPin, 10);
