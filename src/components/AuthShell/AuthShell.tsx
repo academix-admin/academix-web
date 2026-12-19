@@ -84,6 +84,7 @@ export function authFieldClasses(status: 'default' | 'valid' | 'error' = 'defaul
     field: styles.fieldBox,
     input: styles.fieldInput,
     toggle: styles.fieldToggle,
+    prefix: styles.fieldPrefix,
     helper: status === 'error' ? styles.fieldError : status === 'valid' ? styles.fieldValid : styles.fieldHelper,
   };
 }

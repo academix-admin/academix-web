@@ -19,6 +19,10 @@ export interface SignupDeps {
   countries(locale: string): Promise<{ data: unknown; error: unknown }>;
   /** The languages sign-up offers, named in `locale` (`fetch_languages`). */
   languages(locale: string): Promise<{ data: unknown; error: unknown }>;
+  /** true when the username (with its @) is taken (`check_username_exist`). */
+  usernameExists(username: string): Promise<{ data: unknown; error: unknown }>;
+  /** true when the full phone number (with its country code) is taken (`check_phone_exist`). */
+  phoneExists(phone: string): Promise<{ data: unknown; error: unknown }>;
 }
 
 export const browserSignupDeps: SignupDeps = {
@@ -34,7 +38,36 @@ export const browserSignupDeps: SignupDeps = {
     const { data, error } = await supabaseBrowser.rpc('fetch_languages', { p_locale: locale });
     return { data, error };
   },
+  usernameExists: async (username) => {
+    const { data, error } = await supabaseBrowser.rpc('check_username_exist', { p_username: username });
+    return { data, error };
+  },
+  phoneExists: async (phone) => {
+    const { data, error } = await supabaseBrowser.rpc('check_phone_exist', { p_phone: phone });
+    return { data, error };
+  },
 };
+
+/** Free, taken, or the check failed. */
+export type Availability = { kind: 'free' } | { kind: 'taken' } | { kind: 'failed'; error?: unknown };
+
+async function availability(ask: () => Promise<{ data: unknown; error: unknown }>): Promise<Availability> {
+  try {
+    const { data, error } = await ask();
+    if (error) return { kind: 'failed', error };
+    return data === true ? { kind: 'taken' } : { kind: 'free' };
+  } catch (error) {
+    return { kind: 'failed', error };
+  }
+}
+
+/** Step 3: is `@username` free? (Pass the name without the @.) */
+export const checkUsername = (username: string, deps: SignupDeps = browserSignupDeps) =>
+  availability(() => deps.usernameExists(`@${username}`));
+
+/** Step 3: is the full number (country code + digits) free? */
+export const checkPhone = (phone: string, deps: SignupDeps = browserSignupDeps) =>
+  availability(() => deps.phoneExists(phone));
 
 async function list<T>(load: () => Promise<{ data: unknown; error: unknown }>): Promise<ListResult<T>> {
   try {

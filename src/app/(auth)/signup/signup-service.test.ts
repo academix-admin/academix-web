@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 
-import { checkEmail, fetchCountries, fetchLanguages, type SignupDeps } from './signup-service';
+import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, type SignupDeps } from './signup-service';
 
 type Answer = { data: unknown; error: unknown } | Error;
 const reply = async (answer: Answer) => {
@@ -10,7 +10,7 @@ const reply = async (answer: Answer) => {
   return answer;
 };
 
-function deps(over: { email?: Answer; countries?: Answer; languages?: Answer } = {}): SignupDeps & { asked: string[] } {
+function deps(over: { email?: Answer; countries?: Answer; languages?: Answer; username?: Answer; phone?: Answer } = {}): SignupDeps & { asked: string[] } {
   const asked: string[] = [];
   return {
     asked,
@@ -25,6 +25,14 @@ function deps(over: { email?: Answer; countries?: Answer; languages?: Answer } =
     languages: (locale) => {
       asked.push(`languages:${locale}`);
       return reply(over.languages ?? { data: [], error: null });
+    },
+    usernameExists: (username) => {
+      asked.push(`username:${username}`);
+      return reply(over.username ?? { data: false, error: null });
+    },
+    phoneExists: (phone) => {
+      asked.push(`phone:${phone}`);
+      return reply(over.phone ?? { data: false, error: null });
     },
   };
 }
@@ -59,5 +67,20 @@ describe('country and language lists (step 2)', () => {
     expect(await fetchLanguages('en', deps())).toEqual({ kind: 'empty' });
     expect((await fetchLanguages('en', deps({ languages: { data: null, error: { message: 'x' } } }))).kind).toBe('failed');
     expect((await fetchCountries('en', deps({ countries: new Error('offline') }))).kind).toBe('failed');
+  });
+});
+
+describe('username and phone (step 3)', () => {
+  it('asks with the @ and the full number', async () => {
+    const d = deps();
+    expect(await checkUsername('ada_obi', d)).toEqual({ kind: 'free' });
+    expect(await checkPhone('+2348012345678', d)).toEqual({ kind: 'free' });
+    expect(d.asked).toEqual(['username:@ada_obi', 'phone:+2348012345678']);
+  });
+
+  it('taken, and a failure is told apart from free', async () => {
+    expect(await checkUsername('ada', deps({ username: { data: true, error: null } }))).toEqual({ kind: 'taken' });
+    expect((await checkPhone('+234', deps({ phone: { data: null, error: { message: 'timeout' } } }))).kind).toBe('failed');
+    expect((await checkUsername('ada', deps({ username: new Error('offline') }))).kind).toBe('failed');
   });
 });

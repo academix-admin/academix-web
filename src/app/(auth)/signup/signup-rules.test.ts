@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailState, filterByText, isSignupEmail, nameState, SIGNUP_STEPS } from './signup-rules';
+import { emailState, filterByText, isSignupEmail, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -39,5 +39,21 @@ describe('step 2', () => {
     expect(filterByText(countries, 'gh', texts).map((x) => x.n)).toEqual(['Ghana']);
     expect(filterByText(countries, '', texts)).toHaveLength(3);
     expect(filterByText(countries, 'zz', texts)).toEqual([]);
+  });
+});
+
+describe('step 3', () => {
+  it('a phone is digits only, exactly the country length', () => {
+    expect(phoneState('', 10)).toBe('initial');
+    expect(phoneState('801234', 10)).toBe('short');
+    expect(phoneState('80123456789', 10)).toBe('short');
+    expect(phoneState('80-1234567', 10)).toBe('invalid');
+    expect(phoneState('8012345678', 10)).toBe('valid');
+  });
+
+  it('a username is lowercase letters, numbers, . and _, up to 30', () => {
+    expect(usernameFormat('')).toBe('initial');
+    for (const ok of ['ada', 'ada_obi', 'ada.obi2', 'a'.repeat(USERNAME_MAX)]) expect(usernameFormat(ok)).toBe('ok');
+    for (const bad of ['Ada', 'ada obi', 'ada-obi', 'ada@x.co', 'a'.repeat(USERNAME_MAX + 1)]) expect(usernameFormat(bad)).toBe('invalid');
   });
 });

@@ -905,5 +905,19 @@
   "search_languages": "Search languages",
   "picker_empty": "Nothing matches that.",
   "picker_failed": "Couldn't load the list.",
-  "signup_place_subtitle_plain": "Payments are processed in your country; your language is the one you create content in."
+  "signup_place_subtitle_plain": "Payments are processed in your country; your language is the one you create content in.",
+  "signup_handle_title": "Phone and username",
+  "signup_handle_subtitle": "Your username is how friends find you and challenge you.",
+  "signup_phone_label": "Phone number",
+  "signup_phone_hint": "Without the country code",
+  "signup_phone_invalid": "Use digits only.",
+  "signup_phone_short": "Enter all {n} digits.",
+  "signup_phone_taken": "An account already uses this number.",
+  "signup_username_label": "Username",
+  "signup_username_hint": "e.g. ada_obi",
+  "signup_username_format": "Use lowercase letters, numbers, . and _ (up to 30).",
+  "signup_username_checking": "Checking…",
+  "signup_username_free": "Available",
+  "signup_username_taken": "Taken. Try another.",
+  "signup_username_failed": "Couldn't check right now. Try again."
 }

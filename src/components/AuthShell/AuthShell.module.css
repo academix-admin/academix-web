@@ -157,6 +157,32 @@
   padding-left: 13.5px;
 }
 
+/* A field with a prefix (+234, @): the box carries the border so the two read as one. */
+.fieldBox:has(.fieldPrefix) {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.fieldBox:has(.fieldPrefix):focus-within {
+  border: 1.5px solid var(--accent);
+}
+
+.fieldBox:has(.fieldPrefix) .fieldInput,
+.fieldBox:has(.fieldPrefix) .fieldInput:focus {
+  border: 0;
+  padding-left: 4px;
+}
+
+.fieldPrefix {
+  flex: none;
+  padding-left: 14px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .fieldToggle {
   position: absolute;
   right: 4px;

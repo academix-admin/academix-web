@@ -32,3 +32,18 @@ export function filterByText<T>(items: T[], query: string, texts: (item: T) => s
   if (!q) return items;
   return items.filter((item) => texts(item).some((text) => text.toLowerCase().includes(q)));
 }
+
+/** Step 3: digits only, exactly the country's length. */
+export function phoneState(digits: string, length: number): 'initial' | 'invalid' | 'short' | 'valid' {
+  if (digits.length === 0) return 'initial';
+  if (!/^\d+$/.test(digits)) return 'invalid';
+  return digits.length === length ? 'valid' : 'short';
+}
+
+export const USERNAME_MAX = 30;
+
+/** Step 3: lowercase letters, numbers, . and _, up to 30 (the server still checks it is free). */
+export function usernameFormat(value: string): 'initial' | 'invalid' | 'ok' {
+  if (value.length === 0) return 'initial';
+  return value.length <= USERNAME_MAX && /^[a-z0-9._]+$/.test(value) ? 'ok' : 'invalid';
+}
