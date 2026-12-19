@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 vi.mock('@/utils/checkers', () => ({ ensureSession: vi.fn(), fetchUserData: vi.fn() }));
 
-import { createOAuthAccount, type AccountDeps } from './signup-service';
+import { createOAuthAccount, sendSignupCode, type AccountDeps } from './signup-service';
 import type { ProfilePayload } from './signup-rules';
 import { checkEmail, checkPhone, checkUsername, fetchCountries, fetchLanguages, fetchRoles, findReferral, type SignupDeps } from './signup-service';
 
@@ -127,6 +127,7 @@ describe('createOAuthAccount (step 7, Google)', () => {
     sessionToken: async () => 'jwt',
     createOAuthProfile: async () => ({ ok: true, body: { success: true } }),
     loadUser: async () => user,
+    createAccount: async () => ({ ok: true, body: { success: true } }),
     ...over,
   });
 
@@ -153,5 +154,26 @@ describe('createOAuthAccount (step 7, Google)', () => {
     expect((await createOAuthAccount(payload, 'u1', 'en', account({ sessionToken: async () => null }))).kind).toBe('failed');
     expect((await createOAuthAccount(payload, 'u1', 'en', account({ loadUser: async () => null }))).kind).toBe('failed');
     expect((await createOAuthAccount(payload, 'u1', 'en', account({ sessionToken: async () => { throw new Error('offline'); } }))).kind).toBe('failed');
+  });
+});
+
+describe('sendSignupCode (verification)', () => {
+  const account = (createAccount: AccountDeps['createAccount']): AccountDeps => ({
+    sessionToken: async () => null,
+    createOAuthProfile: async () => ({ ok: false, body: {} }),
+    loadUser: async () => null,
+    createAccount,
+  });
+  const data = { users_email: 'ada@example.com' } as never;
+
+  it('sent, with or without the new record (D14: an existing address answers the same)', async () => {
+    expect(await sendSignupCode(data, account(async () => ({ ok: true, body: { success: true, message: 'sent' } })))).toEqual({ kind: 'sent' });
+    expect(await sendSignupCode(data, account(async () => ({ ok: true, body: { success: true, user: { users_id: 'u' } } })))).toEqual({ kind: 'sent' });
+  });
+
+  it('a refusal or a thrown error fails', async () => {
+    expect(await sendSignupCode(data, account(async () => ({ ok: false, body: { success: false, message: 'Missing required fields' } }))))
+      .toEqual({ kind: 'failed', message: 'Missing required fields' });
+    expect((await sendSignupCode(data, account(async () => { throw new Error('offline'); }))).kind).toBe('failed');
   });
 });

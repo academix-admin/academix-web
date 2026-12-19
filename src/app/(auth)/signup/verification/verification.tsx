@@ -1,212 +1,79 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useErrorDialog } from '@/hooks/useErrorDialog';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './verification.module.css';
-import Link from 'next/link'
-import CachedLottie from '@/components/CachedLottie';
+import { useNav } from '@academix-admin/navigation-stack';
 import { RadioGroup } from '@academix-admin/forms';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useSignup, UserRegistrationData } from '@/lib/stacks/signup-stack';
-import { useSignupSecrets } from '@/lib/stacks/signup-secrets-stack';
-import { profilePayload } from '../signup-rules';
-import { StateStack } from '@academix-admin/state-stack';
-import { useNav } from "@academix-admin/navigation-stack";
-import { treatSpaces } from '@/utils/textUtils';
-import { formatDateToDBString } from '@/utils/textUtils';
-import { UserData, BackendUserData } from '@/models/user-data';
-import { useOtp } from '@/lib/stacks/otp-stack';
-import { Header } from '@academix-admin/header';
+import { useLanguage } from '@/context/LanguageContext';
+import { useErrorDialog } from '@/hooks/useErrorDialog';
+import AuthShell, { AuthChoiceLabel, AuthHeading, authChoiceClasses, authStyles } from '@/components/AuthShell/AuthShell';
+import { MailIcon, PhoneIcon } from '@/components/Icons/Icons';
+import { useSignupVerificationModel } from './useSignupVerificationModel';
 
-interface AccountCreationResponse {
-  success: boolean;
-  message: string;
-  user: BackendUserData;
-}
-
+/**
+ * Sign-up verification (ACADEMIX_PLAN 5.4 pair E5, the app's UserVerificationScreen): where the code
+ * goes, the same cards as recovery. Sending creates the account; the code screen comes next.
+ */
 export default function Verification() {
-  const { theme, applyTheme } = useTheme();
-  const { t, tNode, lang } = useLanguage();
-  const { signup, signup$, __meta } = useSignup();
-  // The password and PIN are in memory only; a reload forgets them, so step 7 asks again.
-  const { signupSecrets: secrets } = useSignupSecrets();
-  const { otpTimer, otpTimer$ } = useOtp();
+  const { t } = useLanguage();
   const nav = useNav();
   const isTop = nav.isTop();
-
-  const [canGoBack, setCanGoBack] = useState(false);
-  const [sendLoading, setContinueLoading] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
-  const [verificationSelected, setVerificationSelected] = useState('');
-
   const { showError, close: closeError, errorDialogNode } = useErrorDialog();
-
-  useEffect(() => {
-    if (!__meta.isHydrated || !isTop) return;
-    if (!signup.fullName) nav.go('step1');
-    // Back to step 7 in place (the history survives a reload); `go` would replace the stack.
-    else if (!secrets.password || !secrets.pin) nav.popUntil((entry) => entry.key === 'step7');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signup.fullName, secrets.password, secrets.pin, __meta.isHydrated, isTop]);
+  const model = useSignupVerificationModel();
+  const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
   }, []);
 
+  // The password and PIN are in memory only: after a reload, step 7 asks for them again. `popUntil`
+  // goes back in place; `go` would replace the stack, and the sign-up stack clears its answers then.
   useEffect(() => {
-    setIsFormValid(!!signup.verification);
-    setVerificationSelected(signup.verification || '')
-  }, [signup.verification]);
-
-  const handleChange = (type: string) => {
-    closeError();
-    signup$.setField({ field: 'verification', value: type });
-  };
-
-  const getSignupData = (): UserRegistrationData | null => {
-    const profile = profilePayload(signup, secrets.pin);
-    if (!profile || !signup.email || !signup.verification || !secrets.password) return null;
-    return {
-      ...profile,
-      users_email: signup.email,
-      users_login_type: signup.verification === 'email' ? 'UserLoginType.email' : 'UserLoginType.phone',
-      users_password: secrets.password,
-    };
-  };
-
-  const createAccount = async (data: any): Promise<AccountCreationResponse> => {
-    const proxyUrl = '/api/create-user';
-
-    try {
-      const response = await fetch(proxyUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-      return await response.json();
-    } catch (error) {
-      console.error("Create User API error:", error);
-      throw error;
-    }
-  };
+    if (!isTop) return;
+    if (model.needsStep1) nav.go('step1');
+    else if (model.needsStep7) nav.popUntil((entry) => entry.key === 'step7');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model.needsStep1, model.needsStep7, isTop]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) return;
-
-    const signUpData = getSignupData();
-    if (!signUpData) {
-      console.error('Something is wrong');
-      showError(t('error_occurred'));
-      return;
-    }
-
-    setContinueLoading(true);
     closeError();
-
-    try {
-      // Client sign-up feature/region pre-check removed (bypassable + caused false failures).
-      // Server-side gating for sign-up is deferred: it would live in the create-user endpoint
-      // (/api/create-user → create-user Lambda), which does not call gate_check yet.
-      const result = await createAccount(signUpData);
-
-      if (!result.user) {
-        showError(t('unable_to_create_account'));
-        setContinueLoading(false);
-        return null;
-      }
-
-      handleCreatedUser(signUpData.users_login_type, signUpData.users_login_type === 'UserLoginType.email' ? signUpData.users_email : signUpData.users_phone, new UserData(result.user));
-      setContinueLoading(false);
-    } catch (err) {
-      console.error('Signup error:', err);
-      showError(t('error_occurred'));
-      setContinueLoading(false);
-      return null;
+    const sent = await model.send();
+    if (!sent) return;
+    if (sent.result.kind === 'sent') {
+      await nav.pushAndPopUntil('otp', (entry) => entry.key === 'step1', {
+        verificationType: sent.sentTo.loginType,
+        verificationValue: sent.sentTo.value,
+        verificationRequest: 'SignUp',
+      });
+      await model.finish();
+    } else {
+      if (sent.result.error) console.error(sent.result.error);
+      showError(sent.result.message || t('unable_to_create_account'));
     }
   };
-
-
-  const handleCreatedUser = async (type: string, value: string, userObj: UserData) => {
-    // Start timer - the fixed state-stack now writes to both IndexedDB and localStorage
-    otpTimer$.start(300);
-    await StateStack.core.clearScope('signup_flow');
-    nav.pushAndPopUntil('otp', (entry) => entry.key === 'step1', { verificationType: type, verificationValue: value, verificationRequest: 'SignUp' });
-  };
-
 
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-      {sendLoading && <div className={styles.sendLoadingOverlay} aria-hidden="true" />}
+    <AuthShell showBack={canGoBack} onBack={() => nav.pop()} busy={model.busy}>
+      <AuthHeading title={t('recovery_title')} subtitle={t('recovery_subtitle')} />
 
-      <Header
-        title={t('verification_text')}
-        theme={theme}
-        showBack={canGoBack}
-        onBack={() => nav.pop()}
-        rightContent={(
-          <Link className={styles.logoContainer} href="/">
-            <Image
-              className={styles.logo}
-              src="/assets/image/academix-logo.png"
-              alt="Academix Logo"
-              width={40}
-              height={40}
-              priority
-            />
-          </Link>
-        )}
-      />
-
-      <div className={styles.innerBody}>
-        <CachedLottie
-          id="verification"
-          src="/assets/lottie/verification_lottie_1.json"
-          className={styles.welcome_wrapper}
-          restoreProgress
+      <form className={authStyles.form} onSubmit={handleSubmit}>
+        <RadioGroup
+          name="verification"
+          value={model.channel}
+          onChange={(value) => { closeError(); model.choose(value); }}
+          options={[
+            { value: 'email', label: <AuthChoiceLabel icon={<MailIcon />} title={t('recovery_by_email')} detail={model.email} /> },
+            { value: 'phone', label: <AuthChoiceLabel icon={<PhoneIcon />} title={t('recovery_by_phone')} detail={model.phone} /> },
+          ]}
+          classNames={authChoiceClasses}
         />
 
-        <p className={styles.titleSmall}>{t('hurray')}</p>
-        <h2 className={styles.titleBig}>{t('setting_up_academix')}</h2>
-        <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label htmlFor="validate_acct" className={styles.label}>{t('validate_acct_label')}</label>
+        {errorDialogNode}
 
-            <RadioGroup
-              name="verification"
-              value={verificationSelected}
-              onChange={(v) => handleChange(v)}
-              options={[
-                { value: 'email', label: tNode('code_through_email', { email: <strong>{signup.email}</strong> }) },
-                { value: 'phone', label: tNode('code_through_phone', { phone: <strong>{signup.phoneNumber}</strong> }) },
-              ]}
-              classNames={{
-                group: styles.radioGroup,
-                item: styles.radioLabel,
-                itemSelected: styles.radioLabelSelected,
-                input: styles.radioInput,
-                content: styles.radioContent,
-                text: styles.radioText,
-              }}
-            />
-          </div>
-
-          {errorDialogNode}
-
-          <button
-            type="submit"
-            className={styles.sendButton}
-            disabled={!isFormValid || sendLoading}
-          >
-            {sendLoading ? <span className={styles.spinner}></span> : t('send')}
-          </button>
-        </form>
-      </div>
-    </main>
+        <button type="submit" className={authStyles.primary} disabled={model.busy}>
+          {model.busy ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('send_code')}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

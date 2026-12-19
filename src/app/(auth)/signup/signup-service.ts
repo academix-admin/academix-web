@@ -1,5 +1,5 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
-import type { Country, Language, Referral, Role } from '@/lib/stacks/signup-stack';
+import type { Country, Language, Referral, Role, UserRegistrationData } from '@/lib/stacks/signup-stack';
 import { ensureSession, fetchUserData } from '@/utils/checkers';
 import type { UserData } from '@/models/user-data';
 import type { ProfilePayload } from './signup-rules';
@@ -136,6 +136,8 @@ export interface AccountDeps {
   createOAuthProfile(payload: ProfilePayload, token: string): Promise<{ ok: boolean; body: unknown }>;
   /** The created user, as the app holds it (`fetchUserData`). */
   loadUser(authUserId: string, locale: string): Promise<UserData | null>;
+  /** Creates an email or phone account and sends its code (`/api/create-user`). */
+  createAccount(data: UserRegistrationData): Promise<{ ok: boolean; body: unknown }>;
 }
 
 export const browserAccountDeps: AccountDeps = {
@@ -149,6 +151,14 @@ export const browserAccountDeps: AccountDeps = {
     return { ok: res.ok, body: await res.json().catch(() => ({})) };
   },
   loadUser: fetchUserData,
+  createAccount: async (data) => {
+    const res = await fetch('/api/create-user', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return { ok: res.ok, body: await res.json().catch(() => ({})) };
+  },
 };
 
 export type AccountResult = { kind: 'created'; user: UserData } | { kind: 'failed'; message?: string; error?: unknown };
@@ -174,6 +184,25 @@ export async function createOAuthAccount(
     }
     const user = await deps.loadUser(authUserId, locale);
     return user ? { kind: 'created', user } : { kind: 'failed' };
+  } catch (error) {
+    return { kind: 'failed', error };
+  }
+}
+
+export type CodeResult = { kind: 'sent' } | { kind: 'failed'; message?: string; error?: unknown };
+
+/**
+ * Verification, for an email or phone sign-up: creates the account and sends the code. A success is
+ * `success: true`, with or without the new user's record: under D14 the server answers an address that
+ * already has an account exactly as a new one (and tells its owner instead), so there may be no
+ * record to return. The user is loaded after the code is entered.
+ */
+export async function sendSignupCode(data: UserRegistrationData, deps: AccountDeps = browserAccountDeps): Promise<CodeResult> {
+  try {
+    const { ok, body } = await deps.createAccount(data);
+    const result = (body ?? {}) as { success?: boolean; user?: unknown; message?: string };
+    if (ok && (result.success === true || result.user)) return { kind: 'sent' };
+    return { kind: 'failed', message: result.message };
   } catch (error) {
     return { kind: 'failed', error };
   }
