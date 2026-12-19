@@ -919,5 +919,14 @@
   "signup_username_checking": "Checking…",
   "signup_username_free": "Available",
   "signup_username_taken": "Taken. Try another.",
-  "signup_username_failed": "Couldn't check right now. Try again."
+  "signup_username_failed": "Couldn't check right now. Try again.",
+  "signup_about_title": "About you",
+  "signup_about_subtitle": "Hi {name}. Your age decides which competitions you can join.",
+  "signup_about_subtitle_plain": "Your age decides which competitions you can join.",
+  "signup_birthday_label": "Date of birth",
+  "signup_birthday_too_young": "You need to be at least 5 to join.",
+  "signup_gender_label": "Gender",
+  "gender_male": "Male",
+  "gender_female": "Female",
+  "done": "Done"
 }

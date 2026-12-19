@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailState, filterByText, isSignupEmail, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
+import { ADULT_AGE, ageOn, birthdayPickerStart, birthdayState, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -55,5 +55,35 @@ describe('step 3', () => {
     expect(usernameFormat('')).toBe('initial');
     for (const ok of ['ada', 'ada_obi', 'ada.obi2', 'a'.repeat(USERNAME_MAX)]) expect(usernameFormat(ok)).toBe('ok');
     for (const bad of ['Ada', 'ada obi', 'ada-obi', 'ada@x.co', 'a'.repeat(USERNAME_MAX + 1)]) expect(usernameFormat(bad)).toBe('invalid');
+  });
+});
+
+describe('step 4 (D15: from 5; under 18 needs consent)', () => {
+  const today = new Date(2026, 11, 19); // 19 Dec 2026
+  it('age counts whole years, the day before a birthday included', () => {
+    expect(ageOn(new Date(2021, 11, 19), today)).toBe(5);
+    expect(ageOn(new Date(2021, 11, 20), today)).toBe(4);
+    expect(ageOn(new Date(2008, 11, 19), today)).toBe(18);
+    expect(ageOn(new Date(2008, 11, 20), today)).toBe(17);
+  });
+
+  it('too young, minor, adult', () => {
+    expect(MIN_SIGNUP_AGE).toBe(5);
+    expect(ADULT_AGE).toBe(18);
+    expect(birthdayState(null, today)).toBe('initial');
+    expect(birthdayState(new Date(2022, 0, 1), today)).toBe('tooYoung');
+    expect(birthdayState(new Date(2021, 11, 19), today)).toBe('minor');
+    expect(birthdayState(new Date(2008, 11, 20), today)).toBe('minor');
+    expect(birthdayState(new Date(2008, 11, 19), today)).toBe('adult');
+  });
+
+  it('the picker stops at the latest birthday old enough to sign up', () => {
+    const latest = latestSignupBirthday(today);
+    expect([latest.getFullYear(), latest.getMonth(), latest.getDate()]).toEqual([2021, 11, 19]);
+    expect(birthdayState(latest, today)).toBe('minor');
+  });
+
+  it('the wheel opens at the 18th birthday, so Done without scrolling is an adult', () => {
+    expect(birthdayState(birthdayPickerStart(today), today)).toBe('adult');
   });
 });

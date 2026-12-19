@@ -919,5 +919,14 @@
   "signup_username_checking": "Vérification…",
   "signup_username_free": "Disponible",
   "signup_username_taken": "Déjà pris. Essayez-en un autre.",
-  "signup_username_failed": "Vérification impossible pour l'instant. Réessayez."
+  "signup_username_failed": "Vérification impossible pour l'instant. Réessayez.",
+  "signup_about_title": "À propos de vous",
+  "signup_about_subtitle": "Bonjour {name}. Votre âge détermine les compétitions auxquelles vous pouvez participer.",
+  "signup_about_subtitle_plain": "Votre âge détermine les compétitions auxquelles vous pouvez participer.",
+  "signup_birthday_label": "Date de naissance",
+  "signup_birthday_too_young": "Il faut avoir au moins 5 ans pour s'inscrire.",
+  "signup_gender_label": "Genre",
+  "gender_male": "Homme",
+  "gender_female": "Femme",
+  "done": "Terminé"
 }

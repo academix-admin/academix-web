@@ -47,3 +47,37 @@ export function usernameFormat(value: string): 'initial' | 'invalid' | 'ok' {
   if (value.length === 0) return 'initial';
   return value.length <= USERNAME_MAX && /^[a-z0-9._]+$/.test(value) ? 'ok' : 'invalid';
 }
+
+/** Step 4: sign-up from 5; under 18 needs a parent's or guardian's consent (D15); cash play is 18+ (D8). */
+export const MIN_SIGNUP_AGE = 5;
+export const ADULT_AGE = 18;
+
+/** Whole years between `birthday` and `today`. */
+export function ageOn(birthday: Date, today: Date): number {
+  let age = today.getFullYear() - birthday.getFullYear();
+  const beforeBirthday =
+    today.getMonth() < birthday.getMonth() || (today.getMonth() === birthday.getMonth() && today.getDate() < birthday.getDate());
+  if (beforeBirthday) age -= 1;
+  return age;
+}
+
+export function birthdayState(birthday: Date | null, today: Date): 'initial' | 'tooYoung' | 'minor' | 'adult' {
+  if (!birthday || Number.isNaN(birthday.getTime())) return 'initial';
+  const age = ageOn(birthday, today);
+  if (age < MIN_SIGNUP_AGE) return 'tooYoung';
+  return age < ADULT_AGE ? 'minor' : 'adult';
+}
+
+/** The latest birthday that is old enough to sign up today. */
+export function latestSignupBirthday(today: Date): Date {
+  const d = new Date(today);
+  d.setFullYear(d.getFullYear() - MIN_SIGNUP_AGE);
+  return d;
+}
+
+/** Where the birthday wheel starts when nothing is chosen yet: the 18th birthday (most people are adults). */
+export function birthdayPickerStart(today: Date): Date {
+  const d = new Date(today);
+  d.setFullYear(d.getFullYear() - ADULT_AGE);
+  return d;
+}

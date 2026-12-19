@@ -1,304 +1,124 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo, } from 'react';
-import { useTheme } from '@/context/ThemeContext';
+import { useEffect, useState } from 'react';
+import { useNav } from '@academix-admin/navigation-stack';
+import { RadioGroup, SelectField } from '@academix-admin/forms';
+import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
+import CustomScrollDatePicker from '@academix-admin/scroll-date-picker';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './step4.module.css';
-import Link from 'next/link';
-import CachedLottie from '@/components/CachedLottie';
-import { SelectField } from '@academix-admin/forms';
-import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useSignup } from '@/lib/stacks/signup-stack';
-import { useNav } from "@academix-admin/navigation-stack";
-import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
-import CustomScrollDatePicker from "@academix-admin/scroll-date-picker";
+import AuthShell, { AuthChoiceLabel, AuthHeading, AuthStepProgress, authChoiceClasses, authSelectClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import DialogCancel from '@/components/DialogCancel';
-import { Header } from '@academix-admin/header';
+import { ChevronDownIcon, PersonIcon } from '@/components/Icons/Icons';
+import { SIGNUP_STEPS } from '../signup-rules';
+import { useSignupStep4Model, type Gender } from './useSignupStep4Model';
+import styles from './step4.module.css';
 
-interface GenderItemProps {
-  onClick: () => void;
-  text: string;
-}
-
-const GenderItem = ({ onClick, text }: GenderItemProps) => {
-  const { theme, applyTheme } = useTheme();
-  return (
-    <div
-      className={`${applyTheme(styles, 'item')}`}
-      onClick={onClick}
-      aria-label={`Option ${text}`}
-      role="button"
-      tabIndex={0}
-    >
-      {text}
-    </div>
-  );
-};
-
+/**
+ * Sign-up step 4 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepFourScreen): date of birth from
+ * a wheel in a sheet, gender as two cards on the page. The view draws `useSignupStep4Model`.
+ */
 export default function SignUpStep4() {
-  const { theme, applyTheme } = useTheme();
   const { t, lang } = useLanguage();
-  const { signup, signup$, __meta } = useSignup();
   const nav = useNav();
   const isTop = nav.isTop();
-
-
-  const [firstname, setFirstname] = useState('');
+  const model = useSignupStep4Model();
   const [canGoBack, setCanGoBack] = useState(false);
-  const [continueLoading, setContinueLoading] = useState(false);
-  const [isFormValid, setIsFormValid] = useState(false);
-
-  const [birthdayBottomViewerId, birthdayViewerController, birthdayViewerIsOpen] = useBottomController();
-  const [genderBottomViewerId, genderBottomController, genderBottomIsOpen] = useBottomController();
-
-  const [birthdayState, setBirthdayState] = useState('initial');
-
-  useEffect(() => {
-    if (!signup.fullName && __meta.isHydrated && isTop) { nav.go('step1'); }
-    setFirstname(capitalize(getLastNameOrSingle(signup.fullName)));
-  }, [signup.fullName, __meta.isHydrated, isTop]);
+  const [sheetId, sheet, sheetOpen] = useBottomController();
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
   }, []);
 
-
   useEffect(() => {
-    const dateObj = typeof signup.birthday === 'string' ? new Date(signup.birthday) : signup.birthday;
-
-    if (!!dateObj) {
-      const today = new Date();
-      const sixteenYearsAgo = new Date();
-      sixteenYearsAgo.setFullYear(today.getFullYear() - 16);
-      if (dateObj > sixteenYearsAgo) {
-        setBirthdayState('less');
-        setIsFormValid(false);
-        return;
-      }
-      setIsFormValid(!!signup.gender);
-      setBirthdayState('initial');
-    }
-
-  }, [signup.birthday, signup.gender]);
-
-  const handleGender = (gender: string) => {
-    signup$.setField({ field: 'gender', value: gender });
-    genderBottomController.close();
-  };
-
+    if (model.needsStep1 && isTop) nav.go('step1');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [model.needsStep1, isTop]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isFormValid) return;
-    setContinueLoading(true);
-    signup$.setStep(5);
+    if (!model.canContinue) return;
+    model.advance();
     nav.push('step5');
-    setContinueLoading(false);
   };
 
-
-  const formatBirthday = (date: Date | string | null) => {
-    if (!date) return '';
-
-    // Convert string to Date object if needed
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-
-    // Check if the date is valid
-    if (isNaN(dateObj.getTime())) return '';
-
-    const day = dateObj.getDate();
-    const month = dateObj.getMonth();
-    const year = dateObj.getFullYear();
-
-    const shortMonthsMap: { [key: number]: string } = {
-      0: 'Jan', 1: 'Feb', 2: 'Mar', 3: 'Apr',
-      4: 'May', 5: 'Jun', 6: 'Jul', 7: 'Aug',
-      8: 'Sep', 9: 'Oct', 10: 'Nov', 11: 'Dec'
-    };
-
-    return `${day} - ${shortMonthsMap[month]} - ${year}`;
-  };
-
-  const openBirthday = () => {
-    birthdayViewerController.open();
-  };
-  const openGender = () => {
-    genderBottomController.open();
-  };
-
-  const handleDateChange = (date: Date) => {
-    signup$.setField({ field: 'birthday', value: date });
-    console.log('Selected date:', date);
-  };
-
-  const genderList = useMemo(() => {
-
-    return ['Male', 'Female'];
-  }, []);
-
+  const shown = model.birthday
+    ? new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(model.birthday)
+    : undefined;
+  const tooYoung = model.birthdayState === 'tooYoung';
 
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-      {continueLoading && <div className={styles.continueLoadingOverlay} aria-hidden="true" />}
-
-      <Header
-        title={t('sign_up')}
-        theme={theme}
-        showBack={canGoBack}
-        onBack={() => nav.pop()}
-        backDisabled={continueLoading}
-        rightContent={(
-          <Link className={styles.logoContainer} href="/">
-            <Image
-              className={styles.logo}
-              src="/assets/image/academix-logo.png"
-              alt="Academix Logo"
-              width={40}
-              height={40}
-              priority
-            />
-          </Link>
-        )}
+    <AuthShell showBack={canGoBack} onBack={() => nav.pop()}>
+      <AuthStepProgress step={4} total={SIGNUP_STEPS} />
+      <AuthHeading
+        title={t('signup_about_title')}
+        subtitle={model.firstName ? t('signup_about_subtitle', { name: model.firstName }) : t('signup_about_subtitle_plain')}
       />
 
-      <div className={styles.innerBody}>
-        <CachedLottie
-          id="signup-step4"
-          src="/assets/lottie/sign_up_step_4_lottie_1.json"
-          className={styles.welcome_wrapper}
-          restoreProgress
+      <form className={authStyles.form} onSubmit={handleSubmit}>
+        <SelectField
+          id="birthday"
+          label={t('signup_birthday_label')}
+          value={shown}
+          placeholder={t('choose')}
+          trailing={<ChevronDownIcon />}
+          onOpen={sheet.open}
+          status={tooYoung ? 'error' : 'default'}
+          helperText={tooYoung ? t('signup_birthday_too_young') : undefined}
+          classNames={{ ...authSelectClasses, helper: styles.error }}
         />
 
-        <h2 className={styles.stepTitle}>{t('hi_name', { name: firstname })}</h2>
-        <p className={styles.stepSubtitle}>{t('step_x_of_y', { current: 4, total: 7 })}</p>
+        <p className={styles.groupLabel} id="gender-label">{t('signup_gender_label')}</p>
+        <RadioGroup
+          name="gender"
+          value={model.gender ?? undefined}
+          onChange={(value) => model.chooseGender(value as Gender)}
+          options={(['Male', 'Female'] as Gender[]).map((g) => ({
+            value: g,
+            label: <AuthChoiceLabel icon={<PersonIcon />} title={t(g === 'Male' ? 'gender_male' : 'gender_female')} />,
+          }))}
+          classNames={authChoiceClasses}
+        />
 
-        <div className={styles.form}>
-          <SelectField
-            id="birthday"
-            label={t('birthday')}
-            value={formatBirthday(signup.birthday)}
-            placeholder="Select"
-            onOpen={openBirthday}
-            status={birthdayState === 'less' ? 'error' : 'default'}
-            helperText={birthdayState === 'less' ? t('date_less') : undefined}
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              control: styles.select,
-              helper: applyTheme(styles, 'errorText'),
-            }}
-          />
-          <SelectField
-            id="gender"
-            label={t('gender')}
-            value={signup.gender}
-            placeholder="Select"
-            onOpen={openGender}
-            classNames={{
-              root: styles.formGroup,
-              label: styles.label,
-              control: styles.select,
-            }}
-          />
-          <button
-            type="submit"
-            className={styles.continueButton}
-            disabled={!isFormValid || continueLoading}
-            aria-disabled={!isFormValid || continueLoading}
-            onClick={handleSubmit}
-          >
-            {continueLoading ? <span className={styles.spinner}></span> : t('continue')}
-          </button>
-        </div>
-      </div>
-
-
+        <button type="submit" className={authStyles.primary} disabled={!model.canContinue}>
+          {t('continue')}
+        </button>
+      </form>
 
       <BottomViewer
         historyRoute="signup-birthday"
-        id={birthdayBottomViewerId}
-        isOpen={birthdayViewerIsOpen}
-        onClose={birthdayViewerController.close}
-
-        cancelButton={{
-          position: "right",
-          onClick: birthdayViewerController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
+        id={sheetId}
+        isOpen={sheetOpen}
+        onClose={sheet.close}
+        ariaLabel={t('signup_birthday_label')}
+        cancelButton={{ position: 'right', onClick: sheet.close, view: <DialogCancel /> }}
+        layoutProp={{ backgroundColor: 'var(--bg)', handleColor: 'var(--line)', handleWidth: '48px', maxWidth: '520px' }}
         closeThreshold={0.2}
         zIndex={1000}
       >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>SELECT BIRTHDAY DATE</h3>
-          </div>
-
+        <div className={styles.sheet}>
+          <h2 className={styles.sheetTitle}>{t('signup_birthday_label')}</h2>
           <CustomScrollDatePicker
-            onChange={handleDateChange}
-            defaultDate={true}
-            quickDate={true}
+            onChange={model.chooseBirthday}
+            quickDate={false}
             opacity={0.5}
-            itemExtent={30}
-            useMagnifier={true}
-            magnification={1.5}
+            itemExtent={36}
+            useMagnifier
+            magnification={1.3}
             textSize={18}
-            height={150}
-            startFromDate={!!signup.birthday ? typeof signup.birthday === 'string' ? new Date(signup.birthday) : signup.birthday : null}
-            maxDate={new Date(new Date().setFullYear(new Date().getFullYear() - 16))}
-            backgroundColor={theme === "light" ? "#f8f9fa" : "#1a1a1a"}
-            primaryTextColor={theme === "light" ? "#2c3e50" : "#ecf0f1"}
-            secondaryTextColor={theme === "light" ? "#7f8c8d" : "#bdc3c7"}
+            height={180}
+            startFromDate={model.pickerStart}
+            maxDate={model.latestBirthday}
+            backgroundColor="var(--bg)"
+            primaryTextColor="var(--ink)"
+            secondaryTextColor="var(--muted)"
             todayText={t('today_text')}
             yesterdayText={t('yesterday_text')}
           />
-          <div className={`${applyTheme(styles, 'dialogBottomContainer')}`}>
-            <button className={`${applyTheme(styles, 'selectButton')}`} onClick={birthdayViewerController.close}>Select Date</button>
-          </div>
+          <button type="button" className={authStyles.primary} onClick={sheet.close}>
+            {t('done')}
+          </button>
         </div>
       </BottomViewer>
-
-      <BottomViewer
-        historyRoute="signup-gender"
-        id={genderBottomViewerId}
-        isOpen={genderBottomIsOpen}
-        onClose={genderBottomController.close}
-        cancelButton={{
-          position: "right",
-          onClick: genderBottomController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>SELECT YOUR GENDER</h3>
-            <div className={`${applyTheme(styles, 'itemContainer')}`} >
-              {genderList.map((gender, index) => (
-                <GenderItem
-                  key={index}
-                  onClick={() => handleGender(gender)}
-                  text={gender}
-                />
-              ))}
-            </div>
-          </div>
-
-        </div>
-      </BottomViewer>
-
-    </main>
+    </AuthShell>
   );
 }
