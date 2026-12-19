@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import fetch from 'node-fetch';
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
+import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, padResponse, signupAnswer } from "./signup-core.mjs";
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -9,7 +9,38 @@ const supabase = createClient(
 
 const lambda = new LambdaClient();
 
+// D14 lookups: exact, indexed matches (users_table_users_email_idx / _phone_idx), any login type.
+const ownerLookups = {
+  async accountEmailsByEmail(emails) {
+    const { data, error } = await supabase.from("users_table").select("users_email").in("users_email", emails).limit(5);
+    if (error) throw error;
+    return (data ?? []).map((r) => r.users_email);
+  },
+  async accountEmailsByPhone(phone) {
+    const { data, error } = await supabase.from("users_table").select("users_email").eq("users_phone", phone).limit(5);
+    if (error) throw error;
+    return (data ?? []).map((r) => r.users_email);
+  },
+};
+
+// The owner hears about the attempt from send_login_alert, which owns the mail sender. Asynchronous
+// ('Event'), so the answer's time does not depend on the email.
+async function tellOwners(emails) {
+  for (const email of emails) {
+    try {
+      await lambda.send(new InvokeCommand({
+        FunctionName: "send_login_alert",
+        InvocationType: "Event",
+        Payload: Buffer.from(JSON.stringify({ event: "signup_attempt", email, at: new Date().toISOString() })),
+      }));
+    } catch (err) {
+      console.error("signup_attempt alert failed:", err?.message || err);
+    }
+  }
+}
+
 export const handler = async (event) => {
+  const startedAt = Date.now();
 
   try {
     const body = typeof event.body === "string" ? JSON.parse(event.body) : event.body;
@@ -56,7 +87,6 @@ export const handler = async (event) => {
     if (users_login_type === 'UserLoginType.phone' && !users_phone) {
       return {
         statusCode: 400,
-        headers,
         body: JSON.stringify({
           success: false,
           message: "Phone number is required for phone-based registration"
@@ -99,6 +129,15 @@ export const handler = async (event) => {
     } = roleData.data;
     
 
+    // D14: an email or phone that already has an account gets the same answer as a new sign-up, after
+    // the same minimum time; its owner is told instead. Nothing is created.
+    const owners = await existingOwners({ email: users_email, phone: users_phone }, ownerLookups);
+    if (owners.length > 0) {
+      await tellOwners(owners);
+      await padResponse(startedAt);
+      return signupAnswer();
+    }
+
     // Create the user in Supabase Auth
     let authResponse;
 
@@ -124,6 +163,12 @@ export const handler = async (event) => {
 
     const { data: authData, error } = authResponse;
 
+    if (isAlreadyRegisteredError(error)) {
+      if (users_login_type === 'UserLoginType.email') await tellOwners([String(users_email).trim().toLowerCase()]);
+      await padResponse(startedAt);
+      return signupAnswer();
+    }
+
     if (error) {
       console.error('Auth creation error:', error);
       return {
@@ -133,6 +178,13 @@ export const handler = async (event) => {
           message: `Failed to create auth user: ${error.message}`
         })
       };
+    }
+
+    // GoTrue hides an existing auth user (no profile row yet) behind a user with no identities.
+    if (isExistingAuthUser(authData.user)) {
+      if (users_login_type === 'UserLoginType.email') await tellOwners([String(users_email).trim().toLowerCase()]);
+      await padResponse(startedAt);
+      return signupAnswer();
     }
 
     const userId = authData.user.id;
@@ -217,23 +269,10 @@ export const handler = async (event) => {
       console.error('Error calling PIN Lambda:', pinError);
     }
 
-    // Return success response with user data
-    return {
-      statusCode: 200,
-      body: JSON.stringify({
-        success: true,
-        message: "User registered successfully",
-        user: {
-          ...userData,
-          roles_table: {
-            roles_id: roles_id,
-            roles_level: roles_level,
-            roles_checker: roles_checker,
-            roles_access: roles_access
-          }
-        }
-      })
-    };
+    // The same answer as for an existing address (D14): no user record. The apps load the user after
+    // the code is entered.
+    await padResponse(startedAt);
+    return signupAnswer();
 
   } catch (error) {
     console.error('Unexpected error:', error);

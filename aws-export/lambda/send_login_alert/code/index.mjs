@@ -101,12 +101,45 @@ async function sendEmail({ email, device, place, ip, when, known }) {
   }));
 }
 
+// D14: someone tried to sign up with an address that already has an account. Sent only on a direct
+// invoke from create_supabase_users (IAM decides who may invoke); the public Function URL never
+// accepts it, so no one can use this Lambda to mail arbitrary addresses.
+async function sendSignupAttemptEmail(email, at) {
+  const when = (at ? new Date(at) : new Date()).toUTCString();
+  const text =
+    `Someone tried to create an Academix account with this address\n\n` +
+    `Time: ${when}\n\n` +
+    `This address already has an Academix account, so no new account was made. If it was you, log in ` +
+    `instead, or reset your password from the login screen. If it wasn't you, you can ignore this email: ` +
+    `your account has not changed.`;
+  const html =
+    `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;color:#0f172a">
+      <h2 style="color:#1c6b1e;margin:0 0 8px">Someone tried to create an Academix account with this address</h2>
+      <p style="color:#475569;margin:0 0 16px">This address already has an Academix account, so no new account was made.</p>
+      <p style="margin:0 0 16px;font-size:14px"><span style="color:#64748b">Time</span>&nbsp;&nbsp;<strong>${when}</strong></p>
+      <p style="color:#475569;margin:0;font-size:13px">If it was you, log in instead, or reset your password from the login screen. If it wasn't you, you can ignore this email: your account has not changed.</p>
+    </div>`;
+  await ses.send(new SendEmailCommand({
+    Source: SENDER,
+    Destination: { ToAddresses: [email] },
+    Message: { Subject: { Data: 'Someone tried to sign up with your email' }, Body: { Text: { Data: text }, Html: { Data: html } } },
+  }));
+}
+
 export const handler = async (event) => {
   try {
+    // A direct invoke (no requestContext) is already authorised by IAM.
+    const direct = !event?.requestContext;
     const body = typeof event.body === 'string' ? JSON.parse(event.body) : (event.body ?? event);
+    if (direct && body?.event === 'signup_attempt') {
+      const email = String(body.email || '').trim();
+      if (!email) return { statusCode: 400, body: 'missing email' };
+      await sendSignupAttemptEmail(email, body.at);
+      return { statusCode: 200, body: 'sent' };
+    }
     if (!SECRET || body?.secret !== SECRET) return { statusCode: 401, body: 'unauthorized' };
-
     const evt = body.event || 'new_session';
+    if (evt !== 'new_session' && evt !== 'session_device') return { statusCode: 400, body: 'unknown event' };
     const { user_id, session_id, ip, user_agent, created_at, device_name, platform, is_known_device } = body;
     if (!user_id) return { statusCode: 400, body: 'missing user_id' };
 
