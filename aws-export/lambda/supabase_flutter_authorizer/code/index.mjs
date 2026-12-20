@@ -13,6 +13,14 @@ export const handler = async (event) => {
   try {
     const decoded = await verifyToken(token);
 
+    // Guests (Supabase anonymous sign-in, the share loop: ACADEMIX_PLAN Part VIII §10) hold a valid
+    // token with role 'authenticated', so the signature alone would let them into every Lambda:
+    // payments, PINs, quiz pools. Guests play through the database's share/practice functions only.
+    if (isGuest(decoded)) {
+      console.warn('Denied: guest token');
+      return generatePolicy(decoded.sub || 'guest', 'Deny', event.methodArn);
+    }
+
     // Geolocate the REAL client IP once, here, so every downstream Lambda gets `country` for free
     // (alongside user_id) — no per-Lambda ip-api call. FAIL-OPEN: any geo hiccup → '' (never blocks
     // auth); gate_check then falls back to the user's registration country.
@@ -65,6 +73,11 @@ function stageWildcard(methodArn) {
   } catch {
     return methodArn;
   }
+}
+
+/** A Supabase anonymous (guest) session: its token carries `is_anonymous: true`. */
+export function isGuest(decoded) {
+  return decoded?.is_anonymous === true || decoded?.is_anonymous === 'true';
 }
 
 function verifyToken(token) {
