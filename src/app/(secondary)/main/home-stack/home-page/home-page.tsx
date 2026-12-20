@@ -18,6 +18,7 @@ import HomeExperience from "./home-experience/home-experience";
 import HomePerformance from "./home-performance/home-performance";
 import HomeStatistics from "./home-statistics/home-statistics";
 import HomeQuizHistory from "./home-quiz-history/home-quiz-history";
+import HomeShare from "./home-share/home-share";
 import LoadingView from '@/components/LoadingView/LoadingView'
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -61,6 +62,7 @@ export default function HomePage() {
         {/* On a laptop: your progress on the left, the history beside it. */}
         <div className={cols.cols}>
           <div className={cols.lead}>
+            <HomeShare />
             <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />

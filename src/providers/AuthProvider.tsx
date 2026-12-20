@@ -208,6 +208,9 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { StateStack } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchUserData, hardLocalSignOut } from '@/utils/checkers';
+
+/** A shared quiz page (/q/<code>): public, and the only place a guest session lives. */
+const SHARE_ROUTE = /^\/q\/[a-z0-9]{8}$/i;
 import { useSignup } from '@/lib/stacks/signup-stack';
 import { capitalizeWords } from '@/utils/textUtils';
 
@@ -302,7 +305,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { replaceAndWait } = useAwaitableRouter({ timeout: 8000, enableLogging: true });
   const resolveRef = useRef(false);
 
-  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/];
+  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE];
   // /auth/callback is where OAuth lands — treat it like an internal route so a signed-in
   // user with a profile is forwarded to /main once resolved.
   const internalRoutes:  RoutePattern[] = ['/', '/login', '/signup', '/welcome', '/auth/callback'];
@@ -328,7 +331,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabaseBrowser.auth.onAuthStateChange(
       async (event, newSession) => {
         if (!mounted) return;
-        if (!newSession || isSessionExpired(newSession)) {
+        // A guest session (share loop) is not an account: to the app it is no session at all.
+        if (!newSession || isSessionExpired(newSession) || newSession.user?.is_anonymous) {
           resolveRef.current = false;
           setSession(null);
           setUser(null);
@@ -352,7 +356,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const { data: { session: freshSession } } = await supabaseBrowser.auth.getSession();
         if (!mounted) return;
-        const valid = freshSession && !isSessionExpired(freshSession);
+        const valid = freshSession && !isSessionExpired(freshSession) && !freshSession.user?.is_anonymous;
         setSession(valid ? freshSession : null);
         setUser(valid ? (freshSession!.user ?? null) : null);
         // Free-plan JWTs are effectively non-expiring, so a locally-"valid" session can still have been
@@ -374,6 +378,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
+
+  // ─── Guest sessions stay on shared-quiz pages ─────────────────────────────
+  // A guest (anonymous sign-in, share loop: ACADEMIX_PLAN Part VIII §10) may call only share_* and
+  // practice_* functions; anywhere else its token would get every request refused, sign-up's included.
+  // So leaving /q/<code> drops it. Nothing is lost: a guest's device keeps a claim ticket from the
+  // moment they finish a quiz, and ShareClaim hands it in once an account signs in.
+  useEffect(() => {
+    if (typeof window === 'undefined' || matchesRoutePattern(pathname, [SHARE_ROUTE])) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabaseBrowser.auth.getSession();
+      if (!cancelled && data.session?.user?.is_anonymous) {
+        await supabaseBrowser.auth.signOut({ scope: 'local' }).catch(() => {});
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [pathname]);
 
   // ─── Server-side revocation: another device / "log out" killed this session ───
   // The Supabase session gate (db_pre_request) refuses this device's requests with AX_SESSION_REVOKED;

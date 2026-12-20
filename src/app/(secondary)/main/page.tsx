@@ -11,6 +11,7 @@ import { PaymentStack } from './payment-stack/payment-stack';
 import { ProfileStack } from './profile-stack/profile-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
+import ShareClaim from '@/components/ShareClaim/ShareClaim';
 
 /**
  * THE APP'S FRAME: `@academix-admin/app-shell` (USAGE_PATTERN, app-shell). One navigation stack per
@@ -89,6 +90,9 @@ const Main = () => {
   ];
 
   return (
+    <>
+    {/* A guest's shared-quiz scores move onto the account (share loop S3). */}
+    <ShareClaim />
     <AppShell
       id="main"
       tabs={tabs}
@@ -123,6 +127,7 @@ const Main = () => {
         floatingButtonColor: 'var(--ax-shell-button)',
       }}
     />
+    </>
   );
 };
 

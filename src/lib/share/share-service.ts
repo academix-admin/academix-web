@@ -1,0 +1,99 @@
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { draftPayload, type DraftQuiz } from './share-rules';
+
+/**
+ * The share loop's server calls (ACADEMIX_PLAN Part VIII §10, S2/S3). Every one is a share_* function,
+ * the only thing a guest session may call. Results are `{ ok, data }` or `{ ok: false, error }` with the
+ * server's error code (share-rules `errorKey` turns it into words).
+ */
+
+export type ShareOwner = { username: string; names: string; image: string | null };
+export type ShareMine = { is_owner: boolean; attempt: null | { attempt_id: string; done: boolean; correct: number; ms: number; rank: number | null } };
+export type ShareQuiz = {
+  quiz_id: string; code: string; title: string; cover: string | null; seconds: number;
+  status: 'open' | 'closed'; questions: number; plays: number; created_at: string;
+  owner: ShareOwner | null; me: ShareMine | null;
+};
+export type ShareQuestion = { id: string; body: string; options: { id: string; body: string }[] };
+export type ShareStep = { attempt_id?: string; index: number; total: number; seconds?: number; served_at: string; question: ShareQuestion };
+export type ShareResult = { done: true; correct: number; total: number; ms: number; rank: number; players: number };
+export type ShareAnswer = ({ done: false } & ShareStep) | ShareResult;
+export type ShareRow = { rank: number; name: string; guest: boolean; image: string | null; correct: number; total: number; ms: number; is_me: boolean };
+export type ShareBoard = { code: string; title: string; status: string; players: number; rows: ShareRow[]; me: null | { rank: number; correct: number; total: number; ms: number } };
+export type ShareReviewItem = { body: string; options: { id: string; body: string; correct: boolean }[]; chosen: string | null };
+export type MyShareQuiz = { quiz_id: string; code: string; title: string; status: string; plays: number; created_at: string };
+
+export type Outcome<T> = { ok: true; data: T } | { ok: false; error: string };
+
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<Outcome<T>> {
+  const { data, error } = await supabaseBrowser.rpc(fn, args);
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data: data as T };
+}
+
+export const shareService = {
+  getQuiz: (code: string) => call<ShareQuiz>('share_get_quiz', { p_code: code }),
+  leaderboard: (code: string, limit = 20) => call<ShareBoard>('share_leaderboard', { p_code: code, p_limit: limit }),
+  start: (code: string, name: string | null) => call<ShareStep>('share_start', { p_code: code, p_name: name }),
+  answer: (attemptId: string, optionId: string | null) => call<ShareAnswer>('share_answer', { p_attempt: attemptId, p_option: optionId }),
+  review: (code: string) => call<ShareReviewItem[]>('share_review', { p_code: code }),
+  create: (d: DraftQuiz) => call<{ quiz_id: string; code: string }>('share_create_quiz', draftPayload(d)),
+  myQuizzes: () => call<MyShareQuiz[]>('share_my_quizzes'),
+  close: (quizId: string) => call<{ quiz_id: string; status: string }>('share_close_quiz', { p_quiz_id: quizId }),
+  claimTicket: () => call<{ ticket: string }>('share_claim_ticket'),
+  claim: (ticket: string) => call<{ moved: number }>('share_claim', { p_ticket: ticket }),
+};
+
+/** What kind of session this browser has: none, a guest (anonymous sign-in) or a real account. */
+export async function sessionKind(): Promise<'none' | 'guest' | 'account'> {
+  const { data } = await supabaseBrowser.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return 'none';
+  return user.is_anonymous ? 'guest' : 'account';
+}
+
+/** A guest session for playing a shared quiz: made only when someone presses Play, never on open. */
+export async function ensureGuestSession(): Promise<Outcome<null>> {
+  if ((await sessionKind()) !== 'none') return { ok: true, data: null };
+  const { error } = await supabaseBrowser.auth.signInAnonymously();
+  return error ? { ok: false, error: error.message } : { ok: true, data: null };
+}
+
+/**
+ * The guest's claim ticket, kept on this device until an account hands it in (share_claim). Taken
+ * when a guest finishes a quiz, so a guest session can be dropped any time without losing scores.
+ */
+const TICKET_KEY = 'ax:share-claim';
+const NAME_KEY = 'ax:guest-name';
+export const shareDevice = {
+  saveTicket(ticket: string) { try { localStorage.setItem(TICKET_KEY, ticket); } catch { /* storage off */ } },
+  ticket(): string | null { try { return localStorage.getItem(TICKET_KEY); } catch { return null; } },
+  clearTicket() { try { localStorage.removeItem(TICKET_KEY); } catch { /* storage off */ } },
+  saveName(name: string) { try { localStorage.setItem(NAME_KEY, name); } catch { /* storage off */ } },
+  name(): string { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } },
+};
+
+/**
+ * Live board: the server broadcasts on `share:<code>` whenever someone finishes. `live` reports
+ * whether the channel is connected; on reconnecting, `changed` runs once so nothing missed stays
+ * missed (no polling). Returns unsubscribe.
+ */
+export function onBoardChange(code: string, changed: () => void, live?: (connected: boolean) => void): () => void {
+  let wasDown = false;
+  const channel = supabaseBrowser
+    .channel(`share:${code}`)
+    .on('broadcast', { event: 'leaderboard' }, () => changed())
+    .subscribe((status) => {
+      const up = status === 'SUBSCRIBED';
+      live?.(up);
+      if (up && wasDown) changed();
+      if (!up) wasDown = true;
+    });
+  return () => { void supabaseBrowser.removeChannel(channel); };
+}
+
+/** The public link of a quiz. */
+export function quizUrl(code: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://academix-web.vercel.app';
+  return `${origin}/q/${code}`;
+}

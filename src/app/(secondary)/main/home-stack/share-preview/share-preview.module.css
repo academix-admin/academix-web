@@ -1,0 +1,18 @@
+.body { background: var(--bg); }
+.content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px calc(var(--nav-height, 0px) + 32px);
+  display: grid;
+  gap: 20px;
+  box-sizing: border-box;
+}
+.note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 14px; }
+.result { display: grid; gap: 16px; }
+.score { margin: 0; font-size: clamp(30px, 7vw, 40px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.review { display: grid; gap: 16px; margin: 0; padding-left: 20px; }
+.reviewQ { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
+.review ul { margin: 0; padding-left: 16px; color: var(--muted); }
+.right { color: var(--accent); font-weight: 700; }
+.wrong { color: var(--danger); text-decoration: line-through; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

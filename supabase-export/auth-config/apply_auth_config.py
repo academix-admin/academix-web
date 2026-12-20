@@ -98,6 +98,14 @@ DESIRED = {
     # alone on purpose: the API rejects an empty string ("Invalid ISO datetime"), and with no
     # test OTP configured the stale 2025-04-01 timestamp has nothing to apply to.
     'sms_test_otp': '',
+
+    # Guests for the share loop (ACADEMIX_PLAN Part VIII §10.5, 20 Dec): someone who opens a shared
+    # quiz link plays on a temporary account (anonymous sign-in), made only when they press Start.
+    # Turned on only after the guest guard was live: the pre-request lets a guest call share_* and
+    # practice_* only, every RLS table has the RESTRICTIVE ax_no_guests policy, and the Lambda
+    # authorizer refuses guest tokens (S1). Supabase's anonymous sign-in rate limit (per IP) stays at
+    # its default; a captcha can follow if abuse shows.
+    'external_anonymous_users_enabled': True,
 }
 
 # Settings this API will not apply. Kept here so the intended state stays documented and so a

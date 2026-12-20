@@ -6,12 +6,16 @@ import NavigationStack from "@academix-admin/navigation-stack";
 import HomePage from "./home-page/home-page";
 import NotificationPage from "./notification-page/notification-page";
 import QuizResultPage from "../shared/quiz-result-page/quiz-result-page";
+import ShareMaker from "./share-maker/share-maker";
+import SharePreview from "./share-preview/share-preview";
 
 
 const homeStackNavLink = {
   home_page: HomePage,
   notification_page: NotificationPage,
-  quiz_result_page: QuizResultPage
+  quiz_result_page: QuizResultPage,
+  share_maker: ShareMaker,
+  share_preview: SharePreview
 };
 
 export const HomeStack = () => (

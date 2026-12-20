@@ -1,0 +1,88 @@
+import { describe, it, expect } from 'vitest';
+import { draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, previewQuestions, SHARE_CODE, type DraftQuiz } from './share-rules';
+
+const good = (): DraftQuiz => ({
+  title: 'How well do you know Ada?',
+  seconds: 20,
+  questions: Array.from({ length: 5 }, (_, i) => ({
+    body: `Q${i + 1}`,
+    options: [{ body: 'yes', correct: true }, { body: 'no', correct: false }],
+  })),
+});
+
+describe('a draft quiz (the same limits as share_create_quiz)', () => {
+  it('a complete draft can be sent', () => expect(draftProblem(good())).toBeNull());
+  it('needs a 3-80 character title', () => expect(draftProblem({ ...good(), title: ' Hi ' })).toBe('share_problem_title'));
+  it('needs 5 to 10 questions', () => {
+    const d = good();
+    expect(draftProblem({ ...d, questions: d.questions.slice(0, 4) })).toBe('share_problem_count');
+    expect(draftProblem({ ...d, questions: [...d.questions, ...d.questions, d.questions[0]] })).toBe('share_problem_count');
+  });
+  it('each question needs text, 2-4 filled choices and exactly one right answer', () => {
+    const d = good();
+    d.questions[2].body = '  ';
+    expect(draftProblem(d)).toBe('share_problem_question');
+    const e = good();
+    e.questions[1].options[1].body = '';
+    expect(draftProblem(e)).toBe('share_problem_option');
+    const f = good();
+    f.questions[0].options[1].correct = true;
+    expect(draftProblem(f)).toBe('share_problem_right');
+    const g = good();
+    g.questions[0].options = [g.questions[0].options[0]];
+    expect(draftProblem(g)).toBe('share_problem_options');
+  });
+  it('the payload is trimmed and in the server shape', () => {
+    const d = good();
+    d.title = '  Ada?  ';
+    d.questions[0].options[0].body = ' Jollof ';
+    const p = draftPayload(d);
+    expect(p.p_title).toBe('Ada?');
+    expect(p.p_questions[0].options[0]).toEqual({ body: 'Jollof', correct: true });
+    expect(p.p_seconds).toBe(20);
+  });
+  it('a starter draft has the given title and five questions with the first choice marked', () => {
+    const s = starterDraft('How well do you know Ada?', ['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(s.title).toBe('How well do you know Ada?');
+    expect(s.questions).toHaveLength(5);
+    expect(s.questions.every((q) => q.options.filter((o) => o.correct).length === 1)).toBe(true);
+  });
+});
+
+describe('the preview a maker plays', () => {
+  it('has every question once, each with its choices and its right one', () => {
+    const d = good();
+    d.questions[3].options = [{ body: 'x', correct: false }, { body: 'y', correct: true }];
+    const p = previewQuestions(d, () => 0.3);
+    expect(p).toHaveLength(5);
+    expect(new Set(p.map((q) => q.id)).size).toBe(5);
+    const q4 = p.find((q) => q.id === 'q3')!;
+    expect(q4.right).toBe('q3o1');
+    expect(q4.options.map((o) => o.body).sort()).toEqual(['x', 'y']);
+  });
+});
+
+describe('a guest name (as share_start)', () => {
+  it('is tidied and 2-24 characters', () => {
+    expect(tidyName('  Tunde   O ')).toBe('Tunde O');
+    expect(nameOk('A')).toBe(false);
+    expect(nameOk('Tunde O')).toBe(true);
+    expect(nameOk('Chidinma Adaeze-Okonkwo!')).toBe(false);
+    expect(nameOk('x'.repeat(25))).toBe(false);
+    expect(nameOk("Ọlá D'Souza")).toBe(true);
+  });
+});
+
+describe('small parts', () => {
+  it('time reads as seconds', () => expect(formatMs(12345)).toBe('12.3s'));
+  it('server errors map to messages, unknown ones to the generic one', () => {
+    expect(errorKey('share_already_played')).toBe('share_err_played');
+    expect(errorKey('boom')).toBe('share_err_generic');
+    expect(errorKey(undefined)).toBe('share_err_generic');
+  });
+  it('a link code has no look-alike letters', () => {
+    expect(SHARE_CODE.test('ab3dkm9z')).toBe(true);
+    expect(SHARE_CODE.test('ab0dkm9z')).toBe(false);
+    expect(SHARE_CODE.test('abldkm9z')).toBe(false);
+  });
+});

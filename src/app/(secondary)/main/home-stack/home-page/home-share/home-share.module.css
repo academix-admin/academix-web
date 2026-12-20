@@ -1,0 +1,16 @@
+/* Home's share-loop card: the brand panel, so it reads as the one invitation on the page. */
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--brand-panel);
+  color: #ffffff;
+}
+.title { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
+.body { margin: 0; font-size: 15px; line-height: 1.45; opacity: 0.92; }
+.button { justify-self: start; background: #ffffff; color: var(--accent-deep, #1d3d1e); }
+.button:hover:not(:disabled) { background: #eef6ee; }
+@container page (min-width: 560px) {
+  .card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
