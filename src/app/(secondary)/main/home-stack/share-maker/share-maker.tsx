@@ -9,23 +9,22 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
+import { CheckCircleIcon } from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
 import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
-import { SHARE_SECONDS, shareText } from '@/lib/share/share-rules';
+import { SHARE_MAX_QUESTIONS, SHARE_MIN_OPTIONS, SHARE_MIN_QUESTIONS, SHARE_SECONDS, shareText } from '@/lib/share/share-rules';
 import { quizUrl, type MyShareQuiz } from '@/lib/share/share-service';
 import { useShareMakerModel } from './useShareMakerModel';
 import styles from './share-maker.module.css';
 
-const PROMPTS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
+const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
 
 /**
- * Make a quiz about yourself (share loop S3): a title, 5-10 questions with 2-4 choices, the right one
- * picked, and a time per question. Publishing gives the link to share; the person's quizzes are listed
- * under it with their plays, and each can be closed (players can then see the answers).
- *
- * Built from the kit: forms' TextInput (with counters) and ChoiceChips (the time, and which choice is
- * right: a real radio group, one tab stop), dialog-viewer to confirm closing, toast for "copied".
+ * Make a quiz about yourself (share loop S3). ONE box, as store-manager's till and Take payment: the
+ * box asks for a question, then each choice (Enter after each), and the card above it fills in; the
+ * right answer is a tap on its chip; Done adds it to the list. Idea chips start a question in one
+ * tap. "Change title" turns the same box into the title. Then Try it first, and Publish.
  */
 export default function ShareMaker() {
   const { theme } = useTheme();
@@ -33,11 +32,7 @@ export default function ShareMaker() {
   const nav = useNav();
   const toast = useToast();
   useNavTitle(t('share_maker_title'));
-  const m = useShareMakerModel(
-    PROMPTS.map((k) => t(k)),
-    (name) => (name ? t('share_default_title', { name }) : t('share_default_title_plain')),
-  );
-  // Coming back to this page (it stays mounted under pushed pages) re-reads the plays: no polling.
+  const m = useShareMakerModel((name) => (name ? t('share_default_title', { name }) : t('share_default_title_plain')));
   usePageLifecycle(nav, { onResume: () => m.reloadMine() }, [m.reloadMine]);
   const closeDialog = useDialog();
   const [closing, setClosing] = useState<MyShareQuiz | null>(null);
@@ -50,8 +45,17 @@ export default function ShareMaker() {
     } catch { /* no clipboard */ }
   };
 
-  const field = authFieldClasses('default');
   const chips = { root: styles.chipsRoot, label: styles.label, group: styles.chips, chip: styles.chip, chipSelected: styles.chipOn };
+  const b = m.building;
+  const hasBuilding = Boolean(b.body.trim()) || b.options.length > 0;
+  const used = new Set([...m.draft.questions.map((q) => q.body.trim()), b.body.trim()]);
+  const ideas = IDEAS.map((k) => t(k)).filter((idea) => !used.has(idea)).slice(0, 4);
+  const count = m.draft.questions.length;
+
+  const boxLabel = m.mode === 'title' ? t('share_title_label')
+    : m.step === 'question' ? t('share_box_question')
+    : m.step === 'choice' ? t('share_box_choice', { n: b.options.length + 1 })
+    : t('share_box_full');
 
   return (
     <Scaffold
@@ -74,18 +78,11 @@ export default function ShareMaker() {
             </div>
           </section>
         ) : (
-          <form className={styles.form} onSubmit={(e) => { e.preventDefault(); void m.publish(); }}>
-            <p className={styles.muted}>{t('share_maker_intro')}</p>
-            <TextInput
-              id="share-title"
-              name="share-title"
-              label={t('share_title_label')}
-              value={m.draft.title}
-              onChange={(v) => m.setTitle(v)}
-              maxLength={80}
-              counter
-              classNames={field}
-            />
+          <section className={styles.composer} aria-label={t('share_maker_title')}>
+            <div className={styles.titleRow}>
+              <h2 className={styles.quizTitle}>{m.draft.title}</h2>
+              {m.mode !== 'title' && <button type="button" className={actions.link} onClick={m.changeTitle}>{t('share_change_title')}</button>}
+            </div>
             <ChoiceChips<number>
               label={t('share_seconds_label')}
               options={SHARE_SECONDS.map((s) => ({ value: s, label: t('share_seconds_each', { s }) }))}
@@ -94,65 +91,94 @@ export default function ShareMaker() {
               classNames={chips}
             />
 
-            <ol className={styles.questions}>
-              {m.draft.questions.map((q, qi) => (
-                <li key={qi} className={styles.question}>
-                  <div className={styles.qHead}>
-                    <span className={styles.label}>{t('share_question_n', { n: qi + 1 })}</span>
-                    {m.canRemoveQuestion && (
-                      <button type="button" className={actions.link} onClick={() => m.removeQuestion(qi)}>{t('share_remove')}</button>
-                    )}
-                  </div>
-                  <TextInput
-                    id={`q-${qi}`}
-                    name={`q-${qi}`}
-                    label={t('share_question_n', { n: qi + 1 })}
-                    value={q.body}
-                    onChange={(v) => m.setQuestion(qi, v)}
-                    maxLength={160}
-                    classNames={{ ...field, label: styles.srOnly }}
-                  />
-                  {q.options.map((o, oi) => (
-                    <div key={oi} className={styles.option}>
-                      <TextInput
-                        id={`q-${qi}-o-${oi}`}
-                        name={`q-${qi}-o-${oi}`}
-                        label={t('share_choice_n', { n: oi + 1 })}
-                        hint={t('share_choice_n', { n: oi + 1 })}
-                        value={o.body}
-                        onChange={(v) => m.setOption(qi, oi, v)}
-                        maxLength={80}
-                        classNames={{ ...field, root: `${field.root ?? ''} ${styles.optionField}`, label: styles.srOnly }}
-                      />
-                      {m.canRemoveOption(qi) && (
-                        <button type="button" className={styles.x} aria-label={`${t('share_remove')}: ${t('share_choice_n', { n: oi + 1 })}`} onClick={() => m.removeOption(qi, oi)}>×</button>
-                      )}
+            <p className={styles.countLine}>{t('share_count_line', { n: count, min: SHARE_MIN_QUESTIONS, max: SHARE_MAX_QUESTIONS })}</p>
+            {count > 0 && (
+              <ol className={styles.list}>
+                {m.draft.questions.map((q, i) => (
+                  <li key={`${i}-${q.body}`} className={styles.card}>
+                    <div className={styles.cardTop}>
+                      <p className={styles.cardQ}><span className={styles.num}>{i + 1}</span>{q.body}</p>
+                      <div className={styles.cardTools}>
+                        <button type="button" className={actions.link} onClick={() => m.editQuestion(i)}>{t('share_edit')}</button>
+                        <button type="button" className={actions.link} onClick={() => m.removeQuestion(i)}>{t('share_remove')}</button>
+                      </div>
                     </div>
-                  ))}
-                  {m.canAddOption(qi) && (
-                    <button type="button" className={`${actions.link} ${styles.addChoice}`} onClick={() => m.addOption(qi)}>{t('share_add_choice')}</button>
-                  )}
+                    <ul className={styles.cardChoices}>
+                      {q.options.map((o, oi) => (
+                        <li key={oi} className={o.correct ? styles.rightChoice : undefined}>
+                          {o.correct && <CheckCircleIcon size={16} aria-hidden="true" />}
+                          <span>{o.body}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {hasBuilding && m.mode === 'build' && (
+              <div className={`${styles.card} ${styles.building}`} aria-live="polite">
+                <p className={styles.cardQ}><span className={styles.num}>{(m.editingAt ?? count) + 1}</span>{b.body || '…'}</p>
+                {b.options.length > 0 && (
                   <ChoiceChips<number>
-                    label={t('share_right_answer')}
-                    options={q.options.map((o, oi) => ({ value: oi, label: o.body.trim() || t('share_choice_n', { n: oi + 1 }) }))}
-                    value={q.options.findIndex((o) => o.correct)}
-                    onChange={(oi) => m.markRight(qi, oi)}
+                    label={b.options.length >= SHARE_MIN_OPTIONS ? t('share_tap_right') : t('share_add_two')}
+                    options={b.options.map((o, i) => ({ value: i, label: o }))}
+                    value={b.right}
+                    onChange={m.markRight}
                     classNames={chips}
                   />
-                </li>
-              ))}
-            </ol>
-            {m.canAddQuestion && (
-              <button type="button" className={actions.secondary} onClick={m.addQuestion}>{t('share_add_question')}</button>
+                )}
+                <div className={styles.cardActions}>
+                  {b.options.length > 0 && (
+                    <button type="button" className={actions.link} onClick={() => m.removeChoice(b.options.length - 1)}>{t('share_remove_last')}</button>
+                  )}
+                  <button type="button" className={actions.link} onClick={m.cancelBuilding}>{t('cancel_text')}</button>
+                  <button type="button" className={`${actions.primary} ${styles.done}`} disabled={!m.buildingReady} onClick={m.addQuestion}>{t('share_done')}</button>
+                </div>
+              </div>
             )}
-            {(m.error || m.problem) && <p className={m.error ? styles.error : styles.hint} role={m.error ? 'alert' : undefined}>{t(m.error ?? m.problem!)}</p>}
-            <button type="button" className={actions.secondary} disabled={!!m.problem || m.busy} onClick={() => nav.push('share_preview')}>
-              {t('share_try_first')}
-            </button>
-            <button type="submit" className={actions.primary} disabled={!!m.problem || m.busy}>
-              {m.busy ? <span className={actions.spinner} aria-hidden="true" /> : t('share_publish')}
-            </button>
-          </form>
+
+            {m.mode === 'build' && m.step === 'question' && !hasBuilding && m.canAdd && ideas.length > 0 && (
+              <div className={styles.ideas}>
+                <p className={styles.label}>{t('share_ideas')}</p>
+                <div className={styles.chips}>
+                  {ideas.map((idea) => (
+                    <button key={idea} type="button" className={styles.chip} onClick={() => m.startFromIdea(idea)}>{idea}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(m.canAdd || m.mode === 'title') && (
+              <form className={styles.box} onSubmit={(e) => { e.preventDefault(); m.submitBox(); }}>
+                <TextInput
+                  id="share-box"
+                  name="share-box"
+                  label={boxLabel}
+                  hint={m.mode === 'title' ? t('share_title_label') : m.step === 'question' ? t('share_box_question_hint') : t('share_box_choice_hint')}
+                  value={m.text}
+                  onChange={(v) => m.setText(v)}
+                  maxLength={m.mode === 'title' ? 80 : m.step === 'question' ? 160 : 80}
+                  disabled={m.mode === 'build' && m.step === 'full'}
+                  inputProps={{ enterKeyHint: m.mode === 'title' ? 'done' : 'next' }}
+                  classNames={authFieldClasses('default')}
+                />
+                <div className={styles.boxActions}>
+                  {m.mode === 'title' && <button type="button" className={actions.link} onClick={m.cancelTitle}>{t('cancel_text')}</button>}
+                  <button type="submit" className={actions.secondary} disabled={!m.text.trim()}>{m.mode === 'title' ? t('share_save_title') : t('share_add')}</button>
+                </div>
+              </form>
+            )}
+
+            {m.error && <p className={styles.error} role="alert">{t(m.error)}</p>}
+            {!m.error && m.problem && count > 0 && <p className={styles.hint}>{t(m.problem)}</p>}
+            <div className={styles.row2}>
+              <button type="button" className={actions.secondary} disabled={!!m.problem || m.busy} onClick={() => nav.push('share_preview')}>{t('share_try_first')}</button>
+              <button type="button" className={actions.primary} disabled={!!m.problem || m.busy} onClick={() => { void m.publish(); }}>
+                {m.busy ? <span className={actions.spinner} aria-hidden="true" /> : t('share_publish')}
+              </button>
+            </div>
+          </section>
         )}
 
         <section className={styles.mine} aria-labelledby="share-mine">
@@ -165,12 +191,14 @@ export default function ShareMaker() {
                 <li key={q.quiz_id} className={styles.mineRow}>
                   <div className={styles.mineText}>
                     <a className={styles.mineTitle} href={`/q/${q.code}`} target="_blank" rel="noopener noreferrer">{q.title}</a>
-                    <p className={styles.muted}>{t('share_played_count', { n: q.plays })}{q.status === 'closed' ? ` · ${t('share_closed')}` : ''}</p>
+                    <p className={styles.muted}>{t('share_played_count', { n: q.plays })}{q.status === 'closed' ? `, ${t('share_closed')}` : ''}</p>
                   </div>
-                  <button type="button" className={actions.link} onClick={() => copy(q.code)}>{t('share_copy_link')}</button>
-                  {q.status === 'open' && (
-                    <button type="button" className={actions.link} onClick={() => { setClosing(q); closeDialog.open(); }}>{t('share_close')}</button>
-                  )}
+                  <div className={styles.mineActions}>
+                    <button type="button" className={actions.link} onClick={() => copy(q.code)}>{t('share_copy_link')}</button>
+                    {q.status === 'open' && (
+                      <button type="button" className={actions.link} onClick={() => { setClosing(q); closeDialog.open(); }}>{t('share_close')}</button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

@@ -25,7 +25,7 @@ export default function SharePreview() {
   const nav = useNav();
   useNavTitle(t('share_preview_title'));
   const { userData } = useUserData();
-  const { draft } = useShareDraft(userData?.usersId ?? null, starterDraft('', []));
+  const { draft } = useShareDraft(userData?.usersId ?? null, starterDraft(''));
 
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, string | null>>({});

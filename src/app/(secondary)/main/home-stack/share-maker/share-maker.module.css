@@ -1,5 +1,6 @@
-/* Make a quiz about yourself: one readable column (a form is not easier for being wide). The fields
-   are forms' TextInput in the sign-in look (authFieldClasses); the chips are forms' ChoiceChips. */
+/* Make a quiz about yourself: one readable column; the added questions as cards; ONE box at the foot
+   of the composer (store-manager's rule). Fields are forms' TextInput in the sign-in look; chips are
+   forms' ChoiceChips. */
 .body { background: var(--bg); }
 .content {
   max-width: 640px;
@@ -9,14 +10,16 @@
   gap: 32px;
   box-sizing: border-box;
 }
-.form { display: grid; gap: 16px; }
+.composer { display: grid; gap: 16px; }
 .muted { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; }
 .error { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
-.label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--ink); font-size: 15px; }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { display: block; margin: 0 0 8px; font-weight: 700; color: var(--ink); font-size: 15px; }
 
-/* ChoiceChips */
+.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.quizTitle { margin: 0; font-size: clamp(22px, 5vw, 26px); line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.titleRow > button { flex: 0 0 auto; }
+
 /* ChoiceChips draws a fieldset + legend: no browser frame around it. */
 .chipsRoot { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
 .chipsRoot legend { padding: 0; }
@@ -24,25 +27,50 @@
 .chip {
   display: inline-flex; align-items: center; min-height: 40px; max-width: 100%; padding: 0 14px;
   border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink);
-  font: inherit; font-size: 15px; cursor: pointer;
+  font: inherit; font-size: 15px; cursor: pointer; text-align: left;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.chip:hover { border-color: var(--accent); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chipOn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 
-.questions { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
-.question { display: grid; gap: 10px; padding: 16px; border-radius: 16px; background: var(--surface); }
-.qHead { display: flex; justify-content: space-between; align-items: center; }
-.qHead .label { margin: 0; }
-.option { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
-.optionField { margin: 0; }
-.addChoice { justify-self: start; }
-.x {
-  width: 40px; height: 40px; border: none; border-radius: 10px; background: transparent;
-  color: var(--muted); font-size: 22px; cursor: pointer;
+.countLine { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+
+/* A question card: number, question, choices (the right one marked), actions on one line. */
+.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
 }
-.x:hover { background: var(--sunken); }
-.x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.building { border-color: var(--accent); background: var(--accent-soft); }
+.cardTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cardTools { flex: 0 0 auto; display: flex; gap: 14px; }
+.cardTools > button { font-size: 14px; }
+.cardQ { display: flex; gap: 10px; align-items: baseline; margin: 0; font-weight: 700; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.num {
+  flex: 0 0 auto;
+  display: inline-grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface); color: var(--muted); font-size: 13px;
+}
+.building .num { background: var(--bg); color: var(--accent); }
+.cardChoices { margin: 0; padding: 0 0 0 34px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 15px; }
+.cardChoices li { display: inline-flex; align-items: center; gap: 4px; }
+.rightChoice { color: var(--accent); font-weight: 700; }
+.cardActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; }
+.done { width: auto; min-height: 40px; padding: 0 20px; }
+
+.ideas { display: grid; gap: 0; }
+
+/* The one box */
+/* The box and its Add side by side, so the box never costs two rows. */
+.box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.boxActions { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
+.boxActions > button[type='submit'] { width: auto; min-height: 44px; padding: 0 22px; }
 
 .made { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: var(--accent-soft); }
 .h2 { margin: 0; font-size: 20px; color: var(--ink); }
@@ -52,9 +80,10 @@
 .mine { display: grid; gap: 12px; }
 .mineList { margin: 0; padding: 0; list-style: none; }
 .mineRow {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
   padding: 12px 0; border-bottom: 1px solid var(--line);
 }
 .mineText { min-width: 0; }
 .mineTitle { color: var(--ink); font-weight: 700; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mineTitle:hover { text-decoration: underline; }
+.mineActions { display: flex; gap: 16px; }

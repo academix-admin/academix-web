@@ -36,6 +36,8 @@
 }
 
 .actions { display: grid; gap: 12px; margin-bottom: 24px; }
+.actions .small { margin-top: -4px; }
+.result .actions { margin-bottom: 4px; }
 
 .avatar {
   flex: 0 0 auto;

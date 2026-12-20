@@ -13,7 +13,13 @@ export const SHARE_CODE = /^[a-hj-km-np-z2-9]{8}$/;
 
 export type DraftOption = { body: string; correct: boolean };
 export type DraftQuestion = { body: string; options: DraftOption[] };
-export type DraftQuiz = { title: string; seconds: number; questions: DraftQuestion[] };
+/**
+ * The question being typed in the maker's one box (store-manager's "one box" rule: no page of fields).
+ * The box asks for the question, then each choice; the right one is a tap on its chip. `at` is the
+ * list position when an added question was taken back into the box to edit.
+ */
+export type Building = { body: string; options: string[]; right: number | null; at: number | null };
+export type DraftQuiz = { title: string; seconds: number; questions: DraftQuestion[]; building?: Building | null };
 
 /** Why a draft can't be sent yet: the first problem only, as an i18n key, or null when it can. */
 export function draftProblem(d: DraftQuiz): string | null {
@@ -30,6 +36,31 @@ export function draftProblem(d: DraftQuiz): string | null {
   return null;
 }
 
+export const emptyBuilding = (): Building => ({ body: '', options: [], right: null, at: null });
+
+/** What the one box is asking for now. */
+export function boxStep(b: Building | null | undefined): 'question' | 'choice' | 'full' {
+  if (!b || !b.body.trim()) return 'question';
+  return b.options.length >= SHARE_MAX_OPTIONS ? 'full' : 'choice';
+}
+
+/** Why the question in the box can't be added yet (an i18n key), or null when it can. */
+export function buildingProblem(b: Building): string | null {
+  if (!b.body.trim() || b.body.trim().length > 160) return 'share_problem_question';
+  if (b.options.length < SHARE_MIN_OPTIONS) return 'share_problem_options';
+  if (b.right === null || b.right < 0 || b.right >= b.options.length) return 'share_problem_right';
+  return null;
+}
+
+export function toQuestion(b: Building): DraftQuestion {
+  return { body: b.body.trim(), options: b.options.map((o, i) => ({ body: o.trim(), correct: i === b.right })) };
+}
+
+export function fromQuestion(q: DraftQuestion, at: number): Building {
+  const right = q.options.findIndex((o) => o.correct);
+  return { body: q.body, options: q.options.map((o) => o.body), right: right < 0 ? null : right, at };
+}
+
 /** The payload share_create_quiz takes. */
 export function draftPayload(d: DraftQuiz) {
   return {
@@ -42,15 +73,13 @@ export function draftPayload(d: DraftQuiz) {
   };
 }
 
-/** A starting quiz: a title ("How well do you know Ada?", translated by the caller) and five questions. */
-export function starterDraft(title: string, prompts: string[]): DraftQuiz {
+/** A starting quiz: a title ("How well do you know Ada?", translated by the caller), no questions yet. */
+export function starterDraft(title: string): DraftQuiz {
   return {
     title,
     seconds: 20,
-    questions: prompts.slice(0, SHARE_MIN_QUESTIONS).map((body) => ({
-      body,
-      options: [{ body: '', correct: true }, { body: '', correct: false }, { body: '', correct: false }],
-    })),
+    questions: [],
+    building: null,
   };
 }
 

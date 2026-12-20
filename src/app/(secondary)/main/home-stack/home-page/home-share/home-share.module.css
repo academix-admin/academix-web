@@ -8,8 +8,8 @@
   color: #ffffff;
 }
 .title { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
-.body { margin: 0; font-size: 15px; line-height: 1.45; opacity: 0.92; }
-.button { justify-self: start; background: #ffffff; color: var(--accent-deep, #1d3d1e); }
+.body { margin: 0; max-width: 46ch; font-size: 15px; line-height: 1.45; opacity: 0.92; text-wrap: pretty; }
+.button { justify-self: start; width: auto; min-height: 44px; padding: 0 22px; background: #ffffff; color: var(--accent-deep, #1d3d1e); }
 .button:hover:not(:disabled) { background: #eef6ee; }
 @container page (min-width: 560px) {
   .card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }

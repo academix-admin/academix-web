@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, previewQuestions, SHARE_CODE, type DraftQuiz } from './share-rules';
+import {
+  draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, previewQuestions, SHARE_CODE,
+  boxStep, buildingProblem, emptyBuilding, fromQuestion, toQuestion, type DraftQuiz,
+} from './share-rules';
 
 const good = (): DraftQuiz => ({
   title: 'How well do you know Ada?',
@@ -41,11 +44,31 @@ describe('a draft quiz (the same limits as share_create_quiz)', () => {
     expect(p.p_questions[0].options[0]).toEqual({ body: 'Jollof', correct: true });
     expect(p.p_seconds).toBe(20);
   });
-  it('a starter draft has the given title and five questions with the first choice marked', () => {
-    const s = starterDraft('How well do you know Ada?', ['a', 'b', 'c', 'd', 'e', 'f']);
+  it('a starter draft has the given title and no questions yet', () => {
+    const s = starterDraft('How well do you know Ada?');
     expect(s.title).toBe('How well do you know Ada?');
-    expect(s.questions).toHaveLength(5);
-    expect(s.questions.every((q) => q.options.filter((o) => o.correct).length === 1)).toBe(true);
+    expect(s.questions).toHaveLength(0);
+    expect(s.building).toBeNull();
+  });
+});
+
+describe('the one box (a question, then each choice; the right one tapped)', () => {
+  it('asks for the question first, then choices, and is full at four', () => {
+    expect(boxStep(null)).toBe('question');
+    expect(boxStep({ ...emptyBuilding(), body: 'My city?' })).toBe('choice');
+    expect(boxStep({ ...emptyBuilding(), body: 'My city?', options: ['a', 'b', 'c', 'd'] })).toBe('full');
+  });
+  it('a question joins the list only with two choices and the right one picked', () => {
+    const b = { ...emptyBuilding(), body: 'My city?', options: ['Lagos'] };
+    expect(buildingProblem(b)).toBe('share_problem_options');
+    b.options.push('Abuja');
+    expect(buildingProblem(b)).toBe('share_problem_right');
+    expect(buildingProblem({ ...b, right: 1 })).toBeNull();
+    expect(toQuestion({ ...b, right: 1 })).toEqual({ body: 'My city?', options: [{ body: 'Lagos', correct: false }, { body: 'Abuja', correct: true }] });
+  });
+  it('an added question goes back into the box as it was, remembering its place', () => {
+    const q = { body: 'My pet?', options: [{ body: 'Cat', correct: false }, { body: 'Dog', correct: true }] };
+    expect(fromQuestion(q, 2)).toEqual({ body: 'My pet?', options: ['Cat', 'Dog'], right: 1, at: 2 });
   });
 });
 
