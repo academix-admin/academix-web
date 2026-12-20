@@ -18,6 +18,7 @@ import AuthShell, {
 import { NEW_PASSWORD_MIN_LENGTH } from '@/utils/password-rules';
 import type { PinState } from '@/utils/pin-rules';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep7Model } from './useSignupStep7Model';
 
 const PIN_HELP: Record<PinState, string> = {
@@ -119,6 +120,7 @@ export default function SignUpStep7() {
             : t(model.isOAuth ? 'signup_create_account' : 'continue')}
         </button>
       </form>
+      <SocialSignOut disabled={model.busy} />
     </AuthShell>
   );
 }

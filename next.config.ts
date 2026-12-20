@@ -20,15 +20,26 @@ const API_GATEWAYS = [
   'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com',
 ].join(' ');
 
+/**
+ * Vercel's toolbar (comments on a preview, https://vercel.live) on PREVIEW deployments only. It loads
+ * a script and a frame from vercel.live for people signed in to Vercel, and the policy reported both
+ * (20 Dec). Production stays strict: visitors never get that script, and a signed-in owner seeing
+ * the report there is only console noise while the policy is report-only.
+ */
+const VERCEL_TOOLBAR = process.env.VERCEL_ENV === 'preview'
+  ? { script: ' https://vercel.live', frame: "frame-src 'self' https://vercel.live", connect: ' https://vercel.live wss://ws-us3.pusher.com', img: ' https://vercel.live https://vercel.com', style: ' https://vercel.live', font: ' https://vercel.live https://assets.vercel.com' }
+  : { script: '', frame: '', connect: '', img: '', style: '', font: '' };
+
 const csp = [
   "default-src 'self'",
   // 'unsafe-inline'/'unsafe-eval' are required by Next.js's own bootstrap without a nonce. Removing
   // them needs nonce-based CSP via middleware — tracked as the hardening follow-up in Part V, S15.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${SUPABASE_ORIGIN} https://flagcdn.com`,
-  "font-src 'self' data:",
-  `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS} ${API_GATEWAYS}`,
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval'${VERCEL_TOOLBAR.script}`,
+  `style-src 'self' 'unsafe-inline'${VERCEL_TOOLBAR.style}`,
+  `img-src 'self' data: blob: ${SUPABASE_ORIGIN} https://flagcdn.com${VERCEL_TOOLBAR.img}`,
+  `font-src 'self' data:${VERCEL_TOOLBAR.font}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS} ${API_GATEWAYS}${VERCEL_TOOLBAR.connect}`,
+  ...(VERCEL_TOOLBAR.frame ? [VERCEL_TOOLBAR.frame] : []),
   "media-src 'self' data: blob:",
   "worker-src 'self' blob:",
   // Clickjacking: no one may frame this app. Doubled with X-Frame-Options for older browsers.

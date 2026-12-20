@@ -1,5 +1,6 @@
 'use client';
 
+import TabScaffold from '@/components/TabScaffold/TabScaffold';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
@@ -58,12 +59,11 @@ export default function QuizPage() {
     const initialLoading = !anyData && !nothing;
 
   return (
-    <div className={styles.mainContainer}>
-      {/* The title ALWAYS renders and is deliberately NOT part of the content aggregate — it always has
+    <TabScaffold frameClassName={styles.mainContainer} title={<QuizPageTitle />}>
+      {/* The title (the TabScaffold header) ALWAYS renders and is deliberately NOT part of the content aggregate — it always has
           "data", so counting it kept anyData permanently true and suppressed the loader/empty/error state
           (a region-blocked page then showed a title over a blank body). It also stays outside the `nonce`
-          Fragment so a retry doesn't remount it. */}
-      <QuizPageTitle />
+          Fragment so a retry does not remount it. */}
 
       {initialLoading && (
         <div className={styles.aggregateState}><LoadingView /></div>
@@ -103,6 +103,6 @@ export default function QuizPage() {
       </div>
       </Fragment>
 
-    </div>
+    </TabScaffold>
   );
 }

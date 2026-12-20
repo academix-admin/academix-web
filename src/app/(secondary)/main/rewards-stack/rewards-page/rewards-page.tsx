@@ -1,5 +1,6 @@
 'use client';
 
+import TabScaffold from '@/components/TabScaffold/TabScaffold';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -45,8 +46,7 @@ export default function RewardsPage() {
     const revealed = useSettledReveal(loadedCount);
 
   return (
-    <div className={styles.mainContainer}>
-      <RewardsTitle onStateChange={(state) => handleStateChange('rewardsTitle', state)}/>
+    <TabScaffold frameClassName={styles.mainContainer} title={<RewardsTitle onStateChange={(state) => handleStateChange('rewardsTitle', state)}/>}>
 
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
         {/* On a laptop: ratio, streaks and milestones on the left, friends beside them. */}
@@ -67,6 +67,6 @@ export default function RewardsPage() {
         {revealed && error && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
       </div>
 
-    </div>
+    </TabScaffold>
   );
 }

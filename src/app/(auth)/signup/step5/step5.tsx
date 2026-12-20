@@ -10,6 +10,7 @@ import { SchoolIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import { displayRoleName } from '@/utils/roleLadder';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep5Model } from './useSignupStep5Model';
 import styles from './step5.module.css';
 
@@ -77,6 +78,7 @@ export default function SignUpStep5() {
           {t('continue')}
         </button>
       </form>
+      <SocialSignOut />
     </AuthShell>
   );
 }

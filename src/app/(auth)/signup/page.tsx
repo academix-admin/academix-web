@@ -1,7 +1,7 @@
 'use client';
 
 import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { StateStack } from '@academix-admin/state-stack';
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -46,7 +46,22 @@ export default function SignUp() {
     StateStack.core.clearScope('signup_flow');
   }, []);
 
-  useEffect(() => clearSignupScope, [clearSignupScope]);
+  /*
+   * Cleared on a REAL unmount only. React StrictMode (dev) mounts, unmounts and mounts again at once;
+   * a plain cleanup cleared the scope in that gap, wiping the answers AuthProvider had just prefilled
+   * for a Google sign-up, so dev showed an empty step 1 instead of step 2 (20 Dec). The clear waits a
+   * microtask and is skipped when the page is mounted again by then.
+   */
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      queueMicrotask(() => {
+        if (!mounted.current) clearSignupScope();
+      });
+    };
+  }, [clearSignupScope]);
 
   /*
    * Popping step 1 (its back arrow) empties the stack. navigation-stack then calls `onExitStack`

@@ -1,5 +1,6 @@
 'use client';
 
+import TabScaffold from '@/components/TabScaffold/TabScaffold';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -43,9 +44,8 @@ export default function PaymentPage() {
     const revealed = useSettledReveal(loadedCount);
 
   return (
-    <div className={styles.mainContainer}>
+    <TabScaffold frameClassName={styles.mainContainer} title={<PaymentTitle onStateChange={(state) => handleStateChange('paymentTitle', state)}/>}>
 
-     <PaymentTitle onStateChange={(state) => handleStateChange('paymentTitle', state)}/>
      {/* On a laptop: the balance and actions on the left, the transactions beside them. */}
      <div className={cols.cols}>
        <div className={cols.lead}>
@@ -64,6 +64,6 @@ export default function PaymentPage() {
                  {!revealed && (<LoadingView />)}
            </div>
 
-    </div>
+    </TabScaffold>
   );
 }

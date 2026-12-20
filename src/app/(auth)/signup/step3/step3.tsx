@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import AuthShell, { AuthHeading, AuthStepProgress, authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { useErrorDialog } from '@/hooks/useErrorDialog';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep3Model, type UsernameState } from './useSignupStep3Model';
 
 const USERNAME_HELP: Record<UsernameState, string | undefined> = {
@@ -98,6 +99,7 @@ export default function SignUpStep3() {
           {t('continue')}
         </button>
       </form>
+      <SocialSignOut />
     </AuthShell>
   );
 }

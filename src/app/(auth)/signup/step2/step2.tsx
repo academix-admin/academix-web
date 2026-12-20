@@ -9,6 +9,7 @@ import AuthShell, { AuthHeading, AuthStepProgress, authSelectClasses, authStyles
 import PickerSheet, { PickerRow } from '@/components/PickerSheet/PickerSheet';
 import { ChevronDownIcon } from '@/components/Icons/Icons';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep2Model } from './useSignupStep2Model';
 
 /**
@@ -75,6 +76,7 @@ export default function SignUpStep2() {
           {t('continue')}
         </button>
       </form>
+      <SocialSignOut />
 
       <PickerSheet
         id={countryId}

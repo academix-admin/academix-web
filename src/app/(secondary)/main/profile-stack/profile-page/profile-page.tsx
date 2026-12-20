@@ -1,5 +1,6 @@
 'use client';
 
+import TabScaffold from '@/components/TabScaffold/TabScaffold';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -48,9 +49,8 @@ export default function ProfilePage() {
     const revealed = useSettledReveal(loadedCount);
 
   return (
-    <div className={styles.mainContainer}>
+    <TabScaffold frameClassName={styles.mainContainer} title={<ProfileTitle onStateChange={(state) => handleStateChange('profileTitle', state)}/>}>
 
-      <ProfileTitle onStateChange={(state) => handleStateChange('profileTitle', state)}/>
 
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
         {/* On a laptop: who you are and your account on the left, the links beside them. */}
@@ -72,6 +72,6 @@ export default function ProfilePage() {
                        {!revealed && (<LoadingView />)}
                  </div>
 
-    </div>
+    </TabScaffold>
   );
 }

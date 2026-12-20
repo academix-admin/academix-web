@@ -1,0 +1,20 @@
+/*
+ * The header and the content share the page's column class. Doubled selectors so these win over
+ * that class's own (single-class) rules whichever stylesheet loads first.
+ *
+ * The header keeps the column's top edge and ends with the gap that used to sit between it and the
+ * first section; the content starts right under it and keeps the room for the nav bar at its end.
+ */
+.bar.bar {
+  padding-bottom: 24px;
+}
+
+.content.content {
+  padding-top: 0;
+}
+
+@container page (max-width: 500px) {
+  .bar.bar {
+    padding-bottom: 18px;
+  }
+}

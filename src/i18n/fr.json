@@ -959,5 +959,7 @@
   "set_pin_prompt_title": "Choisissez votre code PIN",
   "set_pin_prompt_body": "Votre compte n'a pas encore de code PIN. Un code PIN à 6 chiffres verrouille Academix quand vous vous absentez et confirme les paiements. Cela prend une minute : nous envoyons un code, puis vous choisissez le code PIN.",
   "set_pin_prompt_action": "Choisir le code PIN",
-  "later_text": "Plus tard"
+  "later_text": "Plus tard",
+  "signup_social_as": "Inscription en tant que {email}.",
+  "signup_social_sign_out": "Se déconnecter"
 }

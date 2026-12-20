@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import AuthShell, { AuthHeading, AuthStepProgress, authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import actions from '@/styles/actions.module.css';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep6Model, type InviterState } from './useSignupStep6Model';
 import styles from './step6.module.css';
 
@@ -88,6 +89,7 @@ export default function SignUpStep6() {
           {model.referral ? t('continue') : t('skip_text')}
         </button>
       </form>
+      <SocialSignOut />
     </AuthShell>
   );
 }

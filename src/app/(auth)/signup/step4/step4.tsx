@@ -10,6 +10,7 @@ import AuthShell, { AuthChoiceLabel, AuthHeading, AuthStepProgress, authChoiceCl
 import DialogCancel from '@/components/DialogCancel';
 import { ChevronDownIcon, PersonIcon } from '@/components/Icons/Icons';
 import { SIGNUP_STEPS } from '../signup-rules';
+import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep4Model, type Gender } from './useSignupStep4Model';
 import styles from './step4.module.css';
 
@@ -83,6 +84,7 @@ export default function SignUpStep4() {
           {t('continue')}
         </button>
       </form>
+      <SocialSignOut />
 
       <BottomViewer
         historyRoute="signup-birthday"

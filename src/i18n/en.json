@@ -959,5 +959,7 @@
   "set_pin_prompt_title": "Set your PIN",
   "set_pin_prompt_body": "Your account has no PIN yet. A 6-digit PIN locks Academix when you step away and confirms payments. It takes a minute: we send a code, then you choose the PIN.",
   "set_pin_prompt_action": "Set PIN",
-  "later_text": "Later"
+  "later_text": "Later",
+  "signup_social_as": "Signing up as {email}.",
+  "signup_social_sign_out": "Sign out"
 }

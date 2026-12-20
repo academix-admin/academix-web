@@ -1,5 +1,6 @@
 'use client';
 
+import TabScaffold from '@/components/TabScaffold/TabScaffold';
 import SetPinPrompt from '@/components/SetPinPrompt/SetPinPrompt';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
@@ -49,12 +50,10 @@ export default function HomePage() {
   const revealed = useSettledReveal(loadedCount);
 
   return (
-    <div className={`${applyTheme(styles, 'mainContainer')}`}>
+    <TabScaffold frameClassName={applyTheme(styles, 'mainContainer')} title={<HomeTitle onStateChange={(state) => handleStateChange('homeTitle', state)} />}>
       {/* An account with no PIN is asked to set one (E6). */}
       <SetPinPrompt />
 
-      {/* Header shows as soon as userData is ready (it only needs the profile). */}
-      <HomeTitle onStateChange={(state) => handleStateChange('homeTitle', state)} />
 
       {/* Body: mounted (so it fetches) but hidden until the sections settle, then revealed
           all at once — no piecemeal fill. */}
@@ -78,6 +77,6 @@ export default function HomePage() {
           <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />
         )}
       </div>
-    </div>
+    </TabScaffold>
   );
 }
