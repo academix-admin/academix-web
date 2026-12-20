@@ -1,5 +1,6 @@
 'use client';
 
+import SetPinPrompt from '@/components/SetPinPrompt/SetPinPrompt';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -49,6 +50,9 @@ export default function HomePage() {
 
   return (
     <div className={`${applyTheme(styles, 'mainContainer')}`}>
+      {/* An account with no PIN is asked to set one (E6). */}
+      <SetPinPrompt />
+
       {/* Header shows as soon as userData is ready (it only needs the profile). */}
       <HomeTitle onStateChange={(state) => handleStateChange('homeTitle', state)} />
 

@@ -955,5 +955,9 @@
   "otp_checking": "Checking the code…",
   "otp_resent": "A new code is on its way.",
   "otp_resend_in": "You can ask for a new code in {time}.",
-  "otp_log_in_instead": "Log in instead"
+  "otp_log_in_instead": "Log in instead",
+  "set_pin_prompt_title": "Set your PIN",
+  "set_pin_prompt_body": "Your account has no PIN yet. A 6-digit PIN locks Academix when you step away and confirms payments. It takes a minute: we send a code, then you choose the PIN.",
+  "set_pin_prompt_action": "Set PIN",
+  "later_text": "Later"
 }

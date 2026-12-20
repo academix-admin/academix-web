@@ -1,5 +1,6 @@
 'use client';
 
+import { useHasLoginPin } from '@/lib/stacks/login-pin-stack';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -37,6 +38,8 @@ export default function PinManagement(props: { isNew: boolean, returnGroup?: str
   const isTop = nav.isTop();
 
   const { isNew, returnGroup } = props;
+  // Setting the first PIN answers the "set your PIN" prompt for this visit.
+  const { markSet } = useHasLoginPin(userData?.usersId);
 
   // Old PIN states (only when not creating new)
   const [oldPinInputValue, setOldPinInputValue] = useState('');
@@ -189,6 +192,7 @@ export default function PinManagement(props: { isNew: boolean, returnGroup?: str
         setNewPinInputValue('');
         setConfirmPinInputValue('');
         setError('');
+        markSet();
 
         // Success navigation
         if (returnGroup) { 
