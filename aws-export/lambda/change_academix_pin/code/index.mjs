@@ -1,5 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import bcrypt from "bcryptjs";
+import { pinProblem } from "./pin-rules.mjs";
+
+// The same lockout as verify_academix_pin: 5 wrong PINs lock for 15 minutes.
+const MAX_ATTEMPTS = 5;
+const LOCK_MS = 15 * 60 * 1000;
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -52,6 +57,12 @@ const innerHandler = async (event) => {
       return { statusCode: 400, body: "New PIN must be different" };
     }
 
+    // The PIN rule the apps apply (6 digits, not guessable), enforced here too.
+    const problem = pinProblem(String(newPin));
+    if (problem) {
+      return { statusCode: 400, body: JSON.stringify({ success: false, code: problem, message: problem === "PIN_WEAK" ? "PIN too easy to guess" : "PIN must be 6 digits" }) };
+    }
+
     // Fetch current record
     const { data, error } = await supabase
       .schema("personal")
@@ -64,13 +75,34 @@ const innerHandler = async (event) => {
       return { statusCode: 404, body: "PIN record not found" };
     }
 
+    // The lockout, as verify_academix_pin. Before 20 Dec this endpoint had none: the old PIN could be
+    // guessed here without limit, and a right guess even cleared a lockout set by verify.
+    if (data.locked_until && new Date(data.locked_until) > new Date()) {
+      return {
+        statusCode: 403,
+        body: JSON.stringify({ success: false, message: "Account locked due to too many attempts", locked_until: data.locked_until })
+      };
+    }
+
     // Compare old PIN
-    const match = await bcrypt.compare(oldPin, data.pin_hash);
+    const match = await bcrypt.compare(String(oldPin), data.pin_hash || "");
 
     if (!match) {
+      const updatedAttempts = (data.failed_attempts || 0) + 1;
+      const lockTime = updatedAttempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MS).toISOString() : null;
+      await supabase
+        .schema("personal")
+        .from("users_login_pin_table")
+        .update({ failed_attempts: updatedAttempts, locked_until: lockTime })
+        .eq("users_id", userId);
       return {
         statusCode: 401,
-        body: JSON.stringify({ success: false, message: "Invalid old PIN" })
+        body: JSON.stringify({
+          success: false,
+          message: "Invalid old PIN",
+          attempts_left: Math.max(0, MAX_ATTEMPTS - updatedAttempts),
+          locked_until: lockTime
+        })
       };
     }
 
