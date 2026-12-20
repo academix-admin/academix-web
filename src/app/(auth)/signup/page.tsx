@@ -2,6 +2,7 @@
 
 import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
 import { useCallback, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { StateStack } from '@academix-admin/state-stack';
 import NavigationStack from "@academix-admin/navigation-stack";
 import SignUpStep1 from './step1/step1';
@@ -47,6 +48,19 @@ export default function SignUp() {
 
   useEffect(() => clearSignupScope, [clearSignupScope]);
 
+  /*
+   * Popping step 1 (its back arrow) empties the stack. navigation-stack then calls `onExitStack`
+   * INSTEAD of leaving the page itself (history.back()), so a handler that only cleaned up left an
+   * empty stack on /signup: a white page (20 Dec). It now leaves as the library would have: back to
+   * where the person came from, or the Welcome page when sign-up was opened directly.
+   */
+  const router = useRouter();
+  const exitSignup = useCallback(() => {
+    clearSignupScope();
+    if (window.history.length > 1) window.history.back();
+    else router.replace('/welcome');
+  }, [clearSignupScope, router]);
+
   return (
     <KeyboardSafeFrame>
       <NavigationStack
@@ -56,7 +70,7 @@ export default function SignUp() {
         transition="slide"
         persist={true}
         syncHistory={true}
-        onExitStack={clearSignupScope}
+        onExitStack={exitSignup}
       />
     </KeyboardSafeFrame>
   );

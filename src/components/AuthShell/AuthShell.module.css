@@ -591,3 +591,9 @@
 .pinBoxesError .pinBox {
   border-color: var(--danger);
 }
+
+/* Two lines kept for the help under the boxes, so the button below does not move up and down as
+   the message changes while the PIN is typed. */
+.pinField > p {
+  min-height: 2.8em;
+}
