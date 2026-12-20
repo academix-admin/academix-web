@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.academix.app",
+      "sha256_cert_fingerprints": [
+        "D0:8D:D5:82:BE:36:70:BF:B9:90:BD:56:93:EE:5B:06:77:8A:CD:8D:F5:2B:7C:7D:8C:16:8F:AB:31:DC:27:45"
+      ]
+    }
+  }
+]
