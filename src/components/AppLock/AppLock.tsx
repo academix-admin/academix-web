@@ -125,8 +125,23 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       if (last && Date.now() - last > IDLE_MS) setLockedState(true);
     };
 
-    lockIfStale();               // returning after a long background / reload → lock now
-    if (!lockedRef.current) { mark(); arm(); }
+    // A sign-in newer than the last-activity stamp IS the latest activity. The stamp outlives the
+    // session on this device, so without this a fresh sign-in (Google on a phone, 20 Dec) on a device
+    // idle for over IDLE_MS locked at once, before the person had done anything, and the unlock
+    // right after an OAuth sign-in went through the token-refresh retries that ended on /login.
+    // The sign-in check runs BEFORE the idle check, so a fresh sign-in never flashes the lock.
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { data } = await supabaseBrowser.auth.getSession();
+        const signedIn = Date.parse(data.session?.user?.last_sign_in_at ?? '') || 0;
+        let last = 0; try { last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0); } catch { /* ignore */ }
+        if (signedIn > last) { try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())); } catch { /* ignore */ } }
+      } catch { /* no session answer: fall back to the stamp alone */ }
+      if (cancelled) return;
+      lockIfStale();             // returning after a long background / reload → lock now
+      if (!lockedRef.current) { mark(); arm(); }
+    })();
 
     const onVisible = () => { if (document.visibilityState === 'visible') lockIfStale(); };
     ACTIVITY_EVENTS.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
@@ -134,6 +149,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
     window.addEventListener('focus', onVisible);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(idleTimer);
       ACTIVITY_EVENTS.forEach((e) => window.removeEventListener(e, onActivity));
       document.removeEventListener('visibilitychange', onVisible);
