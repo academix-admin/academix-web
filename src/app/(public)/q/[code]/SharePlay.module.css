@@ -106,3 +106,26 @@
 .rowName { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rowScore { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .rowTime { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; min-width: 48px; text-align: right; }
+
+/* Who is here, and playing now (presence) */
+.presence { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: -4px 0 12px; color: var(--muted); font-size: 14px; }
+.playingNow { color: var(--accent); font-weight: 700; }
+
+/* Comments (S4): one box to write in, then the list, newest first */
+.comments { display: grid; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Post sits inside the field (authStyles.fieldAction), never beside it. */
+.commentBox { display: grid; }
+.commentList { margin: 0; padding: 0; list-style: none; display: grid; }
+.comment { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.comment:last-child { border-bottom: none; }
+.commentMain { min-width: 0; }
+.commentHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 2px; }
+.commentName { color: var(--ink); font-weight: 700; font-size: 15px; }
+.makerTag { padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+.commentTime { color: var(--muted); font-size: 13px; }
+.commentBody { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.commentTools { display: flex; gap: 14px; margin-top: 4px; }
+.toolButton { border: none; background: none; padding: 4px 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.toolButton:hover { color: var(--ink); }
+.toolButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

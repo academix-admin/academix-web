@@ -8,7 +8,7 @@ import { TextInput, ChoiceChips } from '@academix-admin/forms';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { authFieldClasses } from '@/components/AuthShell/AuthShell';
+import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { CheckCircleIcon } from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
 import actions from '@/styles/actions.module.css';
@@ -161,12 +161,16 @@ export default function ShareMaker() {
                   maxLength={m.mode === 'title' ? 80 : m.step === 'question' ? 160 : 80}
                   disabled={m.mode === 'build' && m.step === 'full'}
                   inputProps={{ enterKeyHint: m.mode === 'title' ? 'done' : 'next' }}
+                  suffix={
+                    <button type="submit" className={authStyles.fieldAction} disabled={!m.text.trim()}>
+                      {m.mode === 'title' ? t('share_save_title') : t('share_add')}
+                    </button>
+                  }
                   classNames={authFieldClasses('default')}
                 />
-                <div className={styles.boxActions}>
-                  {m.mode === 'title' && <button type="button" className={actions.link} onClick={m.cancelTitle}>{t('cancel_text')}</button>}
-                  <button type="submit" className={actions.secondary} disabled={!m.text.trim()}>{m.mode === 'title' ? t('share_save_title') : t('share_add')}</button>
-                </div>
+                {m.mode === 'title' && (
+                  <button type="button" className={`${actions.link} ${styles.boxCancel}`} onClick={m.cancelTitle}>{t('cancel_text')}</button>
+                )}
               </form>
             )}
 

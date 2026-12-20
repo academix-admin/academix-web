@@ -1065,5 +1065,22 @@
   "share_remove_last": "Retirer le dernier choix",
   "share_done": "Terminé",
   "share_ideas": "Des idées pour commencer",
-  "share_add": "Ajouter"
+  "share_add": "Ajouter",
+  "share_here": "{n} ici",
+  "share_playing_now": "En train de jouer : {names}",
+  "share_comments_title": "Commentaires",
+  "share_comment_label": "Écrire un commentaire",
+  "share_comment_hint": "Écrire un commentaire",
+  "share_comment_post": "Publier",
+  "share_comment_sign_up": "Inscrivez-vous pour commenter",
+  "share_comments_empty": "Pas encore de commentaires. Lancez la discussion.",
+  "share_comment_maker": "créateur",
+  "share_comment_report": "Signaler",
+  "share_comment_hide": "Masquer",
+  "share_comment_reported": "Signalé. Merci.",
+  "share_comments_more": "Voir plus",
+  "share_comment_err_links": "Les liens ne sont pas autorisés dans les commentaires.",
+  "share_comment_err_slow": "Ralentissez un peu et réessayez dans une minute.",
+  "share_comment_err_invalid": "Écrivez de 1 à 280 caractères.",
+  "share_board_empty_owner": "Personne n’a encore joué. Partagez le lien pour lancer le classement."
 }

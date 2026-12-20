@@ -8,7 +8,8 @@ import AuthShell, { authFieldClasses, authStyles } from '@/components/AuthShell/
 import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
 import ShareQuestion from '@/components/ShareQuestion/ShareQuestion';
 import { formatMs, nameOk, shareText } from '@/lib/share/share-rules';
-import { quizUrl, type ShareBoard, type ShareRow } from '@/lib/share/share-service';
+import { quizUrl, type ShareBoard, type SharePresence, type ShareRow } from '@/lib/share/share-service';
+import ShareComments from './ShareComments';
 import type { Loaded } from '@/lib/stacks/share-stack';
 import { useSharePlayModel } from './useSharePlayModel';
 import styles from './SharePlay.module.css';
@@ -152,7 +153,8 @@ export default function SharePlay({ code }: { code: string }) {
               </ol>
             )}
 
-            <Board board={m.board} live={m.live} onRefresh={m.refresh} />
+            <Board board={m.board} live={m.live} onRefresh={m.refresh} people={m.people} isOwner={isOwner} />
+            <ShareComments code={code} comments={m.comments} onChanged={m.reloadComments} onMore={m.moreComments} />
             {m.play.phase !== 'result' && !isOwner && (
               <p className={styles.small}>
                 {t('share_make_own_line')} <Link className={authStyles.linkButton} href="/signup">{t('share_make_yours')}</Link>
@@ -165,9 +167,12 @@ export default function SharePlay({ code }: { code: string }) {
   );
 }
 
-function Board({ board, live, onRefresh }: { board: Loaded<ShareBoard>; live: boolean; onRefresh: () => void }) {
+function Board({ board, live, onRefresh, people, isOwner }: { board: Loaded<ShareBoard>; live: boolean; onRefresh: () => void; people: SharePresence[]; isOwner: boolean }) {
   const { t } = useLanguage();
   const rows = board.data?.rows ?? [];
+  // "Playing now" (share loop S4): presence on the quiz's channel; nothing stored.
+  const playing = people.filter((p) => p.playing && p.name).map((p) => p.name as string);
+  const shown = playing.slice(0, 3).join(', ') + (playing.length > 3 ? ` +${playing.length - 3}` : '');
   return (
     <section className={styles.board} aria-labelledby="share-board">
       <div className={styles.boardTop}>
@@ -175,11 +180,17 @@ function Board({ board, live, onRefresh }: { board: Loaded<ShareBoard>; live: bo
         {live ? (
           <span className={styles.live}><i aria-hidden="true" />{t('share_live')}</span>
         ) : (
-          <button type="button" className={styles.paused} onClick={onRefresh}>{t('share_live_paused')} · {t('share_refresh')}</button>
+          <button type="button" className={styles.paused} onClick={onRefresh}>{t('share_live_paused')}. {t('share_refresh')}</button>
         )}
       </div>
+      {live && people.length > 0 && (
+        <p className={styles.presence} aria-live="polite">
+          <span>{t('share_here', { n: people.length })}</span>
+          {playing.length > 0 && <span className={styles.playingNow}>{t('share_playing_now', { names: shown })}</span>}
+        </p>
+      )}
       {rows.length === 0 ? (
-        <p className={styles.muted}>{board.loading ? t('share_loading') : t('share_board_empty')}</p>
+        <p className={styles.muted}>{board.loading ? t('share_loading') : t(isOwner ? 'share_board_empty_owner' : 'share_board_empty')}</p>
       ) : (
         <ol className={styles.rows}>
           {rows.map((r) => <Row key={`${r.rank}-${r.name}`} r={r} />)}

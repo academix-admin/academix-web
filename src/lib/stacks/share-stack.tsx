@@ -1,12 +1,12 @@
 import { useCallback, useEffect } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
-import { shareService, type Outcome, type ShareBoard, type ShareQuiz, type MyShareQuiz } from '@/lib/share/share-service';
+import { shareService, type Outcome, type ShareBoard, type ShareComments, type ShareQuiz, type MyShareQuiz } from '@/lib/share/share-service';
 import type { DraftQuiz } from '@/lib/share/share-rules';
 
 /**
  * The share loop's fetched data (ACADEMIX_PLAN Part VIII §10): a quiz by its link code, its board, and
  * the maker's own quizzes. Not persisted: a shared quiz is read fresh on open and kept live by the
- * Realtime broadcast (onBoardChange), never polled. A reload keeps what is shown until the answer comes.
+ * Realtime broadcast (joinQuizChannel), never polled. A reload keeps what is shown until the answer comes.
  *
  * `reload` resets the key's demand first: `demand()` runs a loader once per key, so handing out the
  * plain loader as "reload" would do nothing on the second call (USAGE_PATTERN, state-stack).
@@ -46,6 +46,24 @@ export function useShareBoard(code: string, limit = 20) {
   const read = useCallback(() => shareService.leaderboard(code, limit), [code, limit]);
   const { state, reload } = useLoaded<ShareBoard>(`share-board:${code}:${limit}`, 'share_flow', true, read);
   return { board: state, reload };
+}
+
+/** A quiz's comments, newest first; "Show more" appends the next page (cursor: the last one's time and id). */
+export function useShareComments(code: string) {
+  const read = useCallback(() => shareService.comments(code), [code]);
+  const { state, reload, set } = useLoaded<ShareComments>(`share-comments:${code}`, 'share_flow', true, read);
+  const loadMore = useCallback(async () => {
+    const current = state.data;
+    if (!current?.more || current.rows.length === 0) return;
+    const last = current.rows[current.rows.length - 1];
+    const r = await shareService.comments(code, { at: last.created_at, id: last.id });
+    if (!r.ok) return;
+    set((prev) => ({
+      ...prev,
+      data: prev.data ? { ...r.data, rows: [...prev.data.rows, ...r.data.rows.filter((c) => !prev.data!.rows.some((p) => p.id === c.id))] } : r.data,
+    }));
+  }, [code, state.data, set]);
+  return { comments: state, reload, loadMore };
 }
 
 export function useMyShareQuizzes(usersId: string | null | undefined) {

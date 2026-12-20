@@ -21,6 +21,8 @@ export type ShareAnswer = ({ done: false } & ShareStep) | ShareResult;
 export type ShareRow = { rank: number; name: string; guest: boolean; image: string | null; correct: number; total: number; ms: number; is_me: boolean };
 export type ShareBoard = { code: string; title: string; status: string; players: number; rows: ShareRow[]; me: null | { rank: number; correct: number; total: number; ms: number } };
 export type ShareReviewItem = { body: string; options: { id: string; body: string; correct: boolean }[]; chosen: string | null };
+export type ShareComment = { id: string; name: string; image: string | null; body: string; created_at: string; mine: boolean; by_maker: boolean };
+export type ShareComments = { rows: ShareComment[]; more: boolean; can_post: boolean; is_maker: boolean };
 export type MyShareQuiz = { quiz_id: string; code: string; title: string; status: string; plays: number; created_at: string };
 
 export type Outcome<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -41,6 +43,11 @@ export const shareService = {
   myQuizzes: () => call<MyShareQuiz[]>('share_my_quizzes'),
   close: (quizId: string) => call<{ quiz_id: string; status: string }>('share_close_quiz', { p_quiz_id: quizId }),
   claimTicket: () => call<{ ticket: string }>('share_claim_ticket'),
+  comments: (code: string, before?: { at: string; id: string }) =>
+    call<ShareComments>('share_comments', { p_code: code, p_before: before?.at ?? null, p_before_id: before?.id ?? null, p_limit: 30 }),
+  postComment: (code: string, body: string) => call<{ id: string }>('share_post_comment', { p_code: code, p_body: body }),
+  reportComment: (id: string) => call<{ reported: boolean; hidden: boolean }>('share_report_comment', { p_comment_id: id }),
+  hideComment: (id: string) => call<{ hidden: boolean }>('share_hide_comment', { p_comment_id: id }),
   claim: (ticket: string) => call<{ moved: number }>('share_claim', { p_ticket: ticket }),
 };
 
@@ -73,23 +80,54 @@ export const shareDevice = {
   name(): string { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } },
 };
 
+/** Someone on a quiz page, as presence shows them: a name once they have one, and whether playing. */
+export type SharePresence = { name: string | null; playing: boolean };
+
 /**
- * Live board: the server broadcasts on `share:<code>` whenever someone finishes. `live` reports
- * whether the channel is connected; on reconnecting, `changed` runs once so nothing missed stays
- * missed (no polling). Returns unsubscribe.
+ * One Realtime channel per open quiz page (`share:<code>`): the server's broadcasts (someone finished:
+ * `leaderboard`; someone commented: `comment`) and presence ("playing now", how many are here). `live`
+ * reports the connection; on reconnecting, `onBoard` and `onComment` run once so nothing missed stays
+ * missed (no polling). `track` updates what this page shares about itself; nothing is stored.
  */
-export function onBoardChange(code: string, changed: () => void, live?: (connected: boolean) => void): () => void {
+export function joinQuizChannel(
+  code: string,
+  on: {
+    onBoard: () => void;
+    onComment: () => void;
+    onLive?: (connected: boolean) => void;
+    onPresence?: (people: SharePresence[]) => void;
+  },
+) {
   let wasDown = false;
-  const channel = supabaseBrowser
-    .channel(`share:${code}`)
-    .on('broadcast', { event: 'leaderboard' }, () => changed())
+  let me: SharePresence = { name: null, playing: false };
+  let joined = false;
+  const key = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random());
+  const channel = supabaseBrowser.channel(`share:${code}`, { config: { presence: { key } } });
+  channel
+    .on('broadcast', { event: 'leaderboard' }, () => on.onBoard())
+    .on('broadcast', { event: 'comment' }, () => on.onComment())
+    .on('presence', { event: 'sync' }, () => {
+      const state = channel.presenceState<SharePresence>();
+      on.onPresence?.(Object.values(state).map((metas) => metas[0]).filter(Boolean) as SharePresence[]);
+    })
     .subscribe((status) => {
       const up = status === 'SUBSCRIBED';
-      live?.(up);
-      if (up && wasDown) changed();
-      if (!up) wasDown = true;
+      on.onLive?.(up);
+      if (up) {
+        joined = true;
+        void channel.track(me);
+        if (wasDown) { on.onBoard(); on.onComment(); }
+      } else {
+        wasDown = true;
+      }
     });
-  return () => { void supabaseBrowser.removeChannel(channel); };
+  return {
+    track(next: SharePresence) {
+      me = next;
+      if (joined) void channel.track(me);
+    },
+    leave() { void supabaseBrowser.removeChannel(channel); },
+  };
 }
 
 /** The public link of a quiz. */

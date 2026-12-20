@@ -1065,5 +1065,22 @@
   "share_remove_last": "Remove last choice",
   "share_done": "Done",
   "share_ideas": "Ideas to start from",
-  "share_add": "Add"
+  "share_add": "Add",
+  "share_here": "{n} here",
+  "share_playing_now": "Playing now: {names}",
+  "share_comments_title": "Comments",
+  "share_comment_label": "Write a comment",
+  "share_comment_hint": "Write a comment",
+  "share_comment_post": "Post",
+  "share_comment_sign_up": "Sign up to comment",
+  "share_comments_empty": "No comments yet. Start it off.",
+  "share_comment_maker": "maker",
+  "share_comment_report": "Report",
+  "share_comment_hide": "Hide",
+  "share_comment_reported": "Reported. Thank you.",
+  "share_comments_more": "Show more",
+  "share_comment_err_links": "Links are not allowed in comments.",
+  "share_comment_err_slow": "Slow down a little and try again in a minute.",
+  "share_comment_err_invalid": "Write 1 to 280 characters.",
+  "share_board_empty_owner": "No one has played yet. Share the link to get the board going."
 }

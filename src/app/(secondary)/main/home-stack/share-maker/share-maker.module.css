@@ -67,10 +67,9 @@
 .ideas { display: grid; gap: 0; }
 
 /* The one box */
-/* The box and its Add side by side, so the box never costs two rows. */
-.box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.boxActions { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
-.boxActions > button[type='submit'] { width: auto; min-height: 44px; padding: 0 22px; }
+/* The one box: its Add sits inside the field (authStyles.fieldAction), never beside it. */
+.box { display: grid; gap: 4px; }
+.boxCancel { justify-self: end; }
 
 .made { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: var(--accent-soft); }
 .h2 { margin: 0; font-size: 20px; color: var(--ink); }

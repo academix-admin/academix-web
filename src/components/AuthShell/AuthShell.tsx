@@ -87,6 +87,7 @@ export function authFieldClasses(status: 'default' | 'valid' | 'error' = 'defaul
     input: styles.fieldInput,
     toggle: styles.fieldToggle,
     prefix: styles.fieldPrefix,
+    suffix: styles.fieldSuffix,
     helper: status === 'error' ? styles.fieldError : status === 'valid' ? styles.fieldValid : styles.fieldHelper,
   };
 }
@@ -107,6 +108,8 @@ export const authStyles = {
   divider: styles.divider,
   spinner: actions.spinner,
   footer: styles.footer,
+  /** A button inside a field (TextInput `suffix`): Add, Post. Never a button beside a field. */
+  fieldAction: styles.fieldAction,
   form: styles.form,
   end: styles.end,
 };

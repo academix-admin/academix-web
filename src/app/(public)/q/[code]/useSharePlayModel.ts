@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDemandState } from '@academix-admin/state-stack';
-import { useShareBoard, useShareQuiz } from '@/lib/stacks/share-stack';
+import { useShareBoard, useShareComments, useShareQuiz } from '@/lib/stacks/share-stack';
+import { useUserData } from '@/lib/stacks/user-stack';
 import {
-  ensureGuestSession, onBoardChange, sessionKind, shareDevice, shareService,
-  type ShareResult, type ShareReviewItem, type ShareStep,
+  ensureGuestSession, joinQuizChannel, sessionKind, shareDevice, shareService,
+  type SharePresence, type ShareResult, type ShareReviewItem, type ShareStep,
 } from '@/lib/share/share-service';
 import { errorKey, nameOk, tidyName } from '@/lib/share/share-rules';
 
@@ -30,21 +31,39 @@ const START: Play = { phase: 'card', step: null, attemptId: null, seconds: 20, r
 export function useSharePlayModel(code: string) {
   const { quiz, reload: reloadQuiz } = useShareQuiz(code);
   const { board, reload: reloadBoard } = useShareBoard(code, 20);
+  const { comments, reload: reloadComments, loadMore: moreComments } = useShareComments(code);
+  const { userData } = useUserData();
   const [play, , setPlay] = useDemandState<Play>(START, { key: `share-play:${code}`, scope: 'share_flow', persist: false, deps: [code] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [live, setLive] = useState(true);
   const [deadline, setDeadline] = useState<number | null>(null);
+  const [people, setPeople] = useState<SharePresence[]>([]);
   const resumed = useRef(false);
+  const channelRef = useRef<ReturnType<typeof joinQuizChannel> | null>(null);
 
-  // The board follows the server's broadcast, and re-reads when the page comes back to the front.
+  // One live channel for the page: board and comments follow the server's broadcasts, presence shows
+  // who is here and playing. Everything re-reads when the page comes back to the front. No polling.
   useEffect(() => {
-    const off = onBoardChange(code, () => { reloadBoard(); reloadQuiz(); }, setLive);
-    const onVisible = () => { if (document.visibilityState === 'visible') { reloadBoard(); reloadQuiz(); } };
+    const channel = joinQuizChannel(code, {
+      onBoard: () => { reloadBoard(); reloadQuiz(); },
+      onComment: () => reloadComments(),
+      onLive: setLive,
+      onPresence: setPeople,
+    });
+    channelRef.current = channel;
+    const onVisible = () => { if (document.visibilityState === 'visible') { reloadBoard(); reloadQuiz(); reloadComments(); } };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { off(); document.removeEventListener('visibilitychange', onVisible); };
-  }, [code, reloadBoard, reloadQuiz]);
+    return () => { channel.leave(); channelRef.current = null; document.removeEventListener('visibilitychange', onVisible); };
+  }, [code, reloadBoard, reloadQuiz, reloadComments]);
+
+  // What this page shares about itself: a name once it has one (a guest's, or the account's
+  // username), and whether it is playing right now.
+  const myName = play.guest ? tidyName(name || shareDevice.name()) : (userData?.usersUsername ?? '').replace(/^@/, '');
+  useEffect(() => {
+    channelRef.current?.track({ name: myName || null, playing: play.phase === 'playing' });
+  }, [myName, play.phase]);
 
   const showStep = useCallback((step: ShareStep, seconds: number, attemptId: string, guest: boolean) => {
     setPlay((p) => ({ ...p, phase: 'playing', step, seconds, attemptId, guest, result: null }));
@@ -127,7 +146,8 @@ export function useSharePlayModel(code: string) {
   }, [code, setPlay]);
 
   return {
-    quiz, board, play, busy, error, name, live, deadline,
+    quiz, board, comments, people, play, busy, error, name, live, deadline,
+    reloadComments, moreComments,
     setName, pressPlay, submitName, answer, openReview,
     backToResult: () => setPlay((p) => ({ ...p, phase: p.result ? 'result' : 'card' })),
     cancelName: () => setPlay((p) => ({ ...p, phase: 'card' })),

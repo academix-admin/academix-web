@@ -176,6 +176,60 @@
   padding-left: 4px;
 }
 
+/* A field with its action inside it (Add, Post): the button sits in the box, so the field and its
+   button can never be out of line, whatever label or helper the field has (owner, 20 Dec). */
+.fieldBox:has(.fieldSuffix) {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding-right: 6px;
+  box-sizing: border-box;
+}
+
+.fieldBox:has(.fieldSuffix):focus-within {
+  border: 1.5px solid var(--accent);
+}
+
+.fieldBox:has(.fieldSuffix) .fieldInput,
+.fieldBox:has(.fieldSuffix) .fieldInput:focus {
+  border: 0;
+  min-height: 50px;
+  padding: 0 8px 0 14px;
+  background: transparent;
+}
+
+.fieldSuffix {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.fieldAction {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fieldAction:disabled {
+  background: var(--sunken);
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.fieldAction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .fieldPrefix {
   flex: none;
   padding-left: 14px;
