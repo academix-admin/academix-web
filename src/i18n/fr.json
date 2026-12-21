@@ -1206,5 +1206,11 @@
   "st_from_title": "Date de début",
   "st_to_title": "Date de fin",
   "st_send": "Envoyer le relevé",
-  "st_other_email": "Envoyer à une autre adresse"
+  "st_other_email": "Envoyer à une autre adresse",
+  "ref_waiting": "En attente du premier dépôt",
+  "ref_earned": "Récompense obtenue",
+  "ref_none": "Pas de récompense",
+  "ref_unknown": "Inconnu",
+  "ms_done": "{done} sur {total} terminés",
+  "ms_to_claim": "{count} à réclamer"
 }

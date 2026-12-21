@@ -84,20 +84,20 @@
   margin-left: 8px;
 }
 
-.statusActive {
-  color: var(--accent);
-  /* Green for active */
-}
-
-.statusCompleted {
-  color: var(--info);
-  /* Blue for completed */
-}
-
+/* Status chips in words (5.4b): waiting, reward earned, no reward. Red is for danger only. */
+.statusActive,
+.statusCompleted,
 .statusFailed {
-  color: var(--danger);
-  /* Red for failed */
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: none;
 }
+.statusActive { background: var(--surface); color: var(--wait); border: 1px solid var(--line); }
+.statusCompleted { background: var(--accent-soft); color: var(--accent); }
+.statusFailed { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 
 .historyDetails {
   display: flex;

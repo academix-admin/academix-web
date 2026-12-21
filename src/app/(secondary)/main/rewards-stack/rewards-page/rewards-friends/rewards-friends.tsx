@@ -43,20 +43,20 @@ function getInitials(text: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
+// A friend's referral in words (ACADEMIX_PLAN 5.4b, 21 Dec), from the rule: you get the reward when
+// they make their first deposit of the threshold or more. It read ACTIVE / FAILED in coloured
+// capitals, red for a friend who simply has not deposited.
 function getReferralStatus(status: string | null, t: (key: string) => string): string {
   switch (status) {
-    case null:
-      return "Error";
-    case 'Referral.none':
-      return t('failed_text');
-    case 'Referral.completed':
-      return t('completed_text');
-    case 'Referral.failed':
-      return t('failed_text');
     case 'Referral.active':
-      return t('active_text');
+      return t('ref_waiting');
+    case 'Referral.completed':
+      return t('ref_earned');
+    case 'Referral.failed':
+    case 'Referral.none':
+      return t('ref_none');
     default:
-      return "Error";
+      return t('ref_unknown');
   }
 }
 
@@ -66,8 +66,6 @@ function getStatusClass(status: string | null): string {
       return styles.statusActive;
     case 'Referral.completed':
       return styles.statusCompleted;
-    case 'Referral.failed':
-      return styles.statusFailed;
     default:
       return styles.statusFailed;
   }

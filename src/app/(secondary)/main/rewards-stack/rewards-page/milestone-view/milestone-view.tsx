@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './milestone-view.module.css';
+import { ChevronRightIcon, FlagIcon, TrophyIcon } from '@/components/Icons/Icons';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -96,81 +97,31 @@ export default function MilestoneView({ onStateChange }: ComponentStateProps) {
 
   if (!missionData || !achievementsData) return null;
 
+  // Milestones in words (ACADEMIX_PLAN 5.4b, 21 Dec): each a row with what it is, how many are done
+  // and how many rewards wait to be claimed. They were two green blocks reading "1/1 MISSIONS".
+  const rows = [
+    { key: 'missions', icon: <FlagIcon />, label: t('missions_text'), done: missionData.missionCompleted, total: missionData.missionCount, toClaim: missionData.missionNotRewarded, onClick: handleMissionClick },
+    { key: 'achievements', icon: <TrophyIcon />, label: t('achievements_text'), done: achievementsData.achievementsCompleted, total: achievementsData.achievementsCount, toClaim: achievementsData.achievementsNotRewarded, onClick: handleAchievementClick },
+  ];
+
   return (
-    <div className={styles.performanceContainer}>
-      <h2 className={`${applyTheme(styles, 'performanceTitle')}`}>
-        {t('milestone_text')}
-      </h2>
-
-      <div className={styles.performanceSection}>
-        <div className={styles.performanceGrid}>
-          {/* Mission Card */}
-          <div
-            className={`${applyTheme(styles, 'performanceItem')}`}
-            onClick={handleMissionClick}
-            style={{cursor: 'pointer'}}
-          >
-            <div className={styles.performanceContent}>
-              <div className={styles.performanceValueContainer}>
-                <div className={styles.valueSection}>
-                  <span className={`${applyTheme(styles, 'performanceValue')}`}>
-                    {missionData.missionCompleted}/{missionData.missionCount}
-                  </span>
-                  <span className={`${applyTheme(styles, 'performanceLabel')}`}>
-                    {t('missions_text').toUpperCase()}
-                  </span>
-                </div>
-
-                <div className={styles.rightSection}>
-                  {missionData.missionNotRewarded > 0 && (
-                    <div className={styles.redeemBadge}>
-                      {missionData.missionNotRewarded}
-                    </div>
-                  )}
-                  <div className={styles.arrowContainer}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M6 12L10 8L6 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Achievement Card */}
-          <div
-            className={`${applyTheme(styles, 'performanceItem')}`}
-            onClick={handleAchievementClick}
-            style={{cursor: 'pointer'}}
-          >
-            <div className={styles.performanceContent}>
-              <div className={styles.performanceValueContainer}>
-                <div className={styles.valueSection}>
-                  <span className={`${applyTheme(styles, 'performanceValue')}`}>
-                    {achievementsData.achievementsCompleted}/{achievementsData.achievementsCount}
-                  </span>
-                  <span className={`${applyTheme(styles, 'performanceLabel')}`}>
-                    {t('achievements_text').toUpperCase()}
-                  </span>
-                </div>
-
-                <div className={styles.rightSection}>
-                  {achievementsData.achievementsNotRewarded > 0 && (
-                    <div className={styles.redeemBadge}>
-                      {achievementsData.achievementsNotRewarded}
-                    </div>
-                  )}
-                  <div className={styles.arrowContainer}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M6 12L10 8L6 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <section className={styles.section} aria-labelledby="milestones-title">
+      <h2 id="milestones-title" className={styles.title}>{t('milestone_text')}</h2>
+      <ul className={styles.list}>
+        {rows.map((r) => (
+          <li key={r.key}>
+            <button type="button" className={styles.row} onClick={r.onClick}>
+              <span className={styles.icon} aria-hidden="true">{r.icon}</span>
+              <span className={styles.text}>
+                <span className={styles.label}>{r.label}</span>
+                <span className={styles.detail}>{t('ms_done', { done: String(r.done), total: String(r.total) })}</span>
+              </span>
+              {r.toClaim > 0 && <span className={styles.claim}>{t('ms_to_claim', { count: String(r.toClaim) })}</span>}
+              <ChevronRightIcon size={18} aria-hidden="true" className={styles.chevron} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -1206,5 +1206,11 @@
   "st_from_title": "Start date",
   "st_to_title": "End date",
   "st_send": "Send statement",
-  "st_other_email": "Send to a different email"
+  "st_other_email": "Send to a different email",
+  "ref_waiting": "Waiting for first deposit",
+  "ref_earned": "Reward earned",
+  "ref_none": "No reward",
+  "ref_unknown": "Unknown",
+  "ms_done": "{done} of {total} done",
+  "ms_to_claim": "{count} to claim"
 }
