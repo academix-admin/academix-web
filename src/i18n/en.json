@@ -299,7 +299,7 @@
   "select_payment_method": "Select payment method",
   "select_method": "Select Method",
   "payment_profile_text": "Payment accounts",
-  "select_payment_profile": "Select payment profile",
+  "select_payment_profile": "Choose a payment account",
   "no_results": "No results found",
   "error_text": "Error",
   "private_account": "Private Account",
@@ -1112,5 +1112,8 @@
   "confirm_from": "Paying from",
   "confirm_to": "Paid to",
   "confirm_total_pay": "You pay in total",
-  "confirm_total_coins": "Coins used in total"
+  "confirm_total_coins": "Coins used in total",
+  "pay_next_hint_topup": "Enter at least {cur} {min} to choose how to pay.",
+  "pay_next_hint_withdraw": "Enter at least {cur} {min} to choose where the money goes.",
+  "payment_account_label": "Payment account"
 }

@@ -364,7 +364,7 @@ const buildProfileView = (profile: PaymentProfileModel, methodType: string) => {
   return (
     <div className={styles.experienceContainer}>
       <h2 className={`${applyTheme(styles, 'experienceTitle')}`}>
-        {t('payment_profile_text')}
+        {t('payment_account_label')}
       </h2>
 
       <div className={styles.formGroup}>

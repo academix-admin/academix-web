@@ -546,6 +546,13 @@ export default function TopUpPage() {
         {/* The page's single state. The selectors render nothing until ready, so this is the only
             loading/error surface in the flow — one at a time, never stacked. */}
         {pageLoading && <LoadingView />}
+        {/* What comes next, until the amount is enough to choose how to pay (5.4b, 21 Dec): the
+            method picker appears only from the minimum, and before, nothing said why. */}
+        {selectedWalletData && !showMethods && !pageLoading && (
+          <p className={styles.nextHint}>
+            {t('pay_next_hint_topup', { cur: selectedWalletData.paymentWalletCurrency, min: String(selectedWalletData.paymentWalletMin ?? 0) })}
+          </p>
+        )}
         {pageError && (
           <ErrorView
             text={t('error_occurred')}
@@ -635,9 +642,11 @@ export default function TopUpPage() {
               <h3 className={styles.confirmTitle}>{t('confirm_title_pay')}</h3>
               {/* Amounts */}
               <div className={styles.amountSection}>
+                <div className={styles.amountLabel}>{t('wallet_you_pay')}</div>
                 <div className={styles.currencyAmount}>
                   {currency} {formatNumber(amount)}
                 </div>
+                <div className={styles.amountLabel}>{t('wallet_you_get')}</div>
                 <div className={styles.academixAmount}>
                   <CurrencySymbol className={styles.academixIcon} />
                   {formatNumber(amount * rate)}

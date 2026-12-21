@@ -541,6 +541,13 @@ export default function WithdrawPage() {
         {/* The page's single state — same as top-up-page and home-page. The selectors render
             nothing until ready, so this is the only loading/error surface in the flow. */}
         {pageLoading && <LoadingView />}
+        {/* What comes next, until the amount is enough to choose how to pay (5.4b, 21 Dec): the
+            method picker appears only from the minimum, and before, nothing said why. */}
+        {selectedWalletData && !showMethods && !pageLoading && (
+          <p className={styles.nextHint}>
+            {t('pay_next_hint_withdraw', { cur: selectedWalletData.paymentWalletCurrency, min: String(selectedWalletData.paymentWalletMin ?? 0) })}
+          </p>
+        )}
         {pageError && (
           <ErrorView
             text={t('error_occurred')}
@@ -630,10 +637,12 @@ export default function WithdrawPage() {
               <h3 className={styles.confirmTitle}>{t('confirm_title_withdraw')}</h3>
               {/* Amounts */}
               <div className={styles.amountSection}>
+                <div className={styles.amountLabel}>{t('wallet_coins_used')}</div>
                 <div className={styles.academixAmount}>
                   <CurrencySymbol className={styles.academixIcon} />
                   {formatNumber(amount * rate)}
                 </div>
+                <div className={styles.amountLabel}>{t('wallet_you_receive')}</div>
                 <div className={styles.currencyAmount}>
                   {currency} {formatNumber(amount)}
                 </div>

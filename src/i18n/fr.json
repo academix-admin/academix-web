@@ -298,7 +298,7 @@
   "select_payment_method": "Sélectionner une méthode de paiement",
   "select_method": "Sélectionner une méthode",
   "payment_profile_text": "Comptes de paiement",
-  "select_payment_profile": "Sélectionner un profil de paiement",
+  "select_payment_profile": "Choisir un compte de paiement",
   "no_results": "Aucun résultat trouvé",
   "error_text": "Erreur",
   "private_account": "Compte Privé",
@@ -1112,5 +1112,8 @@
   "confirm_from": "Payé depuis",
   "confirm_to": "Versé sur",
   "confirm_total_pay": "Vous payez au total",
-  "confirm_total_coins": "Pièces utilisées au total"
+  "confirm_total_coins": "Pièces utilisées au total",
+  "pay_next_hint_topup": "Saisissez au moins {cur} {min} pour choisir comment payer.",
+  "pay_next_hint_withdraw": "Saisissez au moins {cur} {min} pour choisir où va l’argent.",
+  "payment_account_label": "Compte de paiement"
 }
