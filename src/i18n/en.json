@@ -188,7 +188,7 @@
   "time_m_s_ms": "{minutes}m {seconds}s {milliseconds}ms",
   "refresh_text": "Refresh",
   "history_empty": "You do not have any quiz history.",
-  "surprises_awaits": "Surprises awaits",
+  "surprises_awaits": "Surprises await",
   "academix_ratio": "Academix Ratio",
   "sun_short": "Sun",
   "mon_short": "Mon",
@@ -1096,5 +1096,7 @@
   "wallet_minimum": "Minimum",
   "wallet_type_coins": "Type the amount in coins instead",
   "wallet_type_currency": "Type the amount in {cur} instead",
-  "wallet_below_min": "The least you can use is {cur} {min}."
+  "wallet_below_min": "The least you can use is {cur} {min}.",
+  "ratio_out_of": "out of 7",
+  "academix_ratio_hint": "Your score for the last 14 days: daily streaks, where you finish in quizzes, and points. Tap to see what counts."
 }

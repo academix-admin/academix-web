@@ -68,7 +68,9 @@ export default function AcademixRatio({ onStateChange }: ComponentStateProps) {
       {t('academix_ratio')}
     </h2>
 
-    <div onClick={openRewardInfo} className={styles.academixRatioSection}>
+    {/* What the number is, said where it appears (ACADEMIX_PLAN 5.4b, 21 Dec): it showed "0 >" with
+        nothing explaining it. A real button now (it was a clickable div a keyboard could not reach). */}
+    <button type="button" onClick={openRewardInfo} className={styles.academixRatioSection}>
       <div className={styles.academixRatioValueContainer}>
         <div className={styles.academixRatioIconWrapper}>
           <svg
@@ -90,7 +92,9 @@ export default function AcademixRatio({ onStateChange }: ComponentStateProps) {
           </svg>
         </div>
         <span className={styles.academixRatioValue}>{academixRatioData}</span>
+        <span className={styles.ratioOutOf}>{t('ratio_out_of')}</span>
       </div>
+      <span className={styles.ratioHint}>{t('academix_ratio_hint')}</span>
 
       <svg
         className={`${applyTheme(styles, 'academixRatioArrow')}`}
@@ -107,7 +111,7 @@ export default function AcademixRatio({ onStateChange }: ComponentStateProps) {
           fill="currentColor"
         />
       </svg>
-    </div>
+    </button>
   </div>
 );
 }

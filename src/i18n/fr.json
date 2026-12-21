@@ -1096,5 +1096,7 @@
   "wallet_minimum": "Minimum",
   "wallet_type_coins": "Saisir le montant en pièces",
   "wallet_type_currency": "Saisir le montant en {cur}",
-  "wallet_below_min": "Le minimum est de {cur} {min}."
+  "wallet_below_min": "Le minimum est de {cur} {min}.",
+  "ratio_out_of": "sur 7",
+  "academix_ratio_hint": "Votre score des 14 derniers jours : séries quotidiennes, vos places aux quiz et vos points. Touchez pour voir ce qui compte."
 }
