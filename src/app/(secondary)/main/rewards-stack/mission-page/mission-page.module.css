@@ -191,3 +191,15 @@
   opacity: 0.8;
   font-weight: 500;
 }
+
+/* 5.4b: the filters as underlined tabs (as Friends), scrolling sideways inside their own row. */
+.tab_switcher { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); padding: 0 16px; margin: 0 0 16px; }
+.tab_switcher::-webkit-scrollbar { display: none; }
+.tab_switcher button.tab {
+  flex: none; min-height: 44px; padding: 0 12px; margin: 0 0 -1px; border: none; border-radius: 0;
+  border-bottom: 2px solid transparent; background: none; box-shadow: none;
+  color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.tab_switcher button.tab.tab_active { color: var(--ink); border-bottom-color: var(--accent); background: none; }
+.tab_switcher button.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tab_switcher .tabCount { color: var(--muted); font-weight: 600; }

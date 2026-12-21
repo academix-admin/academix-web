@@ -33,6 +33,7 @@ import { Header } from '@academix-admin/header';
 import { TrophyIcon } from '@/components/Icons/Icons';
 
 import { dialogLayout } from '@/styles/dialog-layout';
+import MilestoneCard from '../shared/milestone-card';
 interface AchievementsContainerProps {
   tab: string;
   achievementsModel: AchievementsModel[];
@@ -173,108 +174,24 @@ const AchievementsCard: React.FC<{ achievements: AchievementsModel, tab: string,
         closeOnBackdrop={true}
         layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
-      <div className={styles.achievementsCard} role="group" aria-labelledby={`achievements-${achievements.achievementsId}`}>
-        {/* TOP SECTION (lighter/green) */}
-        <div className={styles.achievementsCardTop}>
-          <div className={styles.achievementsHeader}>
-            <div className={styles.achievementsIcon}>
-              {achievements.achievementsImage ? (
-                <Image src={achievements.achievementsImage} alt={achievements.achievementsTitle} width={56} height={56} className={styles.iconImg} />
-              ) : (
-                <div className={styles.placeholderIcon}><TrophyIcon /></div>
-              )}
-            </div>
-
-            <div className={styles.achievementsInfo}>
-              <h3 id={`achievements-${achievements.achievementsId}`} className={styles.achievementsTitle}>
-                {achievements.achievementsTitle}
-              </h3>
-              <p className={styles.achievementsDescription}>
-                {achievements.achievementsDescription}
-              </p>
-
-
-              <div className={styles.pointsWrap}>
-                <div className={styles.pointsRow}>
-                  <svg viewBox="0 0 24 24" width="20" height="20" className={styles.coinSvg} aria-hidden>
-                    <circle cx="12" cy="12" r="10" fill="white" stroke="none" />
-                  </svg>
-                  <span className={styles.pointsText}>{rewardText}</span>
-                </div>
-
-                <div className={styles.progressCount}>
-                  {progressCount}/{progressRequired}
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        {/* BOTTOM SECTION (darker) */}
-        <div className={styles.achievementsCardBottom}>
-          {/* If not yet rewarded: show Instructions heading (like Dart) */}
-          {!rewarded && (
-            <div className={styles.instructionsRow}>
-              <div className={styles.instructionsTitle}>{t('instructions_text')}</div>
-              <div className={styles.instructionsBody}>
-                {achievements.rewardDetails?.rewardInstruction ?? achievements.rewardDetails.rewardInstruction ?? t('no_instructions') ?? ''}
-              </div>
-            </div>
-          )}
-
-          {/* Expiry row (shown when there is an expiry — in Dart they show it when rewardRedeemCodeModel?.expires != null) */}
-          {(expiryText || isExpired) && (
-            <div className={styles.expiresRow}>
-              <div className={styles.expiresText}>
-                {isExpired ? t('expired_text') : t('expires_text', { date: expiryText! })}
-              </div>
-              {/* small copy icon next to expiry (like screenshot shows) - clicking should not copy code */}
-              {redeemCode && (
-                <button
-                  className={styles.smallIconButton}
-                  title={'copy'}
-                  onClick={(e) => {
-                    handleCopy(redeemCode);
-                  }}
-                >
-                  {/* simple square icon */}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <rect x="9" y="9" width="9" height="9" stroke="currentColor" strokeWidth="1.6" rx="1" />
-                    <rect x="4.5" y="4.5" width="9" height="9" stroke="currentColor" strokeWidth="1.2" rx="1" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* If rewarded: show code (centered) OR fallback to rewarded text */}
-          {rewarded ? (
-            <div className={styles.redeemBlock}>
-              {redeemCode ? (
-                <>
-                  <div className={styles.redeemCodeLarge}>{redeemCode}</div>
-                </>
-              ) : (
-                <div className={styles.redeemedText}>
-                  {t('rewarded_text')}
-                </div>
-              )}
-            </div>
-          ) : (
-            // Not rewarded: show collect button if progress complete, otherwise nothing
-            progressRequired === progressCount ? <div className={styles.actionRow}>
-              <button
-                className={styles.collectButton}
-                onClick={handleCollect}
-                disabled={collecting}
-              >
-                {collecting ? <span className={styles.moreSpinner}></span> : t('collect_text')}
-              </button>
-            </div> : <></>
-          )}
-        </div>
-      </div>
+      <MilestoneCard
+        id={achievements.achievementsId}
+        title={achievements.achievementsTitle}
+        description={achievements.achievementsDescription}
+        image={achievements.achievementsImage}
+        icon={<TrophyIcon />}
+        rewardText={rewardText}
+        progressCount={progressCount}
+        progressRequired={progressRequired}
+        rewarded={rewarded}
+        redeemCode={redeemCode}
+        isExpired={isExpired}
+        expiryText={expiryText}
+        instruction={achievements.rewardDetails?.rewardInstruction ?? null}
+        collecting={collecting}
+        onCollect={handleCollect}
+        onCopy={(code) => handleCopy(code)}
+      />
     </>
   );
 }
