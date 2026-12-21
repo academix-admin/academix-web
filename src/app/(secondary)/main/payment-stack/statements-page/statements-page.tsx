@@ -150,7 +150,6 @@ export default function StatementsPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          userId: userData.usersId,
           locale: lang,
           email: resolvedEmail,
           fromDate: resolvedDateRange.from,

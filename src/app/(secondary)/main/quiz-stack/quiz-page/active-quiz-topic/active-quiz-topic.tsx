@@ -306,8 +306,9 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
         return;
       }
 
+      // No user id: the Lambda reads the caller from the JWT (sending one let a client name
+      // another person's account).
       const requestData = {
-        userId: userData.usersId,
         locale: lang,
       };
 
