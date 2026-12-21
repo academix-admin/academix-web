@@ -19,6 +19,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import LoadingView from '@/components/LoadingView/LoadingView';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
+import { copyToClipboard } from '@/utils/clipboard';
 
 interface ViewTransactionProps {
   transactionId: string;
@@ -285,15 +286,15 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
   const getTransactionStatus = (status: string | undefined | null): string => {
     switch (status) {
       case 'TransactionStatus.success':
-        return t('completed_text');
+        return t('tx_status_success');
       case 'TransactionStatus.failed':
-        return t('failed_text');
+        return t('tx_status_failed');
       case 'TransactionStatus.pending':
-        return t('processing_text');
+        return t('tx_status_pending');
       case 'TransactionStatus.cancelled':
-        return t('cancelled_text');
+        return t('tx_status_cancelled');
       default:
-        return t('unknown_status_text');
+        return t('tx_status_unknown');
     }
   };
 
@@ -588,6 +589,30 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
   };
 
 
+  // The status that tells the person what happened, as the list row reads it.
+  const mainStatus =
+    currentTransaction.transactionType === 'TransactionType.top_up' || currentTransaction.transactionType === 'TransactionType.buy_in'
+      ? currentTransaction.transactionSenderStatus
+      : currentTransaction.transactionReceiverStatus;
+  const chipTone = (status: string | null | undefined) =>
+    status === 'TransactionStatus.success' ? styles.chipDone
+      : status === 'TransactionStatus.failed' ? styles.chipFailed
+        : status === 'TransactionStatus.pending' ? styles.chipPending
+          : styles.chipQuiet;
+  const stepTone = (status: string | null | undefined) =>
+    status === 'TransactionStatus.success' ? styles.stepDone
+      : status === 'TransactionStatus.failed' ? styles.stepFailed
+        : status === 'TransactionStatus.pending' ? styles.stepPending
+          : styles.stepQuiet;
+  const rate = currentTransaction.transactionSenderRate;
+  const rateLine = senderCurrency && receiverCurrency && senderCurrency !== receiverCurrency && rate
+    ? t('vtx_rate_line', { from: senderCurrency, rate: String(Number(rate.toFixed(4))), to: receiverCurrency.toLowerCase() === 'adc' ? t('vtx_coins') : receiverCurrency })
+    : null;
+
+  // A transaction in words (ACADEMIX_PLAN 5.4b, 21 Dec): what it was and its status in a word, the
+  // amount, the two steps (payment taken, money received) each with its status, the figures with the
+  // rate written out, then where it went and its reference (copyable). It showed red capitals
+  // ("FAILED") between two red crosses, and the method in capitals.
   return (
     <main className={`${applyTheme(styles, 'container')}`}>
       <Header
@@ -604,142 +629,86 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
             ),
             onClick: () => { if (currentTransaction) refreshTransaction(currentTransaction); },
             loading: isRefreshing,
-            ariaLabel: 'Refresh transaction',
+            ariaLabel: t('refresh') || 'Refresh',
           },
         ]}
       />
 
       <div className={styles.innerBody}>
-        {/* Transaction Card */}
-        <div className={`${applyTheme(styles, 'transactionCard')}`}>
-          <div className={`${applyTheme(styles, 'transactionTypeIcon')}`}>
-            {getTransactionIcon(currentTransaction.transactionType)}
-          </div>
-          <div className={styles.transactionHeader}>
-            <h2 className={styles.transactionTitle}>
-              {getTransactionTypeText(currentTransaction.transactionType)}
-            </h2>
-          </div>
+        <section className={styles.summary}>
+          <span className={styles.summaryIcon} aria-hidden="true">{getTransactionIcon(currentTransaction.transactionType)}</span>
+          <h2 className={styles.summaryTitle}>{getTransactionTypeText(currentTransaction.transactionType)}</h2>
+          <p className={styles.summaryAmount}>
+            {formatCurrency(currentTransaction.transactionSenderAmount, senderCurrency)}
+          </p>
+          {senderCurrency !== receiverCurrency && (
+            <p className={styles.summaryOther}>{t(currentTransaction.transactionReceiverStatus === 'TransactionStatus.success' ? 'vtx_becomes' : 'vtx_for', { amount: formatCurrency(currentTransaction.transactionReceiverAmount, receiverCurrency) })}</p>
+          )}
+          <span className={`${styles.chip} ${chipTone(mainStatus)}`}>{getTransactionStatus(mainStatus)}</span>
+        </section>
 
-          <div className={styles.amountSection}>
-            <div className={styles.primaryAmount}>
-              {formatCurrency(currentTransaction.transactionSenderAmount, senderCurrency)}
-            </div>
-            {senderCurrency !== receiverCurrency && (
-              <div className={styles.secondaryAmount}>
-                {formatCurrency(currentTransaction.transactionReceiverAmount, receiverCurrency)}
+        <section className={styles.card} aria-labelledby="vtx-steps">
+          <h3 id="vtx-steps" className={styles.cardTitle}>{t('vtx_steps_title')}</h3>
+          <ol className={styles.steps}>
+            <li className={`${styles.step} ${stepTone(currentTransaction.transactionSenderStatus)}`}>
+              <span className={styles.stepDot} aria-hidden="true" />
+              <span className={styles.stepName}>{t('vtx_step_paid')}</span>
+              <span className={styles.stepStatus}>{getTransactionStatus(currentTransaction.transactionSenderStatus)}</span>
+            </li>
+            <li className={`${styles.step} ${stepTone(currentTransaction.transactionReceiverStatus)}`}>
+              <span className={styles.stepDot} aria-hidden="true" />
+              <span className={styles.stepName}>{t('vtx_step_received')}</span>
+              <span className={styles.stepStatus}>{getTransactionStatus(currentTransaction.transactionReceiverStatus)}</span>
+            </li>
+          </ol>
+        </section>
+
+        <section className={styles.card} aria-labelledby="vtx-figures">
+          <h3 id="vtx-figures" className={styles.cardTitle}>{t('vtx_figures_title')}</h3>
+          <dl className={styles.rows}>
+            <div className={styles.row}><dt>{t(currentTransaction.transactionSenderStatus === 'TransactionStatus.success' ? 'vtx_paid' : 'vtx_amount')}</dt><dd>{formatCurrency(currentTransaction.transactionSenderAmount, senderCurrency)}</dd></div>
+            <div className={styles.row}><dt>{t(currentTransaction.transactionReceiverStatus === 'TransactionStatus.success' ? 'vtx_received' : 'vtx_to_receive')}</dt><dd>{formatCurrency(currentTransaction.transactionReceiverAmount, receiverCurrency)}</dd></div>
+            {rateLine && <div className={styles.row}><dt>{t('rate_text')}</dt><dd>{rateLine}</dd></div>}
+            <div className={styles.row}><dt>{t('fee_text')}</dt><dd>{formatCurrency(currentTransaction.transactionFee, senderCurrency)}</dd></div>
+          </dl>
+        </section>
+
+        <section className={styles.card} aria-labelledby="vtx-details">
+          <h3 id="vtx-details" className={styles.cardTitle}>{t('details_text')}</h3>
+          <dl className={styles.rows}>
+            {buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType)) && (
+              <div className={styles.row}>
+                <dt>{t('vtx_account')}</dt>
+                <dd>{buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType))}</dd>
               </div>
             )}
-          </div>
-
-          <div className={styles.statusSection}>
-            <div className={styles.statusRow}>
-              <div className={styles.statusItem}>
-                {getStatusIcon(currentTransaction.transactionSenderStatus)}
-                <span className={styles.statusLabel}>{t('payment_text')}</span>
-                <div className={styles.statusIndicator}>
-                  <span className={`${styles.statusText} ${getStatusClass(currentTransaction.transactionSenderStatus)}`}>
-                    {getTransactionStatus(currentTransaction.transactionSenderStatus)}
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.statusConnectorContainer}>
-                <div className={`${styles.statusConnector} ${getIconClass(currentTransaction.transactionSenderStatus)}`}></div>
-                <div className={`${styles.statusConnector} ${getIconClass(currentTransaction.transactionReceiverStatus)}`}></div>
-              </div>
-
-              <div className={styles.statusItem}>
-                {getStatusIcon(currentTransaction.transactionReceiverStatus)}
-                <span className={styles.statusLabel}>{t('received_text')}</span>
-                <div className={styles.statusIndicator}>
-                  <span className={`${styles.statusText} ${getStatusClass(currentTransaction.transactionReceiverStatus)}`}>
-                    {getTransactionStatus(currentTransaction.transactionReceiverStatus)}
-                  </span>
-                </div>
-              </div>
+            <div className={styles.row}>
+              <dt>{t('method_text')}</dt>
+              <dd>{getPaymentMethodName(currentTransaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker)}</dd>
             </div>
-          </div>
-
-          <div className={styles.detailsSection}>
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>{t('paid_text')}</span>
-              <span className={styles.detailValue}>
-                {formatCurrency(currentTransaction.transactionSenderAmount, senderCurrency)}
-              </span>
+            <div className={styles.row}>
+              <dt>{t('reference_text')}</dt>
+              <dd className={styles.reference}>
+                <span>{currentTransaction.transactionSenderReference}</span>
+                <button type="button" className={styles.copy} onClick={() => copyToClipboard(currentTransaction.transactionSenderReference)}>
+                  {t('vtx_copy')}
+                </button>
+              </dd>
             </div>
-
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>{t('received_text')}</span>
-              <span className={styles.detailValue}>
-                {formatCurrency(currentTransaction.transactionReceiverAmount, receiverCurrency)}
-              </span>
-            </div>
-
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>{t('rate_text')}</span>
-              <span className={styles.detailValue}>
-                {currentTransaction.transactionSenderRate.toFixed(4)}
-              </span>
-            </div>
-
-            <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>{t('fee_text')}</span>
-              <span className={styles.detailValue}>
-                {formatCurrency(currentTransaction.transactionFee, senderCurrency)}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Transaction Details */}
-        <div className={`${applyTheme(styles, 'detailsCard')}`}>
-          <h3 className={styles.detailsTitle}>{t('details_text')}</h3>
-
-          <div className={styles.detailsGrid}>
-            <div className={styles.detailItem}>
-              <span className={styles.detailItemLabel}>{t('profile__text')}</span>
-              <span className={styles.detailItemValue}>
-                {buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType))}
-              </span>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailItemLabel}>{t('method_text')}</span>
-              <span className={styles.detailItemValue}>
-                {currentTransaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodIdentity || ''}
-              </span>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailItemLabel}>{t('reference_text')}</span>
-              <span className={styles.detailItemValue}>
-                {currentTransaction.transactionSenderReference}
-              </span>
-            </div>
-
-            <div className={styles.detailItem}>
-              <span className={styles.detailItemLabel}>{t('date_text')}</span>
-              <span className={styles.detailItemValue}>
-                {formatDate(currentTransaction.transactionCreatedAt)}
-              </span>
-            </div>
-          </div>
-        </div>
+            <div className={styles.row}><dt>{t('date_text')}</dt><dd>{formatDate(currentTransaction.transactionCreatedAt)}</dd></div>
+          </dl>
+        </section>
 
         {currentTransaction.poolsId && (
-          <button 
-            onClick={() => {
-              nav.push('quiz_result_page', { poolsId: currentTransaction.poolsId });
-            }} 
-            className={styles.checkPoolDetailsButton}
+          <button
+            type="button"
+            onClick={() => nav.push('quiz_result_page', { poolsId: currentTransaction.poolsId })}
+            className={styles.poolButton}
           >
-            {t('check_pool_details')}
+            {t('vtx_see_quiz')}
           </button>
         )}
       </div>
-
-      
 
       <successDialog.DialogViewer
         historyRoute="view-transaction-done"

@@ -97,15 +97,16 @@
 }
 
 .sectionTitle {
-  font-size: 0.8rem;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   margin: 0;
 }
 
-.sectionTitle_light { color: var(--muted); }
-.sectionTitle_dark  { color: var(--muted); }
+/* Section titles in sentence case like every other page (5.4b, 21 Dec: tracked-out capitals). */
+.sectionTitle_light { color: var(--ink); }
+.sectionTitle_dark  { color: var(--ink); }
+
+.intro { margin: 0 0 24px; font-size: 16px; line-height: 1.5; color: var(--muted); }
 
 /* ─── Period chips ───────────────────────────────────────────── */
 .periodGrid {

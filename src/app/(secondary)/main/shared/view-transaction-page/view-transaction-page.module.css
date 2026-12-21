@@ -1,277 +1,83 @@
-.container {  display: flex;  flex-direction: column;  align-items: center;  justify-content: center;  position: relative;  box-sizing: border-box;  padding-bottom: var(--nav-height);
-}
-
-.header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: border-box;
-}
-
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
-}
-
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
-}
-
-.headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
-}
-
-.innerBody{  display: flex;  max-width: 1200px;  flex-direction: column;  align-items: center;  padding-top: 8rem;  box-sizing: border-box;
-}  .backButton {  min-width: 44px;  min-height: 44px;  background: none;  border: none;  cursor: pointer;  color: var(--text-color);  border-radius: 50%;  display: flex;  align-items: center;  padding: 12px;  justify-content: center;  margin-left: -8px;
-}
-
-.backButton:hover {  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.backIcon {  width: 20px;  height: 20px;
-}
-
-.title {  font-size: 1.5rem;  font-weight: 600;  margin: 0;  flex-grow: 1;  text-align: start;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;  box-sizing: border-box;
-}
-
-.refreshButton {  background: none;  border: none;  cursor: pointer;  color: var(--text-color);  border-radius: 50%;  display: flex;  align-items: center;  justify-content: center;  padding: 6px;  flex-shrink: 0;  opacity: 1;  transition: opacity 0.2s;
-}
-
-.refreshButton:disabled {  opacity: 0.5;  cursor: default;
-}
-
-.refreshSpinner {  display: inline-block;  width: 20px;  height: 20px;  border: 2px solid transparent;  border-top-color: currentColor;  border-radius: 50%;  animation: spin 0.8s linear infinite;
-}
-
-.refreshSpinner_light {  color: var(--ink);
-}
-
-.refreshSpinner_dark {  color: var(--ink);
-}
-
-@keyframes spin {  to { transform: rotate(360deg); }
-}
-
-/* Transaction Card */
-.transactionCard {  border-radius: 16px;  display: flex;  flex-direction: column;  gap: 1.5rem;  padding: 24px;  padding-top: 50px;  position: relative;  box-sizing: border-box;
-}
-
-.transactionCard_light {  border: 1px solid var(--line);  background-color: var(--surface);
-}
-
-.transactionCard_dark {  border: 1px solid var(--line);  background-color: var(--surface);
-}  .transactionHeader {  display: flex;  flex-direction: column;  align-items: center;  gap: 0.5rem;
-}
-
-.transactionTypeIcon {  top: 0;  left: 50%;  width: 50px;  height: 50px;  transform: translateX(-50%) translateY(-50%);  position: absolute;  border-radius: 50%;  display: flex;  align-items: center;  justify-content: center;  font-size: 0.8rem;  font-weight: 600;
-}
-
-.transactionTypeIcon_light{  border: 1px solid var(--line);  background-color: var(--surface);
-}
-
-.transactionTypeIcon_dark{  background-color: var(--surface);  border: 1px solid var(--line);
-}
-
-.transactionTitle {  font-size: 1.2rem;  font-weight: 600;  margin: 0;  text-align: center;
-}
-
-.amountSection {  display: flex;  flex-direction: column;  align-items: center;  gap: 0.5rem;
-}
-
-.primaryAmount {  font-size: 2rem;  font-weight: 700;  color: var(--text-color);
-}
-
-.secondaryAmount {  font-size: 1.2rem;  font-weight: 600;  opacity: 0.8;
-}
-
-.statusSection {  width: 100%;
-}
-
-.statusRow {  display: flex;  align-items: center;  justify-content: space-between;  position: relative;  gap: 1rem;
-}
-
-.statusItem {  display: flex;  flex-direction: column;  align-items: center;  gap: 0.5rem;  z-index: 1;  flex: 1;
-}
-
-.statusLabel {  font-size: 0.9rem;
-}
-
-.statusIndicator {  display: flex;  align-items: center;  gap: 0.25rem;
-}
-
-.statusText {  font-size: 0.9rem;  font-weight: 600;
-}
-
-.statusCompleted {  color: #16a34a;
-}
-
-.statusFailed {  color: var(--danger);
-}
-
-.statusPending {  color: var(--wait);
-}
-
-.statusCancelled {  color: var(--muted);
-}
-
-.statusUnknown {  color: var(--muted);
-}
-
-.statusIcon {  width: 24px;  height: 24px;
-}
-
-.iconCompleted {  background-color: #16a34a;
-}
-
-.iconFailed {  background-color: #dc2626;
-}
-
-.iconPending {  background-color: #d97706;
-}
-
-.iconCancelled {  background-color: #6b7280;
-}
-
-.iconUnknown {  background-color: var(--faint);
-}
-
-.statusConnectorContainer{
- display: flex;
- width: 100%;
-}
-
-.statusConnector {  height: 2px;  transform: translateY(-50%);  width: 100%;
-}
-
-.detailsSection {  display: flex;  flex-direction: column;  gap: 0.75rem;
-}  .detailRow {  display: flex;  justify-content: space-between;  align-items: center;
-}
-
-.detailLabel {  font-size: 1rem;
-}
-
-.detailValue {  font-size: 1rem;  font-weight: 600;
-}
-
-/* Details Card */
-.detailsCard {  width: 100%;  border-radius: 16px;  margin-top: 24px;  padding: 24px;  box-sizing: border-box;
-}
-
-.detailsCard_light {  border: 1px solid var(--line);  background-color: var(--surface);
-}
-
-.detailsCard_dark {  border: 1px solid var(--line);  background-color: var(--surface);
-}
-
-.detailsTitle {  font-size: 1.2rem;  font-weight: 600;  margin: 0 0 1rem 0;
-}
-
-.detailsGrid {  display: flex;  flex-direction: column;  gap: 1rem;
-}
-
-.detailItem {  display: flex;  gap: 0.25rem;  justify-content: space-between;
-}
-
-.detailItemLabel {  font-size: 0.9rem;
-}
-
-.detailItemValue {  font-size: 1rem;  font-weight: 600;  word-break: break-all;  text-align: right;
-}  .selectButton {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  padding: 16px;  border: 1px solid var(--line);  border-radius: 12px;  background: transparent;  cursor: pointer;  transition: all 0.2s ease;
-}
-
-.selectButton_light {  border-color: var(--line);  background: var(--bg);
-}
-
-.selectButton_dark {  border-color: var(--line);  background: var(--surface);
-}
-
-.selectButton:hover {  border-color: #3b82f6;
-}
-
-.selectedProfile {  display: flex;  align-items: center;  gap: 12px;  flex: 1;
-}
-
-.profileInfo {  text-align: left;  flex: 1;
-}
-
-.profileMainText {  font-size: 16px;  font-weight: 600;  margin-bottom: 2px;
-}
-
-.selectButton_light .profileMainText {  color: var(--ink);
-}
-
-.selectButton_dark .profileMainText {  color: var(--ink);
-}
-
-.profileSubText {  font-size: 14px;  opacity: 0.7;
-}
-
-.placeholder {  flex: 1;  text-align: left;  font-size: 16px;  opacity: 0.7;
-}
-
-.selectButton_light .placeholder {  color: var(--muted);
-}
-
-.selectButton_dark .placeholder {  color: var(--muted);
-}
-
-.chevron {  width: 20px;  height: 20px;  opacity: 0.7;  flex-shrink: 0;
-}  .profileItem {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;
-}
-
-.profileItemLeft {  flex: 1;
-}
-
-.profileLabel {  font-size: 14px;  opacity: 0.8;
-}
-
-.profileItemContainer_light  {  color: var(--ink);
-}
-
-.profileItemContainer_dark {  color: var(--ink);
-}
-
-.profileItemRight {  display: flex;  align-items: center;  gap: 8px;
-}
-
-.profileValue {  font-size: 16px;  font-weight: 600;
-}
-
-.bankDetails {  text-align: right;
-}
-
-.bankDetailRow {  font-size: 14px;  font-weight: 600;  margin-bottom: 2px;
-}
-
-.profileItemContainer_light  {  color: var(--ink);
-}
-
-.profileItemContainer_dark  {  color: var(--ink);
-}
-
-.infoIcon {  width: 18px;  height: 18px;  opacity: 0.7;
-}
-
-.checkPoolDetailsButton {  width: 100%;  padding: 16px;  margin-top: 24px;  background: var(--accent-fill);  color: white;  border: none;  border-radius: 16px;  font-size: 16px;  font-weight: 600;  cursor: pointer;  transition: background-color 0.2s;  box-sizing: border-box;
-}
-
-.checkPoolDetailsButton:hover {  background: var(--accent-deep);
-}
-
-.checkPoolDetailsButton:active {  background: #4e5fc4;
-}  @media screen and (min-width: 800px) {  .transactionCard{  width: 80vw;  max-width: 60%;  }  .detailsCard{  width: 80vw;  max-width: 60%;  }  .checkPoolDetailsButton {  width: 80vw;  max-width: 60%;  }
-}
-
-/* Tablet */
-@media screen and (min-width: 500px) and (max-width: 800px) {
-.header {  left: 0;
- }
- .headerContent {  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
- }  .innerBody {  padding-top: 8rem;  max-width: 800px;  }  .primaryAmount {  font-size: 1.8rem;  }  .secondaryAmount {  font-size: 1.1rem;  }  .transactionCard{  width: 80vw;  }  .detailsCard{  width: 80vw;  }  .checkPoolDetailsButton {  width: 80vw;  }
-
-.statusRow {  gap: 10px;
-}
-}
-
-/* Mobile */
-@media screen and (max-width: 500px) {
-.header {  left: 0;
- }
- .headerContent {  margin: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
- }  .innerBody {  padding-top: 6rem;  max-width: 500px;  }  .backIcon {  width: 16px;  height: 16px;  }  .title {  font-size: 1.2rem;  }  .transactionCard {  padding-top: 50px;  }  .detailsCard {  padding: 1rem;  }  .primaryAmount {  font-size: 1.5rem;  }  .transactionCard{  width: 85vw;  }  .detailsCard{  width: 85vw;  }  .checkPoolDetailsButton {  width: 85vw;  padding: 14px;  font-size: 15px;  }
-
-.statusRow {  gap: 8px;
-}
-}  
+/* A transaction in words (ACADEMIX_PLAN 5.4b, 21 Dec). Tokens only; the old stylesheet is in
+   _unused/academix-web/payment-v1/. The app's ViewTransactionScreen draws the same. */
+
+.container,
+.container_light,
+.container_dark { min-height: 100%; background: var(--bg); color: var(--ink); }
+
+.innerBody {
+  width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box;
+  padding: 16px 16px calc(var(--nav-height, 0px) + 32px);
+  display: grid; gap: 16px;
+}
+.loading { padding: 32px 0; text-align: center; color: var(--muted); }
+
+.summary {
+  display: grid; justify-items: center; gap: 6px; text-align: center;
+  padding: 24px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
+}
+.summaryIcon {
+  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.summaryIcon svg { width: 22px; height: 22px; }
+.summaryTitle { margin: 6px 0 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+.summaryAmount { margin: 0; font-size: 32px; font-weight: 800; color: var(--ink); }
+.summaryOther { margin: 0; font-size: 15px; color: var(--muted); }
+
+.chip { margin-top: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.chipDone { background: var(--accent-soft); color: var(--accent); }
+.chipPending { background: var(--bg); color: var(--wait); border: 1px solid var(--line); }
+.chipFailed { background: var(--bg); color: var(--danger); border: 1px solid var(--line); }
+.chipQuiet { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+.card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.cardTitle { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
+
+/* The two steps, one under the other, joined by a line */
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; position: relative; }
+.step { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px; position: relative; }
+.step + .step::before {
+  content: ''; position: absolute; left: 6px; top: -14px; height: 14px; width: 2px; background: var(--line);
+}
+.stepDot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
+.stepName { font-size: 15px; color: var(--ink); }
+.stepStatus { font-size: 14px; font-weight: 700; }
+.stepDone .stepDot { background: var(--accent-fill); }
+.stepDone .stepStatus { color: var(--accent); }
+.stepFailed .stepDot { background: var(--danger); }
+.stepFailed .stepStatus { color: var(--danger); }
+.stepPending .stepDot { background: var(--wait); }
+.stepPending .stepStatus { color: var(--wait); }
+.stepQuiet .stepStatus { color: var(--muted); }
+
+/* Label and value rows */
+.rows { margin: 0; display: grid; }
+.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rows .row:first-child { border-top: 0; }
+.row dt { color: var(--muted); font-size: 15px; }
+.row dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.reference { display: inline-flex; align-items: center; gap: 10px; }
+.copy { border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--accent); padding: 4px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* The account a payment came from or went to (buildProfileView) */
+.profileItem { display: inline-flex; }
+.profileItemRight { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.profileValue { font-weight: 600; }
+.chevron, .infoIcon { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; }
+.bankDetails { display: grid; justify-items: end; gap: 2px; }
+.bankDetailRow { font-weight: 600; }
+
+.poolButton {
+  min-height: 48px; border-radius: 12px; border: 1px solid var(--accent); background: transparent;
+  color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.poolButton:hover { background: var(--accent-soft); }
+
+/* Kept for the status icon helpers still in the page (not drawn by the new layout). */
+.statusIcon { width: 16px; height: 16px; }
+.iconSuccess, .statusCompleted { color: var(--accent); }
+.statusFailed, .iconFailed { color: var(--danger); }
+.statusPending, .iconPending { color: var(--wait); }
+.statusCancelled, .statusUnknown, .iconCancelled, .iconUnknown, .iconCompleted { color: var(--muted); }
+.transactionIcon { width: 20px; height: 20px; }

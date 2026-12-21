@@ -199,11 +199,12 @@ export default function StatementsPage() {
       <Header title={t('statements_text')} theme={theme} onBack={goBack} />
 
       <div className={styles.innerBody}>
+        <p className={styles.intro}>{t('st_intro')}</p>
 
         {/* ── Period selector ── */}
         <section className={styles.section}>
           <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('select_period_text')}
+            {t('st_period')}
           </h2>
           <div className={styles.periodGrid}>
             {PERIOD_OPTIONS.map((opt) => (
@@ -251,7 +252,7 @@ export default function StatementsPage() {
         {/* ── Format selector ── */}
         <section className={styles.section}>
           <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('format_text')}
+            {t('st_format')}
           </h2>
           <div className={styles.formatRow}>
             {(['pdf', 'csv'] as StatementFormat[]).map((fmt) => (
@@ -290,7 +291,7 @@ export default function StatementsPage() {
         {/* ── Delivery email ── */}
         <section className={styles.section}>
           <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('delivery_email_text')}
+            {t('st_email')}
           </h2>
 
           {/* Toggle for custom email */}
