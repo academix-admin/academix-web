@@ -626,6 +626,8 @@ export default function WithdrawPage() {
           {/* Payment Confirmation UI */}
           {showConfirm && (
             <div className={styles.paymentConfirmation}>
+              {/* What this step is, and every row in words (ACADEMIX_PLAN 5.4b). */}
+              <h3 className={styles.confirmTitle}>{t('confirm_title_withdraw')}</h3>
               {/* Amounts */}
               <div className={styles.amountSection}>
                 <div className={styles.academixAmount}>
@@ -639,13 +641,13 @@ export default function WithdrawPage() {
 
               {/* Profile */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('profile_text')}:</span>
+                <span className={styles.infoLabel}>{t('confirm_to')}</span>
                 {buildProfileView()}
               </div>
 
               {/* Method */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('method_text')}:</span>
+                <span className={styles.infoLabel}>{t('method_text')}</span>
                 <span className={styles.infoValue}>
                   {selectedMethodData?.paymentMethodIdentity || t('error_text')}
                 </span>
@@ -653,13 +655,13 @@ export default function WithdrawPage() {
 
               {/* Rate */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('rate_text')}:</span>
-                <span className={styles.infoValue}>{rate.toFixed(4)}</span>
+                <span className={styles.infoLabel}>{t('rate_text')}</span>
+                <span className={styles.infoValue}>{t('wallet_rate_line', { cur: currency, rate: String(rate) })}</span>
               </div>
 
               {/* Fee */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('fee_text')}:</span>
+                <span className={styles.infoLabel}>{t('fee_text')}</span>
                 <span className={styles.infoValue}>
                   <CurrencySymbol /> {fee.toFixed(2)}
                 </span>
@@ -668,7 +670,7 @@ export default function WithdrawPage() {
               <div className={styles.divider} />
               {/* Total amount */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('total')}:</span>
+                <span className={styles.infoLabel}>{t('confirm_total_coins')}</span>
                 <span className={styles.infoValue}>
                   <CurrencySymbol /> {formatNumber((amount * rate) + fee)}
                 </span>

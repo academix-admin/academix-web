@@ -879,6 +879,8 @@ export default function NewProfilePage(props: NewProfileProps) {
       <Header title={t('new_profile_text')} theme={theme} onBack={goBack} />
 
       <div className={styles.innerBody}>
+        {/* What this page is for (ACADEMIX_PLAN 5.4b): it was titled "New Profile" with nothing else. */}
+        <p className={styles.pageIntro}>{t('payment_account_intro')}</p>
 
         {!propsProfileType && (
           <div className={styles.experienceContainer}>

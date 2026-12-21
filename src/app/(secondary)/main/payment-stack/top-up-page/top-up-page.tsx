@@ -631,6 +631,8 @@ export default function TopUpPage() {
           {/* Payment Confirmation UI */}
           {showConfirm && (
             <div className={styles.paymentConfirmation}>
+              {/* What this step is, and every row in words (ACADEMIX_PLAN 5.4b). */}
+              <h3 className={styles.confirmTitle}>{t('confirm_title_pay')}</h3>
               {/* Amounts */}
               <div className={styles.amountSection}>
                 <div className={styles.currencyAmount}>
@@ -644,13 +646,13 @@ export default function TopUpPage() {
 
               {/* Profile */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('profile_text')}:</span>
+                <span className={styles.infoLabel}>{t('confirm_from')}</span>
                 {buildProfileView()}
               </div>
 
               {/* Method */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('method_text')}:</span>
+                <span className={styles.infoLabel}>{t('method_text')}</span>
                 <span className={styles.infoValue}>
                   {selectedMethodData?.paymentMethodIdentity || t('error_text')}
                 </span>
@@ -658,13 +660,13 @@ export default function TopUpPage() {
 
               {/* Rate */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('rate_text')}:</span>
-                <span className={styles.infoValue}>{rate.toFixed(4)}</span>
+                <span className={styles.infoLabel}>{t('rate_text')}</span>
+                <span className={styles.infoValue}>{t('wallet_rate_line', { cur: currency, rate: String(rate) })}</span>
               </div>
 
               {/* Fee */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('fee_text')}:</span>
+                <span className={styles.infoLabel}>{t('fee_text')}</span>
                 <span className={styles.infoValue}>
                   {currency} {fee.toFixed(2)}
                 </span>
@@ -673,7 +675,7 @@ export default function TopUpPage() {
               <div className={styles.divider} />
               {/* Total amount */}
               <div className={styles.infoRow}>
-                <span className={styles.infoLabel}>{t('total')}:</span>
+                <span className={styles.infoLabel}>{t('confirm_total_pay')}</span>
                 <span className={styles.infoValue}>
                   {currency} {formatNumber(amount + fee)}
                 </span>

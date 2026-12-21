@@ -166,3 +166,6 @@
  }  .innerBody {  padding-top: 5rem;  max-width: 500px;  }  .backIcon {  width: 16px;  height: 16px;  }  .title {  font-size: 1.2rem;  }  .dialogContainer {  padding: 16px;  }  .currencyAmount,  .academixAmount {  font-size: 28px;  }  .infoLabel,  .infoValue {  font-size: 14px;  }  .confirmationTitle {  font-size: 16px;  }
 
 }
+
+/* The confirmation's heading (5.4b). */
+.confirmTitle { margin: 0 0 12px; font-size: 20px; font-weight: 700; color: var(--ink); }

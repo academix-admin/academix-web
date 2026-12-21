@@ -281,3 +281,6 @@
  }  .innerBody {  padding-top: 5rem;  max-width: 500px;  }  .backIcon {  width: 16px;  height: 16px;  }  .title {  font-size: 1.2rem;  }  .experienceContainer {  padding: 20px 16px 0 16px;  }  .selectButton {  padding: 12px;  }  .optionText {  font-size: 14px;  }  .switch {  width: 40px;  height: 22px;  }  .switchHandle {  width: 16px;  height: 16px;  top: 2px;  left: 2px;  }  .switchHandle_active {  transform: translateX(18px);  }  .bankImage {  width: 36px;  height: 36px;  }  .bankName {  font-size: 14px;  }  .bankCode {  font-size: 12px;  }
 
 }
+
+/* One line under the title saying what the page is for (5.4b). */
+.pageIntro { margin: 0 0 16px; padding: 0 16px; color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 640px; }
