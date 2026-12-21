@@ -154,6 +154,7 @@ BEGIN
     contributor_amounts AS (
       SELECT
         crr.users_id,
+        crr.assign,
         CASE crr.assign
           WHEN 'creator' THEN
             creator_share +
@@ -179,7 +180,10 @@ BEGIN
     )
     SELECT
       users_id,
-      COALESCE(SUM(row_amount), 0) AS total_due
+      COALESCE(SUM(row_amount), 0) AS total_due,
+      -- _earn_01: the split, for the earnings page.
+      COALESCE(SUM(row_amount) FILTER (WHERE assign = 'creator'), 0) AS creator_due,
+      COALESCE(SUM(row_amount) FILTER (WHERE assign = 'reviewer'), 0) AS reviewer_due
     FROM contributor_amounts
     GROUP BY users_id
   LOOP
@@ -190,15 +194,13 @@ BEGIN
       CONTINUE;
     END IF;
 
-    SELECT COALESCE(SUM(tt.transaction_receiver_amount), 0)
+    -- _earn_01: contributor pay already made for this pool, from its own record. It used to sum every
+    -- participation payment in the pool, so a creator who also won a prize there lost that much.
+    SELECT COALESCE(SUM(cet.amount), 0)
     INTO already_paid_amount
-    FROM transaction_table tt
-    JOIN payment_profile_table ppt
-      ON ppt.payment_profile_id = tt.payment_profile_receiver_id
-    WHERE tt.pools_id = p_pool_id
-      AND ppt.users_id = member_id
-      AND tt.transaction_type = 'TransactionType.participation'
-      AND tt.transaction_receiver_status = 'TransactionStatus.success';
+    FROM contributor_earning_table cet
+    WHERE cet.pools_id = p_pool_id
+      AND cet.users_id = member_id;
 
     remaining_amount := GREATEST(amount_due - already_paid_amount, 0);
 
@@ -250,6 +252,8 @@ BEGIN
     IF response_status = 'Payment.success' AND transaction_id_text IS NOT NULL THEN
       contributors_paid := contributors_paid + already_paid_amount + remaining_amount;
       t_id := transaction_id_text::UUID;
+      INSERT INTO contributor_earning_table (pools_id, users_id, amount, creator_amount, reviewer_amount, transaction_id)
+      VALUES (p_pool_id, member_id, remaining_amount, member_record.creator_due, member_record.reviewer_due, t_id);
 
       UPDATE transaction_table
       SET pools_id = p_pool_id
