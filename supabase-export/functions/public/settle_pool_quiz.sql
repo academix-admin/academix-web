@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.settle_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_platform_kept NUMERIC;

@@ -45,4 +45,5 @@ BEGIN
   INTO v_out;
   RETURN v_out;
 END;
-$function$;
+$function$
+

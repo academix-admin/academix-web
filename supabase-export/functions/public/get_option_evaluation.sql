@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_option_evaluation(p_user_id uuid, p_question_id uuid, p_locale text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     RETURN QUERY
@@ -19,6 +20,5 @@ BEGIN
     FROM options_table ot
     WHERE ot.questions_id = p_question_id;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_option_evaluation(p_user_id uuid, p_question_id uuid, p_locale text) FROM PUBLIC, anon;

@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: fetch_roles(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.fetch_roles(p_locale text)
  RETURNS SETOF jsonb
@@ -31,4 +30,5 @@ BEGIN
     AND rq.role_requirements_route = 'RoleRoute.signup'
   ORDER BY rt.roles_level DESC;
 END;
-$function$;
+$function$
+

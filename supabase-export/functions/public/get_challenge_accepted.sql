@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_challenge_accepted(p_owner_id uuid, p_topic_id uuid, p_challenge_id uuid, p_country text, p_locale text, p_gender text, p_age text)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
     requiredQuestion INT;

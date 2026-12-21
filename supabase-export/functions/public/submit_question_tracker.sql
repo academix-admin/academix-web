@@ -1,10 +1,11 @@
 -- schema:   public
--- function: submit_question_tracker(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_submission jsonb)
+-- function: submit_question_tracker(p_locale text, p_submission jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.submit_question_tracker(p_locale text, p_submission jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -268,3 +269,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

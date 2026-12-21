@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: fetch_user_activation_status(p_user_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.fetch_user_activation_status(p_user_id uuid DEFAULT NULL::uuid)
  RETURNS boolean
@@ -61,4 +60,5 @@ EXCEPTION
         RAISE NOTICE 'fetch_user_activation_status error for user %: %', p_user_id, SQLERRM;
         RETURN FALSE;
 END;
-$function$;
+$function$
+

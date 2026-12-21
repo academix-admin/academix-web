@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.latest_content_pagination(ctime timestamp with time zone, cid uuid, ltime timestamp with time zone DEFAULT NULL::timestamp with time zone, lid uuid DEFAULT NULL::uuid)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
 

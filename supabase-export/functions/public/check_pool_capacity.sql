@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.check_pool_capacity()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     max_cap INT;

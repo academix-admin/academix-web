@@ -37,4 +37,5 @@ BEGIN
   VALUES (v_lo, v_hi, v_me, 'pending', 'request');
   RETURN jsonb_build_object('status', 'pending');
 END;
-$function$;
+$function$
+

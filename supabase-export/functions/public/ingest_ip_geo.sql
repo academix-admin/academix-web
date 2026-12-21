@@ -1,6 +1,7 @@
--- schema: public
--- function: ingest_ip_geo() -> int. pg_cron worker (every minute): folds completed net._http_response
--- rows into ip_geo_cache (status ok/failed). Scheduled as job ip_geo_ingest.
+-- schema:   public
+-- function: ingest_ip_geo()
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.ingest_ip_geo()
  RETURNS integer
  LANGUAGE plpgsql
@@ -36,4 +37,5 @@ BEGIN
   END LOOP;
   RETURN n;
 END;
-$function$;
+$function$
+

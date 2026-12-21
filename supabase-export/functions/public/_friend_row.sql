@@ -27,4 +27,5 @@ AS $function$
     'first_deposit', EXISTS (SELECT 1 FROM public.invite_bonus_table b WHERE b.friend = u.users_id AND b.kind = 'first_deposit'))
   FROM public.users_table u, public.users_table me
   WHERE u.users_id = p_other AND me.users_id = p_me
-$function$;
+$function$
+

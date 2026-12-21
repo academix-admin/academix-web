@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: get_quiz_topic_by_id(p_locale text, p_topic_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- added by academix-web/remediation/2026-12-15-route-by-id (applied 2026-12-15)
 
 CREATE OR REPLACE FUNCTION public.get_quiz_topic_by_id(p_locale text, p_topic_id uuid)
  RETURNS jsonb
@@ -79,7 +78,5 @@ BEGIN
 
     RETURN result;
 END;
-$function$;
+$function$
 
-REVOKE ALL ON FUNCTION public.get_quiz_topic_by_id(text, uuid) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.get_quiz_topic_by_id(text, uuid) TO authenticated, service_role;

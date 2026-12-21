@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: role_rules_status(p_rules jsonb, p_metrics jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.role_rules_status(p_rules jsonb, p_metrics jsonb)
  RETURNS jsonb
@@ -17,4 +16,5 @@ AS $function$
                                AND (p_metrics->>(e.r->>'kind'))::numeric >= (e.r->>'min')::numeric, false)
          ) ORDER BY e.ord), '[]'::jsonb)
   FROM jsonb_array_elements(COALESCE(p_rules, '[]'::jsonb)) WITH ORDINALITY AS e(r, ord)
-$function$;
+$function$
+

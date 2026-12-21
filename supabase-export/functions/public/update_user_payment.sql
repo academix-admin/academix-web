@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.update_user_payment(event text, amount numeric, currency text, status text, reference text, id text DEFAULT NULL::text, service text DEFAULT NULL::text, fw_fee numeric DEFAULT NULL::numeric)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     verify_amount       BOOLEAN := FALSE;

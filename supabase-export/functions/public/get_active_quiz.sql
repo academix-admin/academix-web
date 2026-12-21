@@ -1,11 +1,12 @@
 -- schema:   public
--- function: get_active_quiz(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text)
+-- function: get_active_quiz(p_user_id uuid, p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_active_quiz(p_user_id uuid DEFAULT NULL::uuid, p_locale text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_country text;
@@ -67,3 +68,4 @@ BEGIN
     RETURN result;
 END;
 $function$
+

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.build_control(controls jsonb, requested_locale text DEFAULT NULL::text, fallback_locales text[] DEFAULT ARRAY[]::text[], use_default boolean DEFAULT false)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     locale_to_use text;

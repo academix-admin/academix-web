@@ -1,10 +1,11 @@
 -- schema:   public
--- function: get_code_data(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_redeem_code text)
+-- function: get_code_data(p_locale text, p_redeem_code text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_code_data(p_locale text, p_redeem_code text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -74,3 +75,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

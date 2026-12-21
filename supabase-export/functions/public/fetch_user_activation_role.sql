@@ -1,4 +1,8 @@
-CREATE OR REPLACE FUNCTION public.fetch_user_activation_role(p_user_id uuid DEFAULT NULL, p_locale text DEFAULT '')
+-- schema:   public
+-- function: fetch_user_activation_role(p_user_id uuid, p_locale text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
+CREATE OR REPLACE FUNCTION public.fetch_user_activation_role(p_user_id uuid DEFAULT NULL::uuid, p_locale text DEFAULT ''::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -78,3 +82,4 @@ EXCEPTION
         RETURN NULL;
 END;
 $function$
+

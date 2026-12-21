@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_quiz_challenges(p_owner_id uuid, topic_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_game_mode_id uuid)
+-- function: fetch_quiz_challenges(topic_id uuid, p_locale text, p_game_mode_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_quiz_challenges(topic_id uuid, p_locale text, p_game_mode_id uuid DEFAULT NULL::uuid)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
   p_owner_id uuid;
@@ -52,3 +53,4 @@ BEGIN
     ORDER BY ct.challenge_rank;
 END;
 $function$
+

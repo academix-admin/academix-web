@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_pools_members_count(p_pools_id uuid, p_topics_id uuid)
  RETURNS integer
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_count int;

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.submit_question_content(p_locale text, p_country_control jsonb[], p_language_control jsonb[], p_gender_control jsonb[], p_age_control jsonb[], p_topic_id uuid, p_time_id uuid, p_type_id uuid, p_user_id uuid, p_public boolean, p_question_text text, p_options jsonb[], p_questions_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   result JSONB := '{"status": null, "error": null, "questions_details": null, "options_id_details": null}';
@@ -331,8 +332,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"ContentSubmission.error"', false);
         RETURN result;
 END;
-$function$;
+$function$
 
-
-REVOKE EXECUTE ON FUNCTION public.submit_question_content(text, jsonb[], jsonb[], jsonb[], jsonb[], uuid, uuid, uuid, uuid, boolean, text, jsonb[], uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.submit_question_content(text, jsonb[], jsonb[], jsonb[], jsonb[], uuid, uuid, uuid, uuid, boolean, text, jsonb[], uuid) TO service_role;

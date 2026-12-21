@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.calculate_amount_with_fee(original_amount numeric, fee_type text, fee_amount numeric, fee_flat numeric)
  RETURNS numeric
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result NUMERIC;

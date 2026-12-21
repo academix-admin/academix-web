@@ -69,3 +69,4 @@ EXCEPTION
         RETURN redeem_code;
 END;
 $function$
+

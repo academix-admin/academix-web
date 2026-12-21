@@ -2,9 +2,10 @@
 -- function: translate(translations jsonb, requested_locale text, fallback_locales text[])
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.translate(translations jsonb, requested_locale text, fallback_locales text[] DEFAULT ARRAY['en'])
+CREATE OR REPLACE FUNCTION public.translate(translations jsonb, requested_locale text, fallback_locales text[] DEFAULT ARRAY['en'::text])
  RETURNS TABLE(translation text, record jsonb)
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     current_locale text;
@@ -57,3 +58,4 @@ BEGIN
         );
 END;
 $function$
+

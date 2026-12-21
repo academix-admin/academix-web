@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.generate_transaction_external_ref()
  RETURNS text
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     new_code TEXT;

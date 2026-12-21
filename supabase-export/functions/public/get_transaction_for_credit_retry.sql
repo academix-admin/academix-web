@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_transaction_for_credit_retry(p_transaction_id uuid, p_hash_key text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_row      RECORD;

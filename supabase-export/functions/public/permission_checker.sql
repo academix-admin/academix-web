@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.permission_checker(owner_id uuid, viewer_id uu
  RETURNS boolean
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_checker    text;

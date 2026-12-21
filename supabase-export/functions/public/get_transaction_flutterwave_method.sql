@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_transaction_flutterwave_method(p_transaction_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_type           TEXT;

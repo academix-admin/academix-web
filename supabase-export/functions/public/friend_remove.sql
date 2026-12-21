@@ -19,4 +19,5 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('status', 'none');
 END;
-$function$;
+$function$
+

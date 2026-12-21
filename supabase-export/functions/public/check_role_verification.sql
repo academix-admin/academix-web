@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: check_role_verification(p_users_id uuid, p_roles_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.check_role_verification(p_users_id uuid DEFAULT NULL::uuid, p_roles_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -70,4 +69,5 @@ BEGIN
     )
   );
 END;
-$function$;
+$function$
+

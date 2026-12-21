@@ -1,9 +1,6 @@
 -- schema:   public
--- function: get_role_dashboard(p_locale)
--- Per-role contribution dashboard stats. Server-authoritative: the caller's identity is derived from the
--- JWT via gate_check (NEVER client-sent, per Academix_Engine_plan §2.5). Authorship/review is read from the
--- *_created_by / *_reviewed_by jsonb (the user's uuid appears as a value, in any language key); approval is
--- the canonical Approval.* enum. Capability flags mirror get_user_record / assert_can_contribute (§2.6).
+-- function: get_role_dashboard(p_locale text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_role_dashboard(p_locale text)
  RETURNS jsonb
@@ -112,7 +109,5 @@ BEGIN
     'reviewed',                 v_reviewed
   );
 END;
-$function$;
+$function$
 
-REVOKE ALL ON FUNCTION public.get_role_dashboard(text) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.get_role_dashboard(text) TO authenticated, service_role;

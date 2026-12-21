@@ -446,4 +446,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Payment.failed"');
         RETURN result;
 END;
-$function$;
+$function$
+

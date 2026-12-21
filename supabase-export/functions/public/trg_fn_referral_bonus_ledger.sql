@@ -19,4 +19,5 @@ EXCEPTION
             NEW.redeem_code_id, SQLERRM;
         RETURN NEW;
 END;
-$function$;
+$function$
+

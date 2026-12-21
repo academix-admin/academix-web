@@ -1,15 +1,12 @@
 -- schema:   public
--- function: fetch_user_transactions(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_after_transactions jsonb)
+-- function: fetch_user_transactions(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_after_transactions jsonb, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
--- p_search_key added (SearchViewer server search: type, reference, or amount). New param → new signature,
--- so the old 7-arg overload is dropped and EXECUTE re-granted below.
-DROP FUNCTION IF EXISTS public.fetch_user_transactions(uuid, text, text, text, text, integer, jsonb);
-
-CREATE OR REPLACE FUNCTION public.fetch_user_transactions(p_user_id uuid DEFAULT NULL, p_country text DEFAULT NULL, p_locale text DEFAULT NULL, p_gender text DEFAULT NULL, p_age text DEFAULT NULL, p_limit_by integer DEFAULT NULL, p_after_transactions jsonb DEFAULT NULL, p_search_key text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.fetch_user_transactions(p_user_id uuid DEFAULT NULL::uuid, p_country text DEFAULT NULL::text, p_locale text DEFAULT NULL::text, p_gender text DEFAULT NULL::text, p_age text DEFAULT NULL::text, p_limit_by integer DEFAULT NULL::integer, p_after_transactions jsonb DEFAULT NULL::jsonb, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     sortID    TEXT;
@@ -135,7 +132,5 @@ BEGIN
         CASE WHEN direction = 'oldest' OR direction IS NULL THEN ft.sort_created_id::TEXT ELSE NULL END DESC,
         CASE WHEN direction = 'latest'                      THEN ft.sort_created_id::TEXT ELSE NULL END ASC;
 END;
-$function$;
+$function$
 
-REVOKE ALL ON FUNCTION public.fetch_user_transactions(uuid, text, text, text, text, integer, jsonb, text) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.fetch_user_transactions(uuid, text, text, text, text, integer, jsonb, text) TO authenticated, service_role;

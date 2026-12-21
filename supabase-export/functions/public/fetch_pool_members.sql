@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_pool_members(p_user_id uuid, p_pool_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_after_pool_members jsonb, p_for_ranking boolean)
+-- function: fetch_pool_members(p_pool_id uuid, p_locale text, p_limit_by integer, p_after_pool_members jsonb, p_for_ranking boolean)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_pool_members(p_pool_id uuid, p_locale text, p_limit_by integer, p_after_pool_members jsonb, p_for_ranking boolean DEFAULT false)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -72,3 +73,4 @@ BEGIN
     
 END;
 $function$
+

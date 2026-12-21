@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.complete_pool_users_charge(p_pool_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     updated_redeemable INT;

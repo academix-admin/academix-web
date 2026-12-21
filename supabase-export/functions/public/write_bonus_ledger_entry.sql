@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.write_bonus_ledger_entry(p_redeem_code_id uuid, p_amount numeric)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_adc_wallet_id UUID;

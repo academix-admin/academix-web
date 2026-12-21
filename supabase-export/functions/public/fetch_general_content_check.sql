@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.fetch_general_content_check(p_owner_id uuid, p_viewer_id uuid, p_search text, p_checker_id uuid DEFAULT NULL::uuid, p_locale boolean DEFAULT NULL::boolean, p_country boolean DEFAULT NULL::boolean, p_gender boolean DEFAULT NULL::boolean, p_age boolean DEFAULT NULL::boolean, p_visible boolean DEFAULT false, p_approval text DEFAULT NULL::text)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
     override_access BOOLEAN;

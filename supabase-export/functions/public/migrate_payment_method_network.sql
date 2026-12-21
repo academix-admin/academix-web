@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.migrate_payment_method_network()
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
   UPDATE your_table_name

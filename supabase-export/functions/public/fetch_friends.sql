@@ -80,4 +80,5 @@ BEGIN
     )
     FROM filtered_friends;
 END;
-$function$;
+$function$
+

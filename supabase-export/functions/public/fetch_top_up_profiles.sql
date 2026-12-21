@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_top_up_profiles(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_method_id uuid, p_limit_by integer, p_after_profiles jsonb)
+-- function: fetch_top_up_profiles(p_locale text, p_method_id uuid, p_limit_by integer, p_after_profiles jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_top_up_profiles(p_locale text, p_method_id uuid, p_limit_by integer, p_after_profiles jsonb)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -35,3 +36,4 @@ BEGIN
     LIMIT p_limit_by;
 END;
 $function$
+

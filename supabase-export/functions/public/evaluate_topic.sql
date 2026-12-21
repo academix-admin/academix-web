@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.evaluate_topic(p_topic_id uuid, p_approval_checker text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_user_id uuid := auth.uid();
@@ -61,4 +62,5 @@ EXCEPTION
     WHEN OTHERS THEN
         RETURN jsonb_build_object('status', NULL, 'code', 'approval_error', 'message', SQLERRM);
 END;
-$function$;
+$function$
+

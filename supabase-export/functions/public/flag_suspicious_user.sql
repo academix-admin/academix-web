@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.flag_suspicious_user()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
   IF NEW.risk_score >= 70 THEN

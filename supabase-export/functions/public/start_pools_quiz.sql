@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.start_pools_quiz(p_pool_id uuid)
  RETURNS integer
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     question_prepared  BOOLEAN;

@@ -17,3 +17,4 @@ BEGIN
   RETURN '{"status": "success"}'::jsonb;
 END;
 $function$
+

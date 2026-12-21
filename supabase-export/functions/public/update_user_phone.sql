@@ -1,10 +1,11 @@
 -- schema:   public
--- function: update_user_phone(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_phone text)
+-- function: update_user_phone(p_locale text, p_phone text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.update_user_phone(p_locale text, p_phone text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -42,3 +43,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

@@ -55,4 +55,5 @@ BEGIN
                 AND EXISTS (SELECT 1 FROM public.users_table WHERE users_id = v_uid),
     'is_maker', v_uid IS NOT NULL AND v_uid = v_quiz.share_quiz_owner);
 END;
-$function$;
+$function$
+

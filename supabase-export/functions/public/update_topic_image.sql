@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.update_topic_image(p_locale text, p_topic_id uuid, p_image_path text DEFAULT NULL::text)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_user_id uuid := auth.uid();

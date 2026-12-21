@@ -1,10 +1,11 @@
 -- schema:   public
--- function: update_user_username(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_username text)
+-- function: update_user_username(p_locale text, p_username text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.update_user_username(p_locale text, p_username text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -51,3 +52,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

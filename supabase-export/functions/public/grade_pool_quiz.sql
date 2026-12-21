@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.grade_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     pool_data RECORD;

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION personal.verify_login_pin(users_login_pin_value text, users_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$declare 
   verified_user JSONB;
   pin_text text;

@@ -1,10 +1,11 @@
 -- schema:   public
--- function: leave_active_quiz_pool
+-- function: leave_active_quiz_pool(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.leave_active_quiz_pool(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result JSONB := '{"status": null, "pools_id": null, "error": null, "called": "118"}'; -- Initialize result JSONB

@@ -33,13 +33,13 @@ ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_pkey
 
 ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_pkey PRIMARY KEY (users_id);
 
-ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
-
 ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
-ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 -- ============================================================
 -- ROW LEVEL SECURITY
@@ -49,14 +49,26 @@ ALTER TABLE personal.users_balance_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE personal.users_login_pin_table ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Enable insert for authenticated users only" ON personal.users_balance_table AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (true);
-
-CREATE POLICY "Enable insert for the authenticated original users only" ON personal.users_login_pin_table AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((( SELECT auth.uid() AS uid) = users_id));
-
-CREATE POLICY "Enable select for authenticated original users only" ON personal.users_login_pin_table AS PERMISSIVE FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = users_id));
+CREATE POLICY "Enable insert for authenticated users only" ON personal.users_balance_table AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY "Enable select for authenticated users only" ON personal.users_balance_table AS PERMISSIVE FOR SELECT TO authenticated USING (true);
 
-CREATE POLICY "Enable update for authenticated original users only" ON personal.users_login_pin_table AS PERMISSIVE FOR UPDATE TO authenticated USING (true) WITH CHECK ((( SELECT auth.uid() AS uid) = users_id));
+CREATE POLICY "Enable update for authenticated users only" ON personal.users_balance_table AS PERMISSIVE FOR UPDATE TO authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text)) WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
-CREATE POLICY "Enable update for authenticated users only" ON personal.users_balance_table AS PERMISSIVE FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY ax_no_guests ON personal.users_balance_table AS RESTRICTIVE FOR ALL TO authenticated USING ((NOT ( SELECT is_guest() AS is_guest))) WITH CHECK ((NOT ( SELECT is_guest() AS is_guest)));
+
+CREATE POLICY ax_no_guests ON personal.users_login_pin_table AS RESTRICTIVE FOR ALL TO authenticated USING ((NOT ( SELECT is_guest() AS is_guest))) WITH CHECK ((NOT ( SELECT is_guest() AS is_guest)));
+
+CREATE POLICY ax_rpc_only_delete ON personal.users_balance_table AS RESTRICTIVE FOR DELETE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_delete ON personal.users_login_pin_table AS RESTRICTIVE FOR DELETE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_insert ON personal.users_balance_table AS RESTRICTIVE FOR INSERT TO anon, authenticated WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_insert ON personal.users_login_pin_table AS RESTRICTIVE FOR INSERT TO anon, authenticated WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON personal.users_balance_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_update ON personal.users_balance_table AS RESTRICTIVE FOR UPDATE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text)) WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_update ON personal.users_login_pin_table AS RESTRICTIVE FOR UPDATE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text)) WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));

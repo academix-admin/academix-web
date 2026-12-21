@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_pool_question_options(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_question_id uuid, p_question_type text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     IF NOT (coalesce(auth.jwt()->>'role','')='service_role' OR session_user IN ('service_role','postgres')) THEN
@@ -37,6 +38,5 @@ BEGIN
         WHERE ot.questions_id = p_question_id;
 
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_pool_question_options(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_question_id uuid, p_question_type text) FROM PUBLIC, anon;

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_quiz_status_check(p_owner_id uuid, topic_id uuid, p_locale text, p_country text, p_gender text, p_age text)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
     challenge uuid;

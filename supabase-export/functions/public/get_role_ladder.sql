@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: get_role_ladder(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.get_role_ladder(p_locale text DEFAULT 'en'::text)
  RETURNS jsonb
@@ -59,4 +58,5 @@ BEGIN
       WHERE rt.roles_is_public)
   );
 END
-$function$;
+$function$
+

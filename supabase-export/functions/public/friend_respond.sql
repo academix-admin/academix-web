@@ -25,4 +25,5 @@ BEGIN
   DELETE FROM public.friend_table WHERE friend_low = v_lo AND friend_high = v_hi;
   RETURN jsonb_build_object('status', 'none');
 END;
-$function$;
+$function$
+

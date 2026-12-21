@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_pool_details(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_gender text, p_age text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result JSONB;
@@ -72,6 +73,5 @@ BEGIN
 
     RETURN COALESCE(result, NULL);
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_pool_details(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_gender text, p_age text) FROM PUBLIC, anon;

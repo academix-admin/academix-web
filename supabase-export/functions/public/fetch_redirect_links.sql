@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.fetch_redirect_links(p_links text[])
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
   links JSONB;

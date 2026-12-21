@@ -1,10 +1,11 @@
 -- schema:   public
--- function: get_media_operation_id(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_type text, p_path text)
+-- function: get_media_operation_id(p_locale text, p_type text, p_path text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_media_operation_id(p_locale text, p_type text, p_path text DEFAULT NULL::text)
  RETURNS uuid
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -26,3 +27,4 @@ BEGIN
 
 END;
 $function$
+

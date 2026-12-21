@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.get_fiat_wallet_by_currency(p_currency text)
  RETURNS TABLE(wallet_id uuid, buy_rate numeric, sell_rate numeric, buy_fee numeric, sell_fee numeric, buy_fee_flat numeric, sell_fee_flat numeric, buy_rate_type text, sell_rate_type text, buy_min numeric, sell_min numeric, buy_active boolean, sell_active boolean, wallet_identity text)
  LANGUAGE sql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
     SELECT
         payment_wallet_id,

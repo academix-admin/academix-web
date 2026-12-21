@@ -1,11 +1,12 @@
 -- schema:   public
--- function: get_public_auth_quiz_pool(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_auth_code text)
+-- function: get_public_auth_quiz_pool(p_locale text, p_pool_auth_code text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_public_auth_quiz_pool(p_locale text, p_pool_auth_code text)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid;
@@ -204,3 +205,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

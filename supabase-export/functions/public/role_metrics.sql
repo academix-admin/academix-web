@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: role_metrics(p_user_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.role_metrics(p_user_id uuid)
  RETURNS jsonb
@@ -41,4 +40,5 @@ AS $function$
     'content_approved',    c.approved,
     'content_reviewed',    c.reviewed)
   FROM answers a, counted c
-$function$;
+$function$
+

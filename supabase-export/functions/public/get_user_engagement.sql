@@ -57,3 +57,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

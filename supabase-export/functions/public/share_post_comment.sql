@@ -65,4 +65,5 @@ BEGIN
 
   RETURN jsonb_build_object('id', v_id, 'parent', v_root);
 END;
-$function$;
+$function$
+

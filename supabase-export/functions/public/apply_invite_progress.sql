@@ -76,4 +76,5 @@ BEGIN
     UPDATE pools_table SET pools_platform_kept = coalesce(pools_platform_kept, 0) - v_total WHERE pools_id = p_pool_id;
   END IF;
 END;
-$function$;
+$function$
+

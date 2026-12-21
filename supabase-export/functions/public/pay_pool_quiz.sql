@@ -278,4 +278,5 @@ BEGIN
 
   RETURN;
 END;
-$function$;
+$function$
+

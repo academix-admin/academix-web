@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_top_up_methods(p_locale text, p_wallet_id uuid, p_limit_by integer, p_after_methods jsonb, p_user_id uuid, p_country text, p_gender text, p_age text)
+-- function: fetch_top_up_methods(p_locale text, p_wallet_id uuid, p_limit_by integer, p_after_methods jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_top_up_methods(p_locale text, p_wallet_id uuid, p_limit_by integer, p_after_methods jsonb)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -73,3 +74,4 @@ BEGIN
     FROM filtered_methods fm;
 END;
 $function$
+

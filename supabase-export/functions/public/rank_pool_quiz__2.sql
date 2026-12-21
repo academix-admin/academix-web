@@ -1,59 +1,68 @@
 -- schema:   public
--- function: rank_pool_quiz()
+-- function: rank_pool_quiz(p_pool_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.rank_pool_quiz()
- RETURNS trigger
+CREATE OR REPLACE FUNCTION public.rank_pool_quiz(p_pool_id uuid)
+ RETURNS void
  LANGUAGE plpgsql
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
-  results JSONB[]; 
-  result JSONB;
-  rank INT;
-  member UUID;
+    pool_data RECORD;
 BEGIN
-    
-    IF NEW.pools_graded_at IS NULL OR NEW.pools_ranked_at IS NOT NULL THEN 
-      RETURN NULL;
+
+    -- ── [1] Lock pool row and load state ──────────────────────────────────────
+    -- FOR UPDATE ensures only one caller ranks this pool at a time.
+    -- The second caller will wait here, then re-evaluate the guard below
+    -- after the first caller commits.
+    SELECT * INTO pool_data
+    FROM pools_table
+    WHERE pools_id = p_pool_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RETURN;
     END IF;
-     
-    -- Get all results ordered by: size DESC, time ASC, sort_created_id ASC
-    SELECT array_agg(
-      jsonb_build_object(
-        'users_id', pmt.users_id,
-        'size', pmt.pools_completed_question_tracker_size,
-        'time', pmt.pools_completed_question_tracker_time,
-        'sort', pmt.sort_created_id
-      ) ORDER BY 
-        pmt.pools_completed_question_tracker_size DESC,  -- Highest score first
-        (NOT EXISTS (                                    -- _results_01: no-shows after those who answered
-            SELECT 1 FROM question_tracker_table qtt
-            JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
-            WHERE pqt.pools_id = NEW.pools_id AND qtt.users_id = pmt.users_id
-        )) ASC,
-        pmt.pools_completed_question_tracker_time ASC,   -- Fastest time for same score
-        pmt.sort_created_id ASC                         -- Earliest join for same score+time
-    ) INTO results
-    FROM pools_members_table pmt
-    WHERE pmt.pools_id = NEW.pools_id;
 
-    -- Assign ranks based on array position (already ordered)
-    FOR i IN 1..array_length(results, 1) LOOP
-      result := results[i];
-      member := (result->>'users_id')::UUID;
-      rank := i;  -- Rank = array index (1-based)
-   
-      UPDATE pools_members_table 
-      SET pools_members_rank = rank
-      WHERE pools_id = NEW.pools_id AND users_id = member;
-    END LOOP;
-    
-    -- Mark pool as ranked
-    UPDATE pools_table 
-    SET pools_ranked_at = NOW()
-    WHERE pools_id = NEW.pools_id;
+    -- ── [2] Guard: must be graded and not yet ranked ──────────────────────────
+    IF pool_data.pools_graded_at IS NULL OR pool_data.pools_ranked_at IS NOT NULL THEN
+        RETURN;
+    END IF;
 
-    RETURN NULL;
+    -- ── [3] Assign ranks in a single set-based UPDATE ─────────────────────────
+    -- ROW_NUMBER() produces a gapless 1-based rank matching the sort criteria.
+    -- No array allocation, no per-row loop — scales to any pool size.
+    UPDATE pools_members_table pmt
+    SET pools_members_rank = ranking.rank
+    FROM (
+        SELECT
+            users_id,
+            ROW_NUMBER() OVER (
+                ORDER BY
+                    pools_completed_question_tracker_size DESC,
+                    -- _results_01: someone who answered nothing no longer wins a tie on time (their
+                    -- time is 0) over someone who answered and got as many right.
+                    (NOT EXISTS (
+                        SELECT 1 FROM question_tracker_table qtt
+                        JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
+                        WHERE pqt.pools_id = p_pool_id AND qtt.users_id = pools_members_table.users_id
+                    )) ASC,
+                    pools_completed_question_tracker_time ASC,
+                    sort_created_id                       ASC
+            ) AS rank
+        FROM pools_members_table
+        WHERE pools_id = p_pool_id
+    ) ranking
+    WHERE pmt.pools_id  = p_pool_id
+      AND pmt.users_id  = ranking.users_id;
+
+    -- ── [4] Mark pool as ranked ───────────────────────────────────────────────
+    -- clock_timestamp() used instead of now() so the timestamp reflects
+    -- actual wall time of completion, not transaction start time.
+    UPDATE pools_table
+    SET pools_ranked_at = clock_timestamp()
+    WHERE pools_id = p_pool_id;
+
 END;
 $function$
+

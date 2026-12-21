@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.end_pool_quiz(p_pool_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_rows_affected INT;

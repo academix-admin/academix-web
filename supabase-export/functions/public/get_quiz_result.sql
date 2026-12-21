@@ -1,10 +1,11 @@
 -- schema:   public
--- function: get_quiz_result
+-- function: get_quiz_result(p_locale text, p_pool_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_quiz_result(p_locale text, p_pool_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;

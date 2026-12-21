@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.activate_user_account(p_user_id uuid, p_transaction_id uuid, p_amount numeric, p_type text, p_status text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     buy_in_required_amount NUMERIC;
@@ -62,6 +63,5 @@ EXCEPTION
     WHEN OTHERS THEN
         RAISE NOTICE 'activate_user_account error for user %: %', p_user_id, SQLERRM;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.activate_user_account(p_user_id uuid, p_transaction_id uuid, p_amount numeric, p_type text, p_status text) FROM PUBLIC, anon;

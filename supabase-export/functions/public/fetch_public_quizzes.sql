@@ -1,11 +1,12 @@
 -- schema:   public
--- function: fetch_public_quizzes(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_type text, p_limit_by integer, p_after_quiz_topics jsonb, p_search_key text)
+-- function: fetch_public_quizzes(p_locale text, p_type text, p_limit_by integer, p_after_quiz_topics jsonb, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_public_quizzes(p_locale text, p_type text, p_limit_by integer, p_after_quiz_topics jsonb, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid;
@@ -255,3 +256,4 @@ BEGIN
     FROM with_tracker wt;
 END;
 $function$
+

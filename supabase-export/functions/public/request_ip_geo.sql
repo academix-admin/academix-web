@@ -1,6 +1,7 @@
--- schema: public
--- function: request_ip_geo(inet) -> void. On a cache miss/stale, fires an async ip-api lookup via
--- pg_net (net.http_get) + upserts a pending row. Dedupes in-flight/failed. Never breaks sign-in.
+-- schema:   public
+-- function: request_ip_geo(p_ip inet)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.request_ip_geo(p_ip inet)
  RETURNS void
  LANGUAGE plpgsql
@@ -29,4 +30,5 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
   RETURN;  -- geo bookkeeping must never break sign-in
 END;
-$function$;
+$function$
+

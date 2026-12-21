@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.begin_pool_update()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
       IF NEW.pools_visible = TRUE THEN 

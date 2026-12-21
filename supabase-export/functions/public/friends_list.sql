@@ -79,4 +79,5 @@ BEGIN
       'earned_month', (SELECT coalesce(sum(amount), 0) FROM public.invite_earning_table WHERE inviter = v_me AND created >= date_trunc('month', now())),
       'credit_total', (SELECT coalesce(sum(amount), 0) FROM public.invite_bonus_table WHERE beneficiary = v_me)));
 END;
-$function$;
+$function$
+

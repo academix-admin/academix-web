@@ -2,9 +2,10 @@
 -- function: fetch_user_transaction_by_id(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_transaction_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.fetch_user_transaction_by_id(p_user_id uuid DEFAULT NULL, p_country text DEFAULT NULL, p_locale text DEFAULT NULL, p_gender text DEFAULT NULL, p_age text DEFAULT NULL, p_transaction_id uuid DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.fetch_user_transaction_by_id(p_user_id uuid DEFAULT NULL::uuid, p_country text DEFAULT NULL::text, p_locale text DEFAULT NULL::text, p_gender text DEFAULT NULL::text, p_age text DEFAULT NULL::text, p_transaction_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result jsonb;
@@ -109,3 +110,4 @@ BEGIN
     RETURN result;
 END;
 $function$
+

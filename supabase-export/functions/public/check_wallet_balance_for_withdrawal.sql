@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.check_wallet_balance_for_withdrawal(p_wallet_id uuid, p_amount numeric, p_fw_balance numeric)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_wallet_balance      NUMERIC     := 0;

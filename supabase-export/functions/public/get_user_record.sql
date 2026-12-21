@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_user_record(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_user_id uuid := auth.uid();

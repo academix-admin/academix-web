@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_all_topic_questions(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_topic_id uuid DEFAULT NULL::uuid, p_after_question text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     IF NOT (coalesce(auth.jwt()->>'role','')='service_role' OR session_user IN ('service_role','postgres')) THEN
@@ -127,6 +128,5 @@ BEGIN
         p_limit_by
     );
 
-END;$function$;
+END;$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_all_topic_questions(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_topic_id uuid, p_after_question text) FROM PUBLIC, anon;

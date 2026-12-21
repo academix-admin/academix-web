@@ -1,12 +1,6 @@
 -- schema:   public
--- function: fetch_categories(p_locale, p_type, p_limit_by, p_after_categories, p_reviewer_tab)
--- identity + demographics (user_id/country/gender/age) are derived server-side via gate_check, NOT client-sent.
+-- function: fetch_categories(p_locale text, p_type text, p_limit_by integer, p_after_categories jsonb, p_reviewer_tab text, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
-
--- p_search_key added (SearchViewer server search on the category name). New param → new signature, so the
--- old 5-arg overload is dropped and EXECUTE re-granted below.
-DROP FUNCTION IF EXISTS public.fetch_categories(text, text, integer, jsonb, text);
 
 CREATE OR REPLACE FUNCTION public.fetch_categories(p_locale text, p_type text, p_limit_by integer, p_after_categories jsonb, p_reviewer_tab text DEFAULT NULL::text, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
@@ -168,7 +162,5 @@ BEGIN
         )
     FROM filtered_categories fc;
 END;
-$function$;
+$function$
 
-REVOKE ALL ON FUNCTION public.fetch_categories(text, text, integer, jsonb, text, text) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.fetch_categories(text, text, integer, jsonb, text, text) TO authenticated, service_role;

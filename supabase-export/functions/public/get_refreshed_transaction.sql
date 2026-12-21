@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_refreshed_transaction(p_transaction_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     reference            TEXT;

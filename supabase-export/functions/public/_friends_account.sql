@@ -16,4 +16,5 @@ BEGIN
   END IF;
   RETURN v_uid;
 END;
-$function$;
+$function$
+

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_column_ownership(p_tables text[])
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_sorted_tables TEXT[];

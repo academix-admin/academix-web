@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.new_option(question_id uuid, option text, option_is_correct boolean, translation jsonb, option_language text, user_id uuid, locale text, min numeric DEFAULT NULL::numeric, max numeric DEFAULT NULL::numeric, unit text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     translation_data RECORD;

@@ -1,8 +1,6 @@
 -- schema:   public
--- function: fetch_topics(p_locale, p_limit_by, p_after_topics, p_type, p_category_id, p_reviewer_tab)
--- identity + demographics derived server-side via gate_check, NOT client-sent.
+-- function: fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid, p_reviewer_tab text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- creator counts read from the *_created_by map: academix-web/remediation/2026-12-15-creator-counts (applied 2026-12-15)
 
 CREATE OR REPLACE FUNCTION public.fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid DEFAULT NULL::uuid, p_reviewer_tab text DEFAULT NULL::text)
  RETURNS SETOF jsonb
@@ -156,4 +154,5 @@ BEGIN
         )
     FROM filtered_topics ft;
 END;
-$function$;
+$function$
+

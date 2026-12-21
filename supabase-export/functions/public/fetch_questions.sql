@@ -1,11 +1,11 @@
 -- schema:   public
--- function: fetch_questions(p_locale, p_limit_by, p_after_questions, p_type, p_topic_id, p_reviewer_tab)
--- identity + demographics derived server-side via gate_check, NOT client-sent.
+-- function: fetch_questions(p_locale text, p_limit_by integer, p_after_questions jsonb, p_type text, p_topic_id uuid, p_reviewer_tab text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_questions(p_locale text, p_limit_by integer, p_after_questions jsonb, p_type text, p_topic_id uuid DEFAULT NULL::uuid, p_reviewer_tab text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     sortID TEXT;
@@ -134,4 +134,5 @@ BEGIN
     LEFT JOIN question_type_table qtt ON fq.question_type_id = qtt.question_type_id
     LEFT JOIN question_time_table qtit ON fq.question_time_id = qtit.question_time_id;
 END;
-$function$;
+$function$
+

@@ -1,6 +1,7 @@
--- schema: public (trigger fn on auth.sessions)
--- Universal sign-in gate (all methods). Warms the lazy GeoIP cache (request_ip_geo) + gates via one
--- gate_check(NEW.user_id, NEW.ip). RAISE aborts a blocked sign-in. FAIL-OPEN.
+-- schema:   public
+-- function: gate_new_session()
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.gate_new_session()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -24,9 +25,5 @@ BEGIN
 
   RETURN NEW;
 END;
-$function$;
+$function$
 
-DROP TRIGGER IF EXISTS gate_new_session ON auth.sessions;
-CREATE TRIGGER gate_new_session
-  BEFORE INSERT ON auth.sessions
-  FOR EACH ROW EXECUTE FUNCTION public.gate_new_session();

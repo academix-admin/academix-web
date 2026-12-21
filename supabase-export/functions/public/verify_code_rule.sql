@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.verify_code_rule(p_user_id uuid, p_redeem_id uuid, p_data jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result JSONB := '{"status": null, "error": null, "check_data": null, "called": "2200"}'; -- Default result structure
@@ -120,6 +121,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Rule.error"', false);  -- Set status to failed
         RETURN result;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.verify_code_rule(p_user_id uuid, p_redeem_id uuid, p_data jsonb) FROM PUBLIC, anon;

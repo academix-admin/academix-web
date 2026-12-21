@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_fresh_control_details(control_type text, p_locale text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     controls_json JSONB;

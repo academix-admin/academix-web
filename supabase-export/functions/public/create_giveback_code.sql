@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.create_giveback_code(p_locale text, p_country_control jsonb[], p_language_control jsonb[], p_gender_control jsonb[], p_age_control jsonb[], p_giveback_code text, p_unit numeric, p_usage integer, p_rule_id text DEFAULT NULL::text, p_password text DEFAULT NULL::text, p_giveback_identifier text DEFAULT NULL::text, p_wallet_id uuid DEFAULT NULL::uuid, p_amount numeric DEFAULT NULL::numeric, p_fee numeric DEFAULT NULL::numeric, p_method_checker text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result           JSONB := '{"status": null, "error": null, "giveback_details": null}';

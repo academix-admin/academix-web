@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_user_achievements(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_achievement_tab text, p_limit_by integer, p_after_achievements jsonb)
+-- function: fetch_user_achievements(p_locale text, p_achievement_tab text, p_limit_by integer, p_after_achievements jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_user_achievements(p_locale text, p_achievement_tab text, p_limit_by integer, p_after_achievements jsonb)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -93,3 +94,4 @@ BEGIN
     );
 END;
 $function$
+

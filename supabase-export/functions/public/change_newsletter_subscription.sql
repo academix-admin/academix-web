@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.change_newsletter_subscription(p_email text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public', 'extensions'
 AS $function$
 DECLARE
     v_is_subscribed boolean;

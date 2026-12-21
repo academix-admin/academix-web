@@ -28,4 +28,5 @@ BEGIN
   PERFORM public._share_comments_changed(p_comment_id);
   RETURN jsonb_build_object('hidden', true);
 END;
-$function$;
+$function$
+

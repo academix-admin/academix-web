@@ -1,60 +1,50 @@
 -- schema:   public
--- function: change_creator_follow_status(p_user_id uuid, p_creator_id uuid)
+-- function: change_creator_follow_status(p_creator_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.change_creator_follow_status(p_user_id uuid, p_creator_id uuid)
+CREATE OR REPLACE FUNCTION public.change_creator_follow_status(p_creator_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public', 'extensions'
 AS $function$
 DECLARE
+    v_user_id      uuid := auth.uid();
     v_is_following boolean;
 BEGIN
-    -- Identity: caller must be authenticated as themselves. IS DISTINCT FROM (not <>) is required
-    -- here because anon callers have auth.uid() IS NULL, and a plain <> comparison against NULL
-    -- evaluates to NULL (falsy in an IF), silently letting anon callers through.
-    IF p_user_id IS DISTINCT FROM auth.uid() THEN
+    -- Unauthenticated callers have no identity to act as. (anon no longer holds EXECUTE either;
+    -- this is the second layer, not the only one.)
+    IF v_user_id IS NULL THEN
         RETURN jsonb_build_object('status', 'FollowStatus.error', 'error', 'Unauthorized');
     END IF;
 
-    -- Guard: can't follow yourself
-    IF p_user_id = p_creator_id THEN
+    IF v_user_id = p_creator_id THEN
         RETURN jsonb_build_object('status', 'FollowStatus.self_blocked');
     END IF;
 
-    -- Guard: creator must exist
-    IF NOT EXISTS (
-        SELECT 1 FROM users_table WHERE users_id = p_creator_id
-    ) THEN
+    IF NOT EXISTS (SELECT 1 FROM users_table WHERE users_id = p_creator_id) THEN
         RETURN jsonb_build_object('status', 'FollowStatus.error', 'error', 'Creator does not exists');
     END IF;
 
-    -- Check current follow state
     SELECT EXISTS (
-        SELECT 1
-        FROM users_followers_table
-        WHERE users_id         = p_user_id
-          AND users_creator_id = p_creator_id
+        SELECT 1 FROM users_followers_table
+        WHERE users_id = v_user_id AND users_creator_id = p_creator_id
     ) INTO v_is_following;
 
     IF v_is_following THEN
-        -- Already following — unfollow
         DELETE FROM users_followers_table
-        WHERE users_id         = p_user_id
-          AND users_creator_id = p_creator_id;
-
+        WHERE users_id = v_user_id AND users_creator_id = p_creator_id;
         RETURN jsonb_build_object('status', 'FollowStatus.unfollowed');
     ELSE
-        -- Not following — follow (or already following edge case: ON CONFLICT = no-op → still return followed)
+        -- ON CONFLICT DO NOTHING: two simultaneous taps must not error, just settle as followed.
         INSERT INTO users_followers_table (users_id, users_creator_id)
-        VALUES (p_user_id, p_creator_id)
+        VALUES (v_user_id, p_creator_id)
         ON CONFLICT DO NOTHING;
-
         RETURN jsonb_build_object('status', 'FollowStatus.followed');
     END IF;
 
-EXCEPTION
-    WHEN OTHERS THEN
-        RETURN jsonb_build_object('status', 'FollowStatus.error', 'error', SQLERRM);
+EXCEPTION WHEN OTHERS THEN
+    RETURN jsonb_build_object('status', 'FollowStatus.error', 'error', SQLERRM);
 END;
-$function$;
+$function$
+

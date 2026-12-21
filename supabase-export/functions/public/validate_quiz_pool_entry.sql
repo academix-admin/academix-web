@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.validate_quiz_pool_entry(p_user_id uuid, p_topic_id uuid, p_challenge_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result             JSONB := '{"status": null, "error": null}';
@@ -119,6 +120,5 @@ EXCEPTION WHEN OTHERS THEN
     result := jsonb_set(result, '{error}', to_jsonb(SQLERRM), false);
     RETURN result;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.validate_quiz_pool_entry(p_user_id uuid, p_topic_id uuid, p_challenge_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_id uuid) FROM PUBLIC, anon;

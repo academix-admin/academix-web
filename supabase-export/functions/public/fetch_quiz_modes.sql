@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_quiz_modes
+-- function: fetch_quiz_modes(p_locale text, p_topic_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_quiz_modes(p_locale text, p_topic_id uuid DEFAULT NULL::uuid)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     -- Modes that have >=1 available challenge for this user. fetch_quiz_challenges is

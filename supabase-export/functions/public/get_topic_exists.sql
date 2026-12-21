@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_topic_exists(p_name text, p_user_id uuid, p_category_id uuid, p_public boolean, p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     is_personal BOOLEAN;
@@ -89,8 +90,5 @@ BEGIN
         'registered_locale', v_locale
       );
 END;
-$function$;
+$function$
 
-
-REVOKE EXECUTE ON FUNCTION public.get_topic_exists(text, uuid, uuid, boolean, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.get_topic_exists(text, uuid, uuid, boolean, text) TO service_role;

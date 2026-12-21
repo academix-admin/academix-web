@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_user_withdraw_wallets(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_country_id uuid)
+-- function: fetch_user_withdraw_wallets(p_locale text, p_country_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_user_withdraw_wallets(p_locale text, p_country_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -39,3 +40,4 @@ BEGIN
     RETURN result;
 END;
 $function$
+

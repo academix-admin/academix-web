@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.fetch_languages(p_locale text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
         RETURN QUERY SELECT 

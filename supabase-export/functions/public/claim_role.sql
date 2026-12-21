@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: claim_role(p_roles_id uuid, p_note text, p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.claim_role(p_roles_id uuid, p_note text DEFAULT NULL::text, p_locale text DEFAULT 'en'::text)
  RETURNS jsonb
@@ -69,4 +68,5 @@ BEGIN
   RETURNING role_requests_id INTO v_request;
   RETURN jsonb_build_object('status', 'RoleClaim.requested', 'role_requests_id', v_request);
 END
-$function$;
+$function$
+

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.create_redirect_consumer(p_redirect_to text, p_query text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_user_id UUID := auth.uid();

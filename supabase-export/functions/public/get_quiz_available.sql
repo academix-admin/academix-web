@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.get_quiz_available(p_owner_id uuid, topic_id u
  RETURNS boolean
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     min_question_count integer;

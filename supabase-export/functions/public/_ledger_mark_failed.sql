@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public._ledger_mark_failed(p_transaction_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     UPDATE transaction_table

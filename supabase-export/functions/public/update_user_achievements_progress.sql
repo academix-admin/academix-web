@@ -18,3 +18,4 @@ BEGIN
     RETURN public.apply_achievements_progress(p_user_id, p_progress_data);
 END;
 $function$
+

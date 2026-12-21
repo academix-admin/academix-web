@@ -85,3 +85,4 @@ BEGIN
     RAISE EXCEPTION 'Failed to generate unique redeem code after % attempts', max_attempts;
 END;
 $function$
+

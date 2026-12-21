@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.preserve_option_identity(p_option text, p_type text)
  RETURNS text
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     new_option TEXT;

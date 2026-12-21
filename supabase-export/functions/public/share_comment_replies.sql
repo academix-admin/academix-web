@@ -54,4 +54,5 @@ BEGIN
 
   RETURN jsonb_build_object('rows', v_rows, 'more', coalesce(v_more, false));
 END;
-$function$;
+$function$
+

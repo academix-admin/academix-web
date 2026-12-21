@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.consume_redirect(p_redirect_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
   redirectTo TEXT;

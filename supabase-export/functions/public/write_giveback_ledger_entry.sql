@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.write_giveback_ledger_entry(p_giveback_id uuid, p_unit_amount numeric, p_total_usage integer, p_giveback_identifier text, p_wallet_id uuid DEFAULT NULL::uuid, p_fiat_amount numeric DEFAULT NULL::numeric, p_fee numeric DEFAULT NULL::numeric, p_method_checker text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_adc_wallet_id UUID;

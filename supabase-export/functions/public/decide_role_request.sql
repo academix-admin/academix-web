@@ -1,7 +1,6 @@
 -- schema:   public
 -- function: decide_role_request(p_role_requests_id uuid, p_approve boolean, p_note text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- earned roles: remediation/2026-12-15-earned-roles
 
 CREATE OR REPLACE FUNCTION public.decide_role_request(p_role_requests_id uuid, p_approve boolean, p_note text DEFAULT NULL::text)
  RETURNS jsonb
@@ -59,4 +58,5 @@ BEGIN
    WHERE role_requests_id = p_role_requests_id;
   RETURN jsonb_build_object('status', 'RoleDecision.approved');
 END
-$function$;
+$function$
+

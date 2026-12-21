@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_user_login_record(p_login_type text, p_login_check text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result JSONB;

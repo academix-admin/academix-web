@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_engagement_level_info_by_points(p_points numeric, p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_result JSONB;

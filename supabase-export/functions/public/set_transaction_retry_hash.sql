@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.set_transaction_retry_hash(p_transaction_id uuid, p_hash_key text)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     UPDATE transaction_table

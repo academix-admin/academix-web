@@ -1,14 +1,7 @@
--- schema: public
--- function: revoke_my_session(p_session_id) — the user "logs out" one of their devices.
--- Deletes that device's auth.sessions row (the session gate then refuses it as 'session_revoked') AND
--- its session_locks (app-lock) row, so no orphaned lock lingers. Scoped to the caller's own rows.
--- The client (hardLocalSignOut on web, signOut in the Flutter app) also calls this for the CURRENT
--- session on manual logout, so a signed-out device stops showing in get_my_sessions instead of
--- leaving a stale row — and, more importantly, so a leaked copy of that JWT stops passing the gate.
---
--- Emits a `session.revoked` audit event (ACADEMIX_PLAN Part VI, Q10). Recorded HERE, at the SQL
--- layer, rather than in each client: that way it is captured no matter which surface triggered the
--- revocation — app, web, or a future admin tool — and cannot be omitted by a caller that forgets.
+-- schema:   public
+-- function: revoke_my_session(p_session_id uuid)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.revoke_my_session(p_session_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -36,4 +29,5 @@ BEGIN
 
   RETURN v_deleted;
 END;
-$function$;
+$function$
+

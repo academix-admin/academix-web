@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.update_wallet_balance_from_ledger()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_principal_delta   NUMERIC := 0;

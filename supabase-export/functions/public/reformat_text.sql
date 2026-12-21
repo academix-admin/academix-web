@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.reformat_text(input_text text)
  RETURNS text
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
   -- Trim leading and trailing whitespace

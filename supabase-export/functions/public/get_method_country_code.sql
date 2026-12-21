@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_method_country_code(p_method_id uuid)
  RETURNS text
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
    code TEXT;

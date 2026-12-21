@@ -1,18 +1,15 @@
--- schema: public
--- function: get_feature_status(...,p_country_override,p_state_override) — features allowlist via decontrol
--- (language/country/gender/age + optional state_control). Trusts service_role|supabase_auth_admin for overrides.
--- NULL-tolerant for GENDER/AGE only (profile-derived, absent for a brand-new signup) — a null gender/age
--- passes that control. country (IP-derived) and language (client-sent) are always resolvable, so they are
--- always checked. features_active (manual on/off) and every checked control still enforce.
+-- schema:   public
+-- function: get_feature_status(p_feature text, p_locale text, p_gender text, p_age text, p_country_override text, p_state_override text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.get_feature_status(p_feature text, p_locale text, p_gender text, p_age text, p_country_override text DEFAULT NULL::text, p_state_override text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_trusted boolean := (auth.jwt() ->> 'role') = 'service_role' OR session_user = 'supabase_auth_admin';
-  p_country text;
-  v_state   text;
-  result jsonb;
+  p_country text; v_state text; result jsonb;
 BEGIN
   IF v_trusted AND p_country_override IS NOT NULL THEN
     p_country := lower(p_country_override);
@@ -27,6 +24,8 @@ BEGIN
                                            current_setting('request.headers', true)::json ->> 'cf-region'), '')); EXCEPTION WHEN others THEN v_state := NULL; END;
   END IF;
 
+  -- country + language are always resolvable (IP-derived / client-sent) -> always checked.
+  -- Only gender/age are profile-derived and may be absent (brand-new signup) -> NULL passes that control.
   SELECT jsonb_build_object('features_active', ft.features_active) INTO result
     FROM features_table ft
    WHERE ft.features_checker = p_feature
@@ -42,4 +41,5 @@ BEGIN
     RETURN jsonb_build_object('features_active', FALSE);
   END IF;
   RETURN result;
-END; $function$;
+END; $function$
+

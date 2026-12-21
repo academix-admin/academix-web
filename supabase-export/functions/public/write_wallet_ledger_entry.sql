@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.write_wallet_ledger_entry(p_transaction_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_type              TEXT;

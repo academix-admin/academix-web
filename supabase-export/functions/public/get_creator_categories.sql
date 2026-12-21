@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_creator_categories(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_limit_by integer, p_after_categories jsonb)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     sortID TEXT;
@@ -29,6 +30,5 @@ BEGIN
     LIMIT p_limit_by;
     
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_creator_categories(p_country text, p_locale text, p_gender text, p_age text, p_user_id uuid, p_limit_by integer, p_after_categories jsonb) FROM PUBLIC, anon;

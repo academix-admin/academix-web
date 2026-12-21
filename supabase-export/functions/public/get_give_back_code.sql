@@ -1,13 +1,11 @@
 -- schema:   public
--- function: get_give_back_code(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_after_giveback jsonb)
+-- function: get_give_back_code(p_locale text, p_limit_by integer, p_after_giveback jsonb, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
--- p_search_key added (SearchViewer server search: giveback code or amount). New param → new signature.
-DROP FUNCTION IF EXISTS public.get_give_back_code(text, integer, jsonb);
-
-CREATE OR REPLACE FUNCTION public.get_give_back_code(p_locale text DEFAULT 'en'::text, p_limit_by integer DEFAULT 20, p_after_giveback jsonb DEFAULT '{}'::jsonb, p_search_key text DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.get_give_back_code(p_locale text DEFAULT 'en'::text, p_limit_by integer DEFAULT 20, p_after_giveback jsonb DEFAULT '{}'::jsonb, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -160,7 +158,5 @@ BEGIN
     LIMIT p_limit_by;
 
 END;
-$function$;
+$function$
 
-REVOKE ALL ON FUNCTION public.get_give_back_code(text, integer, jsonb, text) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.get_give_back_code(text, integer, jsonb, text) TO authenticated, service_role;

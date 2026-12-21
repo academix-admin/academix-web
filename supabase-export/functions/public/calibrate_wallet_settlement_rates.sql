@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.calibrate_wallet_settlement_rates()
  RETURNS TABLE(out_wallet_id uuid, out_currency text, out_observed_rate numeric, out_total_topups bigint, out_settled_within_sla bigint)
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     RETURN QUERY

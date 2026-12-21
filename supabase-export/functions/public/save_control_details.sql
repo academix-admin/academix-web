@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.save_control_details(control_type text, control_defaults jsonb[], p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result    JSONB;

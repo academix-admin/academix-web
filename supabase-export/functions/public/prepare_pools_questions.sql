@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.prepare_pools_questions(p_pool_id uuid)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     question_count     INT;

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.record_pool(p_pools_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   config       JSONB;

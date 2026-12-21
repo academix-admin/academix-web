@@ -23,4 +23,5 @@ EXCEPTION WHEN others THEN
   RAISE NOTICE 'trg_fn_friend_on_referral: %', SQLERRM;
   RETURN NEW;
 END;
-$function$;
+$function$
+

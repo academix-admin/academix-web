@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.write_deposit_ledger_entry(p_wallet_id uuid, p_amount numeric, p_fee numeric, p_method_checker text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_currency      TEXT;

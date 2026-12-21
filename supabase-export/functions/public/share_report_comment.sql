@@ -25,4 +25,5 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('reported', true, 'hidden', v_reports >= 3);
 END;
-$function$;
+$function$
+

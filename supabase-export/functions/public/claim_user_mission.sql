@@ -109,4 +109,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"MissionReward.error"', false);
         RETURN result;
 END;
-$function$;
+$function$
+

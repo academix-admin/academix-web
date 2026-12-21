@@ -1,6 +1,7 @@
--- schema: public
--- function: assert_allowed_region(p_ip,p_feature) — gathers request signals (p_ip or x-forwarded-for
--- + cf-ipcountry/cf-region) and delegates to region_block_status.
+-- schema:   public
+-- function: assert_allowed_region(p_ip inet, p_feature text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.assert_allowed_region(p_ip inet DEFAULT NULL::inet, p_feature text DEFAULT NULL::text)
  RETURNS text
  LANGUAGE plpgsql
@@ -23,4 +24,5 @@ BEGIN
   END IF;
   RETURN public.region_block_status(v_ip, v_country, v_state, p_feature);
 END;
-$function$;
+$function$
+

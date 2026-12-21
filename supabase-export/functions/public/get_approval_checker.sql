@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_approval_checker(viewer_id uuid, looking_tab text, record_approval text, reviewer_id uuid DEFAULT NULL::uuid)
  RETURNS boolean
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
 

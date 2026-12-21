@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_pool_auth_code(p_user_id uuid, p_pool_id uuid)
  RETURNS text
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     pool_auth TEXT;
@@ -43,6 +44,5 @@ BEGIN
     -- Return the generated or fetched auth code
     RETURN pool_auth_code;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_pool_auth_code(p_user_id uuid, p_pool_id uuid) FROM PUBLIC, anon;

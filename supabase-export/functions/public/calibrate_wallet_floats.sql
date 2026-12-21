@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.calibrate_wallet_floats()
  RETURNS TABLE(wallet_id uuid, currency text, p95_withdrawal numeric, avg_topup numeric, same_day_credit numeric, settlement_rate numeric, new_float_minimum numeric, new_float_target numeric, days_of_data bigint)
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     RETURN QUERY

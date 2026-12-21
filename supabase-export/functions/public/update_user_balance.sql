@@ -260,4 +260,5 @@ EXCEPTION
         RAISE NOTICE 'update_user_balance error for %: %', v_txn_id, SQLERRM;
         RETURN COALESCE(NEW, OLD);
 END;
-$function$;
+$function$
+

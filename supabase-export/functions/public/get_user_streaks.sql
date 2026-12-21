@@ -46,3 +46,4 @@ BEGIN
     ORDER BY days.day;
 END;
 $function$
+

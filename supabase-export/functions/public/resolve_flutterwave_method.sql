@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.resolve_flutterwave_method(p_method_checker te
  RETURNS jsonb
  LANGUAGE plpgsql
  IMMUTABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     RETURN CASE p_method_checker

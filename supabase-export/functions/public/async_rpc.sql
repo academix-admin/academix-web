@@ -1,12 +1,11 @@
 -- schema:   public
 -- function: async_rpc(rpc_name text, json_args jsonb, supabase_url text, jwt_token text, version text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
--- Hardened: egress restricted to our own PostgREST (anti-SSRF), pg_net timeout_milliseconds passed
--- as an argument (was a bogus header), fire-and-forget, and execute revoked from anon/authenticated.
 
 CREATE OR REPLACE FUNCTION public.async_rpc(rpc_name text, json_args jsonb, supabase_url text, jwt_token text DEFAULT NULL::text, version text DEFAULT 'v1'::text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 declare
   api_url text;
@@ -32,6 +31,5 @@ begin
 exception when others then
   RETURN;  -- fire-and-forget
 end;
-$function$;
-REVOKE EXECUTE ON FUNCTION public.async_rpc(text, jsonb, text, text, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.async_rpc(text, jsonb, text, text, text) TO service_role;
+$function$
+

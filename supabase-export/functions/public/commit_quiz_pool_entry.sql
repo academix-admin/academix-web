@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.commit_quiz_pool_entry(p_user_id uuid, p_topic_id uuid, p_challenge_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_id uuid DEFAULT NULL::uuid, p_redeem_code text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result               JSONB := '{"status": null, "pools_id": null, "transaction_id": null, "redeemable_id": null, "error": null, "called": "116"}';
@@ -303,6 +304,5 @@ EXCEPTION WHEN OTHERS THEN
     
     RETURN result;
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.commit_quiz_pool_entry(p_user_id uuid, p_topic_id uuid, p_challenge_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_id uuid, p_redeem_code text) FROM PUBLIC, anon;

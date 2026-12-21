@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.get_adc_wallet_id()
  RETURNS uuid
  LANGUAGE sql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
     SELECT payment_wallet_id
     FROM payment_wallet_table

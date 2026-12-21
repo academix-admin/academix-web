@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.topic_category_creator(topic_category_table)
  RETURNS SETOF users_table
  LANGUAGE sql
  ROWS 1
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
     select u
     from "users_table" u

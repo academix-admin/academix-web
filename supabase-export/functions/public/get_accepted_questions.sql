@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.get_accepted_questions(p_user_id uuid, p_topic
  RETURNS SETOF questions_table
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     IF NOT (coalesce(auth.jwt()->>'role','')='service_role' OR session_user IN ('service_role','postgres')) THEN
@@ -81,6 +82,5 @@ BEGIN
               AND qtt.question_tracker_question_status      = p_tracker_status
         );
 END;
-$function$;
+$function$
 
-REVOKE EXECUTE ON FUNCTION public.get_accepted_questions(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_age text, p_gender text, p_status text, p_visible boolean, p_tracker_status text) FROM PUBLIC, anon;

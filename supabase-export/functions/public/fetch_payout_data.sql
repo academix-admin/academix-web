@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.fetch_payout_data(p_locale text, p_challenge_i
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     RETURN QUERY 

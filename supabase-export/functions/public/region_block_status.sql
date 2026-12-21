@@ -1,7 +1,7 @@
--- schema: public
--- function: region_block_status(p_ip,p_country,p_state,p_feature) — the ONE compliance checker.
--- Matches geo_blocklist rules (ip/country/state), global (feature NULL) + per-feature. Country/state
--- derived from p_ip via resolve_ip_geo when not supplied.
+-- schema:   public
+-- function: region_block_status(p_ip inet, p_country text, p_state text, p_feature text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.region_block_status(p_ip inet DEFAULT NULL::inet, p_country text DEFAULT NULL::text, p_state text DEFAULT NULL::text, p_feature text DEFAULT NULL::text)
  RETURNS text
  LANGUAGE plpgsql
@@ -44,4 +44,5 @@ BEGIN
 
   RETURN NULL;
 END;
-$function$;
+$function$
+

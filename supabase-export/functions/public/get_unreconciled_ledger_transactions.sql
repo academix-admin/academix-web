@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.get_unreconciled_ledger_transactions(p_limit i
  RETURNS TABLE(transaction_id uuid, transaction_type text, transaction_amount numeric, transaction_external_id text, currency text, ledger_status text, ledger_retries smallint, confirmed_at timestamp with time zone)
  LANGUAGE sql
  STABLE
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
     SELECT
         t.transaction_id,

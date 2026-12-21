@@ -1,10 +1,11 @@
 -- schema:   public
--- function: result_quiz_pool_update(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_pool_id uuid)
+-- function: result_quiz_pool_update(p_locale text, p_pool_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.result_quiz_pool_update(p_locale text, p_pool_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid;
@@ -40,3 +41,4 @@ EXCEPTION
         RETURN result;
 END;
 $function$
+

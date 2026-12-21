@@ -1,10 +1,7 @@
 -- schema:   public
--- function: assert_can_contribute(p_user_id, p_visibility) — server-authoritative role gate for the
--- Academix Engine contribution paths (Academix_Engine_plan §2.4). RAISES (42501) unless the ACTING user
--- is a contributor (roles_level >= 2), and — for private content — a role that can hold personal entries
--- (roles_is_personal_entry). Service callers (the content Lambdas, authorizer-verified) act as p_user_id;
--- ANY other caller acts as auth.uid(), so a client (e.g. a student) can NEVER contribute — nor spoof
--- p_user_id to act as someone else. Call at the top of every authoring RPC/Lambda.
+-- function: assert_can_contribute(p_user_id uuid, p_visibility text)
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
 CREATE OR REPLACE FUNCTION public.assert_can_contribute(p_user_id uuid DEFAULT NULL::uuid, p_visibility text DEFAULT 'public'::text)
  RETURNS void
  LANGUAGE plpgsql
@@ -64,8 +61,5 @@ BEGIN
       USING errcode = '42501';
   END IF;
 END;
-$function$;
+$function$
 
-
-REVOKE EXECUTE ON FUNCTION public.assert_can_contribute(uuid, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.assert_can_contribute(uuid, text) TO service_role;
