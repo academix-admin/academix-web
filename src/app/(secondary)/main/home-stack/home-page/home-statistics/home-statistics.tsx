@@ -2,7 +2,12 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
-import styles from './home-statistics.module.css';
+import styles from '../home-sections.module.css';
+import { CheckCircleIcon, TrophyIcon } from '@/components/Icons/Icons';
+
+const TimeIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
+);
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -10,7 +15,6 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { useDemandState } from '@academix-admin/state-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { UserEngagementModel } from '@/models/user-engagement';
-import CachedLottie from '@/components/CachedLottie';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 
 export default function HomeStatistics({ onStateChange }: ComponentStateProps) {
@@ -46,18 +50,6 @@ export default function HomeStatistics({ onStateChange }: ComponentStateProps) {
   const tQuiz = userEngagement.userEngagementProgressQuizCount;
   const tTime = userEngagement.userEngagementTotalTime;
 
-  const wrapNumber = (number: number) => {
-    if (number < 1000) {
-      return number.toString();
-    } else if (number < 1000000) {
-      return `${(number / 1000).toFixed(1)}K`;
-    } else if (number < 1000000000) {
-      return `${(number / 1000000).toFixed(1)}M`;
-    } else {
-      return `${(number / 1000000000).toFixed(1)}B`;
-    }
-  };
-
   const formatTime = (time: number) => {
     const milliseconds = Math.floor(time) * 1000;
 
@@ -81,66 +73,31 @@ export default function HomeStatistics({ onStateChange }: ComponentStateProps) {
     return `${hours}h ${remainingMinutes}m`;
   };
 
+  const n = (v: number) => Math.round(v).toLocaleString(lang);
+  const share = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : '');
+
+  // All time, every figure with what it counts (5.4b: three green cards of two unlabelled numbers each).
+  const rows: { icon: React.ReactNode; label: string; value: React.ReactNode; share?: string }[] = [
+    { icon: <TrophyIcon />, label: t('home_all_won'), value: <>{n(quiz)} <small>{t('home_of', { total: n(tQuiz) })}</small></>, share: share(quiz, tQuiz) },
+    { icon: <CheckCircleIcon />, label: t('home_all_answered'), value: <>{n(questions)} <small>{t('home_of', { total: n(tQuestions) })}</small></>, share: share(questions, tQuestions) },
+    { icon: <TimeIcon />, label: t('home_all_time'), value: <>{formatTime(time)} <small>{t('home_of_allowed', { total: formatTime(tTime) })}</small></> },
+  ];
+
   return (
-    <div className={styles.statisticsContainer}>
-      <h2 className={`${applyTheme(styles, 'statisticsTitle')}`}>
-        {t('statistics_text')}
-      </h2>
-
-      <div className={styles.statisticsWrapper}>
-        <div className={styles.statisticsGrid}>
-          {/* Questions */}
-          <div className={styles.statisticsCard}>
-            <div className={styles.cardIcon}>
-              <CachedLottie
-                id="statistics-question"
-                src="/assets/lottie/question_lottie_1.json"
-                className={styles.lottieIcon}
-                restoreProgress
-              />
-            </div>
-            <div className={styles.cardContent}>
-              <span className={styles.cardValue}>{wrapNumber(questions)}</span>
-              <span className={styles.cardLabel}>{t('questions_text')}</span>
-              <span className={styles.cardValue}>{wrapNumber(tQuestions)}</span>
-            </div>
+    <section className={styles.section} aria-labelledby="home-all">
+      <h2 id="home-all" className={styles.title}>{t('home_all_title')}</h2>
+      <div className={`${styles.card} ${styles.rows}`} style={{ padding: '4px 0' }}>
+        {rows.map((r) => (
+          <div key={r.label} className={styles.row}>
+            <span className={styles.rowIcon} aria-hidden="true">{r.icon}</span>
+            <span className={styles.rowText}>
+              <span className={styles.rowLabel}>{r.label}</span>
+              <span className={styles.rowValue}>{r.value}</span>
+            </span>
+            {r.share && <span className={styles.rowShare}>{r.share}</span>}
           </div>
-
-          {/* Quizzes */}
-          <div className={styles.statisticsCard}>
-            <div className={styles.cardIcon}>
-              <CachedLottie
-                id="statistics-quiz"
-                src="/assets/lottie/quiz_lottie_1.json"
-                className={styles.lottieIcon}
-                restoreProgress
-              />
-            </div>
-            <div className={styles.cardContent}>
-              <span className={styles.cardValue}>{wrapNumber(quiz)}</span>
-              <span className={styles.cardLabel}>{t('quizzes_text')}</span>
-              <span className={styles.cardValue}>{wrapNumber(tQuiz)}</span>
-            </div>
-          </div>
-
-          {/* Time */}
-          <div className={styles.statisticsCard}>
-            <div className={styles.cardIcon}>
-              <CachedLottie
-                id="statistics-time"
-                src="/assets/lottie/time_lottie_1.json"
-                className={styles.lottieIcon}
-                restoreProgress
-              />
-            </div>
-            <div className={styles.cardContent}>
-              <span className={styles.cardValue}>{formatTime(time)}</span>
-              <span className={styles.cardLabel}>{t('time_text')}</span>
-              <span className={styles.cardValue}>{formatTime(tTime)}</span>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
-import styles from './home-performance.module.css';
+import styles from '../home-sections.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -63,68 +63,21 @@ export default function HomePerformance({ onStateChange }: ComponentStateProps) 
   if (!performanceData) return null;
 
 
-  const formatValue = (value: number): string => {
-    const formatNumberWithSuffix = (num: number, suffix: string): string => {
-      // If whole number, no decimal (e.g. 1K not 1.0K)
-      if (Number.isInteger(num)) {
-        return `${num}${suffix}`;
-      } else {
-        return `${num.toFixed(1)}${suffix}`;
-      }
-    };
-  
-    if (value < 1000000) {
-      // Thousands
-      return formatNumberWithSuffix(value / 1000, "K");
-    } else if (value < 1000000000) {
-      // Millions
-      return formatNumberWithSuffix(value / 1000000, "M");
-    } else if (value < 1000000000000) {
-      // Billions
-      return formatNumberWithSuffix(value / 1000000000, "B");
-    } else {
-      // Trillions
-      return formatNumberWithSuffix(value / 1000000000000, "T");
-    }
-  };
-
-
+  // The last 24 hours (get_user_daily_performance): quizzes finished and coins won, as whole
+  // numbers (5.4b: it read "0K", and its arrows went nowhere).
   return (
-    <div className={styles.performanceContainer}>
-        <h2 className={`${applyTheme(styles, 'performanceTitle')}`}>
-          {t('performance_text')}
-        </h2>
-      <div className={styles.performanceSection}>
-        <div className={styles.performanceGrid}>
-          <div className={`${applyTheme(styles, 'performanceItem')}`}>
-            <div className={styles.performanceContent}>
-              <span className={`${applyTheme(styles, 'performanceLabel')}`}>{t('quiz_text')}</span>
-              <div className={styles.performanceValueContainer}>
-                <span className={`${applyTheme(styles, 'performanceValue')}`}>{performanceData.dailyPerformanceQuiz}</span>
-                <div className={styles.performanceStatus}>
-                  <svg width="16" height="18" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M6 12L10 8L6 4" stroke="#249E27" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className={`${applyTheme(styles, 'performanceItem')}`}>
-            <div className={styles.performanceContent}>
-              <span className={`${applyTheme(styles, 'performanceLabel')}`} >{t('earning_text')}</span>
-              <div className={styles.performanceValueContainer}>
-                <span className={`${applyTheme(styles, 'performanceValue')}`}>{formatValue(performanceData.dailyPerformanceEarnings)}</span>
-                <div className={styles.performanceStatus}>
-                  <svg width="16" height="18" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                     <path d="M6 12L10 8L6 4" stroke="#249E27" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
+    <section className={styles.section} aria-labelledby="home-day">
+      <h2 id="home-day" className={styles.title}>{t('home_day_title')}</h2>
+      <div className={styles.figures}>
+        <div className={styles.figure}>
+          <span className={styles.figureLabel}>{t('home_day_quizzes')}</span>
+          <span className={styles.figureValue}>{performanceData.dailyPerformanceQuiz.toLocaleString(lang)}</span>
+        </div>
+        <div className={styles.figure}>
+          <span className={styles.figureLabel}>{t('home_day_coins')}</span>
+          <span className={styles.figureValue}>{Math.round(performanceData.dailyPerformanceEarnings).toLocaleString(lang)}</span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

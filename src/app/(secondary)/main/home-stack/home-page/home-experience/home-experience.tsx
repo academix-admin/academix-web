@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
-import styles from './home-experience.module.css';
+import styles from '../home-sections.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -61,55 +61,31 @@ export default function HomeExperience({ onStateChange }: ComponentStateProps) {
   if (!userEngagement) return null;
 
   const progress = userEngagement.userEngagementProgressPointsDetails;
+  const pct = Math.max(0, Math.min(100, progress.currentProgressPercent || 0));
+  const toNext = Math.max(0, Math.round(progress.pointsToNextLevel || 0)).toLocaleString(lang);
 
+  // Your level in words: the level, how far to the next one, and a bar between the two
+  // (ACADEMIX_PLAN 5.4b, 21 Dec: it was "53933 points to next level" over a bar marked "P").
   return (
-    <div className={styles.experienceContainer}>
-      <h2 className={`${applyTheme(styles, 'experienceTitle')}`}>
-        {t('experience_points')}
-      </h2>
-      <div className={styles.experienceSection}>
-        <div className={styles.levelInfo}>
-          <div className={styles.levelIcon}>
-            <svg viewBox="0 0 19 17" width="19" height="17">
-              <path
-                d="M9.22222 15L2 6.51389L4.05653 2H14.3879L16.4444 6.51389L9.22222 15Z"
-                fill="white"
-              />
-            </svg>
-          </div>
-          <div className={styles.levelText}>
-            <div className={styles.levelName}>
-              {progress.engagementLevelsIdentity}
-            </div>
-            <div className={styles.pointsToNext}>
-              {t('point_next_level', { value: progress.pointsToNextLevel.toFixed(0) })}
-            </div>
-          </div>
+    <section className={styles.section} aria-labelledby="home-level">
+      <h2 id="home-level" className={styles.title}>{t('home_level_title')}</h2>
+      <div className={styles.card}>
+        <div className={styles.levelTop}>
+          <span className={styles.levelBadge} aria-hidden="true">{progress.engagementLevelsId}</span>
+          <span>
+            <span className={styles.levelName}>{progress.engagementLevelsIdentity}</span>
+            <br />
+            <span className={styles.levelNext}>{t('home_level_to_next', { value: toNext, level: String(progress.nextEngagementLevelsId) })}</span>
+          </span>
         </div>
-
-        <div className={styles.progressWrapper}>
-          <div className={styles.levelBadge}>{progress.engagementLevelsId}</div>
-
-          <div className={styles.progressContainer}>
-            <div className={styles.progressTrack}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${progress.currentProgressPercent}%` }}
-              />
-            </div>
-            { progress.currentProgressPercent > 5 && (
-                <div
-                              className={styles.progressMarker}
-                              style={{ left: `${progress.currentProgressPercent}%` }}
-                            >
-                              P
-                            </div>
-                )}
-          </div>
-
-          <div className={styles.levelBadge}>{progress.nextEngagementLevelsId}</div>
+        <div className={styles.bar} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={t('home_level_title')}>
+          <span className={styles.barFill} style={{ width: `${pct}%` }} />
+        </div>
+        <div className={styles.barEnds}>
+          <span>{t('home_level_n', { level: String(progress.engagementLevelsId) })}</span>
+          <span>{t('home_level_n', { level: String(progress.nextEngagementLevelsId) })}</span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
