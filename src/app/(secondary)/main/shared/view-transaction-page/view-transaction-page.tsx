@@ -5,7 +5,7 @@ import { ensureSession } from '@/utils/checkers';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './view-transaction-page.module.css';
-import { useNav, usePageLifecycle, useObject } from "@academix-admin/navigation-stack";
+import { useNav, usePageLifecycle, useObject, Scaffold } from "@academix-admin/navigation-stack";
 import { TransactionModel } from '@/models/transaction-model';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
 import { transactionSubscriptionManager } from '@/lib/managers/TransactionSubscriptionManager';
@@ -20,6 +20,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { copyToClipboard } from '@/utils/clipboard';
+import { useTopViewer } from '@/lib/TopViewer';
 
 interface ViewTransactionProps {
   transactionId: string;
@@ -41,6 +42,13 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const successDialog = useDialog();
+  const accountDialog = useDialog();
+  const { showToast, ToastComponent } = useTopViewer();
+  // Copy, with a word back so the person knows it worked (5.4b: the button gave no sign).
+  const copy = async (value: string) => {
+    try { await copyToClipboard(value); showToast(t('vtx_copied'), 'success'); }
+    catch { showToast(t('copy_failed') || 'Could not copy', 'error'); }
+  };
 
   // Fetch transaction from database as fallback
   const fetchTransactionFromDB = useCallback(async () => {
@@ -525,12 +533,11 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
 
   if (!currentTransaction) {
     return (
-      <main className={`${applyTheme(styles, 'container')}`}>
-        <Header title={t('transaction_text')} theme={theme} onBack={goBack} />
+      <Scaffold bodyClassName={styles.body} appBar={<Header title={t('transaction_text')} theme={theme} onBack={goBack} position="static" />}>
         <div className={styles.innerBody}>
           {isLoading ? <LoadingView /> : <div className={styles.loading}>{t('loading_text')}</div>}
         </div>
-      </main>
+      </Scaffold>
     );
   }
 
@@ -609,13 +616,43 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
     ? t('vtx_rate_line', { from: senderCurrency, rate: String(Number(rate.toFixed(4))), to: receiverCurrency.toLowerCase() === 'adc' ? t('vtx_coins') : receiverCurrency })
     : null;
 
+  // The account in full (owner, 21 Dec): the row shows a short form; a tap opens every detail with
+  // a Copy beside the number.
+  const accountDetails = paymentDetails(currentTransaction.transactionType);
+  const openAccount = () => {
+    const d = accountDetails;
+    const method = getPaymentMethodName(getMethod(currentTransaction.transactionType));
+    const rows: [string, string | null | undefined, boolean][] = [
+      [t('method_text'), method, false],
+      [t('vtx_name'), d?.fullname || currentTransaction.paymentProfileSenderDetails?.userDetails.usersNames, false],
+      [t('vtx_number'), d?.accountNumber || d?.phone, true],
+      [t('vtx_bank'), d?.bankName || d?.network, false],
+      [t('vtx_email'), d?.email, false],
+    ];
+    accountDialog.open(
+      <dl className={styles.accountList}>
+        {rows.filter(([, v]) => !!v).map(([label, value, copyable]) => (
+          <div key={label} className={styles.row}>
+            <dt>{label}</dt>
+            <dd className={copyable ? styles.reference : undefined}>
+              <span>{value}</span>
+              {copyable && <button type="button" className={styles.copy} onClick={() => copy(String(value))}>{t('vtx_copy')}</button>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  };
+
   // A transaction in words (ACADEMIX_PLAN 5.4b, 21 Dec): what it was and its status in a word, the
   // amount, the two steps (payment taken, money received) each with its status, the figures with the
   // rate written out, then where it went and its reference (copyable). It showed red capitals
   // ("FAILED") between two red crosses, and the method in capitals.
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-      <Header
+    <Scaffold
+      bodyClassName={styles.body}
+      appBar={<Header
+        position="static"
         title={t('transaction_text')}
         theme={theme}
         onBack={goBack}
@@ -632,7 +669,8 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
             ariaLabel: t('refresh') || 'Refresh',
           },
         ]}
-      />
+      />}
+    >
 
       <div className={styles.innerBody}>
         <section className={styles.summary}>
@@ -679,7 +717,11 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
             {buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType)) && (
               <div className={styles.row}>
                 <dt>{t('vtx_account')}</dt>
-                <dd>{buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType))}</dd>
+                <dd>
+                  <button type="button" className={styles.accountButton} onClick={openAccount} aria-label={t('vtx_account_open')}>
+                    {buildProfileView(paymentDetails(currentTransaction.transactionType), getMethod(currentTransaction.transactionType))}
+                  </button>
+                </dd>
               </div>
             )}
             <div className={styles.row}>
@@ -690,7 +732,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
               <dt>{t('reference_text')}</dt>
               <dd className={styles.reference}>
                 <span>{currentTransaction.transactionSenderReference}</span>
-                <button type="button" className={styles.copy} onClick={() => copyToClipboard(currentTransaction.transactionSenderReference)}>
+                <button type="button" className={styles.copy} onClick={() => copy(currentTransaction.transactionSenderReference)}>
                   {t('vtx_copy')}
                 </button>
               </dd>
@@ -710,6 +752,15 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
         )}
       </div>
 
+      <ToastComponent />
+      <accountDialog.DialogViewer
+        historyRoute="view-transaction-account"
+        title={t('vtx_account')}
+        buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => accountDialog.close() }]}
+        showCancel={false}
+        closeOnBackdrop={true}
+        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
+      />
       <successDialog.DialogViewer
         historyRoute="view-transaction-done"
         title={t('success_text')}
@@ -724,6 +775,6 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
         closeOnBackdrop={true}
         layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
-    </main>
+    </Scaffold>
   );
 }

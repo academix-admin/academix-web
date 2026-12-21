@@ -1213,5 +1213,11 @@
   "ref_unknown": "Unknown",
   "ms_done": "{done} of {total} done",
   "ms_to_claim": "{count} to claim",
-  "streak_hint": "Tap a day to see its reward."
+  "streak_hint": "Tap a day to see its reward.",
+  "vtx_copied": "Copied",
+  "vtx_account_open": "See the full account",
+  "vtx_name": "Name",
+  "vtx_number": "Account or phone number",
+  "vtx_bank": "Bank or network",
+  "vtx_email": "Email"
 }
