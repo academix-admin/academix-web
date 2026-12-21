@@ -1,343 +1,80 @@
-/* rewards-streaks.module.css */
-.dailyStreaksContainer {
-  padding: 0 28px 0 28px;
+/* Streaks (ACADEMIX_PLAN 5.4b, 21 Dec): the week on the surface, each day's state by colour and icon
+   (saved: green check; today: green ring; missed: muted cross; to come: faint lock). It was a green
+   gradient block with white icons and an orange button. Old styles in _unused/academix-web/reward-v1/. */
+.dailyStreaksContainer { padding: 0 16px; margin-bottom: 24px; }
+.dailyStreaksTitle {
+  font-size: 18px; font-weight: 700; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; cursor: pointer;
 }
+.dailyStreaksTitle_light, .dailyStreaksTitle_dark { color: var(--ink); }
+.streakHint { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.infoIcon { flex-shrink: 0; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.infoIcon svg { width: 100%; height: 100%; }
 
 .dailyStreaksSection {
-  background: linear-gradient(90deg, #015c2a, #067a3c);
-  border-radius: 16px;
-  padding: 0px;
-  color: white;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  overflow: hidden;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: hidden;
 }
-
-.dailyStreaksTitle {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0px;
-  margin-bottom: 12px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.dailyStreaksTitle_light {
-  color: var(--ink);
-}
-
-.dailyStreaksTitle_dark {
-  color: var(--ink);
-}
-
-
-
-
-/* Days Row */
-.daysRow {
-  display: flex;
-  justify-content: space-between;
-  position: relative;
-  background:  #0e5c33;
-}
-
+.daysRow { display: flex; justify-content: space-between; }
 .dayItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 16px 0 4px 0;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  display: flex; flex-direction: column; align-items: center; padding: 14px 0 10px; cursor: pointer;
+  transition: background-color 0.15s;
 }
-
-.dayItem:hover {
-  background-color: rgba(0, 0, 0, 0.1);
-}
-
-.activeDay {
-  background-color: #0000003a;
-}
-
-.dayContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
-.dayName {
-  color: white;
-  font-weight: 600;
-  font-size: 12px;
-  margin-bottom: 4px;
-  text-align: center;
-}
-
+.dayItem:hover { background: var(--sunken); }
+.activeDay { background: var(--accent-soft); }
+.dayContent { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 6px; }
+.dayName { color: var(--muted); font-weight: 600; font-size: 12px; text-align: center; }
 .dayCircle {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box;
 }
+.daySaved { background: var(--accent-fill); color: var(--on-accent); }
+.dayToday { border: 2px solid var(--accent); color: var(--accent); }
+.dayMissed { background: var(--sunken); color: var(--muted); }
+.dayFuture { color: var(--faint); }
 
-/* Rewards Container */
-.rewardsContainer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-
-}
-
-.rewardsContainer.open {
-  max-height: 150px;
-}
-
-.rewardsNavigation {
-  display: flex;
-  align-items: center;
-  padding: 16px 16;
-}
-
+.rewardsContainer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; border-top: 1px solid transparent; }
+.rewardsContainer.open { max-height: 200px; border-top-color: var(--line); }
+.rewardsNavigation { display: flex; align-items: center; padding: 8px; }
 .navButton {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 20px;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 50%;
-  transition: background-color 0.2s;
+  background: transparent; border: none; color: var(--ink); font-size: 22px; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 50%;
 }
+.navButton:hover { background: var(--sunken); }
+.rewardView { flex: 1; display: flex; justify-content: center; align-items: center; padding: 8px; }
 
-.navButton:hover {
-  background-color: rgba(0, 0, 0, 0.4);
-}
-
-.rewardView {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  padding: 16px 8px;
-}
-
-/* Reward Views */
 .claimButton {
-  background-color: #ff8c00;
-  color: white;
-  border: none;
-  border-radius: 16px;
-  padding: 12px 24px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  background: var(--accent-fill); color: var(--on-accent); border: none; border-radius: 12px;
+  min-height: 44px; padding: 0 24px; font: inherit; font-weight: 700; cursor: pointer;
 }
-
-.claimButton:hover:not(:disabled) {
-  background-color: #e67e00;
-}
-
-.claimButton:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
+.claimButton:disabled { opacity: 0.7; cursor: not-allowed; }
 .loadingSpinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid transparent;
-  border-top: 2px solid white;
-  border-radius: 50%;
+  width: 20px; height: 20px; border: 2px solid transparent; border-top-color: currentColor; border-radius: 50%;
   animation: spin 1s linear infinite;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.missedReward, .futureReward, .claimedReward {
+  width: 100%; border-radius: 12px; padding: 14px; text-align: center; position: relative;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
 }
-
-.missedReward,
-.futureReward,
-.claimedReward {
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 16px;
-  padding: 12px;
-  width: 100%;
-  text-align: center;
-  position: relative;
-}
-
-.missedReward {
-  background-color: rgba(255, 0, 0, 0.3);
-      padding-top: 16px;
-      padding-bottom: 16px;
-}
-
-.futureReward {
-  background-color: rgba(0, 0, 0, 0.3);
-      padding-top: 16px;
-      padding-bottom: 16px;
-}
-
-.claimedReward {
-  background-color: rgba(255, 165, 0, 0.3);
-      padding-top: 16px;
-      padding-bottom: 16px;
-}
-
-.rewardContent {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.coinIcon {
-  font-size: 24px;
-}
-
-.rewardAmount {
-  font-size: 22px;
-  font-weight: bold;
-}
-
-.rewardCode {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 4px;
-}
-
-.rewardExpiry {
-  font-size: 16px;
-  font-weight: bold;
-}
-
+.missedReward, .futureReward { color: var(--muted); font-weight: 600; }
+.claimedReward { background: var(--accent-soft); border-color: transparent; }
+.rewardContent { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; }
+.coinIcon { font-size: 20px; color: var(--accent); }
+.rewardAmount { font-size: 20px; font-weight: 800; }
+.rewardCode { font-size: 16px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.04em; }
+.rewardExpiry { font-size: 14px; color: var(--muted); }
 .copyButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: transparent;
-  border: none;
-  color: white;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: background-color 0.2s;
+  position: absolute; top: 8px; right: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--accent);
+  cursor: pointer; padding: 6px; border-radius: 8px;
 }
 
-.copyButton:hover {
-  background-color: rgba(255, 255, 255, 0.5);
-}
-
-/* Toggle Button */
 .toggleButton {
-  width: 100%;
-  background-color: rgba(0, 0, 0, 0.2);
-  border: none;
-  color: white;
-  padding: 10px;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  width: 100%; background: transparent; border: none; border-top: 1px solid var(--line); color: var(--muted);
+  padding: 8px; cursor: pointer; font: inherit;
 }
+.toggleButton:hover { background: var(--sunken); color: var(--ink); }
 
-.toggleButton:hover {
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-.infoIcon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* Responsive Styles */
 @container page (min-width: 801px) {
-
-  /* Web styles - default is already set */
-  .infoIcon {
-    width: 16px;  /* 24px */
-    height: 16px;   /* 32px */
-  }
-
-  .dailyStreaksTitle {
-    font-size: 20px;
-  }
-}
-
-@container page (max-width: 800px) {
-
-  .infoIcon {
-    width: 14px;  /* 22px */
-    height: 14px; /* 30px */
-  }
-
-  .dailyStreaksContainer {
-    padding: 0 24px 0 24px;
-  }
-
-  .dailyStreaksSection {
-    padding: 0px;
-  }
-
-  .dayItem {
-    padding: 12px 0 4px 0;
-  }
-}
-
-@container page (max-width: 500px) {
-
-  /* Mobile styles */
-  .infoIcon {
-    width: 12px;  /* 20px */
-    height: 12px; /* 28px */
-  }
-
-  .dailyStreaksContainer {
-    padding: 0 16px 0 16px;
-  }
-
-  .dailyStreaksTitle {
-    font-size: 16px;
-    margin-bottom: 10px;
-  }
-
-  .dailyStreaksSection {
-    padding: 0px;
-    border-radius: 12px;
-  }
-
-    .dayItem {
-      padding: 8px 0 4px 0;
-    }
-
-  .dayName {
-    font-size: 10px;
-  }
-
-  .dayCircle {
-    width: 20px;
-    height: 20px;
-  }
-
-  .rewardAmount {
-    font-size: 18px;
-  }
-
-  .rewardCode,
-  .rewardExpiry {
-    font-size: 14px;
-  }
-}
-
-/* Reduced motion for accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .svgSection {
-    transition: none;
-  }
+  .dailyStreaksContainer { padding: 0 28px; }
+  .dailyStreaksTitle { font-size: 20px; }
 }

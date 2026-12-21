@@ -1212,5 +1212,6 @@
   "ref_none": "Pas de récompense",
   "ref_unknown": "Inconnu",
   "ms_done": "{done} sur {total} terminés",
-  "ms_to_claim": "{count} à réclamer"
+  "ms_to_claim": "{count} à réclamer",
+  "streak_hint": "Touchez un jour pour voir sa récompense."
 }

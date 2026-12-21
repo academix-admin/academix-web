@@ -86,7 +86,7 @@ const DaysRow: React.FC<DaysRowProps> = ({ days, currentIndex, isContainerOpen, 
             height: size,
             width: size,
             borderRadius: '50%',
-            backgroundColor: 'white'
+            backgroundColor: 'currentColor'
           }}
         />
       );
@@ -94,19 +94,19 @@ const DaysRow: React.FC<DaysRowProps> = ({ days, currentIndex, isContainerOpen, 
 
     if (isMissed) {
       return (
-        <span style={{ color: 'white', display: 'inline-flex' }}><CloseIcon size={size * 1.25} /></span>
+        <span style={{ color: 'currentColor', display: 'inline-flex' }}><CloseIcon size={size * 1.25} /></span>
       );
     }
 
     if (isFuture) {
       return (
-        <span style={{ color: 'white', display: 'inline-flex' }}><LockIcon size={size * 1.1} /></span>
+        <span style={{ color: 'currentColor', display: 'inline-flex' }}><LockIcon size={size * 1.1} /></span>
       );
     }
 
     if (isSaved) {
       return (
-        <span style={{ color: 'white', display: 'inline-flex' }}><CheckIcon size={size * 1.25} /></span>
+        <span style={{ color: 'currentColor', display: 'inline-flex' }}><CheckIcon size={size * 1.25} /></span>
       );
     }
 
@@ -131,8 +131,12 @@ const DaysRow: React.FC<DaysRowProps> = ({ days, currentIndex, isContainerOpen, 
             <div className={styles.dayContent}>
               <div className={styles.dayName}>{dayName}</div>
               <div
-                className={styles.dayCircle}
-                style={{ backgroundColor: getColor(dailyModel) }}
+                className={`${styles.dayCircle} ${
+                  dailyModel.dailyStreaksCreatedAt ? styles.daySaved
+                    : dailyModel.dailyStreaksStatus === 'today' ? styles.dayToday
+                      : dailyModel.dailyStreaksStatus === 'missed' ? styles.dayMissed
+                        : styles.dayFuture
+                }`}
               >
                 {getWidget(dailyModel, 12)}
               </div>
@@ -444,6 +448,8 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
         </div>
       </h2>
 
+      {/* What the week is (5.4b): one line, then the days. */}
+      <p className={styles.streakHint}>{t('streak_hint')}</p>
       <div className={styles.dailyStreaksSection}>
         <div className={styles.daysContainer}>
           <DaysRow

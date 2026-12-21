@@ -1212,5 +1212,6 @@
   "ref_none": "No reward",
   "ref_unknown": "Unknown",
   "ms_done": "{done} of {total} done",
-  "ms_to_claim": "{count} to claim"
+  "ms_to_claim": "{count} to claim",
+  "streak_hint": "Tap a day to see its reward."
 }
