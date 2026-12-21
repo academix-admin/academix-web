@@ -25,7 +25,7 @@ BEGIN
     AND pt.pools_completed_at IS NOT NULL
     -- _results_01: the last 24 hours of FINISHED quizzes (it counted by when the member joined,
     -- so a quiz joined yesterday and finished today was left out).
-    AND pt.pools_completed_at >= NOW() - INTERVAL '24 hours';
+    AND pt.pools_completed_at::TIMESTAMPTZ >= NOW() - INTERVAL '24 hours';  -- _results_05: the column is text
 
     -- Build the result JSON
     result := jsonb_set(result, '{user_daily_performance}', jsonb_build_object(

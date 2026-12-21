@@ -3,6 +3,9 @@
 > **Applied 21 Dec 2026** (owner approved): precheck matched once the mirror was refreshed from live
 > (live had gained `SET search_path TO 'public', 'extensions', 'personal'`), dry run `DRYRUN_OK
 > quizzes=356 top=134 points=285850`, migration applied, mirror refreshed from live.
+> **Corrected by `_results_05`:** item 4 compared the text column `pools_completed_at` to a timestamp
+> without a cast, so `get_user_daily_performance` errored (Home's Last 24 hours) until the cast was
+> restored the same day. The dry run had not called that function; tests for every changed function now.
 
 **What it fixes** (found while redesigning Home; checked against the mirror in `functions/public`):
 
