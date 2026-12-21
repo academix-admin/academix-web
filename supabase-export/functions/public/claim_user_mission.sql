@@ -1,10 +1,11 @@
 -- schema:   public
--- function: claim_user_mission
+-- function: claim_user_mission(p_locale text, p_mission_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.claim_user_mission(p_locale text, p_mission_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_country text;
@@ -104,4 +105,3 @@ EXCEPTION
         RETURN result;
 END;
 $function$
-

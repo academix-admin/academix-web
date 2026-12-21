@@ -21,7 +21,13 @@ export type ShareAnswer = ({ done: false } & ShareStep) | ShareResult;
 export type ShareRow = { rank: number; name: string; guest: boolean; image: string | null; correct: number; total: number; ms: number; is_me: boolean };
 export type ShareBoard = { code: string; title: string; status: string; players: number; rows: ShareRow[]; me: null | { rank: number; correct: number; total: number; ms: number } };
 export type ShareReviewItem = { body: string; options: { id: string; body: string; correct: boolean }[]; chosen: string | null };
-export type ShareComment = { id: string; name: string; image: string | null; body: string; created_at: string; mine: boolean; by_maker: boolean };
+/** A comment or a reply. `replies` (top-level only) and `parent`/`reply_to` (replies only) come with
+ * threads (_share_05); before that migration they are absent and the page shows flat comments. */
+export type ShareComment = {
+  id: string; name: string; image: string | null; body: string; created_at: string; mine: boolean; by_maker: boolean;
+  replies?: number; parent?: string; reply_to?: string | null;
+};
+export type ShareReplies = { rows: ShareComment[]; more: boolean };
 export type ShareComments = { rows: ShareComment[]; more: boolean; can_post: boolean; is_maker: boolean };
 export type MyShareQuiz = { quiz_id: string; code: string; title: string; status: string; plays: number; created_at: string };
 
@@ -45,7 +51,10 @@ export const shareService = {
   claimTicket: () => call<{ ticket: string }>('share_claim_ticket'),
   comments: (code: string, before?: { at: string; id: string }) =>
     call<ShareComments>('share_comments', { p_code: code, p_before: before?.at ?? null, p_before_id: before?.id ?? null, p_limit: 30 }),
-  postComment: (code: string, body: string) => call<{ id: string }>('share_post_comment', { p_code: code, p_body: body }),
+  postComment: (code: string, body: string, parent?: string | null) =>
+    call<{ id: string; parent?: string | null }>('share_post_comment', parent ? { p_code: code, p_body: body, p_parent: parent } : { p_code: code, p_body: body }),
+  replies: (commentId: string, after?: { at: string; id: string }) =>
+    call<ShareReplies>('share_comment_replies', { p_comment_id: commentId, p_after: after?.at ?? null, p_after_id: after?.id ?? null, p_limit: 20 }),
   reportComment: (id: string) => call<{ reported: boolean; hidden: boolean }>('share_report_comment', { p_comment_id: id }),
   hideComment: (id: string) => call<{ hidden: boolean }>('share_hide_comment', { p_comment_id: id }),
   claim: (ticket: string) => call<{ moved: number }>('share_claim', { p_ticket: ticket }),

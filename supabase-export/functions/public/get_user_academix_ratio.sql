@@ -1,10 +1,11 @@
 -- schema:   public
--- function: get_user_academix_ratio(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text)
+-- function: get_user_academix_ratio(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_user_academix_ratio(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_user_id uuid := auth.uid();

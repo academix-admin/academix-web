@@ -1,10 +1,11 @@
 -- schema:   public
--- function: reward_user
+-- function: reward_user(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_title text, p_reward_id uuid, p_source text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.reward_user(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_title text, p_reward_id uuid, p_source text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result JSONB := '{"status": null, "redeem_code": null, "value": null, "transaction_id": null, "error": null, "called": "718"}';
@@ -125,6 +126,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"RewardStatus.error"', false);
         RETURN result;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.reward_user(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text, p_title text, p_reward_id uuid, p_source text) FROM PUBLIC, anon;
+$function$

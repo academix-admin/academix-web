@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_user_mission_progress(p_user_id uuid, p_mission_id uuid, p_mission_req jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     result jsonb;
@@ -50,6 +51,4 @@ BEGIN
             )
         ));
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.get_user_mission_progress(p_user_id uuid, p_mission_id uuid, p_mission_req jsonb) FROM PUBLIC, anon;
+$function$

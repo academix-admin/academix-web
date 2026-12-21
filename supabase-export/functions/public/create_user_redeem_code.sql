@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.create_user_redeem_code(p_user_id uuid, p_amount integer, p_rule_id uuid DEFAULT NULL::uuid)
  RETURNS uuid
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     new_code TEXT;
@@ -67,6 +68,4 @@ EXCEPTION
         RAISE NOTICE 'Error creating redeem code: %', SQLERRM;
         RETURN redeem_code;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.create_user_redeem_code(p_user_id uuid, p_amount integer, p_rule_id uuid) FROM PUBLIC, anon;
+$function$

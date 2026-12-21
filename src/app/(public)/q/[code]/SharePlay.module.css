@@ -117,8 +117,9 @@
 /* Post sits inside the field (authStyles.fieldAction), never beside it. */
 .commentBox { display: grid; }
 .commentList { margin: 0; padding: 0; list-style: none; display: grid; }
-.comment { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.comment:last-child { border-bottom: none; }
+.commentItem { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.commentItem:last-child { border-bottom: none; }
+.comment { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
 .commentMain { min-width: 0; }
 .commentHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 2px; }
 .commentName { color: var(--ink); font-weight: 700; font-size: 15px; }
@@ -129,3 +130,27 @@
 .toolButton { border: none; background: none; padding: 4px 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .toolButton:hover { color: var(--ink); }
 .toolButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Threads (S4b): replies one level in, under the comment's words (avatar 32 + gap 10 = 42px), smaller
+   avatars; "View 3 replies" behind a short rule, the way social apps mark a folded thread. */
+.thread { margin: 4px 0 0 42px; }
+.replyList { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; padding-top: 8px; }
+.reply { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+.reply .commentName { font-size: 14px; }
+.reply .commentBody { font-size: 14px; }
+.mention { color: var(--accent); font-weight: 700; }
+.threadTools { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.threadButton {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 36px; border: none; background: none; padding: 0;
+  color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.threadButton i { width: 24px; height: 1px; background: var(--line); }
+.threadButton:hover { color: var(--ink); }
+.threadButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.threadNote { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+/* The one box, pointed at a comment: who is being answered, and a way out. */
+.replyingTo {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 600;
+}

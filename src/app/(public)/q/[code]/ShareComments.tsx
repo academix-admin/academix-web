@@ -1,19 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
 import { useLanguage } from '@/context/LanguageContext';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { shareService, type ShareComment, type ShareComments as Comments } from '@/lib/share/share-service';
-import type { Loaded } from '@/lib/stacks/share-stack';
+import { useShareReplies, type Loaded } from '@/lib/stacks/share-stack';
 import styles from './SharePlay.module.css';
 
 const ERRORS: Record<string, string> = {
   share_comment_links: 'share_comment_err_links',
   share_comment_slow: 'share_comment_err_slow',
   share_comment_invalid: 'share_comment_err_invalid',
+  share_reply_invalid: 'share_comment_err_reply',
   share_sign_up_required: 'share_err_sign_up',
 };
 
@@ -29,10 +30,19 @@ function ago(iso: string, lang: string): string {
   return rtf.format(Math.round(s / 86400), 'day');
 }
 
+const handle = (name: string) => `@${name.replace(/^@/, '')}`;
+
+/** Who is being answered: the comment replied to, and the thread (top-level comment) it files under. */
+type ReplyTarget = { id: string; root: string; name: string };
+
 /**
- * Comments under a shared quiz (share loop S4). Anyone reads; posting needs an account (a guest is
- * asked to sign up). ONE box to write in (store-manager's rule). Report on others' comments; Hide on
- * your own, or on any comment when it is your quiz. New comments arrive live (the quiz's channel).
+ * Comments under a shared quiz (share loop S4), threaded like social apps (S4b, _share_05): replies
+ * hang one level under a top-level comment, and a reply to a reply joins the same thread naming the
+ * person answered, so a thread never runs off a phone screen. Anyone reads; posting needs an account
+ * (a guest is asked to sign up). ONE box to write in (store-manager's rule): Reply points that box at
+ * a comment. Report on others' comments and replies; Hide on your own, or on any when it is your quiz.
+ * New comments and replies arrive live (the quiz's channel); an open thread re-reads when its count
+ * changes.
  */
 export default function ShareComments({
   code, comments, onChanged, onMore,
@@ -47,18 +57,40 @@ export default function ShareComments({
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const boxRef = useRef<HTMLFormElement>(null);
   const data = comments.data;
   const rows = data?.rows ?? [];
+  // Threads exist once the server sends reply counts (_share_05 applied); until then, flat comments.
+  const threaded = rows.some((c) => typeof c.replies === 'number');
+
+  const toggle = (id: string, show?: boolean) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (show ?? !next.has(id)) next.add(id); else next.delete(id);
+      return next;
+    });
+
+  const startReply = (target: ReplyTarget) => {
+    setReplyTo(target);
+    setError(null);
+    boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Focus in the tap, so a phone raises its keyboard.
+    document.getElementById('share-comment')?.focus({ preventScroll: true });
+  };
 
   const post = async () => {
     const body = text.trim();
     if (!body || busy) return;
     setBusy(true);
     setError(null);
-    const r = await shareService.postComment(code, body);
+    const r = await shareService.postComment(code, body, replyTo?.id ?? null);
     setBusy(false);
     if (!r.ok) { setError(ERRORS[r.error] ?? 'share_err_generic'); return; }
     setText('');
+    if (replyTo) toggle(replyTo.root, true);
+    setReplyTo(null);
     onChanged();
   };
 
@@ -73,17 +105,25 @@ export default function ShareComments({
     onChanged();
   };
 
+  const tools = { canPost: Boolean(data?.can_post), isMaker: Boolean(data?.is_maker), threaded, report, hide, reply: startReply, lang };
+
   return (
     <section className={styles.comments} aria-labelledby="share-comments">
       <h2 id="share-comments" className={styles.boardTitle}>{t('share_comments_title')}</h2>
 
       {data?.can_post ? (
-        <form className={styles.commentBox} onSubmit={(e) => { e.preventDefault(); void post(); }}>
+        <form ref={boxRef} className={styles.commentBox} onSubmit={(e) => { e.preventDefault(); void post(); }}>
+          {replyTo && (
+            <p className={styles.replyingTo}>
+              <span>{t('share_replying_to', { name: replyTo.name.replace(/^@/, '') })}</span>
+              <button type="button" className={styles.toolButton} onClick={() => setReplyTo(null)}>{t('share_reply_cancel')}</button>
+            </p>
+          )}
           <TextInput
             id="share-comment"
             name="share-comment"
-            label={t('share_comment_label')}
-            hint={t('share_comment_hint')}
+            label={t(replyTo ? 'share_reply_label' : 'share_comment_label')}
+            hint={t(replyTo ? 'share_reply_label' : 'share_comment_hint')}
             value={text}
             onChange={(v) => { setText(v); setError(null); }}
             maxLength={280}
@@ -106,24 +146,16 @@ export default function ShareComments({
       ) : (
         <ul className={styles.commentList}>
           {rows.map((c) => (
-            <li key={c.id} className={styles.comment}>
-              <CommentAvatar name={c.name} image={c.image} />
-              <div className={styles.commentMain}>
-                <p className={styles.commentHead}>
-                  <span className={styles.commentName}>@{c.name.replace(/^@/, '')}</span>
-                  {c.by_maker && <span className={styles.makerTag}>{t('share_comment_maker')}</span>}
-                  <span className={styles.commentTime}>{ago(c.created_at, lang)}</span>
-                </p>
-                <p className={styles.commentBody}>{c.body}</p>
-                <div className={styles.commentTools}>
-                  {data?.can_post && !c.mine && (
-                    <button type="button" className={styles.toolButton} onClick={() => report(c)}>{t('share_comment_report')}</button>
-                  )}
-                  {(c.mine || data?.is_maker) && (
-                    <button type="button" className={styles.toolButton} onClick={() => hide(c)}>{t('share_comment_hide')}</button>
-                  )}
-                </div>
-              </div>
+            <li key={c.id} className={styles.commentItem}>
+              <CommentRow c={c} root={c.id} {...tools} />
+              {threaded && (c.replies ?? 0) > 0 && (
+                <Thread
+                  comment={c}
+                  open={open.has(c.id)}
+                  onToggle={() => toggle(c.id)}
+                  tools={tools}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -135,12 +167,89 @@ export default function ShareComments({
   );
 }
 
-function CommentAvatar({ name, image }: { name: string; image: string | null }) {
+type Tools = {
+  canPost: boolean;
+  isMaker: boolean;
+  threaded: boolean;
+  lang: string;
+  report: (c: ShareComment) => void;
+  hide: (c: ShareComment) => void;
+  reply: (target: ReplyTarget) => void;
+};
+
+/** One comment or reply: avatar, name, time, the words, then Reply / Report / Hide. */
+function CommentRow({ c, root, small, canPost, isMaker, threaded, lang, report, hide, reply }: { c: ShareComment; root: string; small?: boolean } & Tools) {
+  const { t } = useLanguage();
+  return (
+    <div className={small ? `${styles.comment} ${styles.reply}` : styles.comment}>
+      <CommentAvatar name={c.name} image={c.image} size={small ? 24 : 32} />
+      <div className={styles.commentMain}>
+        <p className={styles.commentHead}>
+          <span className={styles.commentName}>{handle(c.name)}</span>
+          {c.by_maker && <span className={styles.makerTag}>{t('share_comment_maker')}</span>}
+          <span className={styles.commentTime}>{ago(c.created_at, lang)}</span>
+        </p>
+        <p className={styles.commentBody}>
+          {c.reply_to && <span className={styles.mention}>{handle(c.reply_to)} </span>}
+          {c.body}
+        </p>
+        <div className={styles.commentTools}>
+          {canPost && threaded && (
+            <button type="button" className={styles.toolButton} onClick={() => reply({ id: c.id, root, name: c.name })}>{t('share_comment_reply')}</button>
+          )}
+          {canPost && !c.mine && (
+            <button type="button" className={styles.toolButton} onClick={() => report(c)}>{t('share_comment_report')}</button>
+          )}
+          {(c.mine || isMaker) && (
+            <button type="button" className={styles.toolButton} onClick={() => hide(c)}>{t('share_comment_hide')}</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A top-level comment's replies: "View 3 replies" opens them, oldest first; re-read when the count moves. */
+function Thread({ comment, open, onToggle, tools }: { comment: ShareComment; open: boolean; onToggle: () => void; tools: Tools }) {
+  const { t } = useLanguage();
+  const count = comment.replies ?? 0;
+  const { replies, reload, loadMore } = useShareReplies(comment.id, open);
+  const seen = useRef(count);
+  useEffect(() => {
+    if (open && seen.current !== count) reload();
+    seen.current = count;
+  }, [open, count, reload]);
+  const rows = replies.data?.rows ?? [];
+
+  return (
+    <div className={styles.thread}>
+      {open && rows.length > 0 && (
+        <ul className={styles.replyList}>
+          {rows.map((r) => (
+            <li key={r.id}><CommentRow c={r} root={comment.id} small {...tools} /></li>
+          ))}
+        </ul>
+      )}
+      {open && replies.loading && rows.length === 0 && <p className={styles.threadNote}>{t('share_loading')}</p>}
+      <div className={styles.threadTools}>
+        {open && replies.data?.more && (
+          <button type="button" className={styles.threadButton} onClick={loadMore}>{t('share_replies_more')}</button>
+        )}
+        <button type="button" className={styles.threadButton} aria-expanded={open} onClick={onToggle}>
+          <i aria-hidden="true" />
+          {open ? t('share_replies_hide') : count === 1 ? t('share_replies_view_one') : t('share_replies_view', { n: count })}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CommentAvatar({ name, image, size = 32 }: { name: string; image: string | null; size?: number }) {
   const initials = name.replace(/^@/, '').slice(0, 2).toUpperCase() || '?';
   return image ? (
     // eslint-disable-next-line @next/next/no-img-element -- profile pictures come from storage and Google; next/image would need every host listed
-    <img className={styles.avatar} src={image} alt="" width={32} height={32} />
+    <img className={styles.avatar} src={image} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
-    <span className={styles.avatar} style={{ width: 32, height: 32 }} aria-hidden="true">{initials}</span>
+    <span className={styles.avatar} style={{ width: size, height: size, fontSize: size < 32 ? 11 : 13 }} aria-hidden="true">{initials}</span>
   );
 }

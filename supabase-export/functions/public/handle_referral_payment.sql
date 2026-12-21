@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.handle_referral_payment(p_user_id uuid, p_amount numeric, p_type text, p_status text)
  RETURNS timestamp with time zone
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     username        TEXT;
@@ -84,6 +85,4 @@ EXCEPTION
         RAISE NOTICE 'handle_referral_payment error for user %: %', p_user_id, SQLERRM;
         RETURN NULL;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.handle_referral_payment(p_user_id uuid, p_amount numeric, p_type text, p_status text) FROM PUBLIC, anon;
+$function$

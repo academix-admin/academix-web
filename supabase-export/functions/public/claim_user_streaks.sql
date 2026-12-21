@@ -1,10 +1,11 @@
 -- schema:   public
--- function: claim_user_streaks(p_user_id uuid, p_locale text, p_country text, p_gender text, p_age text)
+-- function: claim_user_streaks(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.claim_user_streaks(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();

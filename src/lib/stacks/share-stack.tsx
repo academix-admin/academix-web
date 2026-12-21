@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
-import { shareService, type Outcome, type ShareBoard, type ShareComments, type ShareQuiz, type MyShareQuiz } from '@/lib/share/share-service';
+import { shareService, type Outcome, type ShareBoard, type ShareComments, type ShareReplies, type ShareQuiz, type MyShareQuiz } from '@/lib/share/share-service';
 import type { DraftQuiz } from '@/lib/share/share-rules';
 
 /**
@@ -64,6 +64,24 @@ export function useShareComments(code: string) {
     }));
   }, [code, state.data, set]);
   return { comments: state, reload, loadMore };
+}
+
+/** One comment's replies, oldest first, loaded when its thread is opened; "View more replies" appends. */
+export function useShareReplies(commentId: string, enabled: boolean) {
+  const read = useCallback(() => shareService.replies(commentId), [commentId]);
+  const { state, reload, set } = useLoaded<ShareReplies>(`share-replies:${commentId}`, 'share_flow', enabled, read);
+  const loadMore = useCallback(async () => {
+    const current = state.data;
+    if (!current?.more || current.rows.length === 0) return;
+    const last = current.rows[current.rows.length - 1];
+    const r = await shareService.replies(commentId, { at: last.created_at, id: last.id });
+    if (!r.ok) return;
+    set((prev) => ({
+      ...prev,
+      data: prev.data ? { ...r.data, rows: [...prev.data.rows, ...r.data.rows.filter((c) => !prev.data!.rows.some((p) => p.id === c.id))] } : r.data,
+    }));
+  }, [commentId, state.data, set]);
+  return { replies: state, reload, loadMore };
 }
 
 export function useMyShareQuizzes(usersId: string | null | undefined) {

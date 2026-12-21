@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_referral_data(p_username text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE 
     result JSONB;
@@ -19,4 +20,3 @@ BEGIN
     RETURN result;
 END;
 $function$
-

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.create_reward_redeem_code(p_user_id uuid, p_amount numeric, p_title text, expires_at timestamp with time zone DEFAULT NULL::timestamp with time zone, p_source text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     code_value TEXT;
@@ -83,6 +84,4 @@ BEGIN
 
     RAISE EXCEPTION 'Failed to generate unique redeem code after % attempts', max_attempts;
 END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.create_reward_redeem_code(p_user_id uuid, p_amount numeric, p_title text, expires_at timestamp with time zone, p_source text) FROM PUBLIC, anon;
+$function$

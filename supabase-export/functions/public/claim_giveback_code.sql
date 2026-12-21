@@ -1,10 +1,11 @@
 -- schema:   public
--- function: claim_giveback_code(p_user_id uuid, p_giveback_code text, p_country text, p_locale text, p_gender text, p_age text, p_password text)
+-- function: claim_giveback_code(p_giveback_code text, p_locale text, p_password text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.claim_giveback_code(p_giveback_code text, p_locale text, p_password text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   p_country text;

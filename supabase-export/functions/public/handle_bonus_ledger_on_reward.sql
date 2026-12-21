@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.handle_bonus_ledger_on_reward()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     v_redeem_code_id UUID;
@@ -78,4 +79,3 @@ EXCEPTION
         RETURN NEW;
 END;
 $function$
-

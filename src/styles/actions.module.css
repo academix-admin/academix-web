@@ -16,6 +16,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  /* A <Link> drawn as a button is content-box by default: width:100% plus the padding ran 56px past
+     the page and the whole shared-quiz page scrolled sideways on phones (21 Dec). */
+  box-sizing: border-box;
   min-height: 52px;
   padding: 0 28px;
   border: 0;
