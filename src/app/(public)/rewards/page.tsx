@@ -1,564 +1,237 @@
 'use client';
 
-import { use, useEffect, useState, useMemo, useLayoutEffect } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import { getSupportedLang } from '@/context/LanguageContext';
-import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
+import { use, useEffect, useLayoutEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import styles from './page.module.css';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTheme } from '@/context/ThemeContext';
+import { useLanguage, getSupportedLang } from '@/context/LanguageContext';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
-import { useAuthContext } from '@/providers/AuthProvider'
-import { CheckIcon, FlagIcon, KeyIcon, TipIcon, TrophyIcon } from '@/components/Icons/Icons';
+import { useAuthContext } from '@/providers/AuthProvider';
+import styles from './page.module.css';
 
+/**
+ * How rewards work (ACADEMIX_PLAN 5.4b, rewritten 22 Dec 2026 on the live rules: _invite_01/_invite_03,
+ * _earn_02). One page for everyone: the public /rewards link, the in-app Reward info page
+ * (rewards-info), and the Flutter app, which shows this page in a web view (req=ios|android, lan,
+ * col). `to` jumps to a section: academix, streaks, milestones, friends, credit.
+ */
+type Section = { id: string; nav: string; title: string; lede: string; points: string[]; note?: string; example?: [string, string][] };
+type Copy = { title: string; intro: string; sections: Section[] };
 
-interface Config {
-  showHeader: boolean;
-  backgroundColor: Record<string, string> | null;
-}
-
-const iosConfig: Config = {
-  showHeader: false,
-  backgroundColor: { 'light': '#fff', 'dark': '#212121' }
-};
-
-const androidConfig: Config = {
-  showHeader: false,
-  backgroundColor: { 'light': '#fff', 'dark': '#232323' }
-};
-
-const rewardConfig: Config = {
-  showHeader: false,
-  backgroundColor: null
-};
-
-const defaultConfig: Config = {
-  showHeader: true,
-  backgroundColor: null
-};
-
-const getConfig = (req: string | null): Config => {
-  const configMap: Record<string, Config> = {
-    'ios': iosConfig,
-    'android': androidConfig,
-    'reward': rewardConfig
-  };
-  return configMap[req || ''] || defaultConfig;
-};
-
-// Educational content data
-const rewardData = {
+const COPY: Record<'en' | 'fr', Copy> = {
   en: {
-    academixRatio: {
-      title: "Academix Ratio",
-      description: "Your overall engagement score that determines how you rank with others",
-      factors: [
-        "Daily streaks consistency",
-        "14 days period",
-        "Quiz participation & performance",
-        "Mission completions",
-        "Achievement unlocks",
-        "Friend referrals activity"
-      ],
-      example: "4.2"
-    },
-
-    streaks: {
-      title: "Daily Streaks",
-      description: "Maintain consistency by daily check-in taps",
-      cycle: "7-day weekly cycles, 30-day streak period",
-      total: "10 ADC",
-      example: "Complete 30 days → 10 ADC redeem code"
-    },
-
-    milestones: {
-      title: "Milestones",
-      missions: {
-        title: "Missions",
-        description: "Special time-limited challenges",
-        reward: "50 ADC per mission",
-        example: "First Quiz mission → 50 ADC reward"
+    title: 'How rewards work',
+    intro: 'Everything you can earn on Academix, and how. Prizes and your share from friends are money you can withdraw; everything else is play credit for quiz entries.',
+    sections: [
+      {
+        id: 'academix-ratio', nav: 'Academix Ratio', title: 'Academix Ratio',
+        lede: 'One number, from 0 to 7, for how you have played over the last 14 days.',
+        points: [
+          'Days you check in on Rewards count.',
+          'Where you finish in quizzes counts: the top places count most.',
+          'The points you earn in quizzes add up.',
+        ],
+        note: 'It rises as you play and check in, and falls back when you stop for a while.',
       },
-      achievements: {
-        title: "Achievements",
-        description: "Permanent accomplishments",
-        reward: "100 ADC per achievement",
-        example: "Quiz Master achievement → 100 ADC"
-      }
-    },
-
-    friends: {
-      title: "Friends",
-      description: "Earn by inviting friends to join Academix",
-      requirements: [
-        "Friend registers with your @username",
-        "Makes first deposit of 1000+",
-        "Plays at least one quiz"
-      ],
-      reward: "300 ADC per qualified friend",
-      example: "Use friend's username as redeem code to claim"
-    }
+      {
+        id: 'streaks', nav: 'Streaks', title: 'Daily streaks',
+        lede: 'Tap in every day. A full streak pays a play-credit code.',
+        points: [
+          'Open Rewards and tap today to check in.',
+          'Each day in a row adds one to your streak. Miss a day and it starts again from 1.',
+          'Reach the end of your streak and you get a play-credit code. How long it is and what it pays depend on your role; Rewards shows yours.',
+        ],
+      },
+      {
+        id: 'milestones', nav: 'Missions', title: 'Missions and achievements',
+        lede: 'Goals to reach, each with a reward you claim.',
+        points: [
+          'Missions are short goals, such as playing your first quiz.',
+          'Achievements are bigger ones, such as finishing in the top category.',
+          'Each one shows your progress as "2 of 5". When it is done, tap Claim to get its play-credit code.',
+        ],
+      },
+      {
+        id: 'friends', nav: 'Friends', title: 'Invite friends and earn',
+        lede: 'Share your link from Rewards. Whoever signs up with it starts as your friend, and they can remove you if they want.',
+        points: [
+          'Their first paid quiz: you both get 50 to play with. It counts on a quiz you are not in.',
+          'Their first deposit, any amount: you get 10% of it, up to 300, to play with, once they have played 3 paid quizzes without you.',
+          'Every paid quiz they play after that: you earn 15% of their part of the platform charge, for as long as they play. It goes to your balance, and you can withdraw it (18 and over).',
+          'Your Friends list shows what each friend has earned you.',
+        ],
+        example: [
+          ['A friend plays three 1v1 quizzes at 300 a week', 'about 11 a week to you'],
+          ['Over a year', 'about 585 from that one friend'],
+          ['Ten friends who play like that', 'about 5,850 a year'],
+        ],
+      },
+      {
+        id: 'credit', nav: 'Play credit', title: 'Play credit',
+        lede: 'Codes from streaks, missions, achievements and invites.',
+        points: [
+          'Use a code when you enter a paid quiz: it takes that much off the entry.',
+          'Each code is yours alone, works once, and expires (invite credit lasts 7 days).',
+          'Play credit can’t be withdrawn. Prizes and your share from friends can.',
+        ],
+      },
+    ],
   },
   fr: {
-    academixRatio: {
-      title: "Ratio Academix",
-      description: "Votre score d'engagement global qui détermine comment vous vous classez par rapport aux autres",
-      factors: [
-        "Cohérence des séries quotidiennes",
-        "Période de 14 jours",
-        "Participation et performance aux quiz",
-        "Achèvement des missions",
-        "Déblocage des succès",
-        "Activité de parrainage d'amis"
-      ],
-      example: "4.2"
-    },
-
-    streaks: {
-      title: "Séries Quotidiennes",
-      description: "Maintenez la cohérence par des connexions quotidiennes",
-      cycle: "Cycles hebdomadaires de 7 jours, période de série de 30 jours",
-      total: "10 ADC",
-      example: "Complétez 30 jours → code de remboursement 10 ADC"
-    },
-
-    milestones: {
-      title: "Étapes",
-      missions: {
-        title: "Missions",
-        description: "Défis spéciaux à durée limitée",
-        reward: "50 ADC par mission",
-        example: "Mission Premier Quiz → récompense 50 ADC"
+    title: 'Comment fonctionnent les récompenses',
+    intro: 'Tout ce que vous pouvez gagner sur Academix, et comment. Les prix et votre part sur vos amis peuvent être retirés ; le reste est du crédit de jeu pour les quiz.',
+    sections: [
+      {
+        id: 'academix-ratio', nav: 'Ratio Academix', title: 'Ratio Academix',
+        lede: 'Un nombre, de 0 à 7, pour votre jeu des 14 derniers jours.',
+        points: [
+          'Les jours où vous pointez dans Récompenses comptent.',
+          'Votre place dans les quiz compte : les premières places comptent le plus.',
+          'Les points gagnés dans les quiz s’additionnent.',
+        ],
+        note: 'Il monte quand vous jouez et pointez, et redescend quand vous arrêtez un moment.',
       },
-      achievements: {
-        title: "Succès",
-        description: "Accomplissements permanents",
-        reward: "100 ADC par succès",
-        example: "Succès Maître Quiz → 100 ADC"
-      }
-    },
-
-    friends: {
-      title: "Amis",
-      description: "Gagnez en invitant des amis à rejoindre Academix",
-      requirements: [
-        "L'ami s'inscrit avec votre @nomutilisateur",
-        "Effectue un premier dépôt de 1000+",
-        "Joue au moins un quiz"
-      ],
-      reward: "300 ADC par ami qualifié",
-      example: "Utilisez le nom d'utilisateur de l'ami comme code de remboursement pour réclamer"
-    }
-  }
+      {
+        id: 'streaks', nav: 'Séries', title: 'Séries quotidiennes',
+        lede: 'Pointez chaque jour. Une série complète rapporte un code de crédit de jeu.',
+        points: [
+          'Ouvrez Récompenses et touchez aujourd’hui pour pointer.',
+          'Chaque jour d’affilée ajoute un à votre série. Un jour manqué, elle repart de 1.',
+          'Au bout de votre série, vous recevez un code de crédit de jeu. Sa durée et sa valeur dépendent de votre rôle ; Récompenses affiche les vôtres.',
+        ],
+      },
+      {
+        id: 'milestones', nav: 'Missions', title: 'Missions et succès',
+        lede: 'Des objectifs à atteindre, chacun avec une récompense à réclamer.',
+        points: [
+          'Les missions sont de petits objectifs, comme jouer votre premier quiz.',
+          'Les succès sont plus grands, comme finir dans la meilleure catégorie.',
+          'Chacun affiche votre progression, « 2 sur 5 ». Une fois terminé, touchez Réclamer pour obtenir son code.',
+        ],
+      },
+      {
+        id: 'friends', nav: 'Amis', title: 'Invitez des amis et gagnez',
+        lede: 'Partagez votre lien depuis Récompenses. Qui s’inscrit avec devient votre ami, et peut vous retirer s’il le souhaite.',
+        points: [
+          'Leur premier quiz payant : vous recevez chacun 50 pour jouer, sur un quiz où vous n’êtes pas.',
+          'Leur premier dépôt, quel qu’il soit : vous recevez 10 %, jusqu’à 300, pour jouer, après 3 quiz payants joués sans vous.',
+          'Chaque quiz payant qu’ils jouent ensuite : vous gagnez 15 % de leur part des frais de la plateforme, tant qu’ils jouent. Cela va sur votre solde, et vous pouvez le retirer (18 ans et plus).',
+          'Votre liste d’amis montre ce que chacun vous a rapporté.',
+        ],
+        example: [
+          ['Un ami joue trois quiz 1v1 à 300 par semaine', 'environ 11 par semaine pour vous'],
+          ['Sur un an', 'environ 585 grâce à cet ami'],
+          ['Dix amis qui jouent ainsi', 'environ 5 850 par an'],
+        ],
+      },
+      {
+        id: 'credit', nav: 'Crédit de jeu', title: 'Crédit de jeu',
+        lede: 'Les codes des séries, missions, succès et invitations.',
+        points: [
+          'Utilisez un code en entrant dans un quiz payant : il réduit d’autant l’entrée.',
+          'Chaque code est à vous seul, sert une fois, et expire (le crédit d’invitation dure 7 jours).',
+          'Le crédit de jeu ne se retire pas. Les prix et votre part sur vos amis, si.',
+        ],
+      },
+    ],
+  },
 };
 
-type StringOrNull = string | null;
+type Params = { col: string | null; lan: string | null; req: string | null; to: string | null };
 
-interface Params {
-  col: StringOrNull;
-  lan: StringOrNull;
-  req: StringOrNull;
-  to: StringOrNull;
-  [key: string]: string | null;
-}
-
-const useAppParams = <
-  T extends Record<string, StringOrNull> = Params
->(
-  fallbackParams?: Partial<T>
-): T => {
-  const searchParams = useSearchParams();
-
-  // ✅ Start with a clean object that only has string | null values
-  const params: Record<string, StringOrNull> = {};
-
-  if (fallbackParams) {
-    for (const key in fallbackParams) {
-      const value = fallbackParams[key];
-      params[key] = value ?? null; // ✅ ensure no undefined
-    }
-  }
-
-  // ✅ Merge URL search params
-  searchParams.forEach((value, key) => {
-    params[key] = value;
-  });
-
-  // ✅ Ensure all fallback keys exist
-  if (fallbackParams) {
-    for (const key of Object.keys(fallbackParams)) {
-      if (!(key in params)) params[key] = null;
-    }
-  }
-
-  return params as T;
-};
-
-
-interface RewardsPageProps {
-  searchParams: Promise<Partial<Params>>;
-}
-
-export default function Rewards({ searchParams }: RewardsPageProps) {
-  const resolvedSearchParams = use(searchParams);
-  const { col, lan, req, to } = useAppParams(resolvedSearchParams);
+export default function Rewards({ searchParams }: { searchParams: Promise<Partial<Params>> }) {
+  const given = use(searchParams);
+  const query = useSearchParams();
+  const col = query.get('col') ?? given.col ?? null;
+  const lan = query.get('lan') ?? given.lan ?? null;
+  const req = query.get('req') ?? given.req ?? null;
+  const to = query.get('to') ?? given.to ?? null;
   const { theme } = useTheme();
-  const { t, tNode, lang } = useLanguage();
-  const { initialized, hasValidSession } = useAuthContext();
+  const { t, lang } = useLanguage();
+  const { hasValidSession } = useAuthContext();
   const router = useRouter();
   const [canGoBack, setCanGoBack] = useState(false);
-  const [calledFind, setCalledFind] = useState(false);
-  const [activeSection, setActiveSection] = useState('academix-ratio');
+  const resolvedLang = (getSupportedLang(lan) || lang) === 'fr' ? 'fr' : 'en';
+  const copy = COPY[resolvedLang];
+  const [active, setActive] = useState(copy.sections[0].id);
+  // The page stands alone (public link, app web view) or sits inside the signed-in app (req=reward).
+  const standalone = req !== 'reward';
+  const showHeader = !req;
 
-  const config = getConfig(req);
-  const resolvedTheme = col || theme;
-  const resolvedLang = getSupportedLang(lan) || lang;
-  const content = rewardData[resolvedLang as keyof typeof rewardData] || rewardData.en;
+  useEffect(() => { setCanGoBack(window.history.length > 1); }, []);
 
-  // Data for demonstration
-  const exampleData = {
-    academixRatio: 4.2,
-    streaks: [
-      { day: 'Sun', completed: true },
-      { day: 'Mon', completed: true },
-      { day: 'Tue', completed: true },
-      { day: 'Wed', completed: true },
-      { day: 'Thu', completed: false },
-      { day: 'Fri', completed: false },
-      { day: 'Sat', completed: false }
-    ],
-    friends: [
-      { name: 'Casperthefather', username: '@fathercasper', date: 'Apr 27' },
-      { name: 'Creator', username: '@creator1', date: 'Feb 1' }
-    ]
-  };
-
+  // The app's web view passes its theme; follow it without changing the visitor's saved choice.
   useEffect(() => {
-    setCanGoBack(window.history.length > 1);
-  }, []);
+    if (col !== 'dark' && col !== 'light') return;
+    document.documentElement.classList.toggle('dark', col === 'dark');
+  }, [col]);
 
-
-  const getBackgroundStyle = (): React.CSSProperties => {
-    if (config.backgroundColor && config.backgroundColor[resolvedTheme]) {
-      return {
-        background: config.backgroundColor[resolvedTheme],
-        color: resolvedTheme === 'dark' ? '#ffffff' : '#000000'
-      } as React.CSSProperties;
-    }
-    return {};
+  const jump = (id: string, smooth = true) => {
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   };
-
-  const getContainerClass = () => {
-    const baseClass = styles.container;
-    if (config.backgroundColor) {
-      return baseClass;
-    }
-    return `${baseClass} ${styles[`container_${resolvedTheme}`]}`;
-  };
-
-  const goBack = () => {
-    if (hasValidSession) { router.replace('/main'); return; }
-    if (window.history.length <= 1) { router.replace('/main'); } else { router.back(); }
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (!el) return;
-    el.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  };
-
-  // 'academix' is the nav key but the DOM element id is 'academix-ratio'.
-  // Apply the same mapping the nav button uses so both scroll and active
-  // highlight work correctly when to='academix' is passed.
-  const resolveSection = (raw: string): string =>
-    raw === 'academix' ? 'academix-ratio' : raw;
 
   useLayoutEffect(() => {
-    if (calledFind) return;
-
     const raw = to || window.location.hash.replace('#', '');
     if (!raw) return;
+    const id = raw === 'academix' ? 'academix-ratio' : raw;
+    requestAnimationFrame(() => requestAnimationFrame(() => jump(id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to]);
 
-    const targetSection = resolveSection(raw);
-
-    setCalledFind(true);
-    setActiveSection(targetSection);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const element = document.getElementById(targetSection);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-  }, [to, calledFind]);
-
-  const navigation = {
-        academix: t('academix_ratio', resolvedLang),
-        streaks:  t('streaks_text', resolvedLang),
-        milestones:  t('milestone_text', resolvedLang),
-        friends: t('friends_text', resolvedLang)
-      }
+  const goBack = () => {
+    if (hasValidSession || window.history.length <= 1) router.replace('/main');
+    else router.back();
+  };
 
   return (
-    <main
-      className={getContainerClass()}
-      style={getBackgroundStyle()}
-    >
-      {config.showHeader && (
+    <main className={standalone && showHeader ? `${styles.page} ${styles.standalone}` : styles.page}>
+      {showHeader && (
         <PinnedHeader
           title={t('reward_text', resolvedLang)}
-          theme={resolvedTheme as 'light' | 'dark'}
-          showBack={(canGoBack || hasValidSession)}
+          theme={(col || theme) as 'light' | 'dark'}
+          showBack={canGoBack || hasValidSession}
           onBack={goBack}
-          rightContent={(
-            (!hasValidSession) && (
-              <Link className={styles.logoContainer} href="/">
-              <Image
-                className={styles.logo}
-                src="/assets/image/academix-logo.png"
-                alt="Academix Logo"
-                width={40}
-                height={40}
-                priority
-              />
+          rightContent={!hasValidSession && (
+            <Link className={styles.logoLink} href="/">
+              <Image src="/assets/image/academix-logo.png" alt="Academix" width={36} height={36} priority />
             </Link>
-            )
           )}
         />
       )}
 
-      <div className={`${styles.innerBody} ${styles[`innerBody_${req}`]}`}>
+      <div className={styles.inner}>
+        <header className={styles.top}>
+          <h1 className={styles.title}>{copy.title}</h1>
+          <p className={styles.intro}>{copy.intro}</p>
+        </header>
 
-        {/* Quick Navigation */}
-        <nav className={styles.quickNav}>
-          {Object.entries(navigation).map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => {
-                const id = key === 'academix' ? 'academix-ratio' : key;
-                scrollToSection(id);
-                setActiveSection(id);
-                setCalledFind(true);
-              }}
-              className={`${styles.navButton} ${
-                activeSection === (key === 'academix' ? 'academix-ratio' : key) ? styles.navButtonActive : ''
-              }`}
-            >
-              {label}
+        <nav className={styles.tabs} aria-label={copy.title}>
+          {copy.sections.map((s) => (
+            <button key={s.id} type="button" className={active === s.id ? `${styles.tab} ${styles.tabOn}` : styles.tab} onClick={() => jump(s.id)}>
+              {s.nav}
             </button>
           ))}
         </nav>
 
-        {/* Main Content Grid */}
-        <div className={styles.contentGrid}>
-          {/* Academix Ratio Section */}
-          <section id="academix-ratio" className={styles.section}>
-            <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]}`}>
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>{content.academixRatio.title}</h2>
-                <div className={styles.ratioBadge}>{exampleData.academixRatio}</div>
-              </div>
-
-              <div className={styles.ratioContent}>
-                <p className={styles.description}>{content.academixRatio.description}</p>
-
-                <div className={styles.ratioVisualization}>
-                  <div className={styles.ratioMeter}>
-                    <div
-                      className={styles.ratioFill}
-                      style={{ width: `${(exampleData.academixRatio / 10) * 100}%` }}
-                    ></div>
-                  </div>
-                  <div className={styles.ratioLabels}>
-                    <span>0</span>
-                    <span>5</span>
-                    <span>10</span>
-                  </div>
-                </div>
-
-                <div className={styles.factorsGrid}>
-                  <h4 className={styles.factorsTitle}>{t('what_contributes_ratio', resolvedLang)}</h4>
-                  <div className={styles.factorsList}>
-                    {content.academixRatio.factors.map((factor, index) => (
-                      <div key={index} className={styles.factorItem}>
-                        <span className={styles.checkmark}><CheckIcon /></span>
-                        <span>{factor}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}><TipIcon /></div>
-                  <div className={styles.exampleContent}>
-                    <strong>{t('example_text', resolvedLang)}:</strong> {content.academixRatio.example}
-                  </div>
-                </div>
-              </div>
-            </div>
+        {copy.sections.map((s) => (
+          <section key={s.id} id={s.id} className={styles.section} aria-labelledby={`${s.id}-title`}>
+            <h2 id={`${s.id}-title`} className={styles.h2}>{s.title}</h2>
+            <p className={styles.lede}>{s.lede}</p>
+            <ul className={styles.points}>
+              {s.points.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+            {s.example && (
+              <dl className={styles.example}>
+                {s.example.map(([k, v]) => (
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            )}
+            {s.note && <p className={styles.note}>{s.note}</p>}
           </section>
-
-          {/* Streaks Section */}
-          <section id="streaks" className={styles.section}>
-            <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]}`}>
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>{content.streaks.title}</h2>
-                <div className={styles.streakCount}>
-                  {t('x_of_7_days', { count: exampleData.streaks.filter(s => s.completed).length }, resolvedLang)}
-                </div>
-              </div>
-
-              <div className={styles.streakContent}>
-                <p className={styles.description}>{content.streaks.description}</p>
-
-                <div className={styles.streakInfo}>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>{t('cycle_text', resolvedLang)}:</span>
-                    <span className={styles.infoValue}>{content.streaks.cycle}</span>
-                  </div>
-                </div>
-
-                <div className={styles.streakVisualization}>
-                  <div className={styles.streakGrid}>
-                    {exampleData.streaks.map((day, index) => (
-                      <div key={index} className={styles.streakDay}>
-                        <div className={`${styles.streakCircle} ${day.completed ? styles.completed : styles.pending}`}>
-                          {day.completed ? <CheckIcon /> : day.day.slice(0, 1)}
-                        </div>
-                        <span className={styles.dayLabel}>{day.day}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}><TipIcon /></div>
-                  <div className={styles.exampleContent}>
-                    <strong>{t('example_text', resolvedLang)}:</strong> {content.streaks.example}
-                  </div>
-                </div>
-
-                <div className={styles.totalReward}>
-                  <span className={styles.totalLabel}>{t('period_potential', resolvedLang)}:</span>
-                  <span className={styles.totalValue}>{content.streaks.total}</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Milestones Section */}
-          <section id="milestones" className={styles.section}>
-            <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]} ${styles.milestonesCard}`}>
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>{content.milestones.title}</h2>
-              </div>
-
-              <div className={styles.milestonesGrid}>
-                <div className={styles.milestoneType}>
-                  <div className={styles.milestoneHeader}>
-                    <h3>{content.milestones.missions.title}</h3>
-                    <div className={styles.rewardTag}><CurrencySymbol size={12} color="white" />50</div>
-                  </div>
-                  <p className={styles.milestoneDescription}>
-                    {content.milestones.missions.description}
-                  </p>
-                  <div className={styles.exampleBox}>
-                    <div className={styles.exampleIcon}><FlagIcon /></div>
-                    <div className={styles.exampleContent}>
-                      <strong>{t('example_text', resolvedLang)}:</strong> {content.milestones.missions.example}
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles.milestoneType}>
-                  <div className={styles.milestoneHeader}>
-                    <h3>{content.milestones.achievements.title}</h3>
-                    <div className={styles.rewardTag}><CurrencySymbol size={12} color="white" />100</div>
-                  </div>
-                  <p className={styles.milestoneDescription}>
-                    {content.milestones.achievements.description}
-                  </p>
-                  <div className={styles.exampleBox}>
-                    <div className={styles.exampleIcon}><TrophyIcon /></div>
-                    <div className={styles.exampleContent}>
-                      <strong>{t('example_text', resolvedLang)}:</strong> {content.milestones.achievements.example}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.redeemNote}>
-                <div className={styles.noteIcon}><KeyIcon /></div>
-                <p>{t('milestone_redeem_note', resolvedLang)}</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Friends Section */}
-          <section id="friends" className={styles.section}>
-            <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]}`}>
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.sectionTitle}>{content.friends.title}</h2>
-                <div className={styles.friendsCount}>{t('n_examples', { count: exampleData.friends.length }, resolvedLang)}</div>
-              </div>
-
-              <div className={styles.friendsContent}>
-                <p className={styles.description}>{content.friends.description}</p>
-
-                <div className={styles.requirements}>
-                  <h4>{t('requirements_text', resolvedLang)}:</h4>
-                  <ol className={styles.requirementsList}>
-                    {content.friends.requirements.map((requirement, index) => (
-                      <li key={index} className={styles.requirementItem}>
-                        <span className={styles.stepNumber}>{index + 1}</span>
-                        <span>{requirement}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className={styles.friendsExamples}>
-                  <h4>{t('example_friends', resolvedLang)}:</h4>
-                  <div className={styles.friendsList}>
-                    {exampleData.friends.map((friend, index) => (
-                      <div key={index} className={styles.friendExample}>
-                        <div className={styles.friendAvatar}>
-                          {friend.name.charAt(0)}
-                        </div>
-                        <div className={styles.friendInfo}>
-                          <div className={styles.friendName}>{friend.name}</div>
-                          <div className={styles.friendUsername}>{friend.username}</div>
-                        </div>
-                        <div className={styles.friendReward}><CurrencySymbol size={12} />300</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={styles.exampleBox}>
-                  <div className={styles.exampleIcon}><TipIcon /></div>
-                  <div className={styles.exampleContent}>
-                    <strong>{t('how_to_claim', resolvedLang)}:</strong> {content.friends.example}
-                  </div>
-                </div>
-
-                <div className={styles.rewardHighlight}>
-                  <span className={styles.rewardAmount}><CurrencySymbol size={16} />300</span>
-                  <span className={styles.rewardDescription}>{t('per_qualified_friend', resolvedLang)}</span>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
+        ))}
       </div>
     </main>
   );
