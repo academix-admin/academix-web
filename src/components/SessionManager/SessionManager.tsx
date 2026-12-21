@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useTheme } from '@/context/ThemeContext';
+import { useDeviceSessions, type DevicePlace } from '@/lib/stacks/device-sessions-stack';
+import { ComputerIcon, PhoneIcon } from '@/components/Icons/Icons';
 import { useLanguage } from '@/context/LanguageContext';
-import { supabaseBrowser } from '@/lib/supabase/client';
 import LoadingView from '@/components/LoadingView/LoadingView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -12,24 +12,11 @@ import styles from './SessionManager.module.css';
 /**
  * SessionManager — active-device / session control (Workstream G2).
  *
- * Lists the user's Supabase sessions (device from user_agent, geolocated IP, last-active,
+ * The data lives in useDeviceSessions (state-stack); this is the view. Lists the user's Supabase sessions (device from user_agent, geolocated IP, last-active,
  * current badge) via the SECURITY DEFINER RPC `get_my_sessions`, and revokes a specific device
  * (`revoke_my_session` → deletes the session; refresh tokens cascade) or all other devices
  * (`auth.signOut({ scope: 'others' })`). Styled with the profile theme variables.
  */
-
-interface Sess {
-  id: string;
-  user_agent: string | null;
-  ip: string | null;
-  created_at: string;
-  refreshed_at: string | null;
-  is_current: boolean;
-  device_name: string | null;
-  platform: string | null;
-}
-
-type Loc = { city: string; region: string; country: string; country_code: string };
 
 // NOTE on iOS: Chrome/Firefox/Edge use CriOS/FxiOS/EdgiOS and ALSO contain "Safari", so those
 // must be matched BEFORE Safari or every iOS browser looks like Safari.
@@ -51,17 +38,21 @@ function describeDevice(ua: string | null): string {
   return [browser, os].filter(Boolean).join(' · ');
 }
 
-function placeOf(loc?: Loc): string {
+/** A phone or a computer, for the row's icon. */
+function isPhone(ua: string | null): boolean {
+  return !!ua && /iPhone|iPod|Android.*Mobile|Mobile/i.test(ua);
+}
+
+function placeOf(loc?: DevicePlace): string {
   if (!loc) return '';
   return [loc.city, loc.country].filter(Boolean).join(', ');
 }
 
 export function SessionManager({ onRegisterRefresh }: { onRegisterRefresh?: (refresh: () => Promise<void>) => void } = {}) {
   const { t } = useLanguage();
-  const [sessions, setSessions] = useState<Sess[] | null>(null);
-  const [locations, setLocations] = useState<Record<string, Loc>>({});
+  const { state, reload, revokeOne, revokeOthers } = useDeviceSessions();
+  const { sessions, places, error: loadError } = state;
   const [error, setError] = useState('');
-  const [loadError, setLoadError] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [busyAll, setBusyAll] = useState(false);
 
@@ -74,61 +65,22 @@ export function SessionManager({ onRegisterRefresh }: { onRegisterRefresh?: (ref
     return (t('time_ago', { value }) || `${value} ago`).replace('{value}', value);
   }, [t]);
 
-  const loadLocations = useCallback(async (list: Sess[]) => {
-    const ips = [...new Set(list.map((s) => s.ip).filter((ip): ip is string => !!ip))];
-    if (!ips.length) return;
-    try {
-      const { data } = await supabaseBrowser.auth.getSession();
-      const res = await fetch('/api/geo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` },
-        body: JSON.stringify({ ips }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (json?.locations) setLocations((prev) => ({ ...prev, ...json.locations }));
-    } catch { /* location is best-effort */ }
-  }, []);
-
-  const load = useCallback(async () => {
-    setError('');
-    setLoadError(false);
-    const { data, error } = await supabaseBrowser.rpc('get_my_sessions');
-    if (error) { setLoadError(true); setSessions([]); return; }
-    const list = (data as Sess[]) ?? [];
-    setSessions(list);
-    loadLocations(list);
-  }, [loadLocations]);
-
-  useEffect(() => { load(); }, [load]);
-
   // Expose reload to the page header (refresh button), matching the redeem-codes pattern.
-  useEffect(() => { onRegisterRefresh?.(load); }, [onRegisterRefresh, load]);
+  useEffect(() => { onRegisterRefresh?.(reload); }, [onRegisterRefresh, reload]);
 
-  const revokeOne = useCallback(async (id: string) => {
+  const onRevokeOne = useCallback(async (id: string) => {
     setBusyId(id); setError('');
-    try {
-      const { error } = await supabaseBrowser.rpc('revoke_my_session', { p_session_id: id });
-      if (error) throw error;
-      await load();
-    } catch {
-      setError(t('could_not_logout_device') || 'Could not log out that device.');
-    } finally {
-      setBusyId(null);
-    }
-  }, [load, t]);
+    const ok = await revokeOne(id);
+    if (!ok) setError(t('could_not_logout_device') || 'Could not log out that device.');
+    setBusyId(null);
+  }, [revokeOne, t]);
 
-  const revokeOthers = useCallback(async () => {
+  const onRevokeOthers = useCallback(async () => {
     setBusyAll(true); setError('');
-    try {
-      const { error } = await supabaseBrowser.auth.signOut({ scope: 'others' });
-      if (error) throw error;
-      await load();
-    } catch {
-      setError(t('could_not_logout_others') || 'Could not log out other devices.');
-    } finally {
-      setBusyAll(false);
-    }
-  }, [load, t]);
+    const ok = await revokeOthers();
+    if (!ok) setError(t('could_not_logout_others') || 'Could not log out other devices.');
+    setBusyAll(false);
+  }, [revokeOthers, t]);
 
   const others = (sessions ?? []).filter((s) => !s.is_current);
 
@@ -137,42 +89,46 @@ export function SessionManager({ onRegisterRefresh }: { onRegisterRefresh?: (ref
       <h3 className={styles.heading}>{t('active_devices') || 'Active devices'}</h3>
       <p className={styles.subtext}>{t('devices_subtitle') || "Where you're signed in. Log out any device you don't recognise."}</p>
 
-      {/* Exactly one status view at a time (data > loading > error > empty). */}
-      {sessions === null ? (
+      {/* Exactly one status view at a time (data > loading > error > empty). A reload keeps the list. */}
+      {sessions === null && !loadError ? (
         <LoadingView text={t('loading') || 'Loading…'} />
-      ) : loadError ? (
+      ) : sessions === null || (loadError && sessions.length === 0) ? (
         <ErrorView
           text={t('could_not_load_devices') || 'Could not load your devices.'}
           buttonText={t('try_again') || 'Try Again'}
-          onButtonClick={load}
+          onButtonClick={reload}
         />
       ) : sessions.length === 0 ? (
         <NoResultsView
           text={t('no_sessions') || 'No active sessions found.'}
           buttonText={t('try_again') || 'Try Again'}
-          onButtonClick={load}
+          onButtonClick={reload}
         />
       ) : (
         <>
           <ul className={styles.list}>
             {sessions.map((s) => (
               <li key={s.id} className={styles.row}>
+                <span className={styles.deviceIcon} aria-hidden="true">
+                  {isPhone(s.user_agent) ? <PhoneIcon /> : <ComputerIcon />}
+                </span>
                 <div className={styles.info}>
                   <div className={styles.deviceLine}>
                     <span className={styles.device}>{s.device_name || describeDevice(s.user_agent)}</span>
                     {s.is_current && <span className={styles.currentBadge}>{t('this_device') || 'This device'}</span>}
                   </div>
                   <div className={styles.meta}>
-                    {[placeOf(s.ip ? locations[s.ip] : undefined), s.ip, rel(s.refreshed_at || s.created_at)]
+                    {[placeOf(s.ip ? places[s.ip] : undefined), s.ip, rel(s.refreshed_at || s.created_at)]
                       .filter(Boolean)
                       .join(' · ')}
                   </div>
                 </div>
+                {/* Quiet: logging out one device you recognise is routine, not danger (5.4b). */}
                 {!s.is_current && (
                   <button
                     type="button"
                     className={styles.logoutBtn}
-                    onClick={() => revokeOne(s.id)}
+                    onClick={() => onRevokeOne(s.id)}
                     disabled={busyId === s.id || busyAll}
                   >
                     {busyId === s.id ? '…' : (t('log_out') || 'Log out')}
@@ -186,7 +142,7 @@ export function SessionManager({ onRegisterRefresh }: { onRegisterRefresh?: (ref
           {error && <p className={styles.error}>{error}</p>}
 
           {others.length > 0 && (
-            <button type="button" className={styles.logoutAllBtn} onClick={revokeOthers} disabled={busyAll}>
+            <button type="button" className={styles.logoutAllBtn} onClick={onRevokeOthers} disabled={busyAll}>
               {busyAll ? (t('logging_out') || 'Logging out…') : (t('log_out_all_others') || 'Log out all other devices')}
             </button>
           )}

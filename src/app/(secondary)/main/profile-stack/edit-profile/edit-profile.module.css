@@ -539,20 +539,17 @@
 
 .removeImageButton {
   background: none;
-  border: 1px solid red;
-  color: red;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border: none;
+  color: var(--muted);
+  padding: 0.5rem 0.75rem;
   cursor: pointer;
   font-size: 0.9rem;
-  transition: all 0.2s;
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.removeImageButton:hover {
-  background-color: red;
-  color: white;
-}
+.removeImageButton:hover { color: var(--ink); }
 
 .viewTransactionButton {
   background: none;

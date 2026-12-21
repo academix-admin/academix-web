@@ -1058,7 +1058,15 @@ const ImageView = ({ onEditing }: ViewProps) => {
             </div>
           )}
         </div>
+        {/* Change is the main action; Remove is a quiet link, asked again in a dialog (5.4b: red only
+            for danger, and removing your own photo is not). */}
         <div className={styles.imageActionRow}>
+        <button
+          className={styles.changeImageButton}
+          onClick={() => setEditing(true)}
+        >
+          {t('change_photo')}
+        </button>
         { userData.usersImage && <button
           className={styles.removeImageButton}
           onClick={confirmDelete}
@@ -1066,12 +1074,6 @@ const ImageView = ({ onEditing }: ViewProps) => {
         >
           {deleteLoading ? <span className={styles.spinner}></span> : t('remove_photo')}
         </button> }
-        <button
-          className={styles.changeImageButton}
-          onClick={() => setEditing(true)}
-        >
-          {t('change_photo')}
-        </button>
       </div>
       <previewDialog.DialogViewer
         historyRoute="edit-profile-preview-1"
