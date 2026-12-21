@@ -1,0 +1,56 @@
+/* One list style for the Profile tab's places: surface rows, accent icons, real buttons. */
+.section { padding: 0 20px; }
+.title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: var(--ink); }
+.list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.list li + li .row { border-top: 1px solid var(--line); }
+.row {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+.list li:first-child .row { border-radius: 15px 15px 0 0; }
+.list li:last-child .row { border-radius: 0 0 15px 15px; }
+.list li:only-child .row { border-radius: 15px; }
+.row:hover { background: var(--sunken); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon svg { max-width: 18px; max-height: 18px; }
+.text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.label { font-size: 16px; font-weight: 600; }
+.detail { font-size: 13px; color: var(--muted); }
+.chevron { flex: 0 0 auto; color: var(--faint); }
+
+/* The same edges and title size as the Overview section at each width, so the cards line up. */
+@container page (max-width: 500px) {
+  .section { padding: 0 16px; }
+}
+@container page (min-width: 801px) {
+  .section { padding: 0 28px; }
+  .title { font-size: 20px; }
+}
