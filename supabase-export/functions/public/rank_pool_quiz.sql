@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     pool_data RECORD;
@@ -39,6 +40,13 @@ BEGIN
             ROW_NUMBER() OVER (
                 ORDER BY
                     pools_completed_question_tracker_size DESC,
+                    -- _results_01: someone who answered nothing no longer wins a tie on time (their
+                    -- time is 0) over someone who answered and got as many right.
+                    (NOT EXISTS (
+                        SELECT 1 FROM question_tracker_table qtt
+                        JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
+                        WHERE pqt.pools_id = p_pool_id AND qtt.users_id = pools_members_table.users_id
+                    )) ASC,
                     pools_completed_question_tracker_time ASC,
                     sort_created_id                       ASC
             ) AS rank
@@ -57,4 +65,3 @@ BEGIN
 
 END;
 $function$
-

@@ -1,50 +1,55 @@
 -- schema:   public
--- function: get_user_engagement(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text)
+-- function: get_user_engagement(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_user_engagement(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
+-- _results_01: computed from the quiz records (pools_members_table for finished pools), the same
+-- source as the quiz history, instead of user_engagement_progress_table, which an accumulator fed
+-- by fire-and-forget async_rpc calls kept behind (lost updates). Only the caller's rows (auth.uid()).
+-- Keys and meanings unchanged:
+--   progress_points -> the level (sum of pools_members_points)
+--   progress_questions / total_questions -> correct answers / questions in those pools
+--   progress_time / total_time -> time spent answering / time allowed
+--   progress_quiz_count -> quizzes finished; progress_win_count -> finished in Top (Position.top)
 DECLARE
     p_user_id uuid := auth.uid();
     result JSONB := '{"status": null, "error": null, "user_engagement_details": null, "called": "10200"}';
-    user_engagement_details JSONB;
+    v RECORD;
 BEGIN
-    
+    SELECT
+      COALESCE(SUM(pmt.pools_members_points), 0)                    AS points,
+      COALESCE(SUM(pmt.pools_completed_question_tracker_size), 0)   AS correct,
+      COALESCE(SUM(q.question_count), 0)                            AS questions,
+      COALESCE(SUM(pmt.pools_completed_question_tracker_time), 0)   AS time_used,
+      COALESCE(SUM(pt.pools_duration), 0)                           AS time_allowed,
+      COUNT(pmt.pools_members_id)                                   AS quizzes,
+      COUNT(pmt.pools_members_id) FILTER (WHERE pmt.pools_members_category = 'Position.top') AS top
+    INTO v
+    FROM pools_members_table pmt
+    JOIN pools_table pt ON pt.pools_id = pmt.pools_id
+    LEFT JOIN LATERAL (
+      SELECT COUNT(*) AS question_count FROM pools_question_table pqt WHERE pqt.pools_id = pmt.pools_id
+    ) q ON TRUE
+    WHERE p_user_id IS NOT NULL
+      AND pmt.users_id = p_user_id
+      AND pt.pools_completed_at IS NOT NULL;
 
-
-    SELECT  json_build_object(
-      'user_engagement_progress_points_details',get_engagement_level_info_by_points(upt.user_engagement_progress_points,p_locale),
-      'user_engagement_progress_questions',upt.user_engagement_progress_questions,
-      'user_engagement_progress_quiz_count',upt.user_engagement_progress_quiz_count,
-      'user_engagement_progress_time',upt.user_engagement_progress_time,
-      'user_engagement_total_time',upt.user_engagement_total_time,
-      'user_engagement_total_questions',upt.user_engagement_total_questions,
-      'user_engagement_progress_win_count',upt.user_engagement_progress_win_count
-    )  
-    INTO user_engagement_details
-    FROM user_engagement_progress_table upt 
-    WHERE upt.users_id = p_user_id;
-
-    IF user_engagement_details IS NULL THEN 
-       user_engagement_details := json_build_object(
-      'user_engagement_progress_points_details', get_engagement_level_info_by_points(0,p_locale),
-      'user_engagement_progress_questions',0,
-      'user_engagement_progress_quiz_count',0,
-      'user_engagement_progress_time',0,
-      'user_engagement_total_time', 0,
-      'user_engagement_total_questions', 0,
-      'user_engagement_progress_win_count', 0      
-    );  
-    END IF;
-
-    -- 5. Return the result
-    result := jsonb_set(result, '{user_engagement_details}', to_jsonb(user_engagement_details), false);
+    result := jsonb_set(result, '{user_engagement_details}', jsonb_build_object(
+      'user_engagement_progress_points_details', get_engagement_level_info_by_points(v.points, p_locale),
+      'user_engagement_progress_questions',      v.correct,
+      'user_engagement_progress_quiz_count',     v.quizzes,
+      'user_engagement_progress_time',           v.time_used,
+      'user_engagement_total_time',              v.time_allowed,
+      'user_engagement_total_questions',         v.questions,
+      'user_engagement_progress_win_count',      v.top
+    ), false);
     result := jsonb_set(result, '{status}', '"EngagementStatus.success"', false);
-
     RETURN result;
-
 EXCEPTION
     WHEN OTHERS THEN
         result := jsonb_set(result, '{error}', to_jsonb(SQLERRM), false);

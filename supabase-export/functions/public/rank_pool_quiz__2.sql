@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 
@@ -26,6 +27,11 @@ BEGIN
         'sort', pmt.sort_created_id
       ) ORDER BY 
         pmt.pools_completed_question_tracker_size DESC,  -- Highest score first
+        (NOT EXISTS (                                    -- _results_01: no-shows after those who answered
+            SELECT 1 FROM question_tracker_table qtt
+            JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
+            WHERE pqt.pools_id = NEW.pools_id AND qtt.users_id = pmt.users_id
+        )) ASC,
         pmt.pools_completed_question_tracker_time ASC,   -- Fastest time for same score
         pmt.sort_created_id ASC                         -- Earliest join for same score+time
     ) INTO results
@@ -51,4 +57,3 @@ BEGIN
     RETURN NULL;
 END;
 $function$
-

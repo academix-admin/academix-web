@@ -1,10 +1,11 @@
 -- schema:   public
--- function: get_user_daily_performance(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text)
+-- function: get_user_daily_performance(p_locale text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.get_user_daily_performance(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -22,7 +23,9 @@ BEGIN
     LEFT JOIN pools_table pt ON pmt.pools_id = pt.pools_id
     WHERE pmt.users_id = p_user_id
     AND pt.pools_completed_at IS NOT NULL
-    AND pmt.pools_members_created_at::TIMESTAMPTZ BETWEEN (NOW() - INTERVAL '24 Hours') AND NOW();
+    -- _results_01: the last 24 hours of FINISHED quizzes (it counted by when the member joined,
+    -- so a quiz joined yesterday and finished today was left out).
+    AND pt.pools_completed_at >= NOW() - INTERVAL '24 hours';
 
     -- Build the result JSON
     result := jsonb_set(result, '{user_daily_performance}', jsonb_build_object(

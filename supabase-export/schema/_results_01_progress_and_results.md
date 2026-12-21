@@ -1,5 +1,9 @@
 # _results_01: points, results and progress (prepared 21 Dec 2026, not applied)
 
+> **Applied 21 Dec 2026** (owner approved): precheck matched once the mirror was refreshed from live
+> (live had gained `SET search_path TO 'public', 'extensions', 'personal'`), dry run `DRYRUN_OK
+> quizzes=356 top=134 points=285850`, migration applied, mirror refreshed from live.
+
 **What it fixes** (found while redesigning Home; checked against the mirror in `functions/public`):
 
 | # | Function | Problem | Effect |

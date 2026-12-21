@@ -4,6 +4,7 @@ BEGIN;
 CREATE OR REPLACE FUNCTION public.gamify_pool_quiz(p_pool_id uuid, jwt_token text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 
@@ -98,6 +99,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.reward_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   pool_data           RECORD;
@@ -315,6 +317,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.update_user_mission_progress(p_user_id uuid, p_progress_data jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_mission RECORD;
@@ -435,6 +438,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.update_user_achievements_progress(p_user_id uuid, p_progress_data jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   v_achievement RECORD;
@@ -554,7 +558,5 @@ $function$;
 
 DROP FUNCTION IF EXISTS public.apply_mission_progress(uuid, jsonb);
 DROP FUNCTION IF EXISTS public.apply_achievements_progress(uuid, jsonb);
-GRANT EXECUTE ON FUNCTION public.update_user_mission_progress(uuid, jsonb) TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.update_user_achievements_progress(uuid, jsonb) TO authenticated, service_role;
 
 COMMIT;

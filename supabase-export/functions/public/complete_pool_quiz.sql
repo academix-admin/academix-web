@@ -1,10 +1,11 @@
 -- schema:   public
--- function: complete_pool_quiz
+-- function: complete_pool_quiz(p_pool_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.complete_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results             JSONB[];
@@ -71,7 +72,8 @@ BEGIN
     member          := (result->>'users_id')::UUID;
     member_rank     := (result->>'rank')::INT;
     member_category := (result->>'category')::TEXT;
-    price_amount    := (result->>'amount')::NUMERIC;
+    -- _results_01: no prize is a prize of 0, not a NULL that leaves the member unpaid forever.
+    price_amount    := COALESCE((result->>'amount')::NUMERIC, 0);
     paid_amount     := (result->>'paid')::NUMERIC;
     r_id            := (result->>'redeemable_id')::UUID;
     t_id            := (result->>'transaction_id')::UUID;
@@ -155,7 +157,9 @@ BEGIN
     -- paid_amount > 0 → record only on confirmed Payment.success.
     --                   If handle_user_payment fails unexpectedly,
     --                   paid_amount stays NULL and member is retried next run.
-    IF paid_amount < 0 THEN
+    -- _results_01: a 0-coin prize is recorded as 0. It matched neither branch, so the member stayed
+    -- unpaid and the pool never completed (missing from history, the last 24 hours and progress).
+    IF paid_amount <= 0 THEN
 
       UPDATE pools_members_table
       SET pools_members_paid_amount = paid_amount
@@ -209,4 +213,3 @@ BEGIN
 
 END;
 $function$
-

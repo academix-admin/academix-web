@@ -13,7 +13,7 @@ CREATE OR REPLACE FUNCTION public.get_user_engagement(p_locale text)
  LANGUAGE plpgsql
  STABLE
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_01: computed from the quiz records (pools_members_table for finished pools), the same
 -- source as the quiz history, instead of user_engagement_progress_table, which an accumulator fed
@@ -68,6 +68,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.update_user_engagement_progress(p_pool_member_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_01: progress is computed from the quiz records by get_user_engagement, so nothing is
 -- accumulated here any more. Kept (same signature, same answer) because gamify_pool_quiz still calls
@@ -83,6 +84,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_user_daily_performance(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -125,6 +127,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.complete_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results             JSONB[];
@@ -336,6 +339,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     pool_data RECORD;
@@ -399,6 +403,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 

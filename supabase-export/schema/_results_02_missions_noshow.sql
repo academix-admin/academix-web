@@ -12,7 +12,7 @@ CREATE OR REPLACE FUNCTION public.apply_mission_progress(p_user_id uuid, p_progr
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_02: the mission progress logic, for the pool pipeline (gamify_pool_quiz) to call in
 -- its own transaction instead of a fire-and-forget async_rpc that could be lost. Not callable
@@ -134,7 +134,7 @@ CREATE OR REPLACE FUNCTION public.apply_achievements_progress(p_user_id uuid, p_
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_02: the achievements progress logic, for the pool pipeline (gamify_pool_quiz) to call in
 -- its own transaction instead of a fire-and-forget async_rpc that could be lost. Not callable
@@ -255,6 +255,7 @@ GRANT EXECUTE ON FUNCTION public.apply_achievements_progress(uuid, jsonb) TO ser
 CREATE OR REPLACE FUNCTION public.update_user_mission_progress(p_user_id uuid, p_progress_data jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_02: the caller check, then the logic in apply_mission_progress (unchanged).
 BEGIN
@@ -271,6 +272,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.update_user_achievements_progress(p_user_id uuid, p_progress_data jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 -- _results_02: the caller check, then the logic in apply_achievements_progress (unchanged).
 BEGIN
@@ -292,6 +294,7 @@ REVOKE EXECUTE ON FUNCTION public.update_user_achievements_progress(uuid, jsonb)
 CREATE OR REPLACE FUNCTION public.reward_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   pool_data           RECORD;
@@ -533,6 +536,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.gamify_pool_quiz(p_pool_id uuid, jwt_token text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 

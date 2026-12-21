@@ -4,6 +4,7 @@ BEGIN;
 CREATE OR REPLACE FUNCTION public.get_user_engagement(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -55,6 +56,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.update_user_engagement_progress(p_pool_member_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   o_questions INT;
@@ -187,6 +189,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_user_daily_performance(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -227,6 +230,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.complete_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results             JSONB[];
@@ -435,6 +439,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     pool_data RECORD;
@@ -491,6 +496,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.rank_pool_quiz()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 

@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.gamify_pool_quiz(p_pool_id uuid, jwt_token text)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   results JSONB[]; 
@@ -18,7 +19,7 @@ BEGIN
 
     SELECT * INTO pool_data FROM pools_table WHERE pools_id = p_pool_id FOR UPDATE;
     
-    IF pool_data.pools_paid_at IS NULL OR pool_data.pools_gamified_at IS NOT NULL THEN 
+    IF NOT FOUND OR pool_data.pools_paid_at IS NULL OR pool_data.pools_gamified_at IS NOT NULL THEN 
       RETURN;
     END IF;
      
@@ -34,9 +35,8 @@ BEGIN
     FROM pools_members_table pmt
     WHERE pmt.pools_id = p_pool_id;
 
-
-    -- Assign price based on rank
-    FOR i IN 1..array_length(results, 1) LOOP
+    -- _results_02: a pool with no members is just marked (array_length of an empty array is NULL).
+    FOR i IN 1..COALESCE(array_length(results, 1), 0) LOOP
       result := results[i];
       member_id := (result->>'member_id')::UUID;
       member := (result->>'users_id')::UUID;
@@ -44,47 +44,21 @@ BEGIN
       member_category := (result->>'category')::TEXT;
 
 
-      -- Send for missions
-      -- update_user_mission_progress
-      -- p_user_id uuid, p_progress_data jsonb[{"types": ["MissionType.first_quiz"]}]
-      PERFORM async_rpc(
-            'update_user_mission_progress',
-             jsonb_build_object(
-              'p_user_id', member,
-              'p_progress_data', jsonb_build_object(
-              'types', to_jsonb(array['MissionType.first_quiz'])
-              )
-            ),
-            'https://iewqfmkngcgayxbbnpiz.supabase.co',
-            jwt_token
+      -- _results_02: missions and achievements in this transaction (they were fire-and-forget
+      -- async_rpc calls, and the pool was marked gamified whether or not they landed). Progress is
+      -- no longer sent: get_user_engagement reads the quiz records (_results_01).
+      PERFORM public.apply_mission_progress(
+            member,
+            jsonb_build_object('types', to_jsonb(array['MissionType.first_quiz']))
       );
-
-
-      -- Send for achievements
-      PERFORM async_rpc(
-            'update_user_achievements_progress',
-             jsonb_build_object(
-              'p_user_id', member,
-              'p_progress_data', jsonb_build_object(
+      PERFORM public.apply_achievements_progress(
+            member,
+            jsonb_build_object(
               'types', to_jsonb(array['AchievementType.first_top']),
               'rank_category', member_category
-              )
-            ),
-            'https://iewqfmkngcgayxbbnpiz.supabase.co',
-            jwt_token
+            )
       );
 
-
-      -- Send for engagements
-      PERFORM async_rpc(
-            'update_user_engagement_progress',
-             jsonb_build_object(
-              'p_pool_member_id', member_id
-            ),
-            'https://iewqfmkngcgayxbbnpiz.supabase.co',
-            jwt_token
-      );
-      
     END LOOP;
 
     -- Mark pool as gamified
@@ -95,4 +69,3 @@ BEGIN
     RETURN;
 END;
 $function$
-

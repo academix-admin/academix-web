@@ -2,12 +2,12 @@
 -- 1. The live functions must match the mirror this migration was written against. Any row with
 --    matches = false: STOP and send the live definition (pg_get_functiondef) back for a rebase.
 WITH expected(sig, md5_a, md5_b) AS (VALUES
-  ('get_user_engagement(text)', '44ddf75084afbfe7d731564ef966bf5a', 'd965cf20132ff7dd2f649a532f0775c8'),
-  ('update_user_engagement_progress(uuid)', '3f01e4c99a3bf2e1fbee6abdbba48a91', '73b2fef5f9e3ef160f4a09815289da7f'),
-  ('get_user_daily_performance(text)', '7628befee22903110579ddb67ed7e43c', '84e13f85691e99b67bf09f89d67975c4'),
-  ('complete_pool_quiz(uuid)', '366f2fe2a0f7a4aacef54a53ec7d6976', '9d869788ba92f641117e33b42ccd2502'),
-  ('rank_pool_quiz(uuid)', 'af5accfdc4be58b23a8e77048318114a', '8eaa8fcfe0f5a2cc1608a58a4f3253f0'),
-  ('rank_pool_quiz()', '16cc4ed17cd0c48e8e9c5aae5096cec5', 'b0713743309eb2fc05c27eca899770d6')
+  ('get_user_engagement(text)', '29307a74bfd49c4b7fe4f10efabea296', 'cd068ca8b75594e88b7718c9fd4aadf4'),
+  ('update_user_engagement_progress(uuid)', '42504aafaf89b650d759ac68e68cd12d', 'b37bf01be7808bbf8eb3670ca305d255'),
+  ('get_user_daily_performance(text)', '5a4b0d0eb07250c330b7ae14ab4f625a', '77e35df9091cf8295bcceb19452f55eb'),
+  ('complete_pool_quiz(uuid)', '02e065b26a3aa668c0d31cefa2fc4fe9', '7d8c354e1c3a9829ac624d20d6f179b7'),
+  ('rank_pool_quiz(uuid)', '2380a685176541f2f56689f96b5bcbb7', '358d47a4531c0054f9aa437a0e669c39'),
+  ('rank_pool_quiz()', '04e96d7308ab1abbe561c97344a72ed5', 'c5e9f4484a4ee31e71164eec3c827cb0')
 )
 SELECT e.sig,
        md5(pg_get_functiondef(p.oid)) AS live_md5,

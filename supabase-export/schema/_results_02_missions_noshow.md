@@ -1,5 +1,10 @@
 # _results_02 and _results_03 (prepared 21 Dec 2026, not applied)
 
+> **Applied 21 Dec 2026** (owner approved): `_results_02` (dry run DRYRUN_OK, no-show pool tested);
+> `_results_03` finished 5 of the 11 stuck pools (all from April 2025, every member already paid, 0
+> coins moved); the other 6 have no members and stay as they are. `_results_04` (pipeline steps
+> service-only) applied after the owner's approval. Mirror refreshed from live.
+
 Run **after `_results_01`**. Same routine: precheck (read-only), test (rolls back, ends `DRYRUN_OK`),
 then the migration, as the owner. Rollback files restore the mirror's definitions.
 
