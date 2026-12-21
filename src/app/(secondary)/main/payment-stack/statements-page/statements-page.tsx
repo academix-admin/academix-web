@@ -25,12 +25,12 @@ interface PeriodOption {
 }
 
 const PERIOD_OPTIONS: PeriodOption[] = [
-  { value: '7d', label: 'Last 7 days' },
-  { value: '30d', label: 'Last 30 days' },
-  { value: '90d', label: 'Last 3 months' },
-  { value: '180d', label: 'Last 6 months' },
-  { value: '365d', label: 'Last 12 months' },
-  { value: 'custom', label: 'Custom range' },
+  { value: '7d', label: 'st_p_7d' },
+  { value: '30d', label: 'st_p_30d' },
+  { value: '90d', label: 'st_p_90d' },
+  { value: '180d', label: 'st_p_180d' },
+  { value: '365d', label: 'st_p_365d' },
+  { value: 'custom', label: 'st_p_custom' },
 ];
 
 function getDateRangeFromPeriod(period: StatementPeriod): { from: string; to: string } {
@@ -213,7 +213,7 @@ export default function StatementsPage() {
                 className={`${applyTheme(styles, 'periodChip')} ${selectedPeriod === opt.value ? styles.periodChipActive : ''}`}
                 onClick={() => setSelectedPeriod(opt.value)}
               >
-                {opt.label}
+                {t(opt.label)}
               </button>
             ))}
           </div>
@@ -307,7 +307,7 @@ export default function StatementsPage() {
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                 <polyline points="22,6 12,13 2,6" />
               </svg>
-              <span className={styles.toggleLabel}>{t('send_to_different_email_text')}</span>
+              <span className={styles.toggleLabel}>{t('st_other_email')}</span>
             </div>
             <div className={`${applyTheme(styles, 'switch')} ${useCustomEmail ? styles.switch_active : ''}`}>
               <div className={`${applyTheme(styles, 'switchHandle')} ${useCustomEmail ? styles.switchHandle_active : ''}`} />
@@ -357,7 +357,7 @@ export default function StatementsPage() {
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
               </svg>
-              {t('send_statement_text')}
+              {t('st_send')}
             </>
           )}
         </button>
@@ -415,7 +415,7 @@ export default function StatementsPage() {
       >
         <div className={`${applyTheme(styles, 'dialogContainer')}`}>
           <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('select_from_date_text')}</h3>
+            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('st_from_title')}</h3>
           </div>
           <CustomScrollDatePicker
             key={`from-date-${customTo || 'no-to'}`}
@@ -462,7 +462,7 @@ export default function StatementsPage() {
       >
         <div className={`${applyTheme(styles, 'dialogContainer')}`}>
           <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('select_to_date_text')}</h3>
+            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('st_to_title')}</h3>
           </div>
           <CustomScrollDatePicker
             key={`to-date-${customFrom || 'no-from'}`}

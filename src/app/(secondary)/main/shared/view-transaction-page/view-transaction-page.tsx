@@ -684,7 +684,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
             )}
             <div className={styles.row}>
               <dt>{t('method_text')}</dt>
-              <dd>{getPaymentMethodName(currentTransaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker)}</dd>
+              <dd>{getPaymentMethodName(currentTransaction.transactionType === 'TransactionType.withdraw' ? receiverMethod : senderMethod)}</dd>
             </div>
             <div className={styles.row}>
               <dt>{t('reference_text')}</dt>

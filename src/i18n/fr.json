@@ -1196,5 +1196,15 @@
   "st_intro": "Vos transactions sur une période, envoyées à votre e-mail en PDF ou en tableur (CSV).",
   "st_period": "Période",
   "st_format": "Format",
-  "st_email": "Envoyer à"
+  "st_email": "Envoyer à",
+  "st_p_7d": "7 derniers jours",
+  "st_p_30d": "30 derniers jours",
+  "st_p_90d": "3 derniers mois",
+  "st_p_180d": "6 derniers mois",
+  "st_p_365d": "12 derniers mois",
+  "st_p_custom": "Choisir les dates",
+  "st_from_title": "Date de début",
+  "st_to_title": "Date de fin",
+  "st_send": "Envoyer le relevé",
+  "st_other_email": "Envoyer à une autre adresse"
 }

@@ -1196,5 +1196,15 @@
   "st_intro": "Your transactions for a period, sent to your email as a PDF or a spreadsheet (CSV).",
   "st_period": "Period",
   "st_format": "Format",
-  "st_email": "Send it to"
+  "st_email": "Send it to",
+  "st_p_7d": "Last 7 days",
+  "st_p_30d": "Last 30 days",
+  "st_p_90d": "Last 3 months",
+  "st_p_180d": "Last 6 months",
+  "st_p_365d": "Last 12 months",
+  "st_p_custom": "Choose dates",
+  "st_from_title": "Start date",
+  "st_to_title": "End date",
+  "st_send": "Send statement",
+  "st_other_email": "Send to a different email"
 }
