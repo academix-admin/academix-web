@@ -1,0 +1,2 @@
+SELECT md5(replace(pg_get_functiondef('public.apply_invite_progress(uuid)'::regprocedure), chr(13), '')) IN ('b36fa72b8fe8f8a437081f0627c84460','ceb3d411ff29e44ada7429f7a02f16b7') AS apply_ok,
+       md5(replace(pg_get_functiondef('public.handle_referral_payment(uuid,numeric,text,text)'::regprocedure), chr(13), '')) IN ('c4921a49aeae30d7e403844ad8f9bf45','22f284bf51a94886a51c0010b2831a2b') AS referral_ok;
