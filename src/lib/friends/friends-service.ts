@@ -24,9 +24,17 @@ export type Friend = {
   invite_status: string | null;
   /** The cursor: when they became friends, asked, or last played. */
   at: string;
+  /** _invite_01, for a friend you invited: what their paid games have earned you, and their first steps. */
+  earned?: number | null;
+  first_quiz?: boolean;
+  first_deposit?: boolean;
 };
 
-export type FriendCounts = { friends: number; requests: number; invited: number };
+export type FriendCounts = {
+  friends: number; requests: number; invited: number;
+  /** _invite_01: earnings from friends' games (withdrawable), this month and in all; play credit from invites. */
+  earned_total?: number; earned_month?: number; credit_total?: number;
+};
 export type FriendPage = { rows: Friend[]; more: boolean; counts: FriendCounts };
 export type FriendOutcome<T> = { ok: true; data: T } | { ok: false; error: string };
 

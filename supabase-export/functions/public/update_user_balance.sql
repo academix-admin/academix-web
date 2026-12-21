@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.update_user_balance()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     profile_id          UUID;
@@ -259,5 +260,4 @@ EXCEPTION
         RAISE NOTICE 'update_user_balance error for %: %', v_txn_id, SQLERRM;
         RETURN COALESCE(NEW, OLD);
 END;
-$function$
-
+$function$;

@@ -76,3 +76,11 @@
 .note { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .dialogText { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
 .how { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--ink); font-size: 15px; line-height: 1.5; }
+
+/* What inviting has brought you (_invite_01): three figures under the invite words. */
+.earnings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 0; }
+.earnings div { padding: 10px 12px; border-radius: 12px; background: var(--bg); min-width: 0; }
+.earnings dt { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.earnings dd { margin: 2px 0 0; color: var(--ink); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.howWrap { display: grid; gap: 12px; }
+.howNote { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }

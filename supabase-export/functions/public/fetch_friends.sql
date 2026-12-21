@@ -1,10 +1,11 @@
 -- schema:   public
--- function: fetch_friends(p_user_id uuid, p_country text, p_locale text, p_gender text, p_age text, p_limit_by integer, p_after_friends jsonb, p_search_key text)
+-- function: fetch_friends(p_locale text, p_limit_by integer, p_after_friends jsonb, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.fetch_friends(p_locale text, p_limit_by integer, p_after_friends jsonb, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
     p_user_id uuid := auth.uid();
@@ -79,4 +80,4 @@ BEGIN
     )
     FROM filtered_friends;
 END;
-$function$
+$function$;

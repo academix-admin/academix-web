@@ -212,4 +212,4 @@ BEGIN
   END IF;
 
 END;
-$function$
+$function$;

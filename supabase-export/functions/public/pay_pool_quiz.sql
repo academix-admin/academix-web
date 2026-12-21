@@ -1,10 +1,11 @@
 -- schema:   public
--- function: pay_pool_quiz
+-- function: pay_pool_quiz(p_pool_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
 CREATE OR REPLACE FUNCTION public.pay_pool_quiz(p_pool_id uuid)
  RETURNS void
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
   member_record       RECORD;
@@ -273,5 +274,4 @@ BEGIN
 
   RETURN;
 END;
-$function$
-
+$function$;

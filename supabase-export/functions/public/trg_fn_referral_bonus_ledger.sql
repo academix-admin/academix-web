@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.trg_fn_referral_bonus_ledger()
  RETURNS trigger
  LANGUAGE plpgsql
+ SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 BEGIN
     PERFORM public.write_bonus_ledger_entry(
@@ -18,5 +19,4 @@ EXCEPTION
             NEW.redeem_code_id, SQLERRM;
         RETURN NEW;
 END;
-$function$
-
+$function$;

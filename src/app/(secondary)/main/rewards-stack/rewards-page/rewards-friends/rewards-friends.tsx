@@ -126,6 +126,13 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
       <div className={styles.invite}>
         <p className={styles.inviteTitle}>{t('fr_invite_title')}</p>
         <p className={styles.inviteBody}>{t('fr_invite_body')}</p>
+        {counts && typeof counts.earned_total === 'number' && (
+          <dl className={styles.earnings}>
+            <div><dt>{t('fr_earned_month')}</dt><dd>{money(counts.earned_month ?? 0)}</dd></div>
+            <div><dt>{t('fr_earned_total')}</dt><dd>{money(counts.earned_total)}</dd></div>
+            <div><dt>{t('fr_credit_total')}</dt><dd>{money(counts.credit_total ?? 0)}</dd></div>
+          </dl>
+        )}
         <div className={styles.linkBox}>
           <span className={styles.link}>{username ? inviteUrl(username).replace(/^https?:\/\//, '') : ''}</span>
           <button
@@ -248,16 +255,24 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
   );
 }
 
-/** How inviting works, in plain words (the current rule; the server pays it). */
+/** Coins as the app writes them: whole when whole, else two places. */
+function money(n: number): string {
+  return Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** How inviting works, in plain words. The numbers are the server's rules (_invite_rules, 21 Dec). */
 function HowInviting() {
   const { t } = useLanguage();
   return (
-    <ol className={styles.how}>
-      <li>{t('fr_how_1')}</li>
-      <li>{t('fr_how_2')}</li>
-      <li>{t('fr_how_3', { threshold: '1,000', amount: '300' })}</li>
-      <li>{t('fr_how_4')}</li>
-    </ol>
+    <div className={styles.howWrap}>
+      <ol className={styles.how}>
+        <li>{t('fr_how_1')}</li>
+        <li>{t('fr_how_2', { each: '50' })}</li>
+        <li>{t('fr_how_3', { rate: '10%', cap: '300' })}</li>
+        <li>{t('fr_how_4', { share: '5%' })}</li>
+      </ol>
+      <p className={styles.howNote}>{t('fr_how_note', { days: '7' })}</p>
+    </div>
   );
 }
 
@@ -270,7 +285,12 @@ function FriendRow({
   const { t } = useLanguage();
   const since = f.since ? new Date(f.since).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
   const lines: string[] = [];
-  if (f.invited_by_me) {
+  let steps: string | null = null;
+  if (f.invited_by_me && typeof f.earned === 'number') {
+    // _invite_01: what their games have earned you, and their first steps.
+    lines.push(f.earned > 0 ? t('fr_invited_earning', { amount: money(f.earned) }) : t('fr_invited_none'));
+    steps = `${f.first_quiz ? t('fr_step_quiz_done') : t('fr_step_quiz_wait')} · ${f.first_deposit ? t('fr_step_deposit_done') : t('fr_step_deposit_wait')}`;
+  } else if (f.invited_by_me) {
     lines.push(f.invite_status === 'Referral.completed' ? t('fr_invited_earned') : f.invite_status === 'Referral.active' ? t('fr_invited_waiting') : t('fr_invited_none'));
   } else if (f.invited_me) {
     lines.push(t('fr_invited_you'));
@@ -285,7 +305,8 @@ function FriendRow({
       <div className={styles.who}>
         <p className={styles.name}>{f.names}</p>
         <p className={styles.handle}>{f.username}</p>
-        {lines.length > 0 && <p className={f.invite_status === 'Referral.completed' && f.invited_by_me ? `${styles.line} ${styles.lineGood}` : styles.line}>{lines.join(' · ')}</p>}
+        {lines.length > 0 && <p className={(f.earned ?? 0) > 0 || (f.invite_status === 'Referral.completed' && f.invited_by_me && f.earned === undefined) ? `${styles.line} ${styles.lineGood}` : styles.line}>{lines.join(' · ')}</p>}
+        {steps && <p className={styles.line}>{steps}</p>}
       </div>
       <div className={styles.rowActions}>
         {f.status === 'none' && <button type="button" className={styles.add} disabled={busy} onClick={onAdd}>{t('fr_add')}</button>}
