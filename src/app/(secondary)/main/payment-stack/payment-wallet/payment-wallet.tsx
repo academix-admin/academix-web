@@ -1,5 +1,6 @@
 'use client';
 
+import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -419,120 +420,85 @@ export default function PaymentWallet({ profileType, onWalletData, onWalletAmoun
   return (
     <div className={styles.experienceContainer}>
       <h2 className={`${applyTheme(styles, 'experienceTitle')}`}>
-        {t('payment_wallet_text')}
+        {entryMode ? t('wallet_amount_title') : t('payment_wallet_text')}
       </h2>
 
       {
        entryMode
-      ?<div className={`${applyTheme(styles, 'paymentWalletContainer')}`}>
-        <div className={styles.walletHeader}>
-          <div className={styles.walletImageContainer} onClick={switchPaymentMode}>
-            {isFocused ? (
-              <div className={styles.swapIcon}>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
-                </svg>
-              </div>
-            ) : (
-              <div className={styles.walletImage}>
-                {walletData.paymentWalletImage ? (
-                  <img src={walletData.paymentWalletImage} alt={walletData.paymentWalletIdentity} />
-                ) : (
-                  <div className={styles.walletInitials}>{getInitials(walletData.paymentWalletIdentity)}</div>
-                )}
-              </div>
-            )}
-          </div>
+      ? (() => {
+        // The amount card (ACADEMIX_PLAN 5.4b, 21 Dec). The same state and rules as before, drawn so a
+        // person can tell what to do: the currency as one picker row, ONE labelled box for the amount
+        // (the currency inside it), a visible way to type coins instead (it used to be a tap on the
+        // currency picture while the box had focus), and every figure in words. It was a bright blue
+        // card with "0.00", "Rate 0.7206" and "Fee" and nothing saying what they meant.
+        const buy = walletData.paymentWalletType === 'PaymentType.buy';
+        const typingCoins = paymentSwitch === 'academix';
+        const cur = walletData.paymentWalletCurrency;
+        const money = parseFloat(walletAmount) || 0;
+        const coins = parseFloat(academixAmount) || 0;
+        const fee = calculateFee(walletData.paymentWalletType, money);
+        const belowMin = money > 0 && money < (walletData.paymentWalletMin || 0);
+        return (
+        <div className={styles.amountCard}>
+          <button type="button" className={styles.walletPick} onClick={openWallet}>
+            <span className={styles.walletPickImage}>
+              {walletData.paymentWalletImage ? (
+                <img src={walletData.paymentWalletImage} alt="" />
+              ) : (
+                <span className={styles.walletInitials}>{getInitials(walletData.paymentWalletIdentity)}</span>
+              )}
+            </span>
+            <span className={styles.walletPickText}>
+              <span className={styles.walletPickName}>{walletData.paymentWalletIdentity} ({cur})</span>
+              <span className={styles.walletPickHint}>{t('wallet_change')}</span>
+            </span>
+            <svg className={styles.walletPickChevron} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
 
-          <div role='button' onClick={openWallet} className={styles.walletInfo}>
-            <div className={styles.walletCurrency}>
-              {paymentSwitch === 'academix' && isFocused ? academixPaymentWallet.paymentWalletCurrency : walletData.paymentWalletCurrency}
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M7 10l5 5 5-5z"/>
-                </svg>
-            </div>
-            <div className={styles.walletName}>
-              {paymentSwitch === 'academix' && isFocused ? academixPaymentWallet.paymentWalletIdentity : walletData.paymentWalletIdentity}
-            </div>
-          </div>
-
-          <div className={styles.rateInfo}>
-            <div className={styles.rateLabel}>{t('rate_text')}</div>
-            <div className={styles.rateValue}>{walletData.paymentWalletRate}</div>
-          </div>
-        </div>
-
-        <div className={styles.amountInputContainer}>
           <TextInput
-            ref={paymentSwitch === 'wallet' ? walletInputRef : academixInputRef}
-            value={paymentSwitch === 'wallet' ? walletAmount : academixAmount}
-            onChange={(_, e) => (paymentSwitch === 'wallet' ? handleWalletAmountChange(e) : handleAcademixAmountChange(e))}
+            ref={typingCoins ? academixInputRef : walletInputRef}
+            id="wallet-amount"
+            name="wallet-amount"
+            label={buy ? t('wallet_you_pay') : t('wallet_you_withdraw')}
+            value={typingCoins ? academixAmount : walletAmount}
+            onChange={(_, e) => (typingCoins ? handleAcademixAmountChange(e) : handleWalletAmountChange(e))}
+            prefix={typingCoins ? 'ADC' : cur}
             hint="0.00"
             keyboardType="decimal"
             pattern="^\d+(\.\d*)?$"
-            classNames={{
-              root: styles.textInputRoot,
-              input: styles.amountInput,
-            }}
+            status={belowMin ? 'error' : 'default'}
+            helperText={belowMin ? t('wallet_below_min', { cur, min: String(walletData.paymentWalletMin) }) : undefined}
+            classNames={authFieldClasses(belowMin ? 'error' : 'default')}
           />
-        </div>
+          <button type="button" className={styles.switchLink} onClick={switchPaymentMode}>
+            {typingCoins ? t('wallet_type_currency', { cur }) : t('wallet_type_coins')}
+          </button>
 
-        <div className={styles.infoContainer}>
-          <div className={styles.feeInfo}>
-            <div className={styles.feeLabel}>
-              {paymentSwitch === 'wallet' ? (
-                `${t('min_text')}: ${walletData.paymentWalletCurrency}${walletData.paymentWalletMin} `
-              ) : (
-                <div className={styles.feeContainer}>
-                  {t('fee_text')}:{' '}
-                  {walletData.paymentWalletType === 'PaymentType.buy' ? (
-                    walletData.paymentWalletCurrency
-                  ) : (
-                    <CurrencySymbol className={styles.academixIconLarge} />
-                  )}
-                  {calculateFee(
-                    walletData.paymentWalletType, (Number(walletAmount) || 0)
-                  )}
-                </div>
-              )}
+          <dl className={styles.summary}>
+            <div>
+              <dt>{typingCoins ? (buy ? t('wallet_you_pay') : t('wallet_you_receive')) : (buy ? t('wallet_you_get') : t('wallet_coins_used'))}</dt>
+              <dd>
+                {typingCoins ? `${cur} ${formatNumber(money)}` : (<><CurrencySymbol className={styles.coinIcon} />{formatNumber(coins)}</>)}
+              </dd>
             </div>
-          </div>
-          <div className={styles.feeValue}>
-            {paymentSwitch === 'academix' ? (
-              `${t('min_text')}: ${walletData.paymentWalletCurrency}${walletData.paymentWalletMin} `
-            ) : (
-              <div className={styles.valueContainer}>
-                {t('fee_text')}:{' '}
-                {walletData.paymentWalletType === 'PaymentType.buy' ? (
-                  walletData.paymentWalletCurrency
-                ) : (
-                  <CurrencySymbol className={styles.academixIconLarge} />
-                )}
-                {calculateFee(
-                  walletData.paymentWalletType, (Number(walletAmount) || 0)
-                )}
-              </div>
-            )}
-          </div>
+            <div>
+              <dt>{t('rate_text')}</dt>
+              <dd>{t('wallet_rate_line', { cur, rate: String(walletData.paymentWalletRate) })}</dd>
+            </div>
+            <div>
+              <dt>{t('fee_text')}</dt>
+              <dd>{buy ? `${cur} ${fee}` : (<><CurrencySymbol className={styles.coinIcon} />{fee}</>)}</dd>
+            </div>
+            <div>
+              <dt>{t('wallet_minimum')}</dt>
+              <dd>{cur} {walletData.paymentWalletMin}</dd>
+            </div>
+          </dl>
         </div>
-
-        <div className={styles.convertedAmount}>
-          <div className={styles.currencySymbol}>
-            {paymentSwitch === 'academix' && isFocused ? (
-              walletData.paymentWalletCurrency
-            ) : (
-              <CurrencySymbol className={styles.academixIconLarge} />
-            )}
-          </div>
-          <div className={styles.convertedValue}>
-            {formatNumber(
-              paymentSwitch === 'wallet' ?
-              (parseFloat(academixAmount) || 0) :
-              (parseFloat(walletAmount) || 0)
-            )}
-          </div>
-        </div>
-      </div>
+        );
+      })()
        : <button onClick={openWallet} className={`${applyTheme(styles, 'selectButton')}`}>
           {walletData ? (
             <div className={styles.selectedMethod}>

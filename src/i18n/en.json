@@ -1084,5 +1084,17 @@
   "share_comment_err_invalid": "Write 1 to 280 characters.",
   "share_board_empty_owner": "No one has played yet. Share the link to get the board going.",
   "quiz_action_join": "Join with a code",
-  "quiz_action_make": "Make questions"
+  "quiz_action_make": "Make questions",
+  "wallet_amount_title": "Amount",
+  "wallet_change": "Tap to change the currency",
+  "wallet_you_pay": "You pay",
+  "wallet_you_withdraw": "You withdraw",
+  "wallet_you_receive": "You receive",
+  "wallet_you_get": "You get",
+  "wallet_coins_used": "Coins used",
+  "wallet_rate_line": "1 {cur} = {rate} coins",
+  "wallet_minimum": "Minimum",
+  "wallet_type_coins": "Type the amount in coins instead",
+  "wallet_type_currency": "Type the amount in {cur} instead",
+  "wallet_below_min": "The least you can use is {cur} {min}."
 }

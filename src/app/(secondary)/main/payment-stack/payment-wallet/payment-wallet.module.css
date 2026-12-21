@@ -462,3 +462,38 @@
   }
 
 }
+
+/* The amount card (5.4b): tokens, one picker row, one box, figures in words. */
+.amountCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.walletPick {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 56px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.walletPick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.walletPickImage { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.walletPickImage img { width: 100%; height: 100%; object-fit: cover; }
+.walletPickText { flex: 1; min-width: 0; display: grid; }
+.walletPickName { font-weight: 700; font-size: 16px; }
+.walletPickHint { font-size: 13px; color: var(--muted); }
+.walletPickChevron { width: 22px; height: 22px; color: var(--faint); }
+.switchLink {
+  justify-self: start; padding: 0; border: 0; background: none;
+  color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.switchLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.summary { margin: 4px 0 0; display: grid; gap: 8px; }
+.summary > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.summary dt { color: var(--muted); font-size: 15px; }
+.summary dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-align: right; }
+.summary > div:first-child dd { font-size: 18px; color: var(--accent); }
+.coinIcon { width: 16px; height: 16px; }

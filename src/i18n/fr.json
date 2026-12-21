@@ -1084,5 +1084,17 @@
   "share_comment_err_invalid": "Écrivez de 1 à 280 caractères.",
   "share_board_empty_owner": "Personne n’a encore joué. Partagez le lien pour lancer le classement.",
   "quiz_action_join": "Rejoindre avec un code",
-  "quiz_action_make": "Créer des questions"
+  "quiz_action_make": "Créer des questions",
+  "wallet_amount_title": "Montant",
+  "wallet_change": "Touchez pour changer de devise",
+  "wallet_you_pay": "Vous payez",
+  "wallet_you_withdraw": "Vous retirez",
+  "wallet_you_receive": "Vous recevez",
+  "wallet_you_get": "Vous obtenez",
+  "wallet_coins_used": "Pièces utilisées",
+  "wallet_rate_line": "1 {cur} = {rate} pièces",
+  "wallet_minimum": "Minimum",
+  "wallet_type_coins": "Saisir le montant en pièces",
+  "wallet_type_currency": "Saisir le montant en {cur}",
+  "wallet_below_min": "Le minimum est de {cur} {min}."
 }
