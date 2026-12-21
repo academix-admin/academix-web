@@ -1,528 +1,230 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
-import { useTheme } from '@/context/ThemeContext';
-import styles from './rewards-friends.module.css';
+import { useCallback, useEffect, useState } from 'react';
+import { useDialog } from '@academix-admin/dialog-viewer';
+import { SearchViewer, useSearchController, type SearchResult } from '@academix-admin/search-viewer';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
-
+import { useTheme } from '@/context/ThemeContext';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { useDemandState } from '@academix-admin/state-stack';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { UserData } from '@/models/user-data';
-import { BackendFriendsModel } from '@/models/friends-model';
-import { FriendsModel } from '@/models/friends-model';
-import { PaginateModel } from '@/models/paginate-model';
-import Image from 'next/image';
-import { ComponentStateProps } from '@/hooks/use-component-state';
-import { useViewState } from '@/hooks/use-view-state';
-import { usePinnedState } from '@/hooks/pinned-state-hook';
-import { friendsSubscriptionManager } from '@/lib/managers/FriendsSubscriptionManager';
-import { FriendsChangeEvent } from '@/lib/managers/FriendsSubscriptionManager';
-import { SearchViewer, useSearchController } from '@academix-admin/search-viewer';
+import { useFriends } from '@/lib/stacks/friends-stack';
+import { friendErrorKey, friendsService, type Friend, type FriendTab } from '@/lib/friends/friends-service';
+import { useTopViewer } from '@/lib/TopViewer';
+import { copyToClipboard } from '@/utils/clipboard';
+import type { ComponentStateProps } from '@/hooks/use-component-state';
 import LoadingView from '@/components/LoadingView/LoadingView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
-import type { SearchResult } from '@academix-admin/search-viewer';
-import { useTopViewer } from '@/lib/TopViewer';
-import { copyToClipboard } from '@/utils/clipboard';
+import actions from '@/styles/actions.module.css';
+import { dialogLayout } from '@/styles/dialog-layout';
+import styles from './rewards-friends.module.css';
 
+const TABS: FriendTab[] = ['friends', 'requests', 'suggested'];
+const TAB_KEY: Record<FriendTab, string> = { friends: 'fr_tab_friends', requests: 'fr_tab_requests', suggested: 'fr_tab_suggested' };
+const EMPTY_KEY: Record<FriendTab, string> = { friends: 'fr_empty_friends', requests: 'fr_empty_requests', suggested: 'fr_empty_suggested' };
 
-// Format date to match the screenshot (e.g., "Apr 27 at 3:00AM")
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  const timeOptions: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit', hour12: true };
-  return `${date.toLocaleDateString('en-US', options)} at ${date.toLocaleTimeString('en-US', timeOptions).toLowerCase().replace(' ', '')}`;
+/** The link that brings a friend in: sign-up opens with you filled in as who invited them. */
+export function inviteUrl(username: string): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://academix-web.vercel.app';
+  return `${origin}/signup?invite=${encodeURIComponent(username.replace(/^@/, ''))}`;
 }
 
-function getInitials(text: string): string {
-  const words = text.trim().split(' ');
-  if (words.length === 1) return words[0][0].toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
-// A friend's referral in words (ACADEMIX_PLAN 5.4b, 21 Dec), from the rule: you get the reward when
-// they make their first deposit of the threshold or more. It read ACTIVE / FAILED in coloured
-// capitals, red for a friend who simply has not deposited.
-function getReferralStatus(status: string | null, t: (key: string) => string): string {
-  switch (status) {
-    case 'Referral.active':
-      return t('ref_waiting');
-    case 'Referral.completed':
-      return t('ref_earned');
-    case 'Referral.failed':
-    case 'Referral.none':
-      return t('ref_none');
-    default:
-      return t('ref_unknown');
-  }
-}
-
-function getStatusClass(status: string | null): string {
-  switch (status) {
-    case 'Referral.active':
-      return styles.statusActive;
-    case 'Referral.completed':
-      return styles.statusCompleted;
-    default:
-      return styles.statusFailed;
-  }
-}
-
-// Single row — used by BOTH the normal list and the SearchViewer results, so they can never drift
-// apart into two different-looking UIs for the same data.
-function FriendRow({
-  friend,
-  onCopyUsername,
-  style,
-}: {
-  friend: FriendsModel;
-  onCopyUsername: (username: string) => void;
-  style?: React.CSSProperties;
-}) {
-  const { applyTheme } = useTheme();
-  const { t } = useLanguage();
-
-  return (
-    <div className={styles.historyItemContainer} style={style}>
-      {friend.usersImage ? (
-        <Image
-          className={styles.logo}
-          src={friend.usersImage}
-          alt="Friend"
-          width={40}
-          height={40}
-        />
-      ) : (
-        <div className={styles.initials}>{getInitials(friend.usersNames)}</div>
-      )}
-
-      <div className={styles.historyItem}>
-        <div className={styles.historyMain}>
-          <span className={`${applyTheme(styles, 'topicName')}`}>
-            {friend.usersNames}
-          </span>
-          <span className={`${styles.historyTime} ${getStatusClass(friend.usersReferredStatus)}`}>
-            {getReferralStatus(friend.usersReferredStatus, t)}
-          </span>
-        </div>
-        <div className={styles.historyContent}>
-          <div className={styles.historyDetails}>
-            <span className={`${styles.historyDetail} ${applyTheme(styles, 'historyDetails')}`}>
-              {formatDate(friend.usersCreatedAt)}
-            </span>
-            <span className={`${styles.historyDetail} ${applyTheme(styles, 'historyDetails')}`}>
-              {friend.usersUsername}
-            </span>
-          </div>
-          <button
-            className={`${styles.copyButton}`}
-            onClick={() => onCopyUsername(friend.usersUsername)}
-            aria-label="Copy username"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className={styles.copyIcon}
-            >
-              <path
-                d="M13.3333 6H7.33333C6.59695 6 6 6.59695 6 7.33333V13.3333C6 14.0697 6.59695 14.6667 7.33333 14.6667H13.3333C14.0697 14.6667 14.6667 14.0697 14.6667 13.3333V7.33333C14.6667 6.59695 14.0697 6 13.3333 6Z"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M10 6V4.66667C10 3.95942 9.71905 3.28115 9.21903 2.78105C8.71902 2.28104 8.04076 2 7.3335 2H4.00016C3.29291 2 2.61464 2.28104 2.11463 2.78105C1.61462 3.28115 1.3335 3.95942 1.3335 4.66667V8.66667C1.3335 9.37391 1.61462 10.0522 2.11463 10.5522C2.61464 11.0523 3.29291 11.3333 4.00016 11.3333H6.00016"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
+/**
+ * Friends on the Reward tab (ACADEMIX_PLAN Part VIII growth; _friends_01): two-way friends, seen by
+ * both people. An invite card on top (your link, which starts a friend's sign-up with you as who
+ * invited them, and how inviting pays), then three lists: Friends, Requests (waiting on you first) and
+ * Played your quiz (people to add). Each person says in words how you are connected. Remove asks
+ * first, and never undoes an invite. Re-read on return and after every action; nothing polls.
+ */
 export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
-  const { theme, applyTheme } = useTheme();
-  const { t, lang, tNode } = useLanguage();
+  const { t, lang } = useLanguage();
+  const { theme } = useTheme();
   const { userData } = useUserData();
-  const loaderRef = useInfiniteScrollObserver({ onLoadMore: () => callPaginate() });
+  const usersId = userData?.usersId;
+  const username = userData?.usersUsername ?? '';
+  const [tab, setTab] = useState<FriendTab>('friends');
+  const { friends, reload, loadMore } = useFriends(tab, usersId);
+  const counts = friends.data?.counts;
+  const rows = friends.data?.rows ?? [];
+  const [busy, setBusy] = useState<string | null>(null);
   const { showToast, ToastComponent } = useTopViewer();
+  const removeDialog = useDialog();
+  const [pendingRemove, setPendingRemove] = useState<Friend | null>(null);
+  const howDialog = useDialog();
+  const [searchId, searchOps, isSearchOpen] = useSearchController();
+  const [searchResults, setSearchResults] = useState<SearchResult<Friend>[]>([]);
 
+  // The section always has something to show (the invite card), so the page never reads it as empty.
+  useEffect(() => {
+    onStateChange?.(friends.data ? 'data' : friends.error ? 'error' : 'loading');
+  }, [friends.data, friends.error, onStateChange]);
 
-  const [paginateModel, setPaginateModel] = useState<PaginateModel>(new PaginateModel());
-  const [firstLoaded, setFirstLoaded] = useState(false);
-  const [friendsLoading, setFriendsLoading] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const [searchResults, setSearchResults] = useState<SearchResult<FriendsModel>[]>([]);
+  // Back to the front: re-read.
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload]);
 
-  const [searchId, searchOps, isSearchOpen, searchState] = useSearchController();
+  const act = async (f: Friend, run: () => Promise<{ ok: boolean; error?: string }>, done?: string) => {
+    setBusy(f.users_id);
+    const r = await run();
+    setBusy(null);
+    if (!r.ok) { showToast(t(friendErrorKey((r as { error: string }).error)), 'error'); return; }
+    if (done) showToast(t(done, { name: f.names }), 'success');
+    reload();
+  };
 
+  const confirmRemove = (f: Friend) => {
+    removeDialog.open(<p className={styles.dialogText}>{t('fr_remove_body')}</p>);
+    setPendingRemove(f);
+  };
 
-  const [friendsModel, demandFriendsModel, setFriendsModel] = useDemandState<FriendsModel[]>(
-    [],
-    {
-      key: "friendsModel",
-      persist: true,
-      //       ttl: 3600,
-      scope: "secondary_flow",
-      deps: [lang],
+  const share = async () => {
+    const url = inviteUrl(username);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Academix', text: t('fr_share_text'), url }); } catch { /* closed */ }
+      return;
     }
+    await copyToClipboard(url);
+    showToast(t('fr_link_copied'), 'success');
+  };
+
+  const queryFriends = useCallback(async (cursor: { at: string; id: string } | undefined, text: string) => {
+    const r = await friendsService.list(tab, cursor ?? null, text);
+    if (!r.ok) return { data: [] };
+    const last = r.data.rows[r.data.rows.length - 1];
+    return { data: r.data.rows, cursor: r.data.more && last ? { at: last.at, id: last.users_id } : undefined };
+  }, [tab]);
+
+  const person = (f: Friend, inSearch = false) => (
+    <FriendRow
+      key={`${inSearch ? 's' : 'l'}-${f.users_id}`}
+      f={f}
+      lang={lang}
+      busy={busy === f.users_id}
+      onAdd={() => act(f, () => friendsService.request(f.users_id), 'fr_sent_toast')}
+      onAccept={() => act(f, () => friendsService.respond(f.users_id, true), 'fr_accepted_toast')}
+      onDecline={() => act(f, () => friendsService.respond(f.users_id, false))}
+      onCancel={() => act(f, () => friendsService.remove(f.users_id))}
+      onRemove={() => confirmRemove(f)}
+    />
   );
 
-  // Subscribe to changes
-  const handleFriendChange = useCallback((event: FriendsChangeEvent) => {
-    const { eventType, newRecord: friend, oldRecordId: usersId } = event;
-
-    if (eventType === 'DELETE' && usersId) {
-      // 🔹 Remove deleted pool
-      const updatedModels = friendsModel.filter(
-        (m) => m.usersId !== usersId
-      );
-      setFriendsModel(updatedModels);
-    } else if (friend) {
-
-      if (friend.usersReferredStatus != 'Referral.active') {
-        friendsSubscriptionManager.removeFriendsId(friend.usersId);
-      }
-
-      const updatedModels = friendsModel.map((m) => {
-        if (m.usersId === friend.usersId) {
-          const friendModel = FriendsModel.from(m);
-          return friendModel.copyWith({ usersReferredStatus: friend.usersReferredStatus });
-        }
-        return m;
-      });
-
-      setFriendsModel(updatedModels);
-    }
-  }, [friendsModel, setFriendsModel]);
-
-  useEffect(() => {
-    friendsSubscriptionManager.attachListener(handleFriendChange);
-
-    return () => {
-      friendsSubscriptionManager.removeListener(handleFriendChange);
-    };
-  }, [handleFriendChange]);
-
-  useEffect(() => {
-    if (!friendsModel?.length) return;
-
-    let shouldUpdate = false;
-
-    for (const friend of friendsModel) {
-      const status = friend.usersReferredStatus;
-
-      if (status === 'Referral.active') {
-        const added = friendsSubscriptionManager.addFriendsId(
-          friend.usersId,
-          {
-            override: false,
-            update: false
-          }
-        );
-        shouldUpdate = shouldUpdate || added;
-      }
-    }
-
-    if (shouldUpdate) {
-      friendsSubscriptionManager.updateSubscription();
-    }
-  }, [friendsModel]);
-
-
-
-  const fetchFriendsModel = useCallback(async (userData: UserData, limitBy: number, paginateModel: PaginateModel): Promise<FriendsModel[]> => {
-    if (!userData) return [];
-
-    try {
-
-      const { data, error } = await supabaseBrowser.rpc("fetch_friends", {
-        p_locale: lang,
-        p_limit_by: limitBy,
-        p_after_friends: paginateModel.toJson(),
-      });
-
-      if (error) {
-        console.error("[FriendsModel] error:", error);
-        setHasError(true);
-        return [];
-      }
-      setHasError(false);
-      return (data || []).map((row: BackendFriendsModel) => new FriendsModel(row));
-    } catch (err) {
-      console.error("[FriendsModel] error:", err);
-      setHasError(true);
-      setFriendsLoading(false);
-      return [];
-    }
-  }, [lang]);
-
-  const extractLatest = (userFriendsModel: FriendsModel[]) => {
-    if (userFriendsModel.length > 0) {
-      const lastItem = userFriendsModel[userFriendsModel.length - 1];
-      setPaginateModel(new PaginateModel({ sortId: lastItem.sortCreatedId }));
-    }
-  };
-
-  const processFriendsModelPaginate = (userFriendsModel: FriendsModel[]) => {
-    const oldFriendsModelIds = friendsModel.map((e) => e.usersId);
-    const newFriendsModel = [...friendsModel];
-
-    for (const friend of userFriendsModel) {
-      if (!oldFriendsModelIds.includes(friend.usersId)) {
-        newFriendsModel.push(friend);
-      }
-    }
-
-    setFriendsModel(newFriendsModel);
-  };
-
-
-  useEffect(() => {
-    if (!userData) return;
-    demandFriendsModel(async ({ get, set }) => {
-      setHasError(false);
-      const friendHistories = await fetchFriendsModel(userData, 10, new PaginateModel());
-      extractLatest(friendHistories);
-      set(friendHistories);
-      setFirstLoaded(true);
-    });
-  }, [demandFriendsModel, userData]);
-
-
-  const callPaginate = async () => {
-    if (!userData || friendsModel.length <= 0 || isRefreshing) return;
-    setFriendsLoading(true);
-    const friendHistories = await fetchFriendsModel(userData, 20, paginateModel);
-    setFriendsLoading(false);
-    if (friendHistories.length > 0) {
-      extractLatest(friendHistories);
-      processFriendsModelPaginate(friendHistories);
-    }
-  };
-  const refreshData = async () => {
-    if (!userData || isRefreshing) return;
-    try {
-      setIsRefreshing(true);
-      const friendHistories = await fetchFriendsModel(userData, 10, new PaginateModel());
-      setIsRefreshing(false);
-      if (friendHistories.length > 0) {
-        extractLatest(friendHistories);
-        setFriendsModel(friendHistories);
-      }
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      setIsRefreshing(false);
-    }
-  };
-
-  // Query friends for SearchViewer
-  const queryFriends = useCallback(async (
-    cursor: PaginateModel | undefined,
-    text: string,
-    signal?: AbortSignal
-  ) => {
-    if (!userData) return { data: [] };
-
-
-    const paginateModel = cursor ?? new PaginateModel();
-
-    const { data, error } = await supabaseBrowser.rpc('fetch_friends', {
-      p_locale: lang,
-      p_limit_by: 20,
-      p_after_friends: paginateModel.toJson(),
-      p_search_key: text || null,
-    });
-
-    if (error || !data) return { data: [] };
-
-    const friends = data.map((row: BackendFriendsModel) => new FriendsModel(row));
-
-    const lastItem = friends[friends.length - 1];
-    const nextCursor = lastItem
-      ? new PaginateModel({ sortId: lastItem.sortCreatedId })
-      : undefined;
-
-    return {
-      data: friends,
-      cursor: nextCursor,
-    };
-  }, [userData, lang]);
-
-
-
-
-  const handleCopyUsername = async (text: string) => {
-    try {
-      await copyToClipboard(text);
-      showToast(t('code_copied') || 'Code copied to clipboard', 'success');
-    } catch (err) {
-      console.error('Failed to copy:', err);
-      showToast(t('copy_failed') || 'Failed to copy code', 'error');
-    }
-  };
-
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (err) {
-      // Fallback for older browsers
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-    }
-  };
-
-  // Single mutually-exclusive view state (data > loading > error > empty).
-  const viewState = useViewState({
-    hasData: friendsModel.length > 0,
-    loading: isRefreshing,
-    error: hasError,
-    ready: firstLoaded,
-    onStateChange,
-  });
-
-  if (!firstLoaded && friendsModel.length <= 0) return null;
-
   return (
-    <div className={styles.historyContainer}>
+    <section className={styles.section} aria-labelledby="friends-title">
       <ToastComponent />
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-        <h2 className={`${applyTheme(styles, 'historyTitle')}`} style={{ margin: 0 }}>
-          {t('friends_text')}
-        </h2>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            onClick={() => searchOps.open()}
-            className={`${applyTheme(styles, 'refreshIcon')}`}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-            aria-label="Search friends"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
-            </svg>
-          </button>
-          <button
-            onClick={() => refreshData()}
-            className={`${applyTheme(styles, 'refreshIcon')}`}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: isRefreshing ? 'default' : 'pointer',
-              padding: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: isRefreshing ? 0.6 : 1
-            }}
-            aria-label="Refresh friends"
-            disabled={isRefreshing}
-          >
-            {isRefreshing ? (
-              <span className={`${applyTheme(styles, 'refreshSpinner')}`}></span>
-            ) : (
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-              </svg>
-            )}
-          </button>
-        </div>
+      <div className={styles.head}>
+        <h2 id="friends-title" className={styles.title}>{t('friends_text')}</h2>
+        <button type="button" className={styles.iconButton} onClick={() => searchOps.open()} aria-label={t('search_by_name_or_username')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
       </div>
 
-      <div className={styles.historyList}>
-        {friendsModel.map((friend, index) => (
-          <FriendRow key={index} friend={friend} onCopyUsername={handleCopyUsername} />
+      {/* The invite: the one thing on this section that grows the app. */}
+      <div className={styles.invite}>
+        <p className={styles.inviteTitle}>{t('fr_invite_title')}</p>
+        <p className={styles.inviteBody}>{t('fr_invite_body')}</p>
+        <div className={styles.linkBox}>
+          <span className={styles.link}>{username ? inviteUrl(username).replace(/^https?:\/\//, '') : ''}</span>
+          <button
+            type="button"
+            className={styles.linkCopy}
+            onClick={async () => { await copyToClipboard(inviteUrl(username)); showToast(t('fr_link_copied'), 'success'); }}
+          >
+            {t('fr_copy_link')}
+          </button>
+        </div>
+        <div className={styles.inviteActions}>
+          <button type="button" className={actions.primary} onClick={share}>{t('fr_share')}</button>
+          <a
+            className={actions.secondary}
+            href={`https://wa.me/?text=${encodeURIComponent(`${t('fr_share_text')} ${inviteUrl(username)}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('fr_whatsapp')}
+          </a>
+        </div>
+        <button type="button" className={actions.link} onClick={() => howDialog.open(<HowInviting />)}>{t('fr_how')}</button>
+      </div>
+
+      <div className={styles.tabs} role="tablist" aria-label={t('friends_text')}>
+        {TABS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className={tab === k ? `${styles.tab} ${styles.tabOn}` : styles.tab}
+            onClick={() => setTab(k)}
+          >
+            {t(TAB_KEY[k])}
+            {k === 'friends' && counts ? <span className={styles.count}>{counts.friends}</span> : null}
+            {k === 'requests' && counts && counts.requests > 0 ? <span className={styles.badge}>{counts.requests}</span> : null}
+          </button>
         ))}
       </div>
 
-      {/* Exactly one status view at a time (data > loading > error > empty). */}
-      {viewState === 'data' ? (
-        <>
-          <div ref={loaderRef} className={styles.loadMoreSentinel}></div>
-          {friendsLoading && <div className={styles.moreSpinnerContainer}><span className={styles.moreSpinner}></span></div>}
-        </>
-      ) : viewState === 'error' ? (
-        <div className={`${applyTheme(styles, 'rewardInfo')}`}>
-          {t('error_occurred')}
-          <div className={styles.refreshHint}>
-            <span role="button" onClick={() => refreshData()} className={`${applyTheme(styles, 'refreshText')}`}>
-              {t('click_to_refresh')}
-            </span>
-          </div>
+      {rows.length > 0 ? (
+        <ul className={styles.list}>{rows.map((f) => <li key={f.users_id}>{person(f)}</li>)}</ul>
+      ) : friends.loading && !friends.data ? (
+        <p className={styles.note}>{t('loading')}</p>
+      ) : friends.error && !friends.data ? (
+        <div className={styles.note}>
+          {t('error_occurred')}{' '}
+          <button type="button" className={actions.link} onClick={reload}>{t('try_again')}</button>
         </div>
-      ) : viewState === 'empty' ? (
-        <div className={`${applyTheme(styles, 'rewardInfo')}`}>
-          {t('referral_reward_info_username', {
-            amount: '300',
-            threshold: '1000',
-            username: userData?.usersUsername || '@username'
-          })}
-          <div className={styles.refreshHint}>
-            <span role="button" onClick={() => refreshData()} className={`${applyTheme(styles, 'refreshText')}`}>
-              {t('click_to_refresh')}
-            </span>
-          </div>
-        </div>
-      ) : null}
+      ) : (
+        <p className={styles.note}>{t(EMPTY_KEY[tab])}</p>
+      )}
+      {friends.data?.more && (
+        <button type="button" className={actions.link} onClick={loadMore}>{t('fr_more')}</button>
+      )}
 
-      <SearchViewer<FriendsModel, PaginateModel>
+      <removeDialog.DialogViewer
+        historyRoute="friends-remove"
+        title={pendingRemove ? t('fr_remove_title', { name: pendingRemove.names }) : ''}
+        buttons={[
+          { text: t('fr_cancel_text'), variant: 'secondary', onClick: () => removeDialog.close() },
+          {
+            text: t('fr_remove'),
+            variant: 'primary',
+            onClick: () => {
+              const f = pendingRemove;
+              removeDialog.close();
+              if (f) void act(f, () => friendsService.remove(f.users_id));
+            },
+          },
+        ]}
+        showCancel={false}
+        closeOnBackdrop={true}
+        layoutProp={dialogLayout}
+      />
+      <howDialog.DialogViewer
+        historyRoute="friends-how"
+        title={t('fr_how')}
+        buttons={[{ text: t('close_text'), variant: 'secondary', onClick: () => howDialog.close() }]}
+        showCancel={false}
+        closeOnBackdrop={true}
+        layoutProp={dialogLayout}
+      />
+
+      <SearchViewer<Friend, { at: string; id: string }>
         historyRoute="search:friends"
         id={searchId}
         isOpen={isSearchOpen}
         onClose={searchOps.close}
         debounceMs={350}
         onInitialData={(text) => {
-          if (!text) return friendsModel;
-          const searchLower = text.toLowerCase();
-          return friendsModel.filter(friend => 
-            friend.usersNames.toLowerCase().includes(searchLower) ||
-            friend.usersUsername.toLowerCase().includes(searchLower)
-          );
+          if (!text) return rows;
+          const q = text.toLowerCase();
+          return rows.filter((f) => f.names.toLowerCase().includes(q) || f.username.toLowerCase().includes(q));
         }}
-        localDataDeps={[friendsModel]}
+        localDataDeps={[rows]}
         queryData={queryFriends}
-        onRemoveDuplicateBy={(friend) => friend.usersId}
+        onRemoveDuplicateBy={(f) => f.users_id}
         searchProp={{
           text: t('search_by_name_or_username'),
           textColor: theme === 'light' ? '#000' : '#fff',
@@ -530,28 +232,82 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
           background: theme === 'light' ? '#f5f5f5' : '#272727',
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
         }}
-        loadingProp={{
-          view: <LoadingView text={t('loading')} />,
-        }}
-        noResultProp={{
-          view: <NoResultsView text={t('no_friends_found')} />,
-        }}
-        errorProp={{
-          view: <ErrorView text={t('error_occurred')} />,
-        }}
-        layoutProp={{
-          gapBetweenSearchAndContent: '16px',
-          searchBackground: 'var(--bg)',
-          maxWidth: '800px',
-        }}
+        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        noResultProp={{ view: <NoResultsView text={t('no_friends_found')} /> }}
+        errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
+        layoutProp={{ gapBetweenSearchAndContent: '16px', searchBackground: 'var(--bg)', maxWidth: '800px' }}
         childrenDirection="vertical"
         zIndex={1000}
         onResult={setSearchResults}
       >
-        {searchResults.map((result) => (
-          <FriendRow key={result.data.usersId} friend={result.data} onCopyUsername={handleCopyUsername} style={{ padding: '0 16px' }} />
-        ))}
+        <ul className={`${styles.list} ${styles.searchList}`}>
+          {searchResults.map((r) => <li key={r.data.users_id}>{person(r.data, true)}</li>)}
+        </ul>
       </SearchViewer>
+    </section>
+  );
+}
+
+/** How inviting works, in plain words (the current rule; the server pays it). */
+function HowInviting() {
+  const { t } = useLanguage();
+  return (
+    <ol className={styles.how}>
+      <li>{t('fr_how_1')}</li>
+      <li>{t('fr_how_2')}</li>
+      <li>{t('fr_how_3', { threshold: '1,000', amount: '300' })}</li>
+      <li>{t('fr_how_4')}</li>
+    </ol>
+  );
+}
+
+function FriendRow({
+  f, lang, busy, onAdd, onAccept, onDecline, onCancel, onRemove,
+}: {
+  f: Friend; lang: string; busy: boolean;
+  onAdd: () => void; onAccept: () => void; onDecline: () => void; onCancel: () => void; onRemove: () => void;
+}) {
+  const { t } = useLanguage();
+  const since = f.since ? new Date(f.since).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
+  const lines: string[] = [];
+  if (f.invited_by_me) {
+    lines.push(f.invite_status === 'Referral.completed' ? t('fr_invited_earned') : f.invite_status === 'Referral.active' ? t('fr_invited_waiting') : t('fr_invited_none'));
+  } else if (f.invited_me) {
+    lines.push(t('fr_invited_you'));
+  }
+  if (f.status === 'active' && since && !f.invited_by_me && !f.invited_me) lines.push(t('fr_since', { date: since }));
+  if (f.status === 'pending') lines.push(f.incoming ? t('fr_wants') : t('fr_sent'));
+  if (f.status === 'none') lines.push(t('fr_played'));
+
+  return (
+    <div className={styles.row}>
+      <Avatar name={f.names} image={f.image} />
+      <div className={styles.who}>
+        <p className={styles.name}>{f.names}</p>
+        <p className={styles.handle}>{f.username}</p>
+        {lines.length > 0 && <p className={f.invite_status === 'Referral.completed' && f.invited_by_me ? `${styles.line} ${styles.lineGood}` : styles.line}>{lines.join(' · ')}</p>}
+      </div>
+      <div className={styles.rowActions}>
+        {f.status === 'none' && <button type="button" className={styles.add} disabled={busy} onClick={onAdd}>{t('fr_add')}</button>}
+        {f.status === 'pending' && f.incoming && (
+          <>
+            <button type="button" className={styles.add} disabled={busy} onClick={onAccept}>{t('fr_accept')}</button>
+            <button type="button" className={styles.quiet} disabled={busy} onClick={onDecline}>{t('fr_decline')}</button>
+          </>
+        )}
+        {f.status === 'pending' && !f.incoming && <button type="button" className={styles.quiet} disabled={busy} onClick={onCancel}>{t('fr_cancel')}</button>}
+        {f.status === 'active' && <button type="button" className={styles.quiet} disabled={busy} onClick={onRemove}>{t('fr_remove')}</button>}
+      </div>
     </div>
+  );
+}
+
+function Avatar({ name, image }: { name: string; image: string | null }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
+  return image ? (
+    // eslint-disable-next-line @next/next/no-img-element -- profile pictures come from storage and Google
+    <img className={styles.avatar} src={image} alt="" width={44} height={44} />
+  ) : (
+    <span className={styles.avatar} aria-hidden="true">{initials}</span>
   );
 }

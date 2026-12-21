@@ -1,452 +1,78 @@
-.historyContainer {
-  padding: 0 24px;
+/* Friends on the Reward tab (two-way friends). The invite card is the one filled surface; the lists
+   are plain rows on the page, each saying in words how you are connected. Colour tokens only. */
+
+.section { display: grid; gap: 16px; min-width: 0; padding: 0 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); }
+.iconButton {
+  display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border: none; border-radius: 10px; background: none; color: var(--muted); cursor: pointer;
+}
+.iconButton:hover { background: var(--surface); color: var(--ink); }
+.iconButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The invite */
+.invite {
+  display: grid; gap: 10px; padding: 18px;
+  border-radius: 16px; background: var(--accent-soft);
+}
+.inviteTitle { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+.inviteBody { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+/* The link, with Copy inside the box (never beside it). */
+.linkBox {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 4px 4px 4px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+}
+.link { flex: 1; min-width: 0; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linkCopy {
+  flex: none; min-height: 38px; padding: 0 14px; border: none; border-radius: 9px;
+  background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.linkCopy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.inviteActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.invite > button:last-child { justify-self: start; }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  min-height: 44px; padding: 0 12px; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.tabOn { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.count { color: var(--muted); font-weight: 600; }
+.badge {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: var(--accent-fill); color: var(--on-accent); font-size: 12px; line-height: 20px; text-align: center;
 }
 
-.historyTitle {
-  font-size: 18px;
-  font-weight: bold;
-  margin: 0 0 24px 0;
+/* People */
+.list { margin: 0; padding: 0; list-style: none; display: grid; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.list > li + li { border-top: 1px solid var(--line); }
+.searchList { border: none; border-radius: 0; background: none; padding: 0 16px; }
+.searchList .row { padding-left: 0; padding-right: 0; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 16px; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+  display: inline-grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 15px;
 }
-
-.historyTitle_light {
-  color: var(--ink);
+.who { min-width: 0; }
+.name { margin: 0; color: var(--ink); font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.handle { margin: 0; color: var(--muted); font-size: 14px; }
+.line { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.lineGood { color: var(--accent); font-weight: 600; }
+.rowActions { display: flex; gap: 6px; }
+.add, .quiet {
+  min-height: 36px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-
-.historyTitle_dark {
-  color: var(--ink);
-}
-
-.historyList {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.historyItemContainer {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding-bottom: 12px;
-}
-
-
-.logo,
-.initials {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  object-fit: cover;
-}
-
-.initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 14px;
-  background: #2d2d2d;
-  color: #fff;
-}
-
-.historyItem {
-  flex: 1;
-  min-width: 0;
-}
-
-.historyMain {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.topicName {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-}
-
-.topicName_light {
-  color: var(--ink);
-}
-
-.topicName_dark {
-  color: var(--ink);
-}
-
-.historyTime {
-  font-size: 12px;
-  font-weight: 500;
-  flex-shrink: 0;
-  margin-left: 8px;
-}
-
-/* Status chips in words (5.4b): waiting, reward earned, no reward. Red is for danger only. */
-.statusActive,
-.statusCompleted,
-.statusFailed {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  text-transform: none;
-}
-.statusActive { background: var(--surface); color: var(--wait); border: 1px solid var(--line); }
-.statusCompleted { background: var(--accent-soft); color: var(--accent); }
-.statusFailed { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
-
-.historyDetails {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.historyDetail {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.historyDetails_light {
-  color: var(--muted);
-}
-
-.historyDetails_dark {
-  color: var(--muted);
-}
-
-.refreshContainer {
-  display: flex;
-  font-size: 14px;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.refreshContainer_light {
-  color: var(--ink);
-}
-
-.refreshContainer_dark {
-  color: var(--ink);
-}
-
-.refreshButton {
-  border: none;
-  font-weight: bold;
-  background-color: transparent;
-  cursor: pointer;
-}
-
-.refreshButton_light {
-  color: var(--ink);
-}
-
-.refreshButton_dark {
-  color: var(--ink);
-}
-
-.loadMoreSentinel {
-  height: 40px;
-}
-
-.moreSpinnerContainer {
-  display: flex;
-  justify-content: center;
-  margin-top: 16px;
-}
-
-.moreSpinner {
-  border: 3px solid var(--accent-deep);
-  border-top: 3px solid white;
-  border-radius: 50%;
-  width: 10px;
-  height: 10px;
-  animation: spin 1s linear infinite;
-  display: inline-block;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.copyButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.copyButton:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.copyButton_light:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.copyButton_dark:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.copyIcon {
-  color: var(--muted);
-}
-
-.copyButton_light .copyIcon {
-  color: var(--muted);
-}
-
-.copyButton_dark .copyIcon {
-  color: var(--muted);
-}
-
-.copyButton.copied .copyIcon {
-  color: var(--accent);
-}
-
-.copiedText {
-  position: absolute;
-  top: -25px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #333;
-  color: white;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  white-space: nowrap;
-  animation: fadeInOut 2s ease-in-out;
-}
-
-@keyframes fadeInOut {
-  0% {
-    opacity: 0;
-  }
-
-  10% {
-    opacity: 1;
-  }
-
-  90% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-.historyContent {
-  display: flex;
-  justify-content: space-between;
-}
-
-
-.rewardInfo {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  text-align: left;
-  border-radius: 8px;
-  padding: 16px;
-
-}
-
-.rewardInfo_light {
-  color: #F7E7B7;
-  background-color: var(--surface);
-}
-
-.rewardInfo_dark {
-  color: #fff;
-  background-color: #515151;
-
-}
-
-.refreshHint {
-  margin-top: 12px;
-  font-size: 0.8rem;
-  display: flex;
-  gap: 4px;
-  border-radius: 8px;
-}
-
-
-.refreshHint_light {
-  background-color: var(--surface);
-}
-
-.refreshHint_dark {
-  background-color: var(--sunken);
-}
-
-
-.refreshText {
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.refreshText_light {
-  color: var(--ink);
-}
-
-.refreshText_dark {
-  color: var(--ink);
-}
-
-/* Tablet Responsive */
-@container page (max-width: 800px) {
-  .historyContainer {
-    padding: 0 20px;
-  }
-
-  .historyTitle {
-    font-size: 17px;
-    margin-bottom: 20px;
-  }
-
-  .topicName {
-    font-size: 13px;
-  }
-
-  .historyTime {
-    font-size: 11px;
-  }
-
-  .historyDetail {
-    font-size: 11px;
-  }
-
-  .refreshContainer {
-    font-size: 13px;
-    margin-top: 16px;
-  }
-
-  .copyButton {
-    padding: 5px;
-  }
-
-  .copiedText {
-    font-size: 10px;
-    top: -22px;
-  }
-
-  .rewardInfo {
-    font-size: 0.8rem;
-    padding: 14px;
-  }
-
-  .refreshHint {
-    font-size: 0.75rem;
-  }
-
-}
-
-/* Mobile Responsive */
-@container page (max-width: 500px) {
-  .historyContainer {
-    padding: 0 16px;
-  }
-
-  .historyTitle {
-    font-size: 16px;
-    margin-bottom: 16px;
-  }
-
-  .logo,
-  .initials {
-    width: 32px;
-    height: 32px;
-  }
-
-  .initials {
-    font-size: 12px;
-  }
-
-  .historyItemContainer {
-    gap: 8px;
-  }
-
-  .topicName {
-    font-size: 12px;
-  }
-
-  .historyTime {
-    font-size: 10px;
-  }
-
-  .historyDetail {
-    font-size: 10px;
-  }
-
-  .refreshContainer {
-    font-size: 12px;
-    margin-top: 14px;
-  }
-
-  .copyButton {
-    padding: 4px;
-  }
-
-  .copyIcon {
-    width: 14px;
-    height: 14px;
-  }
-
-  .copiedText {
-    font-size: 9px;
-    top: -20px;
-    padding: 3px 6px;
-  }
-
-  .rewardInfo {
-    font-size: 0.75rem;
-    padding: 12px;
-    line-height: 1.4;
-  }
-
-  .refreshHint {
-    font-size: 0.7rem;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-}
-
-.refreshIcon_light svg {
-  stroke: var(--ink);
-}
-
-.refreshIcon_dark svg {
-  stroke: var(--ink);
-}
-
-.refreshSpinner {
-  border: 2px solid transparent;
-  border-top: 2px solid currentColor;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  animation: spin 0.8s linear infinite;
-  display: inline-block;
-}
-
-.refreshSpinner_light {
-  border-top-color: var(--ink);
-}
-
-.refreshSpinner_dark {
-  border-top-color: var(--ink);
-}
+.add { border: none; background: var(--accent-fill); color: var(--on-accent); }
+.quiet { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.add:disabled, .quiet:disabled { opacity: 0.55; cursor: default; }
+.add:focus-visible, .quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.note { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.dialogText { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.how { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--ink); font-size: 15px; line-height: 1.5; }

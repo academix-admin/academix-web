@@ -14,6 +14,7 @@ import SignUpStep6 from './step6/step6';
 import SignUpStep7 from './step7/step7';
 import Verification from './verification/verification';
 import Otp from '../shared/otp/otp';
+import { useShareInvite } from '@/lib/stacks/share-stack';
 
 export default function SignUp() {
   const routes = {
@@ -70,6 +71,17 @@ export default function SignUp() {
    * where the person came from, or the Welcome page when sign-up was opened directly.
    */
   const router = useRouter();
+
+  /*
+   * An invite link (/signup?invite=<username>, from a friend's Friends section) starts step 6 with that
+   * friend filled in, removable, the same way a friend's shared quiz does.
+   */
+  const { invite, setInvite } = useShareInvite();
+  useEffect(() => {
+    const u = new URLSearchParams(window.location.search).get('invite')?.replace(/^@/, '').trim();
+    if (!u || !/^[a-z0-9._]{3,30}$/i.test(u) || invite?.username?.toLowerCase() === u.toLowerCase()) return;
+    setInvite({ username: u, names: '', title: '', dismissed: false });
+  }, [invite?.username, setInvite]);
   const exitSignup = useCallback(() => {
     clearSignupScope();
     if (window.history.length > 1) window.history.back();
