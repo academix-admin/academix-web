@@ -69,7 +69,11 @@ export default function SignUpStep6() {
             </span>
             <button type="button" className={actions.link} onClick={model.remove}>{t('remove')}</button>
           </div>
-        ) : (
+        ) : null}
+        {model.referral && model.fromQuiz ? (
+          <p className={styles.fromQuiz}>{t('signup_invite_from_quiz', { title: model.fromQuiz })}</p>
+        ) : null}
+        {model.referral ? null : (
           <TextInput
             id="inviter"
             name="inviter"

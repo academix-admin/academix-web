@@ -84,6 +84,23 @@ export function useShareReplies(commentId: string, enabled: boolean) {
   return { replies: state, reload, loadMore };
 }
 
+/**
+ * Who brought this device here: the maker of a shared quiz it opened without an account. Sign-up's
+ * "Who invited you?" (step 6) starts with that person filled in, removable; Remove is remembered so it
+ * does not come back. Kept for a day on this device, outside the sign-up scope (which is cleared when
+ * sign-up is left, and a Google sign-up leaves and comes back).
+ */
+export type ShareInvite = { username: string; names: string; title: string; dismissed: boolean };
+export function useShareInvite() {
+  const [invite, , setInvite] = useDemandState<ShareInvite | null>(null, {
+    key: 'share-invite',
+    scope: 'invite_flow',
+    ttl: 86400,
+    revalidateOnMount: false,
+  });
+  return { invite, setInvite };
+}
+
 export function useMyShareQuizzes(usersId: string | null | undefined) {
   const read = useCallback(() => shareService.myQuizzes(), []);
   const { state, reload } = useLoaded<MyShareQuiz[]>(`share-mine:${usersId ?? 'none'}`, 'secondary_flow', Boolean(usersId), read);

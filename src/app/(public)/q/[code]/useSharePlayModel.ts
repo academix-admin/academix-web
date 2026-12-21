@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDemandState } from '@academix-admin/state-stack';
-import { useShareBoard, useShareComments, useShareQuiz } from '@/lib/stacks/share-stack';
+import { useShareBoard, useShareComments, useShareInvite, useShareQuiz } from '@/lib/stacks/share-stack';
 import { useUserData } from '@/lib/stacks/user-stack';
 import {
   ensureGuestSession, joinQuizChannel, sessionKind, shareDevice, shareService,
@@ -33,6 +33,18 @@ export function useSharePlayModel(code: string) {
   const { board, reload: reloadBoard } = useShareBoard(code, 20);
   const { comments, reload: reloadComments, loadMore: moreComments } = useShareComments(code);
   const { userData } = useUserData();
+  const { invite, setInvite } = useShareInvite();
+
+  // Someone without an account opened this quiz: its maker is who invited them, should they sign up.
+  // A later quiz by someone else replaces it; the same maker keeps an earlier Remove.
+  const owner = quiz.data?.owner;
+  const quizTitle = quiz.data?.title;
+  useEffect(() => {
+    if (!owner?.username || !quizTitle || userData || quiz.data?.me?.is_owner) return;
+    const username = owner.username.replace(/^@/, '');
+    if (invite?.username === username) return;
+    setInvite({ username, names: owner.names, title: quizTitle, dismissed: false });
+  }, [owner, quizTitle, userData, quiz.data?.me?.is_owner, invite?.username, setInvite]);
   const [play, , setPlay] = useDemandState<Play>(START, { key: `share-play:${code}`, scope: 'share_flow', persist: false, deps: [code] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

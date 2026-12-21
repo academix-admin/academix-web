@@ -46,3 +46,6 @@
   font-size: 14px;
   color: var(--muted);
 }
+
+/* Filled in from a friend's shared quiz: say where they came from, under their card. */
+.fromQuiz { margin: -4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }

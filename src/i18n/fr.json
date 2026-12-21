@@ -935,6 +935,7 @@
   "signup_invite_not_found": "Personne n'a ce nom d'utilisateur.",
   "signup_invite_self": "C'est votre propre nom d'utilisateur.",
   "signup_invite_by": "Invité par",
+  "signup_invite_from_quiz": "Vous avez joué à leur quiz, « {title} ». Ils deviennent votre ami sur Academix ; retirez-les si vous préférez.",
   "signup_secure_title": "Protégez votre compte",
   "signup_secure_subtitle": "Un mot de passe pour vous connecter, et un code PIN à 6 chiffres qui déverrouille Academix et confirme les actions importantes.",
   "signup_pin_title": "Choisissez votre code PIN",

@@ -935,6 +935,7 @@
   "signup_invite_not_found": "No one has that username.",
   "signup_invite_self": "That's your own username.",
   "signup_invite_by": "Invited by",
+  "signup_invite_from_quiz": "You played their quiz, “{title}”. They become your friend on Academix; remove them if you'd rather not.",
   "signup_secure_title": "Keep your account safe",
   "signup_secure_subtitle": "A password to log in, and a 6-digit PIN that unlocks Academix and confirms important actions.",
   "signup_pin_title": "Set your PIN",

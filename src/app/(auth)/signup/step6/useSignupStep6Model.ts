@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSignup } from '@/lib/stacks/signup-stack';
+import { useShareInvite } from '@/lib/stacks/share-stack';
 import { inviterFormat } from '../signup-rules';
 import { browserSignupDeps, findReferral, type SignupDeps } from '../signup-service';
 
@@ -20,6 +21,28 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
   const [state, setState] = useState<InviterState>(() => (signup.referral ? 'found' : 'initial'));
   const latest = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { invite, setInvite } = useShareInvite();
+
+  // Came from a friend's shared quiz: start with that friend, looked up like a typed name. Once.
+  const tried = useRef(false);
+  useEffect(() => {
+    if (tried.current || !invite || invite.dismissed || signup.referral || !signup.username) return;
+    if (invite.username.toLowerCase() === signup.username.replace('@', '').toLowerCase()) return;
+    tried.current = true;
+    const ask = ++latest.current;
+    setText(invite.username);
+    setState('checking');
+    void findReferral(invite.username, deps).then((result) => {
+      if (ask !== latest.current) return;
+      if (result.kind === 'found') {
+        signup$.setField({ field: 'referral', value: result.referral });
+        setState('found');
+      } else {
+        setText('');
+        setState('initial');
+      }
+    });
+  }, [invite, signup.referral, signup.username, signup$, deps]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -51,6 +74,9 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
     latest.current += 1;
     setText('');
     setState('initial');
+    if (invite && signup.referral && invite.username.toLowerCase() === signup.referral.users_username.replace('@', '').toLowerCase()) {
+      setInvite({ ...invite, dismissed: true });
+    }
     signup$.setField({ field: 'referral', value: null });
   };
 
@@ -59,6 +85,8 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
     text,
     state,
     referral: signup.referral,
+    /** The shared quiz this friend came from, when step 6 filled them in from it. */
+    fromQuiz: invite && signup.referral && invite.username.toLowerCase() === signup.referral.users_username.replace('@', '').toLowerCase() ? invite.title : null,
     type,
     remove,
     /** Optional: an empty field skips; anything typed must be found first. */
