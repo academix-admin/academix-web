@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = await readQuiz(code);
   if (!q) return { title: 'Academix quiz' };
   const description = q.owner
-    ? `A quiz about ${q.owner} on Academix. ${q.plays} played so far. Can you top the board?`
+    ? `${q.owner}'s challenge on Academix. ${q.plays} played so far. Can you top the board?`
     : 'A quiz on Academix.';
   return {
     title: `${q.title} | Academix`,
