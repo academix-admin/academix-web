@@ -482,10 +482,11 @@
     border: 2px solid transparent;
 }
 
+/* On the tokens (5.4b): it was a neon green block. */
 .q_button_light {
-    border-color: #4CAF50;
-    background: #e8f5e9;
-    color: #2c3e50;
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--ink);
 }
 
 .q_button_dark {
@@ -495,8 +496,9 @@
 }
 
 .q_selected {
-    background: #4CAF50;
-    color: white;
+    border-color: var(--accent);
+    background: var(--accent-fill);
+    color: var(--on-accent);
 }
 
 /* Question Count Styles */
@@ -1212,6 +1214,11 @@
         margin-bottom: 0.5rem;
     }
 
+    /* The explanations line up with the headings above them at this width too. */
+    .card .explain {
+        margin: 0 0.5rem 16px;
+    }
+
     .player_button {
         padding: 0.5rem 1rem;
         font-size: 1rem;
@@ -1232,3 +1239,8 @@
     padding-right: 32px;
   }
 }
+
+/* One plain line saying what a part of the page means (5.4b). */
+.explain { margin: -12px 1.5rem 16px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+/* The challenge choice as a compact button, not a block half the screen tall. */
+.q_button { aspect-ratio: auto; min-height: 56px; }

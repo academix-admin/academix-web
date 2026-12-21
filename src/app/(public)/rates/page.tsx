@@ -501,6 +501,23 @@ export default function Rates({ searchParams }: RatesPageProps) {
     }
   }, [walletData?.paymentWalletId, fetchPaymentMethods, extractLatestMethods]);
 
+  // Open on a real example (ACADEMIX_PLAN 5.4b, 21 Dec): the page used to open nearly empty behind
+  // "Select payment wallet". Load the wallets for the tab and show the first one's rate at once;
+  // switching tab clears the choice (handleTabChange), so the new tab's first wallet is picked too.
+  useEffect(() => {
+    if (walletData) return;
+    let cancelled = false;
+    (async () => {
+      const wallets = await fetchPaymentWallets(100, new PaginateModel());
+      if (cancelled || wallets.length === 0) return;
+      extractLatestWallets(wallets);
+      setWalletsModel(wallets);
+      // Naira first (Academix's home market), else the server's first.
+      setWalletData(wallets.find((w) => w.paymentWalletCurrency === 'NGN') ?? wallets[0]);
+    })();
+    return () => { cancelled = true; };
+  }, [isBuyMode, walletData, fetchPaymentWallets, extractLatestWallets]);
+
   // Wallet selection handlers
   const openWalletSelector = useCallback(() => {
     walletSelectController.toggle();
@@ -843,7 +860,7 @@ export default function Rates({ searchParams }: RatesPageProps) {
               {/* Rate Display */}
               <div className={styles.rateInfo}>
                 <span className={styles.rateText}>
-                  1 {walletData.paymentWalletCurrency} = {walletData.paymentWalletRate} ADC
+                  {t('rates_rate_line', resolvedLang).replace('{cur}', walletData.paymentWalletCurrency).replace('{rate}', String(walletData.paymentWalletRate))}
                 </span>
               </div>
 

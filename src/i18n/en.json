@@ -1098,5 +1098,12 @@
   "wallet_type_currency": "Type the amount in {cur} instead",
   "wallet_below_min": "The least you can use is {cur} {min}.",
   "ratio_out_of": "out of 7",
-  "academix_ratio_hint": "Your score for the last 14 days: daily streaks, where you finish in quizzes, and points. Tap to see what counts."
+  "academix_ratio_hint": "Your score for the last 14 days: daily streaks, where you finish in quizzes, and points. Tap to see what counts.",
+  "rates_rate_line": "1 {cur} = {rate} Academix coins (ADC)",
+  "payout_1v1_intro": "Two players each pay the same entry. The winner takes the bigger share, the other player gets some back, and the people who made and checked the questions earn a little for each question.",
+  "payout_multi_intro": "Everyone pays the same entry into one pool. The top places share most of it, the next places get some back, and the people who made and checked the questions earn a little for each question.",
+  "payout_each_pays": "Each player pays {n} to enter.",
+  "payout_winner_gets": "Winner gets",
+  "payout_other_gets": "The other player gets back",
+  "payout_roles_intro": "Pick a role to see what someone in it earns from each question they made or checked."
 }

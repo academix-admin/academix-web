@@ -1098,5 +1098,12 @@
   "wallet_type_currency": "Saisir le montant en {cur}",
   "wallet_below_min": "Le minimum est de {cur} {min}.",
   "ratio_out_of": "sur 7",
-  "academix_ratio_hint": "Votre score des 14 derniers jours : séries quotidiennes, vos places aux quiz et vos points. Touchez pour voir ce qui compte."
+  "academix_ratio_hint": "Votre score des 14 derniers jours : séries quotidiennes, vos places aux quiz et vos points. Touchez pour voir ce qui compte.",
+  "rates_rate_line": "1 {cur} = {rate} pièces Academix (ADC)",
+  "payout_1v1_intro": "Deux joueurs paient la même mise. Le gagnant prend la plus grosse part, l’autre en récupère une partie, et ceux qui ont créé et vérifié les questions gagnent un peu par question.",
+  "payout_multi_intro": "Chacun paie la même mise dans une cagnotte. Les premières places en partagent l’essentiel, les suivantes en récupèrent une partie, et ceux qui ont créé et vérifié les questions gagnent un peu par question.",
+  "payout_each_pays": "Chaque joueur paie {n} pour participer.",
+  "payout_winner_gets": "Le gagnant reçoit",
+  "payout_other_gets": "L’autre joueur récupère",
+  "payout_roles_intro": "Choisissez un rôle pour voir ce que gagne quelqu’un dans ce rôle pour chaque question créée ou vérifiée."
 }

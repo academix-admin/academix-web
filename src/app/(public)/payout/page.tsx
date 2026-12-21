@@ -416,6 +416,7 @@ const OneVsOneView = ({ data, roles }: { data: ChallengeConfig; roles: string[] 
       <h4 className={`${applyTheme(styles, 'revenue_role')}`}>
         {t('challenge_text')}
       </h4>
+      <p className={styles.explain}>{t('payout_1v1_intro')}</p>
 
       <div className={`${styles.carouselContainer} ${styles[`carouselContainer_quiz`]}`}>
         {data.challengeOptions.length > 3 && (
@@ -469,29 +470,16 @@ const OneVsOneView = ({ data, roles }: { data: ChallengeConfig; roles: string[] 
         <strong>{t('questions_text')}:</strong> {selectedQuestion.challengeQuestionCount}
       </div>
 
-      <div className={styles.matchup}>
-        <button className={`${applyTheme(styles, 'player_button')}`}>
-          {t('player')} 1
-        </button>
-        <span className={`${applyTheme(styles, 'vs')}`}>vs</span>
-        <button className={`${applyTheme(styles, 'player_button')}`}>
-          {t('player')} 2
-        </button>
-      </div>
-
-      <div className={`${applyTheme(styles, 'score')}`}>
-        <span>{selectedQuestion.challengePrice}</span>
-        <span>+</span>
-        <span>{selectedQuestion.challengePrice}</span>
-      </div>
+      {/* Was "Player 1 vs Player 2" as buttons that did nothing, then "300 + 300". */}
+      <p className={styles.explain}>{t('payout_each_pays', { n: selectedQuestion.challengePrice.toLocaleString() })}</p>
 
       <div className={`${applyTheme(styles, 'payout_breakdown')}`}>
         <div className={styles.payout_row}>
-          <span>{t('winner')}:</span>
+          <span>{t('payout_winner_gets')}</span>
           <span className={styles.payout_value}>{selectedQuestion.challengeTopShare.toLocaleString()}</span>
         </div>
         <div className={styles.payout_row}>
-          <span>{t('loser')}:</span>
+          <span>{t('payout_other_gets')}</span>
           <span className={styles.payout_value}>{selectedQuestion.challengeMidShare.toLocaleString()}</span>
         </div>
         <div className={styles.payout_row}>
@@ -535,6 +523,7 @@ const OneVsOneView = ({ data, roles }: { data: ChallengeConfig; roles: string[] 
       <h4 className={`${applyTheme(styles, 'revenue_role')}`}>
         {t('revenue_role')}
       </h4>
+      <p className={styles.explain}>{t('payout_roles_intro')}</p>
       <RoleSelector roles={roles} selectedRole={selectedRole} onSelect={setSelectedRole} />
     </div>
   );
@@ -650,6 +639,7 @@ const MultiplayerView = ({ data, roles }: { data: ChallengeConfig; roles: string
       <h4 className={`${applyTheme(styles, 'revenue_role')}`}>
         {t('challenge_text')}
       </h4>
+      <p className={styles.explain}>{t('payout_multi_intro')}</p>
 
       <div className={`${styles.carouselContainer} ${styles[`carouselContainer_quiz`]}`}>
         {data.challengeOptions.length > 3 && (
@@ -866,6 +856,7 @@ const MultiplayerView = ({ data, roles }: { data: ChallengeConfig; roles: string
       <h4 className={`${applyTheme(styles, 'revenue_role')}`}>
         {t('revenue_role')}
       </h4>
+      <p className={styles.explain}>{t('payout_roles_intro')}</p>
       <RoleSelector roles={roles} selectedRole={selectedRole} onSelect={setSelectedRole} />
     </div>
   );
