@@ -12,6 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { useAuthContext } from '@/providers/AuthProvider'
 import { WarningIcon } from '@/components/Icons/Icons';
+import { PoolCardGuide, PoolStages } from './RulesVisuals';
 
 
 interface Config {
@@ -54,62 +55,64 @@ const getConfig = (req: string | null): Config => {
   return configMap[req || ''] || defaultConfig;
 };
 
-// Data for rules
+// The rules, in plain words (ACADEMIX_PLAN 5.4b, 21 Dec). `visual` places a picture drawn in
+// RulesVisuals: the card to check, and the five stages of a pool.
 const rulesData = {
   en: {
     sections: [
       {
         type: "warning",
-        content: "Ensure you verify topic, challenge, game mode and payment details before joining the pool",
-        hasImage: true
+        content: "Before you join a pool, check the topic, the challenge, the game mode and the entry fee.",
+        visual: "card"
       },
       {
         type: "warning",
-        content: "Observe carefully the status of the quiz pool to avoid not participating in quiz pool"
+        content: "Watch the pool's status so you don't miss the start."
       },
+      { type: "visual", visual: "stages" },
       {
-        title: "1. Waiting time",
+        title: "1. Waiting",
         items: [
-          "Quiz pool is open during this period to allow participants join to meet minimum requirement for the pool",
-          "Note: Players can still decide to leave if they joined."
+          "The pool is open for players to join until it reaches its minimum.",
+          "You can still leave before it starts."
         ]
       },
       {
-        title: "2. Extended time",
+        title: "2. Extended",
         items: [
-          "Quiz pool is open during this period to still allow participants join in case minimum requirement wasn't meet for the pool.",
-          "Note: Players can still decide to leave if they joined",
-          "Note: If minimum is not met, quiz is closed automatically and charges are refunded."
+          "If the minimum is not reached, the pool stays open a little longer.",
+          "You can still leave.",
+          "If the minimum is still not reached, the pool closes and every entry is refunded."
         ]
       },
       {
-        title: "3. Starting time",
+        title: "3. Starting",
         items: [
-          "Quiz pool is active, allowing players to prepare for the quiz they have selected to participate",
-          "Note: Players cannot leave pool at this point and charges are non-refundable."
+          "The pool is about to start: get ready.",
+          "From now on you cannot leave, and entries are not refunded."
         ]
       },
       {
-        title: "4. Pool period",
+        title: "4. Live",
         items: [
-          "Quiz pool is available for players to participate and interact by answering questions."
+          "The quiz is on: answer the questions."
         ]
       },
       {
-        title: "5. Pool closed",
+        title: "5. Closed",
         items: [
-          "Quiz pool is now ended from being active to players and interacting is no longer possible."
+          "The quiz has ended and answers are no longer accepted."
         ]
       },
       {
         type: "warning",
-        content: "Redeem codes have rules that apply"
+        content: "Redeem codes have their own rules, shown with each code."
       },
       {
-        title: "Position-based rewards",
+        title: "Rewards by position",
         items: [
-          "1st, 2nd, 3rd means players must have this position to get the shared payout.",
-          "Top, Mid, Bot means players must fall within the category to get the shared payout."
+          "1st, 2nd, 3rd: you must finish in that exact place to share the payout.",
+          "Top, Mid, Bot: you must finish in that part of the table to share the payout."
         ]
       }
     ]
@@ -118,56 +121,57 @@ const rulesData = {
     sections: [
       {
         type: "warning",
-        content: "Assurez-vous de vérifier le sujet, le défi, le mode de jeu et les détails de paiement avant de rejoindre le pool",
-        hasImage: true
+        content: "Avant de rejoindre un pool, vérifiez le sujet, le défi, le mode de jeu et la mise.",
+        visual: "card"
       },
       {
         type: "warning",
-        content: "Observez attentivement le statut du pool de quiz pour éviter de ne pas participer au pool de quiz"
+        content: "Surveillez le statut du pool pour ne pas manquer le départ."
       },
+      { type: "visual", visual: "stages" },
       {
-        title: "1. Temps d'attente",
+        title: "1. Attente",
         items: [
-          "Le pool de quiz est ouvert pendant cette période pour permettre aux participants de rejoindre et atteindre l'exigence minimale pour le pool",
-          "Note : Les joueurs peuvent encore décider de partir s'ils ont rejoint."
+          "Le pool est ouvert aux joueurs jusqu'à ce qu'il atteigne son minimum.",
+          "Vous pouvez encore partir avant le départ."
         ]
       },
       {
-        title: "2. Temps prolongé",
+        title: "2. Prolongé",
         items: [
-          "Le pool de quiz est ouvert pendant cette période pour permettre encore aux participants de rejoindre au cas où l'exigence minimale n'aurait pas été atteinte pour le pool.",
-          "Note : Les joueurs peuvent encore décider de partir s'ils ont rejoint",
-          "Note : Si le minimum n'est pas atteint, le quiz est fermé automatiquement et les frais sont remboursés."
+          "Si le minimum n'est pas atteint, le pool reste ouvert un peu plus longtemps.",
+          "Vous pouvez encore partir.",
+          "Si le minimum n'est toujours pas atteint, le pool se ferme et chaque mise est remboursée."
         ]
       },
       {
-        title: "3. Temps de démarrage",
+        title: "3. Démarrage",
         items: [
-          "Le pool de quiz est actif, permettant aux joueurs de se préparer pour le quiz qu'ils ont sélectionné pour participer",
-          "Note : Les joueurs ne peuvent pas quitter le pool à ce moment et les frais ne sont pas remboursables."
+          "Le pool va commencer : préparez-vous.",
+          "À partir de maintenant, vous ne pouvez plus partir et les mises ne sont pas remboursées."
         ]
       },
       {
-        title: "4. Période du pool",
+        title: "4. En direct",
         items: [
-          "Le pool de quiz est disponible pour que les joueurs participent et interagissent en répondant aux questions."
+          "Le quiz est lancé : répondez aux questions."
         ]
       },
       {
-        title: "5. Pool fermé",
+        title: "5. Fermé",
         items: [
-          "Le pool de quiz est maintenant terminé d'être actif pour les joueurs et l'interaction n'est plus possible."
+          "Le quiz est terminé et les réponses ne sont plus acceptées."
         ]
       },
       {
         type: "warning",
-        content: "Les codes de remboursement ont des règles qui s'appliquent"
+        content: "Les codes promo ont leurs propres règles, indiquées avec chaque code."
       },
       {
-        title: "Récompenses basées sur la position",
+        title: "Récompenses selon la place",
         items: [
-          "1er, 2ème, 3ème signifie que les joueurs doivent avoir cette position pour obtenir le paiement partagé.",
-          "Haut, Milieu, Bas signifie que les joueurs doivent tomber dans la catégorie pour obtenir le paiement partagé."
+          "1er, 2e, 3e : vous devez finir exactement à cette place pour partager le gain.",
+          "Haut, Milieu, Bas : vous devez finir dans cette partie du classement pour partager le gain."
         ]
       }
     ]
@@ -233,6 +237,7 @@ export default function Rules({ searchParams }: RulesPageProps) {
   const resolvedTheme = col || theme;
   const resolvedLang = getSupportedLang(lan);
   const rules = rulesData[resolvedLang as keyof typeof rulesData] || rulesData.en;
+  const visualLang: 'en' | 'fr' = resolvedLang === 'fr' ? 'fr' : 'en';
 
   useEffect(() => {
     setCanGoBack(window.history.length > 1);
@@ -298,12 +303,15 @@ export default function Rules({ searchParams }: RulesPageProps) {
           <div className={styles.rulesContent}>
             {rules.sections.map((section, index) => (
               <div key={index} className={styles.ruleSection}>
-                {section.type === "warning" ? (
+                {section.type === "visual" ? (
+                  <PoolStages lang={visualLang} />
+                ) : section.type === "warning" ? (
                   <div className={`${styles.warningCard} ${styles[`warning_${resolvedTheme}`]}`}>
                     <div className={styles.warningHeader}>
                       <span className={styles.warningIcon}><WarningIcon /></span>
                       <span className={styles.warningText}>{section.content}</span>
                     </div>
+                    {section.visual === "card" && <PoolCardGuide lang={visualLang} />}
                   </div>
                 ) : (
                   <div className={`${styles.sectionCard} ${styles[`sectionCard_${resolvedTheme}`]}`}>

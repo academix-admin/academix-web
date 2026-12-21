@@ -127,27 +127,21 @@
     animation-delay: 0.1s;
 }
 
+/* A calm note, not an alarm (ACADEMIX_PLAN 5.4b, 21 Dec): these were red gradient boxes that lifted
+   on hover, so the page opened looking like something had gone wrong. */
 .warningCard {
-    padding: 1.5rem;
+    padding: 1rem 1.25rem;
     border-radius: 12px;
-    border-left: 4px solid #ff6b6b;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--wait);
+    background: var(--surface);
+    color: var(--ink);
 }
 
-.warningCard:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-.warning_light {
-    background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
-    color: #c53030;
-}
-
+.warning_light,
 .warning_dark {
-    background: linear-gradient(135deg, #2a0a0a 0%, #1a0c0c 100%);
-    color: #fc8181;
+    background: var(--surface);
+    color: var(--ink);
 }
 
 .warningHeader {
@@ -158,6 +152,7 @@
 }
 
 .warningIcon {
+    color: var(--wait);
     font-size: 1.25rem;
     flex-shrink: 0;
     margin-top: 0.125rem;
@@ -441,7 +436,8 @@
     align-items: stretch;
   }
 
-  .ruleSection:has(.warningCard) {
+  .ruleSection:has(.warningCard),
+  .ruleSection:has(> figure) {
     grid-column: 1 / -1;
   }
 
@@ -457,4 +453,6 @@
 }
 @container page (min-width: 1200px) {
   .rulesContent { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Rewards by position follows the five stages; alone in a fifth of the row it read as a stray. */
+  .ruleSection:last-child { grid-column: 1 / -1; }
 }
