@@ -42,7 +42,10 @@ BEGIN
   LOOP
     -- 1. The inviter's share of this friend's part of the charge.
     v_amount := round(v_part * (v_rules->>'share')::numeric, 2);
-    IF v_amount > 0 AND NOT EXISTS (SELECT 1 FROM invite_earning_table WHERE pools_id = p_pool_id AND friend = r.friend) THEN
+    -- _invite_03: the share is withdrawable coins, and cash is for adults (D8): an inviter under 18
+    -- earns no share (they keep the play credits and the friendship).
+    IF v_amount > 0 AND NOT EXISTS (SELECT 1 FROM invite_earning_table WHERE pools_id = p_pool_id AND friend = r.friend)
+       AND coalesce((SELECT ut.users_dob::timestamptz <= now() - interval '18 years' FROM users_table ut WHERE ut.users_id = r.inviter), false) THEN
       SELECT * INTO r_prof FROM create_or_get_academix_profile(r.inviter);
       SELECT * INTO s_prof FROM create_or_get_wallet_profile(r.inviter, '', '', '', '');
       IF r_prof IS NOT NULL AND s_prof IS NOT NULL THEN
