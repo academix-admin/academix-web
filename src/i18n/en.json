@@ -1163,5 +1163,19 @@
   "hist_answered": "{done} of {total} answered",
   "hist_coins_won": "+{coins} coins",
   "hist_no_coins": "No coins",
-  "hist_time": "{time} spent"
+  "hist_time": "{time} spent",
+  "card_holder": "Account holder",
+  "tx_type_top_up": "Top up",
+  "tx_type_withdraw": "Withdrawal",
+  "tx_type_payment": "Payment",
+  "tx_type_quiz": "Quiz payment",
+  "tx_type_participation": "Participation fee",
+  "tx_type_buy_in": "Buy-in",
+  "tx_type_other": "Transaction",
+  "tx_via": "via {method}",
+  "tx_status_success": "Completed",
+  "tx_status_failed": "Didn't go through",
+  "tx_status_pending": "Processing",
+  "tx_status_cancelled": "Cancelled",
+  "tx_status_unknown": "Unknown"
 }

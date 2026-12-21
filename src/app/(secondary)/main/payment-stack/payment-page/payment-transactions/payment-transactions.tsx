@@ -114,38 +114,7 @@ function getPaymentMethodName(paymentMethod: string | undefined | null, t: (key:
   }
 }
 
-function getTransactionStatusClass(status: string | undefined | null, t: (key: string) => string): string {
-  switch (status) {
-    case 'TransactionStatus.success':
-      return t('completed_text');
-    case 'TransactionStatus.failed':
-      return t('failed_text');
-    case 'TransactionStatus.pending':
-      return t('processing_text');
-    case 'TransactionStatus.cancelled':
-      return t('cancelled_text');
-    default:
-      return t('unknown_status_text');
-  }
-}
 
-function getStatusClass(status: string | null, type: string | null): string {
-  switch (status) {
-    case 'TransactionStatus.success':
-      if (type === 'TransactionType.withdraw' || type === 'TransactionType.buy_in' || type === 'TransactionType.payment' || type === 'TransactionType.quiz') {
-        return styles.statusDeducted;
-      }
-      return styles.statusCompleted;
-    case 'TransactionStatus.failed':
-      return styles.statusFailed;
-    case 'TransactionStatus.pending':
-      return styles.statusPending;
-    case 'TransactionStatus.cancelled':
-      return styles.statusCancelled;
-    default:
-      return styles.statusUnknown;
-  }
-}
 
 function getTransactionIcon(transactionType: string | undefined | null): React.JSX.Element {
   switch (transactionType) {
@@ -169,68 +138,61 @@ function getTransactionIcon(transactionType: string | undefined | null): React.J
   }
 }
 
-// Single row — used by BOTH the normal list and the SearchViewer results, so they can never drift
-// apart into two different-looking UIs for the same data.
+/** Money out of the balance (shown "−"), as the old status colours' deducted set. */
+const OUT_TYPES = ['TransactionType.withdraw', 'TransactionType.buy_in', 'TransactionType.payment', 'TransactionType.quiz'];
+
+const TYPE_KEY: Record<string, string> = {
+  'TransactionType.top_up': 'tx_type_top_up',
+  'TransactionType.withdraw': 'tx_type_withdraw',
+  'TransactionType.payment': 'tx_type_payment',
+  'TransactionType.quiz': 'tx_type_quiz',
+  'TransactionType.participation': 'tx_type_participation',
+  'TransactionType.buy_in': 'tx_type_buy_in',
+};
+
+const STATUS: Record<string, { key: string; tone: string }> = {
+  'TransactionStatus.success': { key: 'tx_status_success', tone: styles.chipDone },
+  'TransactionStatus.failed': { key: 'tx_status_failed', tone: styles.chipFailed },
+  'TransactionStatus.pending': { key: 'tx_status_pending', tone: styles.chipPending },
+  'TransactionStatus.cancelled': { key: 'tx_status_cancelled', tone: styles.chipQuiet },
+};
+
+// One transaction in words (ACADEMIX_PLAN 5.4b, 21 Dec): what it was, when and through what, the
+// amount signed (+ in, − out), and its status as a word. It repeated its title twice and struck
+// failed amounts through in red. Used by the list and the search results alike.
 function TransactionRow({
   transaction,
-  showDivider,
   onClick,
   style,
 }: {
   transaction: TransactionModel;
-  showDivider: boolean;
+  showDivider?: boolean;
   onClick: () => void;
   style?: React.CSSProperties;
 }) {
-  const { applyTheme } = useTheme();
-  const { t } = useLanguage();
-
+  const { t, lang } = useLanguage();
+  const status = getTransactionStatus(transaction);
+  const done = status === 'TransactionStatus.success';
+  const out = OUT_TYPES.includes(transaction.transactionType ?? '');
+  const amount = Math.abs(getTransactionAmount(transaction));
+  const method = getPaymentMethodName(transaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker, t);
+  const chip = STATUS[status ?? ''] ?? { key: 'tx_status_unknown', tone: styles.chipQuiet };
   return (
-    <div className={`${styles.historyItemContainer}`} onClick={onClick} style={style}>
-      <div className={styles.historyLayout}>
-        <div className={styles.transactionIcon}>
-          {getTransactionIcon(transaction.transactionType)}
-        </div>
-        <div className={styles.historyItem}>
-          <div className={styles.historyMain}>
-            <span className={`${applyTheme(styles, 'topicName')}`}>
-              {getPaymentMethodName(transaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker, t)}
-              {' '}
-              {getTransactionTypeText(transaction.transactionType, t)}
-            </span>
-            <div className={styles.amountContainer}>
-              <CurrencySymbol className={`${styles.currencyIcon} ${getStatusClass(getTransactionStatus(transaction), transaction.transactionType)}`} size={20} />
-              <span className={`${styles.amount} ${getStatusClass(getTransactionStatus(transaction), transaction.transactionType)}`}>
-                {getTransactionAmount(transaction).toFixed(2).replace('-', '').replace('.00', '')}
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.historyContent}>
-            <div className={styles.historyDetails}>
-              <span className={`${styles.historyDetail} ${applyTheme(styles, 'historyDetails')}`}>
-                {formatDate(transaction.transactionCreatedAt)}
-              </span>
-              <span className={`${styles.historyDetail} ${applyTheme(styles, 'historyDetails')}`}>
-                {getPaymentMethodName(transaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker, t)}
-                {' '}
-                {getTransactionTypeText(transaction.transactionType, t)}
-              </span>
-              <span
-                style={{ fontStyle: 'normal', textDecoration: 'none' }}
-                className={`${styles.historyTime} ${getStatusClass(getTransactionStatus(transaction), null)}`}
-              >
-                {capitalize(getTransactionStatusClass(getTransactionStatus(transaction), t))}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {showDivider && (
-        <div className={`${applyTheme(styles, 'divider')}`}></div>
-      )}
-    </div>
+    <button type="button" className={styles.txRow} onClick={onClick} style={style}>
+      <span className={styles.txIcon} aria-hidden="true">{getTransactionIcon(transaction.transactionType)}</span>
+      <span className={styles.txText}>
+        <span className={styles.txTitle}>{t(TYPE_KEY[transaction.transactionType ?? ''] ?? 'tx_type_other')}</span>
+        <span className={styles.txMeta}>{formatDate(transaction.transactionCreatedAt)} · {t('tx_via', { method })}</span>
+      </span>
+      <span className={styles.txEnd}>
+        <span className={done ? (out ? styles.txOut : styles.txIn) : styles.txNone}>
+          {done ? (out ? '−' : '+') : ''}
+          <CurrencySymbol className={styles.txCurrency} size={15} />
+          {amount.toLocaleString(lang, { maximumFractionDigits: 2 })}
+        </span>
+        <span className={`${styles.chip} ${chip.tone}`}>{t(chip.key)}</span>
+      </span>
+    </button>
   );
 }
 

@@ -178,7 +178,7 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
 
         <div className={styles.userInfo}>
           <div className={styles.nameSection}>
-            <div className={styles.nameLabel}>{t('full_name')}</div>
+            <div className={styles.nameLabel}>{t('card_holder')}</div>
             <div className={styles.userName}>{userData.usersNames.toUpperCase()}</div>
           </div>
           <div className={styles.institution}>ADC</div>

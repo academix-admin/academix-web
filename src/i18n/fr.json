@@ -1163,5 +1163,19 @@
   "hist_answered": "{done} sur {total} répondues",
   "hist_coins_won": "+{coins} pièces",
   "hist_no_coins": "Aucune pièce",
-  "hist_time": "{time} passées"
+  "hist_time": "{time} passées",
+  "card_holder": "Titulaire du compte",
+  "tx_type_top_up": "Recharge",
+  "tx_type_withdraw": "Retrait",
+  "tx_type_payment": "Paiement",
+  "tx_type_quiz": "Paiement de quiz",
+  "tx_type_participation": "Frais de participation",
+  "tx_type_buy_in": "Mise d’entrée",
+  "tx_type_other": "Transaction",
+  "tx_via": "via {method}",
+  "tx_status_success": "Terminé",
+  "tx_status_failed": "Non abouti",
+  "tx_status_pending": "En cours",
+  "tx_status_cancelled": "Annulé",
+  "tx_status_unknown": "Inconnu"
 }
