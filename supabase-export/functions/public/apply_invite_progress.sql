@@ -44,7 +44,10 @@ BEGIN
   LOOP
     -- 1. The inviter's share of this friend's part of the charge.
     v_amount := round(v_part * (v_rules->>'share')::numeric, 2);
-    IF v_amount > 0 AND NOT EXISTS (SELECT 1 FROM invite_earning_table WHERE pools_id = p_pool_id AND friend = r.friend) THEN
+    -- _invite_03: the share is withdrawable coins, and cash is for adults (D8): an inviter under 18
+    -- earns no share (they keep the play credits and the friendship).
+    IF v_amount > 0 AND NOT EXISTS (SELECT 1 FROM invite_earning_table WHERE pools_id = p_pool_id AND friend = r.friend)
+       AND coalesce((SELECT ut.users_dob::timestamptz <= now() - interval '18 years' FROM users_table ut WHERE ut.users_id = r.inviter), false) THEN
       SELECT * INTO r_prof FROM create_or_get_academix_profile(r.inviter);
       SELECT * INTO s_prof FROM create_or_get_wallet_profile(r.inviter, '', '', '', '');
       IF r_prof IS NOT NULL AND s_prof IS NOT NULL THEN
@@ -61,8 +64,10 @@ BEGIN
       END IF;
     END IF;
 
-    -- 2. The friend's first paid quiz: play credit to both.
-    IF v_each > 0 AND NOT EXISTS (SELECT 1 FROM invite_bonus_table WHERE friend = r.friend AND kind = 'first_quiz') THEN
+    -- 2. The friend's first paid quiz: play credit to both. _invite_03: only a game the inviter wasn't
+    --    in, so a free account can't earn it by playing its own inviter.
+    IF v_each > 0 AND NOT EXISTS (SELECT 1 FROM invite_bonus_table WHERE friend = r.friend AND kind = 'first_quiz')
+       AND NOT EXISTS (SELECT 1 FROM pools_members_table x WHERE x.pools_id = p_pool_id AND x.users_id = r.inviter) THEN
       code := public._invite_credit(r.friend, v_each, 'WELCOME', v_exp);
       INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
       VALUES (r.friend, 'first_quiz', r.friend, v_each, (code->>'redeem_code_id')::uuid);
@@ -70,11 +75,25 @@ BEGIN
       INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
       VALUES (r.friend, 'first_quiz', r.inviter, v_each, (code->>'redeem_code_id')::uuid);
     END IF;
+
+    -- 3. _invite_03: the first-deposit credit, held since the deposit, is released once the friend has
+    --    played 3 paid games the inviter wasn't in.
+    IF EXISTS (SELECT 1 FROM invite_bonus_table WHERE friend = r.friend AND kind = 'first_deposit' AND redeem_code_id IS NULL)
+       AND (SELECT count(DISTINCT m.pools_id)
+              FROM pools_members_table m
+              JOIN pools_table pp ON pp.pools_id = m.pools_id AND pp.pools_paid_at IS NOT NULL
+              JOIN challenge_table cc ON cc.challenge_id = pp.challenge_id AND cc.challenge_price > 0
+             WHERE m.users_id = r.friend
+               AND NOT EXISTS (SELECT 1 FROM pools_members_table y WHERE y.pools_id = m.pools_id AND y.users_id = r.inviter)) >= 3 THEN
+      SELECT * INTO code FROM public._invite_credit(r.inviter,
+        (SELECT amount FROM invite_bonus_table WHERE friend = r.friend AND kind = 'first_deposit'), 'INVITE', v_exp);
+      UPDATE invite_bonus_table SET redeem_code_id = (code->>'redeem_code_id')::uuid
+       WHERE friend = r.friend AND kind = 'first_deposit' AND redeem_code_id IS NULL;
+    END IF;
   END LOOP;
 
   IF v_total > 0 THEN
     UPDATE pools_table SET pools_platform_kept = coalesce(pools_platform_kept, 0) - v_total WHERE pools_id = p_pool_id;
   END IF;
 END;
-$function$
-
+$function$;

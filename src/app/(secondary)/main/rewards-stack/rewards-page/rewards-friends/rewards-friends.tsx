@@ -269,7 +269,7 @@ function HowInviting() {
         <li>{t('fr_how_1')}</li>
         <li>{t('fr_how_2', { each: '50' })}</li>
         <li>{t('fr_how_3', { rate: '10%', cap: '300' })}</li>
-        <li>{t('fr_how_4', { share: '5%' })}</li>
+        <li>{t('fr_how_4', { share: '15%' })}</li>
       </ol>
       <p className={styles.howNote}>{t('fr_how_note', { days: '7' })}</p>
     </div>

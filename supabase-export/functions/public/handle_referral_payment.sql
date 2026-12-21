@@ -38,9 +38,10 @@ BEGIN
     v_bonus := least((v_rules->>'deposit_cap')::numeric, round(abs(coalesce(p_amount, 0)) * (v_rules->>'deposit_rate')::numeric));
     expires := now() + (v_rules->>'credit_days')::int * INTERVAL '1 day';
     IF v_bonus > 0 THEN
-        v_code := public._invite_credit(referred_id, v_bonus, 'INVITE', expires);
+        -- _invite_03: recorded now, paid once the friend has played 3 paid games without the inviter
+        -- (apply_invite_progress), so a deposit made only to trigger the bonus earns nothing.
         INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
-        VALUES (p_user_id, 'first_deposit', referred_id, v_bonus, (v_code->>'redeem_code_id')::uuid);
+        VALUES (p_user_id, 'first_deposit', referred_id, v_bonus, NULL);
     END IF;
     UPDATE users_table SET users_referred_status = 'Referral.completed' WHERE users_id = p_user_id;
     RETURN expires;
@@ -49,5 +50,4 @@ EXCEPTION
         RAISE NOTICE 'handle_referral_payment error for user %: %', p_user_id, SQLERRM;
         RETURN NULL;
 END;
-$function$
-
+$function$;
