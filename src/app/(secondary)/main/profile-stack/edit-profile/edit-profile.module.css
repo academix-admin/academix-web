@@ -1,717 +1,222 @@
-/* edit-profile.module.css */
-.container {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
+/* Edit profile (ACADEMIX_PLAN 5.4b, 21 Dec): who you are at the top, then your details in titled
+   groups, drawn like the Profile tab's lists (ProfileMenu): surface rows, accent icons, the row's
+   action inside the row. Tokens only, so light and dark are the same rules.
+   The old stylesheet is in _unused/academix-web/edit-profile-v1/. */
 
-.header {
-  position: fixed;
-  top: 0;
-  left: var(--sidebar-width);
-  right: 0;
-  z-index: 10;
-    display: flex;
-  backdrop-filter: blur(8px);
-  box-sizing: border-box;
-}
-
-.header_light {
-  background-color: rgba(255, 255, 255, 0.95);
-  border-bottom: 1px solid var(--line);
-}
-
-.header_dark {
-  background-color: rgba(18, 18, 18, 0.95);
-  border-bottom: 1px solid var(--line);
-}
-
-.headerContent {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: 1rem;
-  box-sizing: border-box;
-  min-width: 0;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-.backButton {
-  min-width: 44px;
-  min-height: 44px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-color);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  justify-content: center;
-  margin-left: -8px;
-}
-
-.backButton:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.backIcon {
-  width: 20px;
-  height: 20px;
-}
-
-.title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-  flex-grow: 1;
-  text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-sizing: border-box;
-}
-
-.refreshButton {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-color);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  flex-shrink: 0;
-  opacity: 1;
-  transition: opacity 0.2s;
-}
-
-.refreshButton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.refreshSpinner {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 2px solid transparent;
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-.headerSpacer {
-  width: 28px;
-  flex-shrink: 0;
-}
+.container_light,
+.container_dark { background: var(--bg); }
 
 .content {
-  flex: 1;
-  max-width: 800px;
+  width: 100%;
+  max-width: 1100px;
   margin: 0 auto;
-  width: 100%;
-    padding: 1rem 2.5rem;
-    /* Header is the Scaffold appBar (pinned above the scroll body), so no
-       fixed-header clearance is needed (Workstream F). */
-    padding-top: 1rem;
-    /* Bottom-nav clearance goes on this content BLOCK, not the ColumnBody flex scroller — browsers drop
-       padding-bottom from a flex scroll container's scroll height (content ends up under the nav bar). */
-    padding-bottom: var(--nav-height);
+  padding: 16px 16px calc(var(--nav-height, 0px) + 24px);
   box-sizing: border-box;
 }
 
-.profileContent {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-}
+.profileContent { display: grid; gap: 28px; }
 
+/* Who you are */
 .profileImageSection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 2rem 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
 }
-
-.profileImageContainer {
-  position: relative;
-}
-
-.profileImage {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
+.profileImageContainer { position: relative; }
+.profileImage,
 .profileInitials {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 2rem;
-  background: linear-gradient(135deg, #1C6B1E, #1D3D1E);
-  color: white;
-}
-
-
-.profileFields {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.profileField {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: all 0.2s;
-  padding-bottom: 1rem;
-}
-
-.profileField:hover {
-  border-color: var(--accent);
-}
-
-.fieldContent {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex: 1;
-}
-
-.fieldIcon {
-  font-size: 1.5rem;
-  width: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-color);
-}
-
-.fieldIcon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.fieldInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.fieldLabel {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-    box-sizing: border-box;
-   word-break: break-word;   /* break long words */
-      white-space: normal;      /* allow wrapping */
-}
-
-.fieldValue {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-color);
-  min-width: 0;
-    box-sizing: border-box;
-       word-break: break-word;   /* break long words */
-          white-space: normal;      /* allow wrapping */
-}
-
-.editButton {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  flex-shrink: 0;
-}
-
-.editButton:hover {
-  background-color: rgba(28, 107, 30, 0.1);
-  transform: scale(1.1);
-}
-
-.container_dark .editButton:hover {
-  background-color: rgba(52, 211, 153, 0.1);
-}
-
-.editSection {
-  margin: 1rem 0;
-}
-
-.formGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-/* Layout-transparent wrapper so a nested TextInput's label/field/helper stay direct
-   flex children of .formGroup (exact original spacing) while a sibling like the
-   username checking-spinner remains in the same group. */
-.textInputRoot {
-  display: contents;
-}
-
-.label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.input {
-  padding: 0.875rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-  font-size: 16px !important;
-  width: 100%;
-  box-sizing: border-box;
-  transition: border-color 0.2s;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.container_light .input {
-  background-color: var(--bg);
-  color: var(--ink);
-}
-
-.container_dark .input {
-  background-color: var(--surface);
-  color: var(--ink);
-}
-
-.phoneInputContainer,
-.usernameInputContainer {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.prefix {
-  position: absolute;
-  left: 1rem;
-  z-index: 1;
-  font-size: 1rem;
-  color: var(--text-secondary);
-  pointer-events: none;
-}
-
-.phoneInputContainer .input,
-.usernameInputContainer .input {
-  padding-left: 2.5rem;
-}
-
-.validText,
-.errorText {
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.container_light .errorText {
-  color: var(--danger);
-}
-
-.container_dark .errorText {
-  color: var(--danger);
-}
-
-.container_light .validText {
-  color: #059669;
-}
-
-.container_dark .validText {
-  color: var(--accent);
-}
-
-.actionsRow {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.cancelButton {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  flex: 1;
-}
-
-.cancelButton:hover {
-  background-color: var(--hover-bg);
-}
-
-.saveButton {
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  background-color: var(--accent-fill);
-  color: white;
-  font-size: 1rem;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  flex: 1;
-}
-
-.saveButton:hover:not(:disabled) {
-  background-color: var(--accent-deep);
-}
-
-.saveButton:disabled {
-  background-color: var(--faint);
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.spinner {
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid white;
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  animation: spin 1s linear infinite;
-  display: inline-block;
-}
-
-.usernameSpinner {
-  border: 2px solid var(--accent);
-  border-top: 2px solid transparent;
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  animation: spin 1s linear infinite;
-  display: inline-block;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-
-.imageUploadContainer {
-  border: 2px dashed var(--border-color);
-  border-radius: 8px;
-  padding: 2rem;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.imageUploadContainer:hover {
-  border-color: var(--accent);
-}
-
-.fileInput {
-  display: none;
-}
-
-.imageUploadContainer {
-  border: 2px dashed var(--border-color);
-  border-radius: 12px;
-  padding: 2rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-top: 0.5rem;
-}
-
-.imageUploadContainer:hover {
-  border-color: var(--accent);
-  background-color: var(--hover-bg);
-}
-
-.uploadPlaceholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--text-secondary);
-  padding: 1rem;
-}
-
-.uploadPlaceholder svg {
-  color: var(--text-secondary);
-}
-
-.uploadHint {
-  font-size: 0.875rem;
-  opacity: 0.7;
-}
-
-.imagePreview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.previewImage {
-  max-width: 200px;
-  max-height: 200px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 2px solid var(--border-color);
-}
-
-.profileImageSection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 2rem 0;
-}
-
-.profileImageContainer {
-  position: relative;
-}
-
-.profileImage {
-  width: 100px;
-  height: 100px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid var(--border-color);
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
 }
-
 .profileInitials {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 2rem;
-  background: linear-gradient(135deg, #1C6B1E, #1D3D1E);
-  color: white;
-  border: 3px solid var(--border-color);
+  display: grid;
+  place-items: center;
+  background: var(--accent-deep);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
 }
-
-.imageActionRow{
- display: flex;
- gap: 16px;
- align-items: center;
- justify-content: center;
-}
-
+.identity { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.identityName { font-size: 22px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.identityHandle { font-size: 15px; color: var(--muted); }
+.imageActionRow { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; }
 .changeImageButton {
-  background: none;
+  min-height: 40px;
+  padding: 0 18px;
   border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: transparent;
   color: var(--accent);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-  font-weight: 500;
 }
-
-.changeImageButton:hover {
-  background-color: var(--accent-fill);
-  color: white;
-}
-
+.changeImageButton:hover { background: var(--accent-soft); }
 .removeImageButton {
-  background: none;
+  min-height: 40px;
+  padding: 0 8px;
   border: none;
+  background: none;
   color: var(--muted);
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
-  font-size: 0.9rem;
+  font: inherit;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.removeImageButton:hover { color: var(--ink); }
-
-.viewTransactionButton {
-  background: none;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-  font-weight: 500;
 }
+.removeImageButton:hover { color: var(--ink); }
+.changeImageButton:focus-visible,
+.removeImageButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.viewTransactionButton:hover {
-  background-color: var(--accent-fill);
-  color: white;
+/* The groups */
+.group { display: grid; gap: 8px; min-width: 0; }
+.groupTitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+.groupNote { margin: -4px 0 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.profileFields {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
 }
+.profileFields > * + * { border-top: 1px solid var(--line); }
 
-.imagePreviewDialog {
+/* A row: icon, label over value, and the row's action at its end. */
+.profileField {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  max-width: 90vw;
-  max-height: 80vh;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  box-sizing: border-box;
 }
-
-.previewDialogImage {
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  border-radius: 8px;
+.fieldContent { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.fieldIcon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  overflow: hidden;
 }
-
-.previewImageWrapper {
+.fieldIcon svg { width: 18px; height: 18px; }
+.fieldInfo { min-width: 0; display: grid; gap: 2px; }
+.fieldLabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+.fieldValue { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.editButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s;
 }
+.editButton:hover { border-color: var(--accent); }
+.editButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.previewImageWrapper:hover {
-  opacity: 0.9;
+/* A row being edited: the field, Save inside it, Cancel under it. */
+.editSection { display: grid; padding: 14px 16px 10px; }
+.editSection > * { margin-bottom: 0; }
+.formGroup { display: grid; gap: 8px; min-width: 0; }
+.label { font-size: 14px; font-weight: 700; color: var(--ink); }
+.cancelLink {
+  justify-self: end;
+  min-height: 36px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
+.cancelLink:hover { color: var(--ink); }
+.errorText { margin: 4px 0 0; font-size: 14px; color: var(--danger); }
 
-/* Responsive Design */
-@media screen and (max-width: 800px) {
-
-    .header {
-      left: 0;
-     }
-
-   .headerContent {
-     padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-   }
-
-  .content {
-  padding: 0;
-        padding-top: 6rem;
-          max-width: 800px;
-    /* Re-assert bottom-nav clearance: the `padding: 0` shorthand above resets padding-bottom, which
-       would otherwise drop the var(--nav-height) clearance from the base rule (content under the nav). */
-    padding-bottom: var(--nav-height);
-  }
-
-  .profileImageSection {
-    padding: 1.5rem 0;
-  }
-
-  .profileField {
-    padding: 1rem;
-      padding-bottom: 0rem;
-
-  }
-
-  .editSection {
-    padding: 1.25rem;
-    margin: 0.75rem 0;
-  }
-
-  .fieldContent {
-    gap: 0.75rem;
-  }
-
-  .fieldIcon {
-    font-size: 1.25rem;
-    width: 32px;
-  }
-
-    .imageUploadContainer {
-      padding: 1.5rem;
-    }
-
-    .previewImage {
-      max-width: 150px;
-      max-height: 150px;
-    }
-
-    .profileImage,
-    .profileInitials {
-      width: 80px;
-      height: 80px;
-      font-size: 1.5rem;
-    }
+/* Choosing a new photo */
+.fileInput { display: none; }
+.imageUploadContainer {
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg);
 }
-
-@media screen and (max-width: 500px) {
-    .header {
-      left: 0;
-     }
-     .headerContent {
-        margin: 0;
-       padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-     }
-
-  .title {
-    font-size: 1.2rem;
-  }
-    .backIcon {
-      width: 16px;
-      height: 16px;
-    }
-
-  .content {
-    padding: 0;
-    padding-top: 5rem;
-    max-width: 500px;
-    padding-bottom: var(--nav-height); /* keep nav clearance; the `padding: 0` shorthand resets it */
-  }
-
-  .actionsRow {
-    gap: 0.75rem;
-  }
-
-  .profileField {
-    align-items: flex-start;
-    gap: 1rem;
-    padding-bottom: 0rem;
-  }
-
-  .fieldContent {
-    width: 100%;
-  }
+.imageUploadContainer:hover { border-color: var(--accent); }
+.uploadPlaceholder { display: grid; justify-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+.uploadHint { font-size: 13px; color: var(--faint); }
+.imagePreview { display: grid; justify-items: center; gap: 12px; }
+.previewImageWrapper { cursor: pointer; }
+.previewImage { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+.actionsRow { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 14px; }
+.cancelButton {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }
-
-/* Theme Variables */
-.container_light {
-  --text-color: var(--ink);
-  --text-secondary: var(--muted);
-  --card-bg: #FFFFFF;
-  --border-color: var(--line);
-  --hover-bg: #F8F8F8;
+.saveButton {
+  min-height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }
+.saveButton:disabled { background: var(--sunken); color: var(--faint); cursor: not-allowed; }
 
-.container_dark {
-  --text-color: var(--ink);
-  --text-secondary: var(--muted);
-  --card-bg: #1E1E1E;
-  --border-color: var(--line);
-  --hover-bg: #2A2A2A;
+.spinner,
+.usernameSpinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.9s linear infinite;
 }
+.usernameSpinner { color: var(--accent); margin: 0 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner, .usernameSpinner { animation-duration: 2.4s; } }
+
+/* Wide: who you are on the left, the groups beside it in two columns. */
+@container page (min-width: 760px) {
+  .content { padding: 24px 32px calc(var(--nav-height, 0px) + 32px); }
+  .profileContent { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; align-items: start; }
+  .profileImageSection { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; justify-items: start; align-items: center; gap: 20px; padding: 24px; }
+  .identity { justify-items: start; text-align: left; }
+  .imageActionRow { justify-content: flex-end; }
+}
+@container page (min-width: 760px) { .profileContent > .editSection { grid-column: 1 / -1; } }

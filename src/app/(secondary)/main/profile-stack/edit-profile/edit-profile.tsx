@@ -17,6 +17,7 @@ import ErrorView from '@/components/ErrorView/ErrorView';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
+import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 
 interface ViewProps {
   onEditing: (id: string | null) => void;
@@ -43,29 +44,34 @@ const getSpecialCharacters = (value: string): string[] => {
   return matches ? matches : [];
 };
 
-// Common edit button component
-const EditButton = ({ onClick }: { onClick: () => void }) => {
-  const { theme, applyTheme } = useTheme();
-  
+// Edit, inside the row: the pencil with its word (ACADEMIX_PLAN 5.4b: icons with words).
+const EditButton = ({ onClick, label }: { onClick: () => void; label?: string }) => {
+  const { t } = useLanguage();
   return (
-    <button
-      onClick={onClick}
-      className={styles.editButton}
-      aria-label="Edit"
-    >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"
-          fill={theme === 'light' ? '#1C6B1E' : '#34D399'}
-        />
+    <button type="button" onClick={onClick} className={styles.editButton} aria-label={label ? `${t('edit_text')}: ${label}` : t('edit_text')}>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor" />
       </svg>
+      <span>{t('edit_text')}</span>
     </button>
+  );
+};
+
+// Save sits inside the field (USAGE_PATTERN: a field's action goes inside the field); Cancel is a
+// quiet link under it.
+const SaveInField = ({ onSave, disabled, loading }: { onSave: () => void; disabled: boolean; loading: boolean }) => {
+  const { t } = useLanguage();
+  return (
+    <button type="button" className={authStyles.fieldAction} onClick={onSave} disabled={disabled || loading}>
+      {loading ? <span className={styles.spinner}></span> : t('save_text')}
+    </button>
+  );
+};
+
+const CancelLink = ({ onCancel }: { onCancel: () => void }) => {
+  const { t } = useLanguage();
+  return (
+    <button type="button" className={styles.cancelLink} onClick={onCancel}>{t('cancel_text')}</button>
   );
 };
 
@@ -227,7 +233,7 @@ const UserNameView = ({ onEditing }: ViewProps) => {
             <span className={styles.fieldValue}>{userData.usersUsername}</span>
           </div>
         </div>
-        <EditButton onClick={() => setEditing(true)} />
+        <EditButton onClick={() => setEditing(true)} label={t('username_label')} />
       </div>
     );
   }
@@ -258,27 +264,22 @@ const UserNameView = ({ onEditing }: ViewProps) => {
                   : userNameState === 'valid' ? t('username_valid')
                     : undefined
           }
-          classNames={{
-            root: styles.textInputRoot,
-            label: styles.label,
-            field: styles.usernameInputContainer,
-            prefix: styles.prefix,
-            input: styles.input,
-            helper: userNameState === 'valid' ? styles.validText : styles.errorText,
-          }}
+          suffix={
+            userNameState === 'checking'
+              ? <span className={styles.usernameSpinner} aria-label={t('loading')}></span>
+              : <SaveInField
+                  onSave={handleSave}
+                  disabled={userNameState !== 'valid' || editingValue === userData.usersUsername.replace('@', '')}
+                  loading={saveLoading}
+                />
+          }
+          classNames={authFieldClasses(
+            userNameState === 'valid' ? 'valid'
+              : (userNameState === 'wrongFormat' || userNameState === 'exists' || userNameState === 'error') ? 'error' : 'default'
+          )}
         />
-        {userNameState === 'checking' && (
-          <span className={styles.usernameSpinner}></span>
-        )}
       </div>
-
-      <ActionButtons
-        onCancel={() => setEditing(false)}
-        onSave={handleSave}
-        saveDisabled={userNameState !== 'valid' || saveLoading || editingValue === userData.usersUsername.replace('@', '')}
-        saveLoading={saveLoading}
-        t={t}
-      />
+      <CancelLink onCancel={() => setEditing(false)} />
       <errorDialog.DialogViewer
         historyRoute="edit-profile-error-1"
         title={t('error_text')}
@@ -426,14 +427,12 @@ const TransactionView = () => {
         </div>
         <div className={styles.fieldInfo}>
           <span className={styles.fieldLabel}>{t('activation_transaction') || 'Activation Transaction'}</span>
-          <button
-            onClick={handleViewTransaction}
-            className={styles.viewTransactionButton}
-          >
-            {t('view_transaction') || 'View Transaction'}
-          </button>
+          <span className={styles.fieldValue}>{t('activation_transaction_detail')}</span>
         </div>
       </div>
+      <button type="button" onClick={handleViewTransaction} className={styles.editButton}>
+        {t('view_text')}
+      </button>
     </div>
   );
 };
@@ -522,7 +521,7 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
             <span className={styles.fieldValue}>{userData.usersPhone}</span>
           </div>
         </div>
-        <EditButton onClick={() => setEditing(true)} />
+        <EditButton onClick={() => setEditing(true)} label={t('phone_number_label')} />
       </div>
     );
   }
@@ -547,23 +546,16 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
             : phoneNumberState === 'valid' ? t('phone_number_valid')
               : undefined
         }
-        classNames={{
-          root: styles.formGroup,
-          label: styles.label,
-          field: styles.phoneInputContainer,
-          prefix: styles.prefix,
-          input: styles.input,
-          helper: phoneNumberState === 'valid' ? styles.validText : styles.errorText,
-        }}
+        suffix={
+          <SaveInField
+            onSave={handleSave}
+            disabled={phoneNumberState !== 'valid' || editingValue === (userData?.usersPhone?.replace('+', '') || '')}
+            loading={saveLoading}
+          />
+        }
+        classNames={authFieldClasses(phoneNumberState === 'invalid' ? 'error' : phoneNumberState === 'valid' ? 'valid' : 'default')}
       />
-
-      <ActionButtons
-        onCancel={() => setEditing(false)}
-        onSave={handleSave}
-        saveDisabled={phoneNumberState !== 'valid' || saveLoading || editingValue === (userData?.usersPhone?.replace('+', '') || '')}
-        saveLoading={saveLoading}
-        t={t}
-      />
+      <CancelLink onCancel={() => setEditing(false)} />
       <errorDialog.DialogViewer
         historyRoute="edit-profile-error-2"
         title={t('error_text')}
@@ -645,7 +637,7 @@ const EmailView = ({ onEditing }: ViewProps) => {
             <span className={styles.fieldValue}>{userData.usersEmail}</span>
           </div>
         </div>
-        <EditButton onClick={() => setEditing(true)} />
+        <EditButton onClick={() => setEditing(true)} label={t('email_label')} />
       </div>
     );
   }
@@ -664,21 +656,16 @@ const EmailView = ({ onEditing }: ViewProps) => {
         required
         status={!isEmailValid ? 'error' : 'default'}
         helperText={!isEmailValid ? t('email_invalid') : undefined}
-        classNames={{
-          root: styles.formGroup,
-          label: styles.label,
-          input: styles.input,
-          helper: styles.errorText,
-        }}
+        suffix={
+          <SaveInField
+            onSave={handleSave}
+            disabled={!isEmailValid || editingValue === userData.usersEmail}
+            loading={saveLoading}
+          />
+        }
+        classNames={authFieldClasses(!isEmailValid ? 'error' : 'default')}
       />
-
-      <ActionButtons
-        onCancel={() => setEditing(false)}
-        onSave={handleSave}
-        saveDisabled={!isEmailValid || saveLoading || editingValue === userData.usersEmail}
-        saveLoading={saveLoading}
-        t={t}
-      />
+      <CancelLink onCancel={() => setEditing(false)} />
       <errorDialog.DialogViewer
         historyRoute="edit-profile-error-3"
         title={t('error_text')}
@@ -758,7 +745,7 @@ const FullnameView = ({ onEditing }: ViewProps) => {
             <span className={styles.fieldValue}>{userData.usersNames}</span>
           </div>
         </div>
-        <EditButton onClick={() => setEditing(true)} />
+        <EditButton onClick={() => setEditing(true)} label={t('fullname_label')} />
       </div>
     );
   }
@@ -774,20 +761,16 @@ const FullnameView = ({ onEditing }: ViewProps) => {
         onChange={(_, e) => handleChange(e)}
         disabled={saveLoading}
         required
-        classNames={{
-          root: styles.formGroup,
-          label: styles.label,
-          input: styles.input,
-        }}
+        suffix={
+          <SaveInField
+            onSave={handleSave}
+            disabled={!editingValue || editingValue === userData.usersNames}
+            loading={saveLoading}
+          />
+        }
+        classNames={authFieldClasses('default')}
       />
-
-      <ActionButtons
-        onCancel={() => setEditing(false)}
-        onSave={handleSave}
-        saveDisabled={!editingValue || saveLoading || editingValue === userData.usersNames}
-        saveLoading={saveLoading}
-        t={t}
-      />
+      <CancelLink onCancel={() => setEditing(false)} />
       <errorDialog.DialogViewer
         historyRoute="edit-profile-error-4"
         title={t('error_text')}
@@ -1060,6 +1043,10 @@ const ImageView = ({ onEditing }: ViewProps) => {
         </div>
         {/* Change is the main action; Remove is a quiet link, asked again in a dialog (5.4b: red only
             for danger, and removing your own photo is not). */}
+        <div className={styles.identity}>
+          <span className={styles.identityName}>{userData.usersNames}</span>
+          <span className={styles.identityHandle}>{userData.usersUsername}</span>
+        </div>
         <div className={styles.imageActionRow}>
         <button
           className={styles.changeImageButton}
@@ -1199,7 +1186,8 @@ export default function EditProfile() {
   const nav = useNav();
   const { userData, userData$, __meta } = useUserData();
 
-  const [fetchedUserData, setFetchedUserData] = useState<UserData | null>(null);
+  // The record lives in useUserData (state-stack); this only says the fresh read has come back.
+  const [fetched, setFetched] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -1224,7 +1212,7 @@ export default function EditProfile() {
       }
 
       const getUserData = new UserData(data);
-      setFetchedUserData(getUserData);
+      setFetched(true);
       setFetchLoading(false);
       userData$.set(getUserData);
     } catch (err) {
@@ -1235,10 +1223,10 @@ export default function EditProfile() {
   }, [userData, __meta.isHydrated, t, userData$, lang]);
 
   useEffect(() => {
-    if (userData && __meta.isHydrated && !fetchedUserData) {
+    if (userData && __meta.isHydrated && !fetched) {
       fetchUserData();
     }
-  }, [userData, __meta.isHydrated, fetchedUserData, fetchUserData]);
+  }, [userData, __meta.isHydrated, fetched, fetchUserData]);
 
   return (
     <Scaffold
@@ -1275,19 +1263,42 @@ export default function EditProfile() {
           />
         )}
 
-        {!fetchLoading && !error && fetchedUserData && (
+        {!fetchLoading && !error && fetched && userData && (
           <div className={styles.profileContent}>
-            <ImageView onEditing={(id) => console.log(id)} />
-            <div className={styles.profileFields}>
-              <FullnameView onEditing={(id) => console.log(id)} />
-              <EmailView onEditing={(id) => console.log(id)} />
-              <PhoneNumberView onEditing={(id) => console.log(id)} />
-              <UserNameView onEditing={(id) => console.log(id)} />
-              <LanguageView />
-              <CountryView />
-              <ReferredByView />
-              <TransactionView />
-            </div>
+            <ImageView onEditing={() => {}} />
+            {/* Grouped like the Profile tab (ProfileMenu): a title, then one surface list per group,
+                every row with its icon, label, value and its action inside the row (5.4b, 21 Dec). */}
+            <section className={styles.group} aria-labelledby="ep-details">
+              <h2 id="ep-details" className={styles.groupTitle}>{t('ep_group_details')}</h2>
+              <div className={styles.profileFields}>
+                <FullnameView onEditing={() => {}} />
+                <UserNameView onEditing={() => {}} />
+              </div>
+            </section>
+            <section className={styles.group} aria-labelledby="ep-contact">
+              <h2 id="ep-contact" className={styles.groupTitle}>{t('ep_group_contact')}</h2>
+              <p className={styles.groupNote}>{t('ep_group_contact_note')}</p>
+              <div className={styles.profileFields}>
+                <EmailView onEditing={() => {}} />
+                <PhoneNumberView onEditing={() => {}} />
+              </div>
+            </section>
+            <section className={styles.group} aria-labelledby="ep-region">
+              <h2 id="ep-region" className={styles.groupTitle}>{t('ep_group_region')}</h2>
+              <div className={styles.profileFields}>
+                <LanguageView />
+                <CountryView />
+              </div>
+            </section>
+            {(userData.usersReferredDetails || userData.transactionId) && (
+              <section className={styles.group} aria-labelledby="ep-account">
+                <h2 id="ep-account" className={styles.groupTitle}>{t('ep_group_account')}</h2>
+                <div className={styles.profileFields}>
+                  <ReferredByView />
+                  <TransactionView />
+                </div>
+              </section>
+            )}
           </div>
         )}
       </div>
