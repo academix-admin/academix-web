@@ -154,3 +154,6 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 600;
 }
+/* The box answering someone sits in the thread, lined up with the replies. */
+.replyBox { margin: 10px 0 0 42px; }
+.boxError { margin: 8px 0 0; }

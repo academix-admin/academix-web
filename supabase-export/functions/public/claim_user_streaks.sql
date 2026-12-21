@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.claim_user_streaks(p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
@@ -26,6 +27,10 @@ DECLARE
     v_max_duration         INT;
     v_reward_expires_hour  INT;
 BEGIN
+    -- _results_06: runs as owner now, so it checks the caller itself (row security no longer does).
+    IF auth.uid() IS NULL OR public.is_guest() THEN
+        RAISE EXCEPTION 'not_authorized: sign in to claim rewards' USING errcode = '42501';
+    END IF;
 
 
     -- ── Fetch role-driven streak config for this user ────────────────────────
@@ -188,4 +193,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"StreaksReward.error"', false);
         RETURN result;
 END;
-$function$
+$function$;

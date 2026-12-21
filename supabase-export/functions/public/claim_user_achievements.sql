@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.claim_user_achievements(p_locale text, p_achievements_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
@@ -21,6 +22,10 @@ DECLARE
     count_details JSONB;
     achievements_exists BOOLEAN;
 BEGIN
+    -- _results_06: runs as owner now, so it checks the caller itself (row security no longer does).
+    IF auth.uid() IS NULL OR public.is_guest() THEN
+        RAISE EXCEPTION 'not_authorized: sign in to claim rewards' USING errcode = '42501';
+    END IF;
 
 
 
@@ -105,4 +110,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"AchievementReward.error"', false);
         RETURN result;
 END;
-$function$
+$function$;

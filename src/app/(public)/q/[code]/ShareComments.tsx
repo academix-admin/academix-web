@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
@@ -72,12 +73,16 @@ export default function ShareComments({
       return next;
     });
 
+  // Reply moves the one box under the thread being answered (social apps answer in place, not at the
+  // top of the list). The move is committed inside the tap so the field can be focused in it and a
+  // phone raises its keyboard.
   const startReply = (target: ReplyTarget) => {
-    setReplyTo(target);
-    setError(null);
-    boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    // Focus in the tap, so a phone raises its keyboard.
+    flushSync(() => {
+      setReplyTo(target);
+      setError(null);
+    });
     document.getElementById('share-comment')?.focus({ preventScroll: true });
+    boxRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
   const post = async () => {
@@ -105,6 +110,32 @@ export default function ShareComments({
     onChanged();
   };
 
+  const box = (
+    <form ref={boxRef} className={replyTo ? `${styles.commentBox} ${styles.replyBox}` : styles.commentBox} onSubmit={(e) => { e.preventDefault(); void post(); }}>
+      {replyTo && (
+        <p className={styles.replyingTo}>
+          <span>{t('share_replying_to', { name: replyTo.name.replace(/^@/, '') })}</span>
+          <button type="button" className={styles.toolButton} onClick={() => setReplyTo(null)}>{t('share_reply_cancel')}</button>
+        </p>
+      )}
+      <TextInput
+        id="share-comment"
+        name="share-comment"
+        label={t(replyTo ? 'share_reply_label' : 'share_comment_label')}
+        hint={t(replyTo ? 'share_reply_label' : 'share_comment_hint')}
+        value={text}
+        onChange={(v) => { setText(v); setError(null); }}
+        maxLength={280}
+        inputProps={{ enterKeyHint: 'send' }}
+        suffix={
+          <button type="submit" className={authStyles.fieldAction} disabled={!text.trim() || busy}>{t('share_comment_post')}</button>
+        }
+        classNames={{ ...authFieldClasses('default'), label: styles.srOnly }}
+      />
+      {error && <p className={`${styles.error} ${styles.boxError}`} role="alert">{t(error)}</p>}
+    </form>
+  );
+
   const tools = { canPost: Boolean(data?.can_post), isMaker: Boolean(data?.is_maker), threaded, report, hide, reply: startReply, lang };
 
   return (
@@ -112,34 +143,12 @@ export default function ShareComments({
       <h2 id="share-comments" className={styles.boardTitle}>{t('share_comments_title')}</h2>
 
       {data?.can_post ? (
-        <form ref={boxRef} className={styles.commentBox} onSubmit={(e) => { e.preventDefault(); void post(); }}>
-          {replyTo && (
-            <p className={styles.replyingTo}>
-              <span>{t('share_replying_to', { name: replyTo.name.replace(/^@/, '') })}</span>
-              <button type="button" className={styles.toolButton} onClick={() => setReplyTo(null)}>{t('share_reply_cancel')}</button>
-            </p>
-          )}
-          <TextInput
-            id="share-comment"
-            name="share-comment"
-            label={t(replyTo ? 'share_reply_label' : 'share_comment_label')}
-            hint={t(replyTo ? 'share_reply_label' : 'share_comment_hint')}
-            value={text}
-            onChange={(v) => { setText(v); setError(null); }}
-            maxLength={280}
-            inputProps={{ enterKeyHint: 'send' }}
-            suffix={
-              <button type="submit" className={authStyles.fieldAction} disabled={!text.trim() || busy}>{t('share_comment_post')}</button>
-            }
-            classNames={{ ...authFieldClasses('default'), label: styles.srOnly }}
-          />
-        </form>
+        !replyTo && box
       ) : data ? (
         <p className={styles.small}>
           <Link className={authStyles.linkButton} href="/signup">{t('share_comment_sign_up')}</Link>
         </p>
       ) : null}
-      {error && <p className={styles.error} role="alert">{t(error)}</p>}
 
       {rows.length === 0 ? (
         <p className={styles.muted}>{comments.loading && !data ? t('share_loading') : t('share_comments_empty')}</p>
@@ -156,6 +165,7 @@ export default function ShareComments({
                   tools={tools}
                 />
               )}
+              {replyTo?.root === c.id && box}
             </li>
           ))}
         </ul>

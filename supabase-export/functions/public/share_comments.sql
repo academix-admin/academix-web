@@ -22,10 +22,13 @@ BEGIN
   END IF;
 
   WITH page AS (
-    SELECT c.*, u.users_username, u.users_image
+    SELECT c.*, u.users_username, u.users_image,
+           (SELECT count(*) FROM public.share_comment_table r
+             WHERE r.share_comment_parent = c.share_comment_id AND r.share_comment_hidden IS NULL) AS replies
       FROM public.share_comment_table c
       JOIN public.users_table u ON u.users_id = c.share_comment_author
      WHERE c.share_quiz_id = v_quiz.share_quiz_id
+       AND c.share_comment_parent IS NULL
        AND c.share_comment_hidden IS NULL
        AND (p_before IS NULL OR (c.share_comment_created, c.share_comment_id) < (p_before, coalesce(p_before_id, 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid)))
      ORDER BY c.share_comment_created DESC, c.share_comment_id DESC
@@ -38,7 +41,8 @@ BEGIN
            'body', share_comment_body,
            'created_at', share_comment_created,
            'mine', share_comment_author = v_uid,
-           'by_maker', share_comment_author = v_quiz.share_quiz_owner)
+           'by_maker', share_comment_author = v_quiz.share_quiz_owner,
+           'replies', replies)
            ORDER BY share_comment_created DESC, share_comment_id DESC) FILTER (WHERE rn <= v_limit), '[]'::jsonb),
          count(*) > v_limit
     INTO v_rows, v_more
