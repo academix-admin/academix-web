@@ -12,6 +12,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { Header } from '@academix-admin/header';
 import LoadingView from '@/components/LoadingView/LoadingView';
 import ErrorView from '@/components/ErrorView/ErrorView';
+import { EarningsPanel, WorkPanel } from './earnings-work';
 
 /**
  * Role dashboard (Academix Engine — web equivalent of Flutter's `_openQuizLibrary` role dispatch, but a
@@ -60,6 +61,7 @@ export default function ContributionDashboardPage() {
 
 function DashboardBody() {
   const { t, lang } = useLanguage();
+  const { userData } = useUserData();
   const nav = useNav();
 
   const [dash, demandDash] = useDemandState<RoleDashboard | null>(null, {
@@ -129,17 +131,9 @@ function DashboardBody() {
         <span className={styles.roleSub}>{t('contribution_dashboard_sub')}</span>
       </div>
 
-      {/* Contributor stats */}
-      {canContribute && (
-        <div className={styles.statGrid}>
-          <Stat n={dash.content_authored} label={t('stat_authored')} accent />
-          <Stat n={dash.pending_approval} label={t('stat_pending')} />
-          <Stat n={dash.approved} label={t('stat_approved')} />
-          <Stat n={dash.categories_authored} label={t('stat_categories')} />
-          <Stat n={dash.topics_authored} label={t('stat_topics')} />
-          <Stat n={dash.questions_authored} label={t('stat_questions')} />
-        </div>
-      )}
+      {/* What the work earns and how it is doing (Part VIII 11.3; _earn_01). */}
+      {userData?.usersId && <EarningsPanel usersId={userData.usersId} />}
+      {canContribute && userData?.usersId && <WorkPanel usersId={userData.usersId} />}
 
       {/* Reviewer stats */}
       {canReview && (
