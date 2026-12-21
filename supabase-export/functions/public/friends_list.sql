@@ -73,6 +73,10 @@ BEGIN
     'counts', jsonb_build_object(
       'friends',  (SELECT count(*) FROM public.friend_table f WHERE v_me IN (f.friend_low, f.friend_high) AND f.friend_status = 'active'),
       'requests', (SELECT count(*) FROM public.friend_table f WHERE v_me IN (f.friend_low, f.friend_high) AND f.friend_status = 'pending' AND f.friend_requested_by <> v_me),
-      'invited',  (SELECT count(*) FROM public.users_table u WHERE u.users_referred_id = v_me)));
+      'invited',  (SELECT count(*) FROM public.users_table u WHERE u.users_referred_id = v_me),
+      -- _invite_01: what inviting has brought you.
+      'earned_total', (SELECT coalesce(sum(amount), 0) FROM public.invite_earning_table WHERE inviter = v_me),
+      'earned_month', (SELECT coalesce(sum(amount), 0) FROM public.invite_earning_table WHERE inviter = v_me AND created >= date_trunc('month', now())),
+      'credit_total', (SELECT coalesce(sum(amount), 0) FROM public.invite_bonus_table WHERE beneficiary = v_me)));
 END;
 $function$;

@@ -61,6 +61,10 @@ BEGIN
 
     END LOOP;
 
+    -- _invite_01: the inviters' share of this pool's charge and the first-paid-quiz credits, in this
+    -- transaction (idempotent per pool and friend).
+    PERFORM public.apply_invite_progress(p_pool_id);
+
     -- Mark pool as gamified
     UPDATE pools_table 
     SET pools_gamified_at = clock_timestamp()
@@ -68,4 +72,4 @@ BEGIN
 
     RETURN;
 END;
-$function$
+$function$;

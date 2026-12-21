@@ -5,14 +5,18 @@
 CREATE OR REPLACE FUNCTION public.handle_referral_payment(p_user_id uuid, p_amount numeric, p_type text, p_status text)
  RETURNS timestamp with time zone
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
+-- _invite_01: any first deposit pays the inviter 10% of it (up to 300), as play credit for 7 days. A
+-- small first deposit no longer fails the invite; invites marked failed under the old rule count again.
 DECLARE
-    username        TEXT;
+    v_rules         JSONB := public._invite_rules();
     referred_status TEXT;
     referred_id     UUID;
+    v_bonus         NUMERIC;
+    v_code          JSONB;
     expires         TIMESTAMPTZ;
-    referral_bonus  NUMERIC := 300;
 BEGIN
     IF NOT (coalesce(auth.jwt()->>'role','')='service_role' OR session_user IN ('service_role','postgres')) THEN
         p_user_id := auth.uid();
@@ -20,69 +24,29 @@ BEGIN
     IF p_user_id IS NULL THEN
         RAISE EXCEPTION 'not_authorized: unauthenticated' USING errcode='42501';
     END IF;
-    IF p_type <> 'TransactionType.top_up' THEN
-        RAISE NOTICE 'handle_referral_payment: skipping type %', p_type;
+    IF p_type <> 'TransactionType.top_up' OR p_status <> 'TransactionStatus.success' THEN
         RETURN NULL;
     END IF;
-
-    IF p_status <> 'TransactionStatus.success' THEN
-        RAISE NOTICE 'handle_referral_payment: skipping status %', p_status;
+    SELECT ut.users_referred_id, ut.users_referred_status INTO referred_id, referred_status
+      FROM users_table ut WHERE ut.users_id = p_user_id;
+    IF referred_id IS NULL OR referred_id = p_user_id OR referred_status NOT IN ('Referral.active', 'Referral.failed') THEN
         RETURN NULL;
     END IF;
-
-    SELECT ut.users_referred_id, ut.users_referred_status, ut.users_username
-    INTO   referred_id, referred_status, username
-    FROM   users_table ut
-    WHERE  ut.users_id = p_user_id;
-
-    IF referred_id IS NULL OR username IS NULL THEN
-        RAISE NOTICE 'handle_referral_payment: user % has no referral', p_user_id;
+    IF EXISTS (SELECT 1 FROM invite_bonus_table WHERE friend = p_user_id AND kind = 'first_deposit') THEN
         RETURN NULL;
     END IF;
-
-    IF referred_status NOT IN ('Referral.active') THEN
-        RAISE NOTICE 'handle_referral_payment: status % does not qualify', referred_status;
-        RETURN NULL;
+    v_bonus := least((v_rules->>'deposit_cap')::numeric, round(abs(coalesce(p_amount, 0)) * (v_rules->>'deposit_rate')::numeric));
+    expires := now() + (v_rules->>'credit_days')::int * INTERVAL '1 day';
+    IF v_bonus > 0 THEN
+        v_code := public._invite_credit(referred_id, v_bonus, 'INVITE', expires);
+        INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
+        VALUES (p_user_id, 'first_deposit', referred_id, v_bonus, (v_code->>'redeem_code_id')::uuid);
     END IF;
-
-    IF p_amount < 1000 THEN
-        UPDATE users_table
-        SET users_referred_status = 'Referral.failed'
-        WHERE users_id = p_user_id;
-
-        RAISE NOTICE 'handle_referral_payment: amount % below minimum threshold of 1000', p_amount;
-        RETURN NULL;
-    END IF;
-
-    expires := NOW() + INTERVAL '24 hours';
-
-    INSERT INTO redeem_code_table (
-        redeem_code_value,
-        redeem_code_amount,
-        redeem_code_description,
-        redeem_code_expires,
-        redeem_code_limit,
-        users_id,
-        redeem_code_source        
-    ) VALUES (
-        upper(username),
-        referral_bonus,
-        'REFERRAL BONUS',
-        expires,
-        1,
-        referred_id,
-        'REFERRAL'
-    );
-
-    UPDATE users_table
-    SET users_referred_status = 'Referral.completed'
-    WHERE users_id = p_user_id;
-
+    UPDATE users_table SET users_referred_status = 'Referral.completed' WHERE users_id = p_user_id;
     RETURN expires;
-
 EXCEPTION
     WHEN OTHERS THEN
         RAISE NOTICE 'handle_referral_payment error for user %: %', p_user_id, SQLERRM;
         RETURN NULL;
 END;
-$function$
+$function$;

@@ -19,7 +19,12 @@ AS $function$
     'source', p_source,
     'invited_by_me', u.users_referred_id = p_me,
     'invited_me', me.users_referred_id = u.users_id,
-    'invite_status', CASE WHEN u.users_referred_id = p_me THEN u.users_referred_status END)
+    'invite_status', CASE WHEN u.users_referred_id = p_me THEN u.users_referred_status END,
+    -- _invite_01: for a friend you invited, what their games have earned you and their first steps.
+    'earned', CASE WHEN u.users_referred_id = p_me THEN
+      (SELECT coalesce(sum(e.amount), 0) FROM public.invite_earning_table e WHERE e.inviter = p_me AND e.friend = u.users_id) END,
+    'first_quiz', EXISTS (SELECT 1 FROM public.invite_bonus_table b WHERE b.friend = u.users_id AND b.kind = 'first_quiz'),
+    'first_deposit', EXISTS (SELECT 1 FROM public.invite_bonus_table b WHERE b.friend = u.users_id AND b.kind = 'first_deposit'))
   FROM public.users_table u, public.users_table me
   WHERE u.users_id = p_other AND me.users_id = p_me
 $function$;
