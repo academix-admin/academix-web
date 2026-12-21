@@ -481,3 +481,17 @@
     outline: 2px solid currentColor;
   }
 }
+
+/* The tab's named actions under the title (5.4b): pills with an icon and a word, never icons alone. */
+.quickActions { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 0; }
+.quickAction {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.quickAction svg { color: var(--accent); }
+.quickAction:hover { background: var(--surface); }
+.quickAction:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container page (min-width: 801px) { .quickActions { padding: 4px 28px 0; } }

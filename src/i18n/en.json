@@ -1082,5 +1082,7 @@
   "share_comment_err_links": "Links are not allowed in comments.",
   "share_comment_err_slow": "Slow down a little and try again in a minute.",
   "share_comment_err_invalid": "Write 1 to 280 characters.",
-  "share_board_empty_owner": "No one has played yet. Share the link to get the board going."
+  "share_board_empty_owner": "No one has played yet. Share the link to get the board going.",
+  "quiz_action_join": "Join with a code",
+  "quiz_action_make": "Make questions"
 }

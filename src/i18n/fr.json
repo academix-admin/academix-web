@@ -1082,5 +1082,7 @@
   "share_comment_err_links": "Les liens ne sont pas autorisés dans les commentaires.",
   "share_comment_err_slow": "Ralentissez un peu et réessayez dans une minute.",
   "share_comment_err_invalid": "Écrivez de 1 à 280 caractères.",
-  "share_board_empty_owner": "Personne n’a encore joué. Partagez le lien pour lancer le classement."
+  "share_board_empty_owner": "Personne n’a encore joué. Partagez le lien pour lancer le classement.",
+  "quiz_action_join": "Rejoindre avec un code",
+  "quiz_action_make": "Créer des questions"
 }
