@@ -1,33 +1,30 @@
 /* Reads the theme variables set on the profile page container (see device-sessions). */
 
-.section {
-  border-radius: 16px;
-  padding: 4px 16px;
-  border: 1px solid var(--border-color, var(--line));
-  background: var(--section-bg, #f7f6f6);
-}
+/* The heading and its line above the list, the list on the surface (as Edit profile's groups and
+   the app's Devices screen). */
+.section { display: grid; gap: 0; }
 
 .heading {
-  margin: 12px 0 4px;
-  font-size: 1rem;
+  margin: 0 0 4px;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--text-color, #000);
+  color: var(--ink);
 }
 
 .subtext {
-  margin: 0 0 4px;
+  margin: 0 0 14px;
   font-size: 15px;
   line-height: 1.5;
   color: var(--text-secondary, var(--muted));
 }
 
-.list { list-style: none; margin: 0; padding: 0; }
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
 
 .row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 0;
+  padding: 12px 16px;
   border-top: 1px solid var(--border-color, var(--line));
 }
 .list .row:first-child { border-top: none; }
@@ -37,7 +34,7 @@
 /* A phone or a computer, so the list reads at a glance (5.4b: icons with words). */
 .deviceIcon {
   flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--surface); color: var(--accent); font-size: 22px;
+  background: var(--accent-soft); color: var(--accent); font-size: 22px;
 }
 
 .deviceLine { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -75,7 +72,7 @@
 
 .logoutAllBtn {
   width: 100%;
-  margin: 14px 0;
+  margin: 16px 0;
   border-radius: 10px;
   padding: 12px;
   font-size: 0.9rem;
