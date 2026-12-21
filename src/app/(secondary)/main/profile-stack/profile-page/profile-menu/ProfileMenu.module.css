@@ -1,5 +1,6 @@
 /* One list style for the Profile tab's places: surface rows, accent icons, real buttons. */
 .section { padding: 0 20px; }
+.sectionFlush { padding: 0; }
 .title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: var(--ink); }
 .list {
   margin: 0;

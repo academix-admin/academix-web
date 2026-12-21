@@ -13,14 +13,16 @@ export type ProfileMenuItem = { id: number; label: string; icon: ReactNode; deta
  * be one solid green block, so nothing in it stood out. The app's AcademixProfilePack is the same.
  */
 export default function ProfileMenu({
-  title, items, onSelect,
+  title, items, onSelect, flush = false,
 }: {
   title: string;
   items: ProfileMenuItem[];
   onSelect: (id: number) => void;
+  /** No side padding: the page around it already has its edges (the Security page). */
+  flush?: boolean;
 }) {
   return (
-    <section className={styles.section} aria-label={title}>
+    <section className={flush ? styles.sectionFlush : styles.section} aria-label={title}>
       <h2 className={styles.title}>{title}</h2>
       <ul className={styles.list}>
         {items.map((item) => (

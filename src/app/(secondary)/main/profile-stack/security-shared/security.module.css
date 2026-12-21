@@ -1,0 +1,39 @@
+/* The Security pages (ACADEMIX_PLAN 5.4b, 21 Dec). Tokens only. The old per-page stylesheets are in
+   _unused/academix-web/security-v1/. */
+
+.body { background: var(--bg); }
+
+.content,
+.contentWide {
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px calc(var(--nav-height, 0px) + 32px);
+  box-sizing: border-box;
+}
+.content { max-width: 520px; }
+.contentWide { max-width: 760px; display: grid; gap: 28px; }
+
+.busyLayer { position: fixed; inset: 0; z-index: 50; background: transparent; }
+
+.intro { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+
+.error {
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--danger);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.resend { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+
+.stack { display: grid; gap: 4px; }
+
+@container page (min-width: 760px) {
+  .content,
+  .contentWide { padding-top: 32px; }
+}
