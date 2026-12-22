@@ -33,6 +33,7 @@ import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { countdown } from '../quiz-page/pool-status';
 import { joinFailureKey } from '../join-words';
+import { useQuizLastChoice } from '@/lib/stacks/quiz-last-choice-stack';
 
 interface QuizChallengeProps {
   topicsId: string;
@@ -72,6 +73,8 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const [userBalance] = useUserBalance(lang);
   const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
   const [, , setActiveQuizTopicModel] = useActiveQuiz(lang);
+  const [lastChoice, , setLastChoice] = useQuizLastChoice();
+  const last = lastChoice[topicsId];
 
   const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
   const getQuizByTopicsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByTopicsId', { global: true, scope: 'quiz-topics' });
@@ -115,10 +118,20 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const retryModes = () => { StateStack.core.resetDemand('secondary_flow', modesKey); loadModes(); };
   const retryEntries = () => { StateStack.core.resetDemand('secondary_flow', entriesKey); loadEntries(); };
 
-  // A single way to play needs no choosing.
+  // 5.4d: arrive ready. The way to play and entry joined last time on this topic are chosen again
+  // (a single way to play needs no choosing at all), so Join is one tap.
   useEffect(() => {
-    if (!mode && modes.items.length === 1) setMode(modes.items[0]);
-  }, [modes.items, mode]);
+    if (mode || modes.items.length === 0) return;
+    const again = last ? modes.items.find((m) => m.gameModeId === last.gameModeId) : undefined;
+    if (again) setMode(again);
+    else if (modes.items.length === 1) setMode(modes.items[0]);
+  }, [modes.items, mode, last]);
+
+  useEffect(() => {
+    if (challenge || !last || mode?.gameModeId !== last.gameModeId) return;
+    const again = entries.items.find((c) => c.challengeId === last.challengeId);
+    if (again) setChallenge(again);
+  }, [entries.items, challenge, mode, last]);
 
   useProvideObject<PinData>('pin_controller', () => ({
     inUse: challenge !== null,
@@ -128,12 +141,21 @@ export default function QuizChallenge(props: QuizChallengeProps) {
     },
   }), { scope: 'pin_scope', dependencies: [challenge, code] });
 
+  // The topic comes from the Quiz tab's lists; opened from anywhere else (Play again, a link), it is
+  // read from the database (nav.push carries ids, never records).
   useEffect(() => {
-    if (!getQuizByTopicsIdObj.isProvided) return;
-    const quiz = getQuizByTopicsIdObj.getter()?.(topicsId);
-    if (quiz) setCurrentQuiz(quiz);
-    else if (isTop) nav.popToRoot();
-  }, [getQuizByTopicsIdObj.isProvided, topicsId, isTop]);
+    if (currentQuiz?.topicsId === topicsId) return;
+    const quiz = getQuizByTopicsIdObj.isProvided ? getQuizByTopicsIdObj.getter()?.(topicsId) : undefined;
+    if (quiz) { setCurrentQuiz(quiz); return; }
+    if (!userData) return;
+    let alive = true;
+    supabaseBrowser.rpc('get_quiz_topic_by_id', { p_locale: lang, p_topic_id: topicsId }).then(({ data }) => {
+      if (!alive) return;
+      if (data) setCurrentQuiz(new UserDisplayQuizTopicModel(data));
+      else if (isTop) nav.popToRoot();
+    });
+    return () => { alive = false; };
+  }, [getQuizByTopicsIdObj.isProvided, topicsId, isTop, userData, lang]);
 
   const pickMode = (m: GameModeModel) => {
     if (m.gameModeId === mode?.gameModeId) return;
@@ -176,6 +198,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
         if (poolsId) poolsSubscriptionManager.addQuizTopicPool({ poolsId, poolsSubscriptionType: 'active' });
         nav.provideObject('getActiveQuiz', () => () => quizModel, { global: true, scope: 'active-quiz' });
         setActiveQuizTopicModel(quizModel);
+        setLastChoice({ ...lastChoice, [topicsId]: { gameModeId: mode.gameModeId, challengeId: challenge.challengeId } });
         payController.close();
         await nav.pushAndPopUntil('quiz_commitment', (entry: any) => entry.key === 'quiz_page', { poolsId, action: 'active' });
       } else if (status === 'PoolStatus.pinError') {
