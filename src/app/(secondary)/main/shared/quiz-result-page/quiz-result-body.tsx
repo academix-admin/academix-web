@@ -1,7 +1,7 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
-import Image from 'next/image';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -23,11 +23,6 @@ import styles from './quiz-result-page.module.css';
 type Result = { me: PoolMemberModel; members: PoolMemberModel[]; more: boolean };
 type Loaded = { data: Result | null; error: boolean };
 const PAGE = 20;
-
-function initials(text: string): string {
-  const w = text.trim().split(/\s+/).filter(Boolean);
-  return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '?';
-}
 
 /** Time spent answering, plainly: "850ms", "1.4s", "22s", "2m 5s" (as Home's history). */
 function spent(seconds: number): string {
@@ -129,11 +124,7 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
                 {r.members.map((m) => (
                   <li key={m.poolsMemberId || m.userDetails.userId} className={m.poolsMembersIsUser ? `${styles.row} ${styles.rowMe}` : styles.row}>
                     <span className={styles.rank}>{m.poolsMembersRank}</span>
-                    {m.userDetails.userImage ? (
-                      <Image className={styles.avatar} src={m.userDetails.userImage} alt="" width={36} height={36} />
-                    ) : (
-                      <span className={styles.avatar} aria-hidden="true">{initials(m.userDetails.userName || m.userDetails.userUsername)}</span>
-                    )}
+                    <PersonAvatar src={m.userDetails.userImage} name={m.userDetails.userName || m.userDetails.userUsername} size={36} alt="" ring={m.poolsMembersIsUser} />
                     <span className={styles.who}>
                       <span className={styles.name}>{m.poolsMembersIsUser ? t('qr_you') : m.userDetails.userUsername || m.userDetails.userName}</span>
                       <span className={styles.line}>

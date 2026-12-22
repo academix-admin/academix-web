@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
@@ -217,13 +218,7 @@ function Row({ r }: { r: ShareRow }) {
 }
 
 function Avatar({ name, image, size }: { name: string; image: string | null; size: number }) {
-  const initials = name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
-  return image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className={styles.avatar} src={image} alt="" width={size} height={size} />
-  ) : (
-    <span className={styles.avatar} style={{ width: size, height: size }} aria-hidden="true">{initials}</span>
-  );
+  return <PersonAvatar src={image} name={name} size={size} alt="" />;
 }
 
 function ShareButtons({ code, title }: { code: string; title: string }) {

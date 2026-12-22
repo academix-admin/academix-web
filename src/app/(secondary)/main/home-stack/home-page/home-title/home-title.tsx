@@ -1,8 +1,8 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { BellIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useCallback, useEffect } from 'react';
-import Image from 'next/image';
 import { usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useUserBalance } from '@/lib/stacks/user-balance-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -79,11 +79,7 @@ useEffect(() => {
             <CurrencySymbol /> {balance ? Number(balance.usersBalanceAmount).toLocaleString(lang, { maximumFractionDigits: 2 }) : '–'}
           </button>
           <button type="button" className={styles.avatar} onClick={() => void nav.goToGroupId('profile-stack')} aria-label={t('hq_profile')}>
-            {userData.usersImage ? (
-              <Image src={userData.usersImage} alt="" width={40} height={40} className={styles.avatarImg} />
-            ) : (
-              <span aria-hidden="true">{(userData.usersNames || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('')}</span>
-            )}
+            <PersonAvatar src={userData.usersImage} name={userData.usersNames} size={40} alt="" />
           </button>
         </span>
       }

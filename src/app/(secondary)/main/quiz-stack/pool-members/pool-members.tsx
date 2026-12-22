@@ -1,7 +1,7 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useCallback, useEffect, useRef } from 'react';
-import Image from 'next/image';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
@@ -21,11 +21,6 @@ interface PoolMembersProps {
 
 type Loaded = { items: PoolMemberModel[]; more: boolean; error: boolean; loaded: boolean; count: number | null };
 const PAGE = 30;
-
-function initials(text: string): string {
-  const w = text.trim().split(/\s+/).filter(Boolean);
-  return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '?';
-}
 
 /**
  * Who is in a quiz (5.4c item 11, 22 Dec): everyone who has joined, in the order they joined, you
@@ -126,11 +121,7 @@ export default function PoolMembers({ poolsId }: PoolMembersProps) {
               <ul className={styles.list}>
                 {state.items.map((m) => (
                   <li key={m.poolsMemberId || m.userDetails.userId} className={m.poolsMembersIsUser ? `${styles.row} ${styles.rowMe}` : styles.row}>
-                    {m.userDetails.userImage ? (
-                      <Image className={styles.avatar} src={m.userDetails.userImage} alt="" width={40} height={40} />
-                    ) : (
-                      <span className={styles.avatar} aria-hidden="true">{initials(m.userDetails.userName || m.userDetails.userUsername)}</span>
-                    )}
+                    <PersonAvatar src={m.userDetails.userImage} name={m.userDetails.userName || m.userDetails.userUsername} size={40} alt="" ring={m.poolsMembersIsUser} />
                     <span className={styles.who}>
                       <span className={styles.name}>{m.userDetails.userUsername || m.userDetails.userName}</span>
                       {m.userDetails.userName && m.userDetails.userUsername && <span className={styles.sub}>{m.userDetails.userName}</span>}

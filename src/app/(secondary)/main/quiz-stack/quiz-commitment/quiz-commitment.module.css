@@ -249,3 +249,9 @@
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+/* 5.4h motion: a seat fills with a small pop as someone joins (the waiting screen's one moment). */
+.seatDots i { transition: background-color 0.25s ease, border-color 0.25s ease; }
+.seatDots i.seatOn { animation: ax-seat-pop 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ax-seat-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .seatDots i { transition: none; } .seatDots i.seatOn { animation: none; } }

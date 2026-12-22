@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useNavSection } from '@academix-admin/navigation-stack';
 import { useCallback, useEffect, useState } from 'react';
 import { useDialog } from '@academix-admin/dialog-viewer';
@@ -327,11 +328,5 @@ function FriendRow({
 }
 
 function Avatar({ name, image }: { name: string; image: string | null }) {
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?';
-  return image ? (
-    // eslint-disable-next-line @next/next/no-img-element -- profile pictures come from storage and Google
-    <img className={styles.avatar} src={image} alt="" width={44} height={44} />
-  ) : (
-    <span className={styles.avatar} aria-hidden="true">{initials}</span>
-  );
+  return <PersonAvatar src={image} name={name} size={44} alt="" />;
 }

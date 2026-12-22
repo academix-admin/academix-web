@@ -1,5 +1,6 @@
 'use client';
 
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
@@ -255,11 +256,5 @@ function Thread({ comment, open, onToggle, tools }: { comment: ShareComment; ope
 }
 
 function CommentAvatar({ name, image, size = 32 }: { name: string; image: string | null; size?: number }) {
-  const initials = name.replace(/^@/, '').slice(0, 2).toUpperCase() || '?';
-  return image ? (
-    // eslint-disable-next-line @next/next/no-img-element -- profile pictures come from storage and Google; next/image would need every host listed
-    <img className={styles.avatar} src={image} alt="" width={size} height={size} style={{ width: size, height: size }} />
-  ) : (
-    <span className={styles.avatar} style={{ width: size, height: size, fontSize: size < 32 ? 11 : 13 }} aria-hidden="true">{initials}</span>
-  );
+  return <PersonAvatar src={image} name={name} size={size} alt="" />;
 }
