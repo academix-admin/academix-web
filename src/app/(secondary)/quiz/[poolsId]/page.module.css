@@ -73,3 +73,6 @@
 
 /* 5.4f measure 8: a reverse question says so above its options. */
 .reverse { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger, var(--ink)); font-size: 15px; font-weight: 700; }
+
+/* 5.4d step 4: the sitting on the result. */
+.sitting { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-align: center; }

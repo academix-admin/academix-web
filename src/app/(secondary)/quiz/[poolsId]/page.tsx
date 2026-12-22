@@ -16,6 +16,7 @@ import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
 import { countdown } from '../../main/quiz-stack/quiz-page/pool-status';
 import styles from './page.module.css';
 import AnswerArea, { QUESTION_TYPE, type AnswerOption } from '../answer-area';
+import SittingLine from '../sitting-line';
 
 /**
  * Answering a quiz (5.4c items 9-10, 22 Dec), on the server's one-question-at-a-time flow (_quiz_03,
@@ -297,6 +298,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
           poolsId={poolsId}
           actions={
             <div className={styles.again}>
+              <SittingLine />
               <button type="button" className={styles.primary} onClick={() => void playAgain()}>{t('qp_play_again')}</button>
               <button type="button" className={styles.quiet} onClick={() => void leave()}>{t('qp_another_topic')}</button>
             </div>
