@@ -18,7 +18,6 @@ import HomeExperience from "./home-experience/home-experience";
 import HomePerformance from "./home-performance/home-performance";
 import HomeStatistics from "./home-statistics/home-statistics";
 import HomeQuizHistory from "./home-quiz-history/home-quiz-history";
-import HomeShare from "./home-share/home-share";
 import HomeQuick from "./home-quick/home-quick";
 import LoadingView from '@/components/LoadingView/LoadingView'
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
@@ -63,9 +62,10 @@ export default function HomePage() {
         {/* On a laptop: your progress on the left, the history beside it. */}
         <div className={cols.cols}>
           <div className={cols.lead}>
-            <HomeQuick />
-            <HomeShare />
+            {/* Owner, 22 Dec: your level stays top-most; then Play, Make, Invite. The Make a challenge
+                panel is now the Make button (the panel is HomeShare, unused here). */}
             <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
+            <HomeQuick />
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
           </div>
