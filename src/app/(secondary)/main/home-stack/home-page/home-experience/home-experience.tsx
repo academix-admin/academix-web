@@ -11,11 +11,15 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { UserEngagementModel } from '@/models/user-engagement';
 import { ComponentStateProps } from '@/hooks/use-component-state';
+import { useNav } from '@academix-admin/navigation-stack';
+import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 
 export default function HomeExperience({ onStateChange }: ComponentStateProps) {
   const { theme, applyTheme } = useTheme();
   const { t, lang, tNode } = useLanguage();
   const { userData, userData$ } = useUserData();
+  const nav = useNav();
+  const [copied, setCopied] = useState(false);
 
   const [userEngagement, demandUserEngagement, setUserEngagement] = useDemandState<UserEngagementModel | null>(
     null,
@@ -63,6 +67,15 @@ export default function HomeExperience({ onStateChange }: ComponentStateProps) {
   const progress = userEngagement.userEngagementProgressPointsDetails;
   const pct = Math.max(0, Math.min(100, progress.currentProgressPercent || 0));
   const toNext = Math.max(0, Math.round(progress.pointsToNextLevel || 0)).toLocaleString(lang);
+  // Owner, 22 Dec: the play credit each level gives, in the level card. A credit you can still use,
+  // else what the next level pays.
+  const credit = userEngagement.userEngagementLevelCredit;
+  const usable = credit && credit.code && !credit.used && !credit.expired ? credit : null;
+  const nextCredit = userEngagement.userEngagementNextLevelCredit;
+  const money = (n: number) => n.toLocaleString(lang, { maximumFractionDigits: 2 });
+  const copyCode = async (code: string) => {
+    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* the code stays on screen to type */ }
+  };
 
   // Your level in words: the level, how far to the next one, and a bar between the two
   // (ACADEMIX_PLAN 5.4b, 21 Dec: it was "53933 points to next level" over a bar marked "P").
@@ -85,6 +98,34 @@ export default function HomeExperience({ onStateChange }: ComponentStateProps) {
           <span>{t('home_level_n', { level: String(progress.engagementLevelsId) })}</span>
           <span>{t('home_level_n', { level: String(progress.nextEngagementLevelsId) })}</span>
         </div>
+        {usable ? (
+          <div className={styles.credit}>
+            <div className={styles.creditTop}>
+              <span className={styles.creditAmount}><CurrencySymbol size={15} /> {money(usable.amount)}</span>
+              <span className={styles.creditWords}>
+                <span className={styles.creditTitle}>{t('hl_credit_title', { level: String(usable.level) })}</span>
+                {usable.expires && (
+                  <span className={styles.creditNote}>
+                    {t('hl_credit_use_by', { date: new Date(usable.expires).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }) })}
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className={styles.creditCode}>
+              <span className={styles.creditCodeValue}>{usable.code}</span>
+              <button type="button" className={styles.creditCopy} onClick={() => void copyCode(usable.code!)}>
+                {copied ? t('hl_copied') : t('vtx_copy')}
+              </button>
+              <button type="button" className={styles.creditPlay} onClick={() => void nav.goToGroupId('quiz-stack')}>
+                {t('hl_credit_play')}
+              </button>
+            </div>
+          </div>
+        ) : nextCredit ? (
+          <p className={styles.creditNext}>
+            {t('hl_next_credit', { level: String(progress.nextEngagementLevelsId), amount: money(nextCredit) })}
+          </p>
+        ) : null}
       </div>
     </section>
   );

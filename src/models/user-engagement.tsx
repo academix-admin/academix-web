@@ -1,5 +1,20 @@
 import type { BackendHomeEngagementProgress, BackendUserEngagementModel } from '@academix-admin/domain-types';
 export type { BackendHomeEngagementProgress, BackendUserEngagementModel };
+
+/** _rewards_01 (22 Dec 2026): sent by get_user_engagement, not yet in domain-types. */
+interface BackendLevelCredit {
+  level?: number; amount?: number; redeem_code_id?: string | null; redeem_code_value?: string | null;
+  redeem_code_expires?: string | null; used?: boolean; expired?: boolean;
+}
+type BackendEngagement = BackendUserEngagementModel & {
+  user_engagement_level_credit?: BackendLevelCredit | null;
+  user_engagement_next_level_credit?: number | null;
+};
+
+/** The play credit your latest level gave: a code, valid 7 days (owner, 22 Dec: level x 50). */
+export interface LevelCredit {
+  level: number; amount: number; code: string | null; expires: string | null; used: boolean; expired: boolean;
+}
 interface HomeEngagementProgress {
   currentPoints: number;
   engagementLevelsId: number;
@@ -18,8 +33,19 @@ export class UserEngagementModel {
   userEngagementProgressQuestions: number;
   userEngagementProgressQuizCount: number;
   userEngagementProgressPointsDetails: HomeEngagementProgress;
+  userEngagementLevelCredit: LevelCredit | null;
+  /** What reaching the next level pays (null at the top level). */
+  userEngagementNextLevelCredit: number | null;
+  private readonly raw: BackendEngagement | null;
 
-  constructor(data?: BackendUserEngagementModel | null) {
+  constructor(data?: BackendEngagement | null) {
+    this.raw = data ?? null;
+    const lc = data?.user_engagement_level_credit;
+    this.userEngagementLevelCredit = lc
+      ? { level: lc.level ?? 0, amount: Number(lc.amount ?? 0), code: lc.redeem_code_value ?? null,
+          expires: lc.redeem_code_expires ?? null, used: !!lc.used, expired: !!lc.expired }
+      : null;
+    this.userEngagementNextLevelCredit = data?.user_engagement_next_level_credit ?? null;
     this.userEngagementTotalTime = data?.user_engagement_total_time ?? 0;
     this.userEngagementTotalQuestions = data?.user_engagement_total_questions ?? 0;
     this.userEngagementProgressWinCount = data?.user_engagement_progress_win_count ?? 0;
@@ -51,6 +77,8 @@ export class UserEngagementModel {
 
   copyWith(data: Partial<UserEngagementModel>): UserEngagementModel {
     return new UserEngagementModel({
+      user_engagement_level_credit: this.raw?.user_engagement_level_credit ?? null,
+      user_engagement_next_level_credit: this.raw?.user_engagement_next_level_credit ?? null,
       user_engagement_total_time:
         data.userEngagementTotalTime !== undefined
           ? data.userEngagementTotalTime
