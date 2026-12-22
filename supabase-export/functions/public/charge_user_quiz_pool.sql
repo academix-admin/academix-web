@@ -164,11 +164,10 @@ BEGIN
     ELSIF pay_amount <= 0 THEN
         -- Free or fully covered by redeem code
         IF redeem_id IS NOT NULL THEN
-            IF pay_amount < 0 THEN
-                -- Overshoot: issue a new code for the surplus
-                SELECT * FROM create_user_redeem_code(p_user_id, (-1 * pay_amount), redeem_rule_id)
-                INTO user_redeem_id;
-            END IF;
+            -- _quiz_02: the change from a code worth more than the entry is issued when the entry is
+            -- taken (complete_pool_users_charge), not here. Issued at join, it was kept when the player
+            -- left or the pool did not fill, while the code itself became usable again: join, leave,
+            -- repeat, and the change codes piled up for nothing.
  
             INSERT INTO redeemable_table (redeem_code_id, users_id, redeemable_status)
             VALUES (redeem_id, p_user_id, 'RedeemableStatus.pending')
@@ -195,5 +194,4 @@ EXCEPTION
         END IF;
         RETURN result;
 END;
-$function$
-
+$function$;

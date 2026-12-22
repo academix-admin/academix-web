@@ -1,0 +1,51 @@
+-- schema:   public
+-- function: quiz_start_full_pool()
+-- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
+
+CREATE OR REPLACE FUNCTION public.quiz_start_full_pool()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'extensions', 'personal'
+AS $function$
+-- _quiz_01: a pool that fills starts in 5 seconds instead of waiting out the rest of its waiting
+-- time. It brings the waiting step's end forward and schedules the step again; the scheduler names
+-- every schedule uniquely (and runs anything due within a minute directly), and update_pool_status
+-- ignores a firing whose step has already moved on, so the original firing later does nothing.
+DECLARE
+    config JSONB;
+    v_at   TIMESTAMPTZ := clock_timestamp() + INTERVAL '5 seconds';
+BEGIN
+    IF NEW.pools_job IS DISTINCT FROM 'PoolJob.waiting'
+       OR NEW.pools_job_end_at IS NULL
+       OR NEW.pools_job_end_at::TIMESTAMPTZ <= v_at THEN
+        RETURN NULL;
+    END IF;
+
+    UPDATE pools_table
+    SET pools_job_end_at = v_at
+    WHERE pools_id = NEW.pools_id
+      AND pools_job = 'PoolJob.waiting';
+
+    config := get_platform_config();
+    PERFORM net.http_post(
+        url     := config->>'scheduler_api_url',
+        headers := jsonb_build_object(
+            'Authorization', config->>'scheduler_bearer_token',
+            'Content-Type',  'application/json'
+        ),
+        body    := jsonb_build_object(
+            'record', jsonb_build_object(
+                'pools_id',           NEW.pools_id,
+                'utc_execution_time', v_at,
+                'task',               'PoolJob.waiting'
+            )
+        )
+    );
+    RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+    -- Never block a join: if this fails, the pool starts at its usual time.
+    RAISE WARNING 'quiz_start_full_pool for pool %: %', NEW.pools_id, SQLERRM;
+    RETURN NULL;
+END;
+$function$;

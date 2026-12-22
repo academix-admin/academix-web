@@ -9,6 +9,7 @@ CREATE OR REPLACE FUNCTION public.grade_pool_quiz(p_pool_id uuid)
 AS $function$
 DECLARE
     pool_data RECORD;
+    v_play_open TIMESTAMPTZ;  -- _quiz_01
 BEGIN
 
     -- ── [1] Lock pool row and load state ──────────────────────────────────────
@@ -77,11 +78,38 @@ BEGIN
     WHERE pmt.pools_id = p_pool_id
       AND pmt.users_id = grades.users_id;
 
+    -- ── [3b] _quiz_01: the time that breaks ties, by the server's clock ──────────
+    -- From the moment play opened (the start plus the challenge's starting countdown) to when the
+    -- server received the member's last answer. The phone's own per-question times could be sent
+    -- as anything, and ties on right answers (and their prizes) were decided by them.
+    SELECT pt.pools_starting_at::TIMESTAMPTZ
+           + make_interval(secs => COALESCE(ct.challenge_starting_time, 0))
+    INTO v_play_open
+    FROM pools_table pt
+    JOIN challenge_table ct ON ct.challenge_id = pt.challenge_id
+    WHERE pt.pools_id = p_pool_id;
+
+    IF v_play_open IS NOT NULL THEN
+        UPDATE pools_members_table pmt
+        SET pools_completed_question_tracker_time = timing.seconds
+        FROM (
+            SELECT qtt.users_id,
+                   GREATEST(0, EXTRACT(EPOCH FROM (
+                       MAX(qtt.question_tracker_created_at::TIMESTAMPTZ) - v_play_open
+                   )))::NUMERIC AS seconds
+            FROM pools_question_table pqt
+            JOIN question_tracker_table qtt ON qtt.pools_question_id = pqt.pools_question_id
+            WHERE pqt.pools_id = p_pool_id
+            GROUP BY qtt.users_id
+        ) timing
+        WHERE pmt.pools_id = p_pool_id
+          AND pmt.users_id = timing.users_id;
+    END IF;
+
     -- ── [4] Mark pool as graded ───────────────────────────────────────────────
     UPDATE pools_table
     SET pools_graded_at = clock_timestamp()
     WHERE pools_id = p_pool_id;
 
 END;
-$function$
-
+$function$;

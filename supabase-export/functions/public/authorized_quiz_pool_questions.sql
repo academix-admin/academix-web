@@ -35,10 +35,15 @@ BEGIN
        pool.pools_job = 'PoolJob.pool_period'
        OR (
            pool.pools_job = 'PoolJob.start_pool'
-           AND (NOW())::TEXT >= (pool.pools_job_end_at)::TEXT 
+           AND NOW() >= (pool.pools_job_end_at)::TIMESTAMPTZ  -- _quiz_01: was a text comparison
        )
    )
-   AND pool.pools_allow_submission = TRUE THEN
+   AND pool.pools_allow_submission = TRUE
+   -- _quiz_01: only the pool's members see its questions (anyone signed in could, by pool id).
+   AND EXISTS (
+       SELECT 1 FROM pools_members_table pmt
+       WHERE pmt.pools_id = p_pool_id AND pmt.users_id = p_user_id
+   ) THEN
 
         SELECT ARRAY_AGG(jsonb_build_object(
             'pools_question_id', pqt.pools_question_id,
@@ -119,5 +124,4 @@ EXCEPTION
         result := jsonb_set(result, '{error}', to_jsonb('Error: ' || SQLERRM));
         RETURN result;
 END;
-$function$
-
+$function$;

@@ -1,4 +1,11 @@
-# _quiz_01: fair play, and a pool that never runs broken (prepared 22 Dec 2026, not applied)
+# _quiz_01: fair play, and a pool that never runs broken (prepared 22 Dec 2026)
+
+> **Applied 22 Dec 2026** (owner approved: "i approve, apply _quiz_01 and _quiz_02"). Precheck matched
+> on all four functions. One pool (ead2a186, 19 Mar 2026) was closed and fully paid but kept a stale
+> `pool_period` step, so the sweep skips closed pools. Dry run `DRYRUN_OK`: right answers unchanged,
+> tie times from the server's clock (17 s / 9 s by the phones became 38.65 s / 15.11 s, same order).
+> Applied, checked (trigger, sweep, guards), the sweep scheduled with pg_cron
+> (`quiz-sweep-overdue-pools`, every minute, job 6), mirror refreshed from live.
 
 Found while redesigning the quiz flow (ACADEMIX_PLAN §5.4c), checked against the mirror in
 `functions/public` and the scheduler Lambda in `aws-export/lambda/academix-supabase-pool-scheduler`.

@@ -1,4 +1,16 @@
-# _quiz_02: cancel with a notice, void instead of delete, change codes only when the entry is taken (prepared 22 Dec 2026, not applied)
+# _quiz_02: cancel with a notice, void instead of delete, change codes only when the entry is taken (prepared 22 Dec 2026)
+
+> **Applied 22 Dec 2026** after `_quiz_01` (owner approved). Precheck matched; the only trigger on
+> `transaction_table` was the balance one. Dry run `DRYRUN_OK balance 29882.58 -> 29582.58 -> 29882.58,
+> pool PoolJob.cancelled Pools.closed` (cancelled twice, returned once). Applied, checked, mirror refreshed.
+>
+> **Correction found while applying:** `redeem_code_table` has no `pools_id` column, yet both join
+> functions (`create_or_join_public_quiz_pool`, `commit_quiz_pool_entry`) write it whenever the charge
+> returned a change code. So a join paid with a code worth more than the entry **failed outright**
+> (the error rolled the whole join back, change code included). The join-and-leave hole below was
+> therefore reachable only on the race paths that return before that line (pool full, or gone,
+> between paying and joining). With this migration no change code exists at join, the line is
+> skipped, and those joins work: the change arrives when the quiz starts.
 
 Apply **after `_quiz_01`**. Owner decision, 22 Dec 2026: a pool that does not fill is **cancelled with a
 notice**, and its entries are kept as voided records, not deleted.

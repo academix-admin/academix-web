@@ -15,6 +15,7 @@ SELECT pools_id, pools_job, pools_status, pools_job_end_at,
        (SELECT count(*) FROM pools_members_table m WHERE m.pools_id = p.pools_id) AS members
 FROM pools_table p
 WHERE pools_job IN ('PoolJob.waiting', 'PoolJob.start_pool', 'PoolJob.pool_period')
+  AND pools_status <> 'Pools.closed'
   AND pools_job_end_at::timestamptz < now() - interval '90 seconds'
 ORDER BY pools_job_end_at DESC;
 

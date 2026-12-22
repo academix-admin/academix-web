@@ -30,6 +30,7 @@ DECLARE
     match_count             INT;
     i                       INT;
     options_selected        TEXT[];   -- ← ADDED
+    v_time_limit            NUMERIC;  -- _quiz_01
 BEGIN
 
   -- [gate] server-authoritative identity via public.gate_check
@@ -81,12 +82,22 @@ BEGIN
     JOIN pools_table pt ON pqt.pools_id = pt.pools_id
     WHERE pqt.pools_question_id = pool_question_id;
 
+    -- _quiz_01: answers count only while play is open: from the start (the start_pool countdown
+    -- has run out) until the play period ends. The old check named a job that does not exist
+    -- ('PoolJob.pool_closed'), so answers before the start and after the end were accepted.
+    -- And only a member of the pool answers its questions.
     IF NOT FOUND
        OR active_pool.pools_allow_submission = FALSE
-       OR active_pool.pools_job = 'PoolJob.pool_ended'
-       OR (
-           active_pool.pools_job = 'PoolJob.pool_closed'
-           AND NOW()::TIMESTAMPTZ >= (active_pool.pools_job_end_at)::TIMESTAMPTZ
+       OR active_pool.pools_status <> 'Pools.active'
+       OR NOT (
+           (active_pool.pools_job = 'PoolJob.start_pool'
+            AND NOW() >= (active_pool.pools_job_end_at)::TIMESTAMPTZ)
+           OR (active_pool.pools_job = 'PoolJob.pool_period'
+            AND NOW() < (active_pool.pools_job_end_at)::TIMESTAMPTZ)
+       )
+       OR NOT EXISTS (
+           SELECT 1 FROM pools_members_table pmt
+           WHERE pmt.pools_id = active_pool.pools_id AND pmt.users_id = p_user_id
        )
     THEN
         result := jsonb_set(result, '{status}', '"Submission.no_active"');
@@ -97,6 +108,17 @@ BEGIN
     SELECT pqt.questions_id INTO question_id
     FROM pools_question_table pqt
     WHERE pqt.pools_question_id = pool_question_id;
+
+    -- _quiz_01: the phone's time is kept for display only and held to the question's limit.
+    -- Ties are decided by the server's clock (grade_pool_quiz), not by this number.
+    SELECT qtit.question_time_value INTO v_time_limit
+    FROM questions_table qt
+    JOIN question_time_table qtit ON qtit.question_time_id = qt.question_time_id
+    WHERE qt.questions_id = question_id;
+    time_taken := GREATEST(time_taken, 0);
+    IF v_time_limit IS NOT NULL AND v_time_limit > 0 THEN
+        time_taken := LEAST(time_taken, v_time_limit);
+    END IF;
 
     -- ── [5] Insert tracker row ────────────────────────────────────────────────
     -- ON CONFLICT DO NOTHING is the atomic duplicate guard.
@@ -268,5 +290,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Submission.error"');
         RETURN result;
 END;
-$function$
-
+$function$;

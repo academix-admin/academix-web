@@ -75,11 +75,18 @@ BEGIN
         IF (pool_record->>'pools_status')::TEXT = 'Pools.sealed'
           OR members_count >= (challenge_record->>'challenge_min_participants')::INT
         THEN
-            PERFORM start_pools_quiz((pool_record->>'pools_id')::UUID);
+            -- _quiz_01: start_pools_quiz returns 0 when it could not start the quiz (no fair question
+            -- set, or the entry charge failed). It went on to "starting" and "in play" anyway, with
+            -- the pool still open: players saw it in play and could never play. Return every entry.
+            IF COALESCE(start_pools_quiz((pool_record->>'pools_id')::UUID), 0) <= 0 THEN
+                PERFORM cancel_pool_quiz((pool_record->>'pools_id')::UUID);  -- _quiz_02
+                RETURN;
+            END IF;
             task     := 'PoolJob.start_pool';
             duration := (challenge_record->>'challenge_starting_time')::INT;
         ELSE
-            PERFORM delete_pool_quiz((pool_record->>'pools_id')::UUID);
+            -- _quiz_02: not enough players. Cancelled, entries returned, players told.
+            PERFORM cancel_pool_quiz((pool_record->>'pools_id')::UUID);
             RETURN;
         END IF;
 
@@ -106,7 +113,7 @@ BEGIN
     END IF;
 
     IF duration IS NULL OR duration <= 0 THEN
-        PERFORM delete_pool_quiz((pool_record->>'pools_id')::UUID);
+        PERFORM cancel_pool_quiz((pool_record->>'pools_id')::UUID);  -- _quiz_02
         RETURN;
     END IF;
 
@@ -138,5 +145,4 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'update_pool_status error for pool %: %', p_pools_id, SQLERRM;
 END;
-$function$
-
+$function$;

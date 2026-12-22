@@ -746,6 +746,7 @@ BEGIN
         SELECT pools_id, pools_job
         FROM pools_table
         WHERE pools_job IN ('PoolJob.waiting', 'PoolJob.start_pool', 'PoolJob.pool_period')
+          AND pools_status <> 'Pools.closed'   -- settled already (one March 2026 pool kept a stale step)
           AND pools_job_end_at::TIMESTAMPTZ < NOW() - INTERVAL '90 seconds'
         ORDER BY pools_job_end_at
         LIMIT 50

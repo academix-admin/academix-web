@@ -110,6 +110,10 @@ BEGIN
              AND r_status = 'TransactionStatus.pending' AND event = 'INSERT'  THEN '-'
         WHEN type = 'TransactionType.quiz'
              AND r_status = 'TransactionStatus.pending' AND event = 'DELETE'  THEN '+'
+        -- _quiz_02: an entry is voided (pending -> failed), never deleted; it comes back the same way.
+        WHEN type = 'TransactionType.quiz'
+             AND r_status = 'TransactionStatus.failed'  AND event = 'UPDATE'
+             AND OLD.transaction_receiver_status = 'TransactionStatus.pending' THEN '+'
         WHEN type = 'TransactionType.participation'
              AND r_status = 'TransactionStatus.success' AND event = 'INSERT'  THEN '+'
         ELSE NULL
@@ -260,5 +264,4 @@ EXCEPTION
         RAISE NOTICE 'update_user_balance error for %: %', v_txn_id, SQLERRM;
         RETURN COALESCE(NEW, OLD);
 END;
-$function$
-
+$function$;

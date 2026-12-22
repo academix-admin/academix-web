@@ -10,12 +10,31 @@ AS $function$
 DECLARE
     updated_redeemable INT;
     updated_transactions INT;
+    v_change RECORD;  -- _quiz_02
 BEGIN
     -- Validate input
     IF p_pool_id IS NULL THEN
         RAISE NOTICE 'Invalid input: p_pool_id cannot be NULL.';
         RETURN FALSE;
     END IF;
+
+    -- _quiz_02: a member who entered with a code worth more than the entry gets the change now,
+    -- as the entry is taken (it used to be issued at join; see charge_user_quiz_pool).
+    FOR v_change IN
+        SELECT pmt.users_id,
+               rct.redeem_code_amount - ct.challenge_price AS change_amount,
+               rct.redeem_code_rule_id AS rule_id
+        FROM pools_members_table pmt
+        JOIN redeemable_table rt  ON rt.redeemable_id = pmt.redeemable_id
+                                 AND rt.redeemable_status = 'RedeemableStatus.pending'
+        JOIN redeem_code_table rct ON rct.redeem_code_id = rt.redeem_code_id
+        JOIN pools_table pt        ON pt.pools_id = pmt.pools_id
+        JOIN challenge_table ct    ON ct.challenge_id = pt.challenge_id
+        WHERE pmt.pools_id = p_pool_id
+          AND rct.redeem_code_amount > ct.challenge_price
+    LOOP
+        PERFORM create_user_redeem_code(v_change.users_id, ROUND(v_change.change_amount)::INT, v_change.rule_id);
+    END LOOP;
 
     -- Update redeemable_table with better performance
     WITH pool_members AS (
@@ -53,5 +72,4 @@ EXCEPTION
         RAISE NOTICE 'Error in complete_pool_users_charge for pool %: %', p_pool_id, SQLERRM;
         RETURN FALSE;
 END;
-$function$
-
+$function$;
