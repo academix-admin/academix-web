@@ -23,3 +23,10 @@ it, and the old path in `submit_question_tracker`, once both apps use the new fl
 
 Rollback: `_quiz_03_one_question.rollback.sql` (drops the new functions, table, trigger and columns;
 restores the submit function).
+
+## _quiz_03b (applied 22 Dec 2026, same approval)
+
+Time ran out with nothing chosen: the phone has nothing valid to send, so that question would have
+come back for ever. `quiz_next_question` now first records, as a miss (failed, at the full time),
+any question served to the player whose time is over and that has no answer. Dry run `DRYRUN_OK
+missed=Question.failed next_position=2`. Files: `_quiz_03b_missed_questions.*`.

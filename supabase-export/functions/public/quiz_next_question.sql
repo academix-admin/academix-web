@@ -40,6 +40,22 @@ BEGIN
         RETURN jsonb_build_object('status', 'Pool.not_allowed');
     END IF;
 
+    -- _quiz_03b: a question served to this player whose time is over (from the options shown, or from
+    -- when they were due if never asked for) and that has no answer is a miss: recorded as failed at
+    -- the full time, so the next question can come. The phone has nothing valid to send when time runs
+    -- out with nothing chosen.
+    INSERT INTO question_tracker_table (users_id, pools_question_id, question_tracker_time_taken, question_tracker_question_status)
+    SELECT v_user, s.pools_question_id, COALESCE(qtit.question_time_value, 0), 'Question.failed'
+    FROM pools_question_serve_table s
+    JOIN pools_question_table pqt ON pqt.pools_question_id = s.pools_question_id
+    JOIN questions_table qt ON qt.questions_id = pqt.questions_id
+    LEFT JOIN question_time_table qtit ON qtit.question_time_id = qt.question_time_id
+    WHERE s.users_id = v_user AND pqt.pools_id = p_pool_id
+      AND NOT EXISTS (SELECT 1 FROM question_tracker_table t WHERE t.pools_question_id = s.pools_question_id AND t.users_id = v_user)
+      AND clock_timestamp() > COALESCE(s.revealed_at, s.served_at + make_interval(secs => s.reveal_after_ms / 1000.0))
+                              + make_interval(secs => COALESCE(qtit.question_time_value, 0) + 3)
+    ON CONFLICT (pools_question_id, users_id) DO NOTHING;
+
     SELECT count(*) INTO v_total FROM pools_question_table WHERE pools_id = p_pool_id;
     SELECT count(*) INTO v_done
     FROM question_tracker_table qtt
