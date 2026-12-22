@@ -19,10 +19,12 @@ import styles from './prize-checks.module.css';
  * pays it (one person); void needs two different administrators. Nobody deciding in 72 hours pays it.
  */
 
+type Person = { users_names?: string; users_username?: string; users_image?: string | null } | null;
+type Pairing = { games: number; a_wins: number; b_wins: number; found_on: string; a: Person; b: Person };
 type Hold = {
   prize_hold_id: string; amount: number; score: number; void_votes: number; you_voted: boolean;
   created_at: string; release_at: string; topic: string | null;
-  evidence: { questions?: number; left_app?: number; copy_paste?: number; fast?: number; blur?: number };
+  evidence: { questions?: number; left_app?: number; copy_paste?: number; fast?: number; blur?: number; shared_device?: boolean };
   player: { users_names?: string; users_username?: string; users_image?: string | null } | null;
 };
 
@@ -34,6 +36,7 @@ export default function PrizeChecks() {
   nav.title(t('pc_title'));
   const confirm = useDialog();
   const [holds, setHolds] = useState<Hold[] | null>(null);
+  const [pairings, setPairings] = useState<Pairing[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'denied' | 'error'>('loading');
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -43,6 +46,7 @@ export default function PrizeChecks() {
     if (error) { setState('error'); return; }
     if (data?.status === 'Hold.not_allowed') { setState('denied'); return; }
     setHolds((data?.holds ?? []) as Hold[]);
+    setPairings((data?.pairings ?? []) as Pairing[]);
     setState('ready');
   }, [lang]);
 
@@ -77,6 +81,7 @@ export default function PrizeChecks() {
     e.copy_paste ? t(e.copy_paste === 1 ? 'pc_sign_copy_one' : 'pc_sign_copy', { n: String(e.copy_paste) }) : null,
     e.fast ? t(e.fast === 1 ? 'pc_sign_fast_one' : 'pc_sign_fast', { n: String(e.fast) }) : null,
     e.blur ? t(e.blur === 1 ? 'pc_sign_blur_one' : 'pc_sign_blur', { n: String(e.blur) }) : null,
+    e.shared_device ? t('pc_sign_device') : null,
   ].filter(Boolean) as string[];
 
   return (
@@ -115,6 +120,24 @@ export default function PrizeChecks() {
               </li>
             ))}
           </ul>
+        )}
+        {state === 'ready' && pairings.length > 0 && (
+          <section className={styles.pairings} aria-labelledby="pc-pairings">
+            <h2 id="pc-pairings" className={styles.h2}>{t('pc_pairings_title')}</h2>
+            <p className={styles.sub}>{t('pc_pairings_lead')}</p>
+            <ul className={styles.list}>
+              {pairings.map((pr, i) => (
+                <li key={i} className={styles.pair}>
+                  <Avatar src={pr.a?.users_image} name={pr.a?.users_names || pr.a?.users_username} size={36} alt="" />
+                  <Avatar src={pr.b?.users_image} name={pr.b?.users_names || pr.b?.users_username} size={36} alt="" />
+                  <span className={styles.who}>
+                    <span className={styles.name}>{pr.a?.users_username} · {pr.b?.users_username}</span>
+                    <span className={styles.sub}>{t('pc_pairing_line', { games: String(pr.games), a: String(pr.a_wins), b: String(pr.b_wins) })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
       <confirm.DialogViewer

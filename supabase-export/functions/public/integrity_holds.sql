@@ -23,7 +23,14 @@ BEGIN
     FROM prize_hold_table h
     JOIN pools_table p ON p.pools_id = h.pools_id
     LEFT JOIN topics_table t ON t.topics_id = p.topics_id
-    WHERE h.hold_status = 'held'), '[]'::jsonb));
+    WHERE h.hold_status = 'held'), '[]'::jsonb),
+    -- _quiz_05: accounts that keep meeting in 1v1 with lopsided results (the nightly scan, last 14 days).
+    'pairings', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'games', pf.games, 'a_wins', pf.a_wins, 'b_wins', pf.b_wins, 'found_on', pf.window_end,
+        'a', get_user_fields(pf.user_a, ARRAY['users_id', 'users_names', 'users_username', 'users_image']),
+        'b', get_user_fields(pf.user_b, ARRAY['users_id', 'users_names', 'users_username', 'users_image'])
+      ) ORDER BY pf.window_end DESC, pf.games DESC)
+      FROM pairing_flag_table pf WHERE pf.window_end > CURRENT_DATE - 14), '[]'::jsonb));
 END;
-$function$
-
+$function$;

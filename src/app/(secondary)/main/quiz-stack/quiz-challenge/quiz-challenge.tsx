@@ -150,7 +150,9 @@ export default function QuizChallenge(props: QuizChallengeProps) {
     errorDialog.open();
   };
 
-  const handleEngage = async (userPin: string) => {
+  // PIN once per sitting (5.4d, _quiz_05): Pay tries without the PIN first; the server asks for it only
+  // when this device has no sitting (30 min, a few games), and then the PIN screen opens.
+  const handleEngage = async (userPin: string | null) => {
     if (!userData || !challenge) return;
     try {
       setJoining(true);
@@ -167,7 +169,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
         headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           topicsId, challengeId: challenge.challengeId, poolsId: null,
-          redeemCode: code?.redeemCodeValue, locale: lang, userPin,
+          redeemCode: code?.redeemCodeValue, locale: lang, ...(userPin ? { userPin } : {}),
         }),
       }, 20000, 'Quiz engagement');
       const engagement: EngageQuizResponse = await response.json();
@@ -183,6 +185,8 @@ export default function QuizChallenge(props: QuizChallengeProps) {
         setLastChoice({ ...lastChoice, [topicsId]: { gameModeId: mode?.gameModeId ?? '', challengeId: challenge.challengeId } });
         payController.close();
         await nav.pushAndPopUntil('quiz_commitment', (entry: any) => entry.key === 'quiz_page', { poolsId, action: 'active' });
+      } else if (status === 'PoolStatus.pinRequired') {
+        getUserPin();
       } else if (status === 'PoolStatus.pinError') {
         payController.close();
         if (engagement.not_set) {
@@ -376,7 +380,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
               </span>
               {!enough && <button type="button" className={styles.quiet} onClick={goTopUp}>{t('qc_top_up')}</button>}
             </div>
-            <button type="button" className={styles.primary} onClick={getUserPin} disabled={!enough || joining}>
+            <button type="button" className={styles.primary} onClick={() => void handleEngage(null)} disabled={!enough || joining}>
               {joining ? <span className={styles.spinner} aria-label={t('loading')} /> : t('qc_pay', { amount: amount(price) })}
             </button>
             <p className={styles.sheetNote}>{t('qc_pay_note')}</p>

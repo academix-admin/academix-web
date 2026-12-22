@@ -28,13 +28,15 @@ AS $function$
     FROM per_q
   )
   SELECT jsonb_build_object(
-    'score', GREATEST(0, 100 - COALESCE(SUM(p), 0))::int,
+    -- _quiz_05: another seat in this game joined from the same device: -40, and it counts as one
+    -- flagged item (so it holds a prize together with one other flagged question, never alone).
+    'score', GREATEST(0, 100 - COALESCE(SUM(p), 0) - CASE WHEN public._seat_shared(p_pool, p_user) THEN 40 ELSE 0 END)::int,
     'questions', COUNT(*),
-    'questions_flagged', COUNT(*) FILTER (WHERE p > 0),
+    'questions_flagged', COUNT(*) FILTER (WHERE p > 0) + CASE WHEN public._seat_shared(p_pool, p_user) THEN 1 ELSE 0 END,
+    'shared_device', public._seat_shared(p_pool, p_user),
     'left_app', COUNT(*) FILTER (WHERE left_app),
     'copy_paste', COUNT(*) FILTER (WHERE copy_paste),
     'fast', COUNT(*) FILTER (WHERE fast),
     'blur', COUNT(*) FILTER (WHERE blur))
   FROM pen
-$function$
-
+$function$;
