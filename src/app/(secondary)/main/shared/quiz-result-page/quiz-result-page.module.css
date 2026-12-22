@@ -29,3 +29,6 @@
 .prize { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 .noPrize { color: var(--faint, var(--muted)); }
 .sentinel { height: 1px; }
+
+/* _quiz_04: a prize being checked. */
+.checking { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.45; }

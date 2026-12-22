@@ -5,11 +5,15 @@ import ProfileMenu from '../profile-menu/ProfileMenu';
 import { useLanguage } from '@/context/LanguageContext';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useNav } from "@academix-admin/navigation-stack";
+import { useUserData } from '@/lib/stacks/user-stack';
 
 export default function ProfileAccounts({ onStateChange }: ComponentStateProps) {
   const { t } = useLanguage();
     const nav = useNav();
     const isTop = nav.isTop();
+  const { userData } = useUserData();
+  // 5.4f (owner, 22 Dec): administrators decide held prizes; the server checks the role again.
+  const isAdministrator = userData?.usersRole?.rolesType === 'Roles.administrator';
 
   useEffect(() => {
     onStateChange?.('data');
@@ -41,6 +45,9 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
               break;
             case 5:
               nav.push('device_sessions');
+              break;
+            case 6:
+              nav.push('prize_checks');
               break;
             default:
               break;
@@ -87,6 +94,12 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             <path d="M4 3h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7v3h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-3H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v7h14V5H5Z" fill="currentColor" />
           </svg>
         );
+      case 'checks':
+        return (
+          <svg fill="none" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z" fill="currentColor" />
+          </svg>
+        );
       default:
         return null;
     }
@@ -95,7 +108,8 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
   return (
     <ProfileMenu
       title={t('accounts_text')}
-      items={accountItems.map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
+      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }] : [])]
+        .map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
       onSelect={handleItemClick}
     />
   );

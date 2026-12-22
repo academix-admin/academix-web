@@ -21,7 +21,9 @@ import styles from './quiz-result-page.module.css';
  * paged with fetch_pool_members; kept in state-stack per pool.
  */
 type Result = { me: PoolMemberModel; members: PoolMemberModel[]; more: boolean };
-type Loaded = { data: Result | null; error: boolean };
+/** _quiz_04: your prize, when it is being checked or was voided after a review. */
+type Hold = { status: string; amount: number; releaseAt: string | null };
+type Loaded = { data: (Result & { hold?: Hold | null }) | null; error: boolean };
 const PAGE = 20;
 
 /** Time spent answering, plainly: "850ms", "1.4s", "22s", "2m 5s" (as Home's history). */
@@ -44,14 +46,20 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
   const load = useCallback(() => {
     if (!userData || !poolsId) return;
     demand(async ({ get, set: put }) => {
-      const { data, error } = await supabaseBrowser.rpc('get_quiz_result', { p_pool_id: poolsId, p_locale: lang });
+      const [{ data, error }, holdRes] = await Promise.all([
+        supabaseBrowser.rpc('get_quiz_result', { p_pool_id: poolsId, p_locale: lang }),
+        supabaseBrowser.rpc('integrity_my_hold', { p_locale: lang, p_pool_id: poolsId }),
+      ]);
+      const h = holdRes.data;
+      const hold: Hold | null = h && h.status && h.status !== 'Hold.none'
+        ? { status: h.status, amount: Number(h.amount ?? 0), releaseAt: h.release_at ?? null } : null;
       if (error || !data || data.status !== 'Pool.success' || !data.quiz) {
         put({ data: get().data, error: true });
         return;
       }
       const members = ((data.members ?? []) as BackendPoolMemberModel[]).map((r) => new PoolMemberModel(r))
         .sort((a, b) => a.poolsMembersRank - b.poolsMembersRank);
-      put({ data: { me: new PoolMemberModel(data.quiz), members, more: members.length >= PAGE }, error: false });
+      put({ data: { me: new PoolMemberModel(data.quiz), members, more: members.length >= PAGE, hold }, error: false });
     });
   }, [userData, poolsId, lang, demand]);
 
@@ -102,11 +110,21 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
               {place(r.me.poolsMembersRank)}
               {!r.more && r.members.length > 1 && <span className={styles.of}> {t('qr_of', { n: String(r.members.length) })}</span>}
             </p>
-            <p className={r.me.poolsMembersPaidAmount > 0 ? `${styles.won} ${styles.wonYes}` : styles.won}>
-              {r.me.poolsMembersPaidAmount > 0
-                ? t('hist_coins_won', { coins: Math.round(r.me.poolsMembersPaidAmount).toLocaleString(lang) })
-                : t('qr_no_coins')}
-            </p>
+            {/* _quiz_04 (APM): a prize being checked, or not paid after a review, says so plainly. */}
+            {r.hold?.status === 'Hold.held' ? (
+              <p className={styles.checking} role="status">
+                {t('qr_prize_checking', { coins: Math.round(r.hold.amount).toLocaleString(lang),
+                  date: r.hold.releaseAt ? new Date(r.hold.releaseAt).toLocaleString(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '' })}
+              </p>
+            ) : r.hold?.status === 'Hold.voided' ? (
+              <p className={styles.won}>{t('qr_prize_voided', { coins: Math.round(r.hold.amount).toLocaleString(lang) })}</p>
+            ) : (
+              <p className={r.me.poolsMembersPaidAmount > 0 ? `${styles.won} ${styles.wonYes}` : styles.won}>
+                {r.me.poolsMembersPaidAmount > 0
+                  ? t('hist_coins_won', { coins: Math.round(r.me.poolsMembersPaidAmount).toLocaleString(lang) })
+                  : t('qr_no_coins')}
+              </p>
+            )}
             <dl className={styles.figures}>
               <div><dt>{t('qr_points')}</dt><dd>{Math.round(r.me.poolsMembersPoints).toLocaleString(lang)}</dd></div>
               <div><dt>{t('qr_right')}</dt><dd>{t('qr_right_value', { done: String(r.me.poolsCompletedQuestionTrackerSize), total: String(r.me.challengeQuestionCount) })}</dd></div>

@@ -1,5 +1,6 @@
 'use client';
 
+import PrizeChecks from "./prize-checks/prize-checks";
 import styles from './profile-stack.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -52,6 +53,7 @@ const profileStackNavLink = {
   view_transaction: ViewTransactionPage,
   giveback_page: GiveBackPage,
   device_sessions: DeviceSessions,
+  prize_checks: PrizeChecks,
 };
 
 export const ProfileStack = () => (
