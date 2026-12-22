@@ -441,38 +441,25 @@ export default function QuizRedeemCode({ onRedeemCodeSelect, onSkip, onRegisterO
 
   return (
     <div className={styles.experienceContainer}>
-      <div className={styles.titleRowContainer}>
-        <div role="button" onClick={toggleView} className={styles.titleContainer}>
-          <h2 className={`${applyTheme(styles, 'experienceTitle')}`}>
-            {t('redeem_code_text')}
-          </h2>
-          <h3 className={`${applyTheme(styles, 'experienceDesc')}`}>
-            {t('option_to_redeem_code')}
-          </h3>
-        </div>
-        {codeView && (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="m18 15-6-6-6 6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-        {!codeView && (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <path d="m9 18 6-6-6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </div>
-
-      {codeView && !redeemCodeData && <RedeemCodeView onRemoveClick={() => setCodeView(false)} onRedeemCodeSelect={setRedeemCodeData} />}
-      {!codeView && !redeemCodeData && (
-        <div className={styles.profileContainer}>
-          <button
-            className={styles.newProfileButton}
-            onClick={openRedeemCode}
-          >
-            {t('personal_codes')}
-          </button>
+      {/* 5.4c (22 Dec): one row, as the rules and payout rows: what a code is for, then type one or
+          pick one of yours. It was a title, a chevron and a lone "Personal codes" link. */}
+      {!redeemCodeData && (
+        <div className={styles.codeRow}>
+          <span className={styles.codeWords}>
+            <span className={styles.codeTitle}>{t('qc_code')}</span>
+            <span className={styles.codeBody}>{t('qc_code_none')}</span>
+          </span>
+          <span className={styles.codeActions}>
+            <button type="button" className={styles.codeButton} onClick={toggleView} aria-expanded={codeView}>
+              {codeView ? t('cancel_text') : t('qc_code_type')}
+            </button>
+            {!codeView && (
+              <button type="button" className={styles.codeButton} onClick={openRedeemCode}>{t('qc_code_yours')}</button>
+            )}
+          </span>
         </div>
       )}
+      {codeView && !redeemCodeData && <RedeemCodeView onRemoveClick={() => setCodeView(false)} onRedeemCodeSelect={setRedeemCodeData} />}
       {redeemCodeData && (
         <RedeemCodeCard
           key={redeemCodeData.redeemCodeId}

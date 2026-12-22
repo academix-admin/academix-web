@@ -37,15 +37,19 @@ export default function QuizPayoutAcceptance({ challengeId }: QuizPayoutAcceptan
 
 
   return (
-    <div 
+    <div
+      role="button"
       tabIndex={0}
       onClick={handleAcceptanceClick}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleAcceptanceClick(e as any); }}
       className={`${applyTheme(styles, 'historyContainer')}`}>
-      <div className={styles.textContent}>
-        {tNode('review_expected_payout', {
-          expected_payout: <strong>{t('expected_payout')}</strong>
-        })}
-      </div>
+      <span className={styles.textContent}>
+        <span className={styles.rowTitle}>{t('qc_payout')}</span>
+        <span className={styles.rowBody}>{t('qc_payout_body')}</span>
+      </span>
+        <svg className={styles.chevron} width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
 
       <BottomViewer
         historyRoute="quiz-payout-rules"

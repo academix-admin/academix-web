@@ -392,3 +392,13 @@ gap: 8px;
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* 5.4c (22 Dec): the code row on the challenge page. */
+.experienceContainer { margin: 0; padding: 0; }
+.codeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.codeWords { flex: 1 1 200px; min-width: 0; display: grid; gap: 2px; }
+.codeTitle { font-size: 15px; font-weight: 700; color: var(--ink); }
+.codeBody { font-size: 13px; color: var(--muted); }
+.codeActions { display: flex; gap: 8px; }
+.codeButton { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.codeButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

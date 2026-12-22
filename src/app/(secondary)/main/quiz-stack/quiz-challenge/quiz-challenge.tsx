@@ -3,536 +3,423 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
 import styles from './quiz-challenge.module.css';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { useNav, useProvideObject, useObject } from "@academix-admin/navigation-stack";
-import { capitalizeWords } from '@/utils/textUtils';
+import { Scaffold, useNav, useProvideObject, useObject } from '@academix-admin/navigation-stack';
 import { ensureSession } from '@/utils/checkers';
 import { fetchWithTimeout } from '@/utils/timeout';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { UserData } from '@/models/user-data';
-import { BackendRedeemCodeModel } from '@/models/redeem-code-model';
 import { RedeemCodeModel } from '@/models/redeem-code-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import DialogCancel from '@/components/DialogCancel';
-
-import { useDemandState } from '@academix-admin/state-stack';
-import { PaginateModel } from '@/models/paginate-model';
-import { StateStack } from '@academix-admin/state-stack';
-import { useAvailableQuiz } from "@/lib/stacks/available-quiz-stack";
-import { UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
-import { GameModeModel } from '@/models/user-display-quiz-topic-model';
-import { ChallengeModel } from '@/models/user-display-quiz-topic-model';
-import QuizAllocation from "./quiz-allocation/quiz-allocation";
-import GameMode from "./game-mode/game-mode";
-import GameChallenge from "./game-challenge/game-challenge";
-import QuizRuleAcceptance from "../quiz_rule-acceptance/quiz_rule-acceptance";
-import QuizPayoutAcceptance from "../quiz_payout-acceptance/quiz_payout-acceptance";
-import QuizRedeemCode from "../quiz-redeem-code/quiz-redeem-code";
-import { TransactionModel } from '@/models/transaction-model';
-import { BackendTransactionModel } from '@/models/transaction-model';
+import { StateStack, useDemandState } from '@academix-admin/state-stack';
+import {
+  UserDisplayQuizTopicModel, GameModeModel, ChallengeModel,
+  BackendGameModeModel, BackendChallengeModel,
+} from '@/models/user-display-quiz-topic-model';
+import QuizRuleAcceptance from '../quiz_rule-acceptance/quiz_rule-acceptance';
+import QuizPayoutAcceptance from '../quiz_payout-acceptance/quiz_payout-acceptance';
+import QuizRedeemCode from '../quiz-redeem-code/quiz-redeem-code';
+import { TransactionModel, BackendTransactionModel } from '@/models/transaction-model';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
-import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
+import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
 import { useUserBalance } from '@/lib/stacks/user-balance-stack';
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
-import { useActiveQuiz } from "@/lib/stacks/active-quiz-stack";
+import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import { PinData } from '@/models/pin-data';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
+import DialogCancel from '@/components/DialogCancel';
 import { useDialog } from '@academix-admin/dialog-viewer';
-import QuizDetailsViewer from "../../shared/quiz-details-viewer/quiz-details-viewer";
+import QuizDetailsViewer from '../../shared/quiz-details-viewer/quiz-details-viewer';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
+import { countdown } from '../quiz-page/pool-status';
+import { joinFailureKey } from '../join-words';
 
 interface QuizChallengeProps {
-    topicsId: string;
-    pType: string;
+  topicsId: string;
+  pType: string;
 }
 
 interface EngageQuizResponse {
-    status: string;
-    quiz_pool: any;
-    transaction_details?: BackendTransactionModel;
-    attempts_left?: number | null;
-    locked_until?: string | null;
-    not_set?: boolean | null
+  status: string;
+  quiz_pool: any;
+  transaction_details?: BackendTransactionModel;
+  attempts_left?: number | null;
+  locked_until?: string | null;
+  not_set?: boolean | null;
 }
 
+type Loaded<T> = { items: T[]; error: boolean; loaded: boolean };
+const JOIN_URL = 'https://elfoxu5sxf.execute-api.eu-north-1.amazonaws.com/prod/join';
 
+const amount = (n: number) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+/**
+ * Choosing how to play a topic (5.4c, 22 Dec): the topic, how you play (1v1 or with others), your
+ * entry (price, questions, players, what each place wins, how soon it starts), the rules and how
+ * prizes are paid, an optional redeem code, then Join, which confirms the payment and asks for the
+ * PIN. Ways to play and entries live in state-stack (they lived in useState). The old page and its
+ * game-mode, game-challenge and quiz-allocation parts are in _unused/academix-web/quiz-challenge-v1.
+ */
 export default function QuizChallenge(props: QuizChallengeProps) {
-    const { theme, applyTheme } = useTheme();
-    const { t, lang } = useLanguage();
-    const nav = useNav();
-  // Names the browser tab, the back/forward entry, and the slug in a path URL.
+  const { theme } = useTheme();
+  const { t, lang } = useLanguage();
+  const nav = useNav();
   nav.title(t('page_title_quiz_challenge'));
-    const { topicsId, pType } = props;
-    const isTop = nav.isTop();
+  const { topicsId } = props;
+  const isTop = nav.isTop();
 
-    const { userData, userData$ } = useUserData();
-    const [userBalance] = useUserBalance(lang);
-    const [transactionModels, demandTransactionModels, setTransactionModels] = useTransactionModel(lang);
+  const { userData } = useUserData();
+  const [userBalance] = useUserBalance(lang);
+  const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
+  const [, , setActiveQuizTopicModel] = useActiveQuiz(lang);
 
-    const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
-    const getQuizByTopicsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByTopicsId', { global: true, scope: 'quiz-topics' });
-    const [selectedGameModeModel, setSelectedGameModeModel] = useState<GameModeModel | null>(null);
-    const [selectedChallengeModel, setSelectedChallengeModel] = useState<ChallengeModel | null>(null);
-    const [selectedRedeemCodeModel, setSelectedRedeemCodeModel] = useState<RedeemCodeModel | null>(null);
-    const [selectedSkip, setSelectedSkip] = useState(false);
-    const [quizLoading, setQuizLoading] = useState(false);
-    const openRedeemCodeRef = useRef<(() => void) | null>(null);
+  const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
+  const getQuizByTopicsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByTopicsId', { global: true, scope: 'quiz-topics' });
+  const [mode, setMode] = useState<GameModeModel | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeModel | null>(null);
+  const [code, setCode] = useState<RedeemCodeModel | null>(null);
+  const [joining, setJoining] = useState(false);
+  const openRedeemCodeRef = useRef<(() => void) | null>(null);
 
-    const errorDialog = useDialog();
+  const errorDialog = useDialog();
+  const pinErrorDialog = useDialog();
+  const [errorText, setErrorText] = useState('');
+  const [pinErrorType, setPinErrorType] = useState<'not_set' | 'incorrect' | 'locked' | null>(null);
+  const [pinErrorText, setPinErrorText] = useState('');
+  const [payId, payController, payIsOpen, , payRef] = useBottomController();
 
+  // Ways to play this topic, and the entries for the chosen way (state-stack, by topic and mode).
+  const modesKey = `quiz-modes:${topicsId}`;
+  const [modes, demandModes] = useDemandState<Loaded<GameModeModel>>({ items: [], error: false, loaded: false }, { key: modesKey, scope: 'secondary_flow', deps: [modesKey, lang] });
+  const entriesKey = `quiz-entries:${topicsId}:${mode?.gameModeId ?? ''}`;
+  const [entries, demandEntries] = useDemandState<Loaded<ChallengeModel>>({ items: [], error: false, loaded: false }, { key: entriesKey, scope: 'secondary_flow', deps: [entriesKey, lang] });
 
-    const [withdrawBottomViewerId, withdrawBottomController, withdrawBottomIsOpen, , withdrawBottomRef] = useBottomController();
-    const pinErrorDialog = useDialog();
-    const [pinErrorType, setPinErrorType] = useState<'not_set' | 'incorrect' | 'locked' | null>(null);
+  const loadModes = useCallback(() => {
+    if (!userData) return;
+    demandModes(async ({ set }) => {
+      const { data, error } = await supabaseBrowser.rpc('fetch_quiz_modes', { p_locale: lang, p_topic_id: topicsId });
+      set({ items: error ? [] : (data || []).map((row: BackendGameModeModel) => new GameModeModel(row)), error: !!error, loaded: true });
+    });
+  }, [userData, demandModes, lang, topicsId]);
 
-    const [activeQuiz, , setActiveQuizTopicModel] = useActiveQuiz(lang);
+  const loadEntries = useCallback(() => {
+    if (!userData || !mode) return;
+    demandEntries(async ({ set }) => {
+      const { data, error } = await supabaseBrowser.rpc('fetch_quiz_challenges', { topic_id: topicsId, p_locale: lang, p_game_mode_id: mode.gameModeId });
+      set({ items: error ? [] : (data || []).map((row: BackendChallengeModel) => new ChallengeModel(row)), error: !!error, loaded: true });
+    });
+  }, [userData, demandEntries, lang, topicsId, mode]);
 
-    useProvideObject<PinData>('pin_controller', () => {
-        return {
-            inUse: selectedChallengeModel !== null,
-            action: async (pin: string) => {
-                withdrawBottomController.open();
-                await handleEngage(pin);
-            }
-        };
-    }, { scope: 'pin_scope', dependencies: [selectedChallengeModel, selectedRedeemCodeModel] });
+  useEffect(() => { loadModes(); }, [loadModes]);
+  useEffect(() => { loadEntries(); }, [loadEntries]);
+  const retryModes = () => { StateStack.core.resetDemand('secondary_flow', modesKey); loadModes(); };
+  const retryEntries = () => { StateStack.core.resetDemand('secondary_flow', entriesKey); loadEntries(); };
 
-    useEffect(() => {
-        if (!getQuizByTopicsIdObj.isProvided) return;
+  // A single way to play needs no choosing.
+  useEffect(() => {
+    if (!mode && modes.items.length === 1) setMode(modes.items[0]);
+  }, [modes.items, mode]);
 
-        const getQuiz = getQuizByTopicsIdObj.getter()?.(topicsId);
+  useProvideObject<PinData>('pin_controller', () => ({
+    inUse: challenge !== null,
+    action: async (pin: string) => {
+      payController.open();
+      await handleEngage(pin);
+    },
+  }), { scope: 'pin_scope', dependencies: [challenge, code] });
 
-        if (getQuiz) {
-            setCurrentQuiz(getQuiz);
-        } else if (isTop) {
-            nav.popToRoot();
+  useEffect(() => {
+    if (!getQuizByTopicsIdObj.isProvided) return;
+    const quiz = getQuizByTopicsIdObj.getter()?.(topicsId);
+    if (quiz) setCurrentQuiz(quiz);
+    else if (isTop) nav.popToRoot();
+  }, [getQuizByTopicsIdObj.isProvided, topicsId, isTop]);
+
+  const pickMode = (m: GameModeModel) => {
+    if (m.gameModeId === mode?.gameModeId) return;
+    setMode(m);
+    setChallenge(null);
+  };
+
+  const fail = (status: string | null | undefined) => {
+    setErrorText(t(joinFailureKey(status)));
+    errorDialog.open();
+  };
+
+  const handleEngage = async (userPin: string) => {
+    if (!userData || !mode || !challenge) return;
+    try {
+      setJoining(true);
+      const jwt = await ensureSession();
+      if (!jwt) {
+        payController.close();
+        fail(null);
+        return;
+      }
+      // Identity, demographics, country and the quiz feature gate are checked server-side; the
+      // client sends only what it chose. Straight to the API Gateway so the real client IP is used.
+      const response = await fetchWithTimeout(JOIN_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topicsId, challengeId: challenge.challengeId, poolsId: null,
+          redeemCode: code?.redeemCodeValue, locale: lang, userPin,
+        }),
+      }, 20000, 'Quiz engagement');
+      const engagement: EngageQuizResponse = await response.json();
+      const status = engagement.status;
+
+      if (status === 'PoolStatus.engaged' || status === 'PoolStatus.this_active') {
+        const quizModel = new UserDisplayQuizTopicModel(engagement.quiz_pool);
+        if (engagement.transaction_details) setTransactionModels([new TransactionModel(engagement.transaction_details), ...transactionModels]);
+        const poolsId = quizModel?.quizPool?.poolsId;
+        if (poolsId) poolsSubscriptionManager.addQuizTopicPool({ poolsId, poolsSubscriptionType: 'active' });
+        nav.provideObject('getActiveQuiz', () => () => quizModel, { global: true, scope: 'active-quiz' });
+        setActiveQuizTopicModel(quizModel);
+        payController.close();
+        await nav.pushAndPopUntil('quiz_commitment', (entry: any) => entry.key === 'quiz_page', { poolsId, action: 'active' });
+      } else if (status === 'PoolStatus.pinError') {
+        payController.close();
+        if (engagement.not_set) {
+          setPinErrorType('not_set');
+          setPinErrorText(t('pin_not_set_message'));
+        } else if ((engagement.attempts_left ?? 0) > 0) {
+          setPinErrorType('incorrect');
+          setPinErrorText(`${t('incorrect_pin_message')} ${engagement.attempts_left} ${t('attempts_remaining')}`);
+        } else {
+          setPinErrorType('locked');
+          setPinErrorText(engagement.locked_until
+            ? `${t('pin_locked_message')} ${t('locked_until')}: ${new Date(engagement.locked_until).toLocaleString()}`
+            : t('pin_locked_message'));
         }
-    }, [getQuizByTopicsIdObj.isProvided, topicsId, isTop]);
-
-
-    useEffect(() => {
-        setSelectedChallengeModel(null);
-        setSelectedRedeemCodeModel(null);
-        setSelectedSkip(false);
-    }, [selectedGameModeModel]);
-
-
-
-    // Function to engage quiz API call
-    const engageQuiz = async (jwt: string, data: any): Promise<EngageQuizResponse> => {
-        // Direct browser → quiz API Gateway (no Next.js proxy) so the authorizer geolocates the REAL
-        // client IP for the country/region gate. A proxy would send the server's IP → wrong country.
-        const proxyUrl = 'https://elfoxu5sxf.execute-api.eu-north-1.amazonaws.com/prod/join';
-
-        try {
-            const response = await fetchWithTimeout(proxyUrl, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${jwt}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data),
-            }, 20000, 'Quiz engagement');
-            return await response.json();
-        } catch (error) {
-            console.error("Engage Quiz API error:", error);
-            throw error
-        }
-    };
-
-    const getUserPin = () => {
-        withdrawBottomController.close();
-        nav.pushWith('pin', { requireObjects: ['pin_controller'] });
+        pinErrorDialog.open();
+      } else {
+        payController.close();
+        fail(status);
+      }
+    } catch (error) {
+      console.error('[QuizChallenge] join:', error);
+      payController.close();
+      fail(null);
+    } finally {
+      setJoining(false);
     }
+  };
 
-    const handleEngage = async (userPin: string) => {
-        if (!userData || !selectedGameModeModel || !selectedChallengeModel) return;
+  const goBack = async () => {
+    await nav.pop();
+    StateStack.core.clearScope('redeem_code_flow');
+  };
 
-        try {
-            setQuizLoading(true);
-            const jwt = await ensureSession();
-            if (!jwt) {
-                setQuizLoading(false);
-                withdrawBottomController.close();
-                return;
-            }
+  const price = challenge?.challengePrice ?? 0;
+  const balance = userBalance?.usersBalanceAmount ?? 0;
+  const codeAmount = code?.redeemCodeAmount ?? 0;
+  const fromCode = Math.min(codeAmount, price);
+  const fromWallet = Math.max(0, price - fromCode);
+  const enough = balance >= fromWallet;
 
-            // Identity, demographics, country and the Features.quiz_taking gate are enforced
-            // server-side (create_or_join via gate_check) — the client sends only action params.
-            const requestData = {
-                topicsId: topicsId,
-                challengeId: selectedChallengeModel.challengeId,
-                poolsId: null,
-                redeemCode: selectedRedeemCodeModel?.redeemCodeValue,
-                locale: lang,
-                userPin: userPin
-            };
+  const getUserPin = () => {
+    payController.close();
+    nav.pushWith('pin', { requireObjects: ['pin_controller'] });
+  };
 
-            const engagement = await engageQuiz(jwt, requestData);
-            const status = engagement.status;
+  const goTopUp = async () => {
+    payController.close();
+    await (await nav.goToGroupId('payment-stack')).push('top_up_page');
+  };
 
-            if (status === 'Feature.unavailable' || status === 'Region.blocked') {
-                setQuizLoading(false);
-                withdrawBottomController.close();
-                errorDialog.open(
-                    <div style={{ textAlign: 'center' }}>
-                        <p>{t(status === 'Region.blocked' ? 'region_blocked' : 'feature_unavailable')}</p>
-                    </div>
-                );
-                return;
-            }
+  return (
+    <Scaffold
+      appBar={<Header title={t('qc_title')} theme={theme} onBack={goBack} position="static" />}
+    >
+      <div className={styles.page}>
+        {currentQuiz && <QuizDetailsViewer topicsModel={currentQuiz} />}
 
-            if (status === 'PoolStatus.engaged' || status === 'PoolStatus.this_active') {
-                const quizModel = new UserDisplayQuizTopicModel(engagement.quiz_pool);
-                const transaction = new TransactionModel(engagement.transaction_details);
-
-                if (engagement.transaction_details) setTransactionModels([transaction, ...transactionModels]);
-                const poolsId = quizModel?.quizPool?.poolsId;
-                // Add specific pools to monitor
-                if (poolsId) poolsSubscriptionManager.addQuizTopicPool({
-                    poolsId: poolsId,
-                    poolsSubscriptionType: 'active'
-                });
-
-
-                // Provide the active quiz object before navigation
-                nav.provideObject(
-                    'getActiveQuiz',
-                    () => () => quizModel,
-                    { global: true, scope: 'active-quiz' }
-                );
-
-                setActiveQuizTopicModel(quizModel);
-
-                withdrawBottomController.close();
-                await nav.pushAndPopUntil('quiz_commitment', (entry: any) => entry.key === 'quiz_page', {
-                    poolsId: poolsId,
-                    action: 'active'
-                });
-            } else if (status === 'PoolStatus.pinError') {
-                withdrawBottomController.close();
-
-                if (engagement.not_set) {
-                    setPinErrorType('not_set');
-                    // if (!pinErrorDialog.isOpen) {
-                    pinErrorDialog.open(
-                        <div style={{ textAlign: 'center' }}>
-                            <p>{t('pin_not_set_message')}</p>
-                        </div>
-                    );
-                    // }
-                } else if ((engagement.attempts_left ?? 0) > 0) {
-                    setPinErrorType('incorrect');
-                    // if (!pinErrorDialog.isOpen) {
-                    pinErrorDialog.open(
-                        <div style={{ textAlign: 'center' }}>
-                            <p>{t('incorrect_pin_message')}</p>
-                            <p style={{ color: '#FF3B30', fontWeight: 600, marginTop: '8px' }}>
-                                {engagement.attempts_left} {t('attempts_remaining')}
-                            </p>
-                        </div>
-                    );
-                    // }
-                } else if (engagement.locked_until) {
-                    setPinErrorType('locked');
-                    // if (!pinErrorDialog.isOpen) {
-                    pinErrorDialog.open(
-                        <div style={{ textAlign: 'center' }}>
-                            <p style={{ color: '#FF3B30' }}>{t('pin_locked_message')}</p>
-                            <p style={{ marginTop: '8px' }}>
-                                {t('locked_until')}: {new Date(engagement.locked_until).toLocaleString()}
-                            </p>
-                        </div>
-                    );
-                    // }
-                } else {
-
-                }
-            } else {
-                withdrawBottomController.close();
-                errorDialog.open(
-                    <div style={{ textAlign: 'center' }}>
-                        <p>{status}</p>
-                    </div>
-                );
-            }
-
-            setQuizLoading(false);
-
-        } catch (error: any) {
-            console.error("Top up error:", error);
-            setQuizLoading(false);
-            withdrawBottomController.close();
-            errorDialog.open(
-                <div style={{ textAlign: 'center' }}>
-                    <p>{t('error_occurred')}</p>
-                </div>
-            );
-        }
-    };
-
-    const goBack = async () => {
-        await nav.pop();
-        StateStack.core.clearScope('redeem_code_flow');
-    };
-
-    // Format number with commas
-    const formatNumber = useCallback((num: number) => {
-        return Number(num).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",").replace('.00', '');
-    }, []);
-
-    const balance = userBalance?.usersBalanceAmount ?? 0;
-    const codeBalance = selectedRedeemCodeModel?.redeemCodeAmount || 0;
-    const balanceSufficient = balance >= (selectedChallengeModel?.challengePrice || 0);
-    const codeSufficient = codeBalance >= (selectedChallengeModel?.challengePrice || 0);
-    const bothSufficient = (balance < (selectedChallengeModel?.challengePrice || 0)) &&
-        (codeBalance < (selectedChallengeModel?.challengePrice || 0)) &&
-        (balance + codeBalance) >= (selectedChallengeModel?.challengePrice || 0);
-    const codeCheck = codeSufficient || bothSufficient;
-    const balanceCheck = codeSufficient ? false : (balanceSufficient || bothSufficient);
-    const bothCheck = codeCheck || balanceCheck;
-
-    const showBottom = currentQuiz && selectedChallengeModel && (selectedSkip || selectedRedeemCodeModel);
-
-    return (
-        <main className={`${applyTheme(styles, 'container')}`}>
-            <Header title={t('quiz_challenges')} theme={theme} onBack={goBack} />
-
-            <div className={styles.innerBody}>
-                <QuizAllocation />
-                {currentQuiz && <QuizDetailsViewer topicsModel={currentQuiz} />}
-                {currentQuiz && <GameMode onModeSelect={setSelectedGameModeModel} topicsId={currentQuiz.topicsId} />}
-                {currentQuiz && selectedGameModeModel && (
-                    <GameChallenge
-                        key={selectedGameModeModel.gameModeId}
-                        onChallengeSelect={setSelectedChallengeModel}
-                        topicsId={currentQuiz.topicsId}
-                        gameModeId={selectedGameModeModel.gameModeId}
-                    />
-                )}
-                {currentQuiz && selectedChallengeModel && <QuizRuleAcceptance />}
-                {currentQuiz && selectedChallengeModel && <QuizPayoutAcceptance challengeId={selectedChallengeModel.challengeId} />}
-                {currentQuiz && selectedChallengeModel && (
-                    <QuizRedeemCode
-                        onRedeemCodeSelect={setSelectedRedeemCodeModel}
-                        onSkip={setSelectedSkip}
-                        onRegisterOpen={(fn) => { openRedeemCodeRef.current = fn; }}
-                    />
-                )}
-                {showBottom && (
-                    <button
-                        onClick={() => withdrawBottomController.open()}
-                        type="button"
-                        className={styles.continueButton}
-                    >
-                        {t('engage_text')}
-                    </button>
-                )}
+        <section className={styles.section} aria-labelledby="qc-mode">
+          <h2 id="qc-mode" className={styles.heading}>{t('qc_mode_title')}</h2>
+          {!modes.loaded && <div className={styles.skeleton} aria-hidden="true" />}
+          {modes.loaded && modes.error && (
+            <div className={styles.state}>
+              <p>{t('qc_load_failed')}</p>
+              <button type="button" className={styles.quiet} onClick={retryModes}>{t('try_again')}</button>
             </div>
+          )}
+          {modes.loaded && !modes.error && modes.items.length === 0 && (
+            <div className={styles.state}><p>{t('qc_modes_empty')}</p></div>
+          )}
+          {modes.items.length > 0 && (
+            <div className={styles.options} role="radiogroup" aria-labelledby="qc-mode">
+              {modes.items.map((m) => {
+                const one = m.gameModeChecker === 'GameMode.1v1';
+                const on = mode?.gameModeId === m.gameModeId;
+                return (
+                  <button key={m.gameModeId} type="button" role="radio" aria-checked={on}
+                    className={on ? `${styles.option} ${styles.optionOn}` : styles.option} onClick={() => pickMode(m)}>
+                    <span className={styles.radio} aria-hidden="true" />
+                    <span className={styles.optionWords}>
+                      <span className={styles.optionTitle}>{one ? t('qz_mode_1v1') : t('qz_mode_group')}</span>
+                      <span className={styles.optionBody}>{one ? t('qc_mode_1v1_body') : t('qc_mode_group_body')}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-            {showBottom && <BottomViewer
-                ref={withdrawBottomRef}
-                id={withdrawBottomViewerId}
-                isOpen={withdrawBottomIsOpen}
-                onClose={withdrawBottomController.close}
-                backDrop={false}
-                cancelButton={{
-                    position: "right",
-                    onClick: withdrawBottomController.close,
-                    view: <DialogCancel />
-                }}
-                layoutProp={{
-                    backgroundColor: 'var(--bg)',
-                    handleColor: "#888",
-                    handleWidth: "48px",
-                    maxWidth: '800px',
-                    maxHeight: '88dvh'
-                }}
-                closeThreshold={0.2}
-                zIndex={1000}
-            >
-                <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-                    <div className={styles.paymentConfirmation}>
-                        {/* Amount */}
-                        <div className={styles.amountSection}>
-                            <div className={styles.currencyAmount}>
-                                <CurrencySymbol /> {formatNumber(selectedChallengeModel?.challengePrice || 0)}
-                            </div>
-                        </div>
+        {mode && (
+          <section className={styles.section} aria-labelledby="qc-entry">
+            <h2 id="qc-entry" className={styles.heading}>{t('qc_entry_title')}</h2>
+            {!entries.loaded && <div className={styles.skeleton} aria-hidden="true" />}
+            {entries.loaded && entries.error && (
+              <div className={styles.state}>
+                <p>{t('qc_load_failed')}</p>
+                <button type="button" className={styles.quiet} onClick={retryEntries}>{t('try_again')}</button>
+              </div>
+            )}
+            {entries.loaded && !entries.error && entries.items.length === 0 && (
+              <div className={styles.state}><p>{t('qc_entries_empty')}</p></div>
+            )}
+            {entries.items.length > 0 && (
+              <div className={styles.options} role="radiogroup" aria-labelledby="qc-entry">
+                {entries.items.map((c) => {
+                  const on = challenge?.challengeId === c.challengeId;
+                  const one = mode.gameModeChecker === 'GameMode.1v1';
+                  const players = c.challengeMaxParticipant > c.challengeMinParticipant
+                    ? t('qc_players_range', { min: String(c.challengeMinParticipant), max: String(c.challengeMaxParticipant) })
+                    : t('qc_players', { n: String(c.challengeMinParticipant) });
+                  const prize = one
+                    ? t('qc_prize_1v1', { top: amount(c.challengeTopShare), second: amount(c.challengeMidShare) })
+                    : t('qc_prize_group', { top: amount(c.challengeTopShare), mid: amount(c.challengeMidShare), bot: amount(c.challengeBotShare) });
+                  return (
+                    <button key={c.challengeId} type="button" role="radio" aria-checked={on}
+                      className={on ? `${styles.option} ${styles.optionOn}` : styles.option} onClick={() => setChallenge(c)}>
+                      <span className={styles.radio} aria-hidden="true" />
+                      <span className={styles.optionWords}>
+                        <span className={styles.optionTitle}>
+                          {c.challengePrice > 0 ? t('qz_entry', { amount: amount(c.challengePrice) }) : t('qz_free')}
+                        </span>
+                        <span className={styles.optionBody}>
+                          {[t('qz_questions', { n: String(c.challengeQuestionCount) }), players,
+                            c.challengeWaitingTime ? t('qc_wait', { time: countdown(c.challengeWaitingTime) }) : null]
+                            .filter(Boolean).join(' · ')}
+                        </span>
+                        <span className={styles.prize}>{prize}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
-                        {/* Challenge */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('challenge_text')}:</span>
-                            <span className={styles.infoValue}>
-                                {selectedChallengeModel?.challengeIdentity}
-                            </span>
-                        </div>
-
-                        {/* Topic */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('topic_text')}:</span>
-                            <span className={styles.infoValue}>{currentQuiz.topicsIdentity}</span>
-                        </div>
-
-                        {/* Amount */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('amount_text')}:</span>
-                            <span className={styles.infoValue}>
-                                <CurrencySymbol /> {selectedChallengeModel?.challengePrice}
-                            </span>
-                        </div>
-
-                        {/* Fees */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('fee_text')}:</span>
-                            <span className={styles.infoValue}>0.00</span>
-                        </div>
-
-                        {/* Locale */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('locale_text')}:</span>
-                            <span className={styles.infoValue}>{lang.toUpperCase()}</span>
-                        </div>
-
-                        <div className={styles.divider} />
-                        {/* Total amount */}
-                        <div className={styles.infoRow}>
-                            <span className={styles.infoLabel}>{t('total')}:</span>
-                            <span className={styles.infoValue}>
-                                <CurrencySymbol /> {formatNumber(selectedChallengeModel?.challengePrice || 0)}
-                            </span>
-                        </div>
-                        <div className={styles.divider} />
-
-                        {/* Payment Method */}
-                        <div className={styles.paymentMethodSection}>
-                            <h3 className={styles.paymentMethodTitle}>{t('payment_method')}</h3>
-
-                            <div className={styles.walletCard}>
-                                <div className={styles.walletIcon}>
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path
-                                            d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                        />
-                                        <path
-                                            d="M16 14a2 2 0 11-4 0 2 2 0 014 0z"
-                                            fill="currentColor"
-                                        />
-                                    </svg>
-                                </div>
-
-                                <div className={styles.walletInfo}>
-                                    <div className={styles.walletName}>
-                                        {t('redeem_code_text')} (
-                                        <span className={styles.academixBalance}>
-                                            <CurrencySymbol /> {formatNumber(codeBalance)}
-                                        </span>
-                                        )
-                                    </div>
-                                    {!codeCheck && <span> {t('insufficient_balance')} </span>}
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className={styles.walletAddButton}
-                                    onClick={() => {
-                                        withdrawBottomController.close();
-                                        openRedeemCodeRef.current?.();
-                                    }}
-                                    aria-label="Add redeem code"
-                                >
-                                    +
-                                </button>
-                            </div>
-
-                            <div className={styles.walletCard}>
-                                <div className={styles.walletIcon}>
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                        <path
-                                            d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                        />
-                                        <path
-                                            d="M16 14a2 2 0 11-4 0 2 2 0 014 0z"
-                                            fill="currentColor"
-                                        />
-                                    </svg>
-                                </div>
-
-                                <div className={styles.walletInfo}>
-                                    <div className={styles.walletName}>
-                                        {t('wallet_text')} (
-                                        <span className={styles.academixBalance}>
-                                            <CurrencySymbol /> {formatNumber(balance)}
-                                        </span>
-                                        )
-                                    </div>
-                                    {!balanceCheck && !balanceSufficient && <span> {t('insufficient_balance')} </span>}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Pay Button */}
-                        <button
-                            onClick={getUserPin}
-                            type="button"
-                            className={styles.continueButton}
-                            disabled={!bothCheck || quizLoading}
-                            aria-disabled={!quizLoading}
-                        >
-                            {quizLoading ? <span className={styles.spinner}></span> : t('pay_text')}
-                        </button>
-                    </div>
-                </div>
-            </BottomViewer>}
-
-            <pinErrorDialog.DialogViewer
-                title={t('pin_error')}
-                buttons={[
-                    {
-                        text: t('ok_text'),
-                        variant: 'primary',
-                        onClick: async () => {
-                            pinErrorDialog.close();
-                            if (pinErrorType === 'not_set') {
-                                setPinErrorType(null);
-                                await (await nav.goToGroupId('profile-stack')).push('security_verification', {
-                                    request: 'Pin',
-                                    isNew: true,
-                                    returnGroup: 'quiz-stack'
-                                });
-                            }
-                        }
-                    }
-                ]}
-                showCancel={true}
-                cancelText={t('cancel_text')}
-                closeOnBackdrop={false}
-                layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
+        {challenge && (
+          <section className={styles.section} aria-labelledby="qc-before">
+            <h2 id="qc-before" className={styles.heading}>{t('qc_before')}</h2>
+            <div className={styles.rows}>
+              <QuizRuleAcceptance />
+              <QuizPayoutAcceptance challengeId={challenge.challengeId} />
+            </div>
+            <QuizRedeemCode
+              onRedeemCodeSelect={setCode}
+              onSkip={() => {}}
+              onRegisterOpen={(fn) => { openRedeemCodeRef.current = fn; }}
             />
+          </section>
+        )}
 
-            <errorDialog.DialogViewer
-                historyRoute="quiz-challenge-error"
-                title={t('error_text')}
-                buttons={[
-                    {
-                        text: t('ok_text'),
-                        variant: 'primary',
-                        onClick: () => errorDialog.close()
-                    }
-                ]}
-                showCancel={false}
-                closeOnBackdrop={true}
-                layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-            />
-        </main>
-    );
+        {challenge && currentQuiz && (
+          <div className={styles.joinBar}>
+            <button type="button" className={styles.primary} onClick={() => payController.open()}>
+              {price > 0 ? t('qc_join', { amount: amount(price) }) : t('qc_join_free')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {challenge && currentQuiz && (
+        <BottomViewer
+          ref={payRef}
+          historyRoute="quiz-challenge-pay"
+          id={payId}
+          isOpen={payIsOpen}
+          onClose={payController.close}
+          cancelButton={{ position: 'right', onClick: payController.close, view: <DialogCancel /> }}
+          layoutProp={{ backgroundColor: 'var(--bg)', handleColor: 'var(--line)', handleWidth: '48px', maxWidth: '560px', maxHeight: '88dvh' }}
+          closeThreshold={0.2}
+          zIndex={1000}
+        >
+          <div className={styles.sheet}>
+            <h3 className={styles.sheetTitle}>{t('qc_pay_title')}</h3>
+            <p className={styles.sheetAmount}><CurrencySymbol /> {amount(price)}</p>
+            <dl className={styles.facts}>
+              <div><dt>{t('topic_text')}</dt><dd>{currentQuiz.topicsIdentity}</dd></div>
+              <div><dt>{t('qc_way')}</dt><dd>{mode?.gameModeChecker === 'GameMode.1v1' ? t('qz_mode_1v1') : t('qz_mode_group')}</dd></div>
+              <div><dt>{t('qc_row_entry')}</dt><dd><CurrencySymbol /> {amount(price)}</dd></div>
+              <div><dt>{t('qc_row_fee')}</dt><dd><CurrencySymbol /> 0</dd></div>
+            </dl>
+            <h4 className={styles.sheetSub}>{t('qc_pay_with')}</h4>
+            <div className={styles.method}>
+              <span className={styles.methodWords}>
+                <span className={styles.methodName}>{t('qc_code')}</span>
+                <span className={styles.methodNote}>
+                  {code ? t('qc_code_covers', { amount: amount(fromCode) }) : t('qc_code_none')}
+                </span>
+              </span>
+              <button type="button" className={styles.quiet} onClick={() => { payController.close(); openRedeemCodeRef.current?.(); }}>
+                {code ? t('qc_change') : t('qc_add')}
+              </button>
+            </div>
+            <div className={styles.method}>
+              <span className={styles.methodWords}>
+                <span className={styles.methodName}>{t('qc_wallet')}</span>
+                <span className={enough ? styles.methodNote : `${styles.methodNote} ${styles.short}`}>
+                  {enough
+                    ? t('qc_wallet_pays', { amount: amount(fromWallet), balance: amount(balance) })
+                    : t('qc_wallet_short', { balance: amount(balance) })}
+                </span>
+              </span>
+              {!enough && <button type="button" className={styles.quiet} onClick={goTopUp}>{t('qc_top_up')}</button>}
+            </div>
+            <button type="button" className={styles.primary} onClick={getUserPin} disabled={!enough || joining}>
+              {joining ? <span className={styles.spinner} aria-label={t('loading')} /> : t('qc_pay', { amount: amount(price) })}
+            </button>
+            <p className={styles.sheetNote}>{t('qc_pay_note')}</p>
+          </div>
+        </BottomViewer>
+      )}
+
+      <pinErrorDialog.DialogViewer
+        historyRoute="quiz-challenge-pin"
+        title={t('pin_error')}
+        message={pinErrorText}
+        buttons={[{
+          text: pinErrorType === 'not_set' ? t('qc_set_pin') : t('ok_text'),
+          variant: 'primary',
+          onClick: async () => {
+            pinErrorDialog.close();
+            if (pinErrorType === 'not_set') {
+              setPinErrorType(null);
+              await (await nav.goToGroupId('profile-stack')).push('security_verification', { request: 'Pin', isNew: true, returnGroup: 'quiz-stack' });
+            }
+          },
+        }]}
+        showCancel={pinErrorType === 'not_set'}
+        cancelText={t('cancel_text')}
+        closeOnBackdrop={false}
+        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
+      />
+
+      <errorDialog.DialogViewer
+        historyRoute="quiz-challenge-error"
+        title={t('qj_title')}
+        message={errorText}
+        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
+        showCancel={false}
+        closeOnBackdrop
+        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
+      />
+    </Scaffold>
+  );
 }

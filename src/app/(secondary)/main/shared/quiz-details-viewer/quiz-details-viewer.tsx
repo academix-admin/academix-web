@@ -6,9 +6,8 @@ import styles from './quiz-details-viewer.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 import { UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
-import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
-import DialogCancel from '@/components/DialogCancel';
-import { QRCodeSVG } from 'qrcode.react';
+import { useBottomController } from "@academix-admin/bottom-viewer";
+import QuizShareSheet from '../../quiz-stack/quiz-page/quiz-share-sheet/quiz-share-sheet';
 import Image from 'next/image';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
@@ -68,11 +67,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
       }
     } catch (err) {
       console.error('Failed to toggle follow status:', err);
-      errorDialog.open(
-        <div style={{ textAlign: 'center' }}>
-          <p>{t('error_occurred')}</p>
-        </div>
-      );
+      errorDialog.open();
     } finally {
       setIsFollowLoading(false);
     }
@@ -98,11 +93,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
       }
     } catch (err) {
       console.error('Failed to toggle personalised status:', err);
-      errorDialog.open(
-        <div style={{ textAlign: 'center' }}>
-          <p>{t('error_occurred')}</p>
-        </div>
-      );
+      errorDialog.open();
     } finally {
       setIsPersonalisedLoading(false);
     }
@@ -116,171 +107,79 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
       .join('');
   };
 
+  const isMe = !topicsModel.creatorId || userData?.usersId === topicsModel.creatorId;
+  const maker = topicsModel.usernameText && topicsModel.usernameText !== 'unknown' ? topicsModel.usernameText : null;
+  const code = topicsModel.quizPool?.poolsCode;
+
+  // 5.4c (22 Dec): the topic as one header: its tile, its name, who made it with Follow, and Save
+  // (keep it in Just for you). A pool's code opens the shared share sheet. It was a heading, a
+  // grey "TOPIC CREATOR" box and a custom QR sheet; the old one is in _unused/academix-web/quiz-challenge-v1.
   return (
-    <div className={styles.experienceContainer}>
+    <section className={styles.topic}>
       <ToastComponent />
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-        <h2 className={`${applyTheme(styles, 'details')}`}>
-          {topicsModel.topicsIdentity}
-        </h2>
+      <div className={styles.head}>
+        <span className={styles.tile} aria-hidden="true">
+          {topicsModel.topicsImageUrl ? (
+            <Image src={topicsModel.topicsImageUrl} alt="" width={56} height={56} className={styles.tileImg} />
+          ) : getInitials(topicsModel.topicsIdentity)}
+        </span>
+        <span className={styles.words}>
+          <h2 className={styles.title}>{topicsModel.topicsIdentity}</h2>
+          {maker && (
+            <span className={styles.by}>
+              <span className={styles.avatar} aria-hidden="true">
+                {topicsModel.userImageUrl && !userImageError ? (
+                  <Image src={topicsModel.userImageUrl} alt="" width={20} height={20} className={styles.avatarImg} onError={() => setUserImageError(true)} />
+                ) : getInitials(topicsModel.fullNameText || maker)}
+              </span>
+              {t('qd_by', { name: maker })}
+            </span>
+          )}
+        </span>
         <button
-          className={styles.loveButton}
+          type="button"
+          className={isPersonalised ? `${styles.save} ${styles.saveOn}` : styles.save}
           onClick={handlePersonalisedToggle}
           disabled={isPersonalisedLoading}
-          aria-label={isPersonalised ? 'Remove from personalised' : 'Add to personalised'}
+          aria-pressed={isPersonalised}
+          aria-label={isPersonalised ? t('qd_saved') : t('qd_save')}
         >
-          {isPersonalisedLoading ? (
-            <span className={styles.spinner}></span>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill={isPersonalised ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-          )}
-        </button>
-        {topicsModel.quizPool?.poolsLocale && (
-          <span style={{
-            padding: '4px 8px',
-            borderRadius: '6px',
-            fontSize: '12px',
-            fontWeight: 600,
-            backgroundColor: theme === 'light' ? '#e3f2fd' : '#1e3a5f',
-            color: theme === 'light' ? '#1976d2' : '#64b5f6'
-          }}>
-            {topicsModel.quizPool.poolsLocale.toUpperCase()}
-          </span>
-        )}
-      </div>
-      {topicsModel.quizPool?.poolsLocale && (<div className={styles.codeContainer} onClick={() => codeBottomController.open()}>
-        <div className={styles.codeIcon}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-7.5-4.6-9.5-9.1C1.1 8.6 3.3 5 6.8 5c2 0 3.4 1 4.2 2.3h2C13.8 6 15.2 5 17.2 5c3.5 0 5.7 3.6 4.3 6.9C19.5 16.4 12 21 12 21z"
+              fill={isPersonalised ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           </svg>
-        </div>
-        <span className={styles.codeText}>
-          {topicsModel.quizPool?.poolsCode || t('error_occurred')}
-        </span>
-      </div>)}
-
-      <div className={`${applyTheme(styles, 'performanceItem')}`}>
-
-        <h2 className={`${applyTheme(styles, 'itemTitle')}`}>
-          {t('topic_creator')}
-        </h2>
-        {/* Creator Info */}
-        <div className={styles.creatorInfo}>
-          <div className={styles.creatorImageContainer}>
-            {topicsModel.userImageUrl && !userImageError ? (
-              <Image
-                src={topicsModel.userImageUrl}
-                alt={topicsModel.fullNameText}
-                width={34}
-                height={34}
-                className={styles.creatorImage}
-                onError={() => setUserImageError(true)}
-              />
-            ) : (
-              <div className={styles.creatorInitials}>
-                {getInitials(topicsModel.fullNameText || topicsModel.usernameText)}
-              </div>
-            )}
-          </div>
-
-          <div className={styles.creatorDetails}>
-            <span className={`${applyTheme(styles, 'creatorName')}`}>
-              {topicsModel.usernameText}
-            </span>
-          </div>
-
-          {topicsModel.creatorId && userData?.usersId !== topicsModel.creatorId && (
-            <button
-              className={styles.followButton}
-              onClick={handleFollowToggle}
-              disabled={isFollowLoading}
-            >
-              {isFollowLoading ? <span className={styles.spinner}></span> : (isFollowed ? t('unfollow_text') : t('follow_text'))}
+        </button>
+      </div>
+      {(!isMe || code) && (
+        <div className={styles.actions}>
+          {!isMe && (
+            <button type="button" className={isFollowed ? `${styles.chip} ${styles.chipOn}` : styles.chip}
+              onClick={handleFollowToggle} disabled={isFollowLoading} aria-pressed={isFollowed}>
+              {isFollowLoading ? <span className={styles.spinner} aria-label={t('loading')} /> : (isFollowed ? t('qd_following') : t('qd_follow', { name: maker ?? '' }))}
+            </button>
+          )}
+          {code && (
+            <button type="button" className={styles.chip} onClick={() => codeBottomController.open()} aria-label={t('oq_share_code')}>
+              {code}
             </button>
           )}
         </div>
-      </div>
+      )}
 
-
-      {/* QR Code Bottom Sheet */}
-      {topicsModel.quizPool?.poolsCode && <BottomViewer
-        historyRoute="quiz-details-code"
-        id={codeBottomViewerId}
-        isOpen={codeBottomIsOpen}
-        onClose={codeBottomController.close}
-        cancelButton={{
-          position: "right",
-          onClick: codeBottomController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>
-            {t('scan_quiz_code')}
-          </h3>
-
-          {/* QR Code Display */}
-          <div className={styles.qrContainer}>
-            <QRCodeSVG
-              value={topicsModel.quizPool?.poolsCode}
-              size={200}
-              level="H"
-              includeMargin
-              fgColor={theme === 'light' ? '#000000' : '#ffffff'}
-              bgColor={theme === 'light' ? '#ffffff' : '#121212'}
-            />
-          </div>
-
-          {/* Code with Copy Functionality */}
-          <div
-            className={styles.codeCopyContainer}
-            onClick={handleCopyCode}
-            role="button"
-            tabIndex={0}
-          >
-            <div className={styles.codeCopyIcon}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
-              </svg>
-            </div>
-            <span className={styles.codeCopyText}>
-              {topicsModel.quizPool?.poolsCode}
-            </span>
-            <div className={styles.copyContainer}>
-              <div className={styles.copyIcon}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      </BottomViewer>}
+      {code && (
+        <QuizShareSheet historyRoute="quiz-details-code" id={codeBottomViewerId} isOpen={codeBottomIsOpen}
+          onClose={codeBottomController.close} code={code} onCopy={handleCopyCode} />
+      )}
 
       <errorDialog.DialogViewer
         historyRoute="quiz-details-error"
         title={t('error_text')}
-        buttons={[
-          {
-            text: t('ok_text'),
-            variant: 'primary',
-            onClick: () => errorDialog.close()
-          }
-        ]}
+        message={t('error_occurred')}
+        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
         showCancel={false}
-        closeOnBackdrop={true}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
+        closeOnBackdrop
+        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
       />
-
-    </div>
+    </section>
   );
 }

@@ -6,7 +6,7 @@ export function countdown(seconds: number): string {
   const hours = Math.floor(s / 3600);
   const minutes = Math.floor((s % 3600) / 60);
   const secs = s % 60;
-  return hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? `${minutes}m ${secs}s` : `${secs}s`;
+  return hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? (secs ? `${minutes}m ${secs}s` : `${minutes}m`) : `${secs}s`;
 }
 
 /**
