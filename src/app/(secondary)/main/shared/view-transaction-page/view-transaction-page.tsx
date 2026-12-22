@@ -682,7 +682,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
           {senderCurrency !== receiverCurrency && (
             <p className={styles.summaryOther}>{t(currentTransaction.transactionReceiverStatus === 'TransactionStatus.success' ? 'vtx_becomes' : 'vtx_for', { amount: formatCurrency(currentTransaction.transactionReceiverAmount, receiverCurrency) })}</p>
           )}
-          <span className={`${styles.chip} ${chipTone(mainStatus)}`}>{getTransactionStatus(mainStatus)}</span>
+          <span className={`${styles.chip} ${chipTone(mainStatus)}`}>{currentTransaction?.transactionType === 'TransactionType.quiz' && mainStatus === 'TransactionStatus.failed' ? t('tx_status_returned') : getTransactionStatus(mainStatus)}</span>
         </section>
 
         <section className={styles.card} aria-labelledby="vtx-steps">

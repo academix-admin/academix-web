@@ -176,7 +176,12 @@ function TransactionRow({
   const out = OUT_TYPES.includes(transaction.transactionType ?? '');
   const amount = Math.abs(getTransactionAmount(transaction));
   const method = getPaymentMethodName(transaction.paymentProfileSenderDetails?.paymentMethodDetails.paymentMethodChecker, t);
-  const chip = STATUS[status ?? ''] ?? { key: 'tx_status_unknown', tone: styles.chipQuiet };
+  // _quiz_02: a quiz entry that was given back (the quiz was cancelled, or you left) is voided, not
+  // deleted. It reads Returned, not Failed.
+  const returned = transaction.transactionType === 'TransactionType.quiz' && status === 'TransactionStatus.failed';
+  const chip = returned
+    ? { key: 'tx_status_returned', tone: styles.chipQuiet }
+    : STATUS[status ?? ''] ?? { key: 'tx_status_unknown', tone: styles.chipQuiet };
   return (
     <button type="button" className={styles.txRow} onClick={onClick} style={style}>
       <span className={styles.txIcon} aria-hidden="true">{getTransactionIcon(transaction.transactionType)}</span>

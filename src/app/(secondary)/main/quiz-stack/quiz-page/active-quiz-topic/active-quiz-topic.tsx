@@ -70,6 +70,13 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
       setActiveQuiz(null);
     } else if (quizPool) {
       if (poolIsOver(quizPool)) {
+        // _quiz_02: a cancelled pool is kept (not deleted), so say why your quiz went and that the
+        // entry is back. Enough players means the start itself failed.
+        if (quizPool.poolsJob === 'PoolJob.cancelled') {
+          const min = activeQuiz?.quizPool?.challengeModel?.challengeMinParticipant ?? 2;
+          const filled = (activeQuiz?.quizPool?.poolsMembersCount ?? 0) >= min;
+          showToast(t(filled ? 'aq_cancel_failed' : 'aq_cancel_short'), 'error', 6000);
+        }
         setActiveQuiz(null);
         poolsSubscriptionManager.removeQuizTopicPool(quizPool.poolsId);
         return;
@@ -77,7 +84,7 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
       const topicModel = UserDisplayQuizTopicModel.from(activeQuiz);
       setActiveQuiz(topicModel.copyWith({ quizPool: topicModel?.quizPool?.getStreamedUpdate(quizPool) }));
     }
-  }, [activeQuiz, setActiveQuiz]);
+  }, [activeQuiz, setActiveQuiz, showToast, t]);
 
   useEffect(() => {
     poolsSubscriptionManager.attachListener(handlePoolChange);
