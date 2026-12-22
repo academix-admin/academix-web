@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { EditNoteIcon, QrCodeIcon } from '@/components/Icons/Icons';
 import { use, useEffect, useState, useCallback } from 'react';
 import { useTheme } from '@/context/ThemeContext';
@@ -155,11 +156,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
     [nav, searchOps, activeQuiz],
   );
 
-  const searchIcon = (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
-    </svg>
-  );
 
   useEffect(() => {
     if (!userData?.usersId) return;
@@ -233,7 +229,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
         actions={[
           // Search sits at the END of the icon list on the quiz page.
           {
-            icon: searchIcon,
+            icon: <SearchIcon />,
             onClick: searchOps.open,
             ariaLabel: t('search_text'),
             title: t('search_text'),

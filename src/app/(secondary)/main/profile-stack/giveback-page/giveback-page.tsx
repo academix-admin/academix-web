@@ -1,5 +1,6 @@
 'use client';
 
+import { RefreshIcon, SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -495,11 +496,6 @@ export default function GiveBackPage() {
     [userData, lang],
   );
 
-  const searchIcon = (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
-    </svg>
-  );
 
   // ── Render ─────────────────────────────────────────────────────────────────
   // Single mutually-exclusive view state (data > loading > error > empty).
@@ -523,17 +519,13 @@ export default function GiveBackPage() {
           actions={[
             {
               key: 'search',
-              icon: searchIcon,
+              icon: <SearchIcon />,
               onClick: searchOps.open,
               ariaLabel: t('search_text'),
             },
             {
               key: 'refresh',
-              icon: (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
-                </svg>
-              ),
+              icon: <RefreshIcon />,
               onClick: refreshData,
               loading: isRefreshing,
               ariaLabel: 'Refresh',

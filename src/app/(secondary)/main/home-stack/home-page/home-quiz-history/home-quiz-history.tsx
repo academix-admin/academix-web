@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './home-quiz-history.module.css';
@@ -256,11 +257,6 @@ const viewState = useViewState({
     nav.push('quiz_result_page',{poolsId: quiz.poolsId});
   };
 
-  const searchIcon = (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
-    </svg>
-  );
 
   return (
     <div className={styles.historyContainer}>
@@ -276,7 +272,7 @@ const viewState = useViewState({
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           aria-label={t('search_text')}
         >
-          {searchIcon}
+          {<SearchIcon />}
         </button>
         <button
           onClick={() => refreshData()}

@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import React from 'react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
@@ -445,11 +446,6 @@ export default function PaymentTransactions({ onStateChange }: ComponentStatePro
     [userData, lang],
   );
 
-  const searchIcon = (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
-    </svg>
-  );
 
   if (!firstLoaded && transactionModels.length <= 0) return null;
 
@@ -466,7 +462,7 @@ export default function PaymentTransactions({ onStateChange }: ComponentStatePro
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           aria-label={t('search_text')}
         >
-          {searchIcon}
+          {<SearchIcon />}
         </button>
         <button
           onClick={() => refreshData()}

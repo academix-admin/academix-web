@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTheme } from '@/context/ThemeContext';
@@ -286,11 +287,6 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
       </div>,
     );
 
-  const searchIcon = (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
-    </svg>
-  );
 
   return (
     <>
@@ -303,7 +299,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
               theme={theme}
               onBack={() => nav.pop()}
               position="static"
-              actions={[{ icon: searchIcon, onClick: searchOps.open, ariaLabel: t('search_text') }]}
+              actions={[{ icon: <SearchIcon />, onClick: searchOps.open, ariaLabel: t('search_text') }]}
             />
           </div>
         }
