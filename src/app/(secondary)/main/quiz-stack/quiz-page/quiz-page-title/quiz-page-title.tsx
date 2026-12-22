@@ -12,6 +12,7 @@ import DialogCancel from '@/components/DialogCancel';
 import { TextInput } from '@academix-admin/forms';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useJoinCodeIntent } from '@/lib/stacks/quiz-intent-stack';
 import { UserDisplayQuizTopicModel, BackendUserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import dynamic from 'next/dynamic';
 import { useNav, useProvideObject } from "@academix-admin/navigation-stack";
@@ -212,6 +213,14 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
   const handleAddClick = () => {
     bottomController.open();
   };
+
+  // 5.4g: Join with a code from Home opens this sheet on the Quiz tab, once.
+  const [joinCode, setJoinCode] = useJoinCodeIntent();
+  useEffect(() => {
+    if (!joinCode) return;
+    setJoinCode(false);
+    bottomController.open();
+  }, [joinCode]);
 
 
   return (

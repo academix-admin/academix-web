@@ -6,3 +6,6 @@ import { useAtom } from '@academix-admin/state-stack';
  * the last way and entry), then clears it.
  */
 export const usePlayAgainIntent = () => useAtom<string | null>('quiz-play-again', null);
+
+/** "Join with a code" from Home (5.4g): the Quiz tab opens its code sheet, once. */
+export const useJoinCodeIntent = () => useAtom<boolean>('quiz-join-code', false);
