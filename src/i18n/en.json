@@ -287,6 +287,8 @@
   "qw_next_playing": "Answer before the time runs out.",
   "qw_see_players": "See who is in",
   "qw_cancelled_title": "This quiz was cancelled",
+  "qw_practise_instead": "Practise this topic, free",
+  "qw_practise_instead_body": "Play a round on your own now: same clock, nothing to pay or win, and it keeps your streak.",
   "aq_left_title": "You left the quiz",
   "qw_back_to_quizzes": "Back to quizzes",
   "qc_pick_title": "Pick how to play",

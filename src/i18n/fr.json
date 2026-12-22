@@ -286,6 +286,8 @@
   "qw_next_playing": "Répondez avant la fin du temps.",
   "qw_see_players": "Voir les joueurs",
   "qw_cancelled_title": "Ce quiz a été annulé",
+  "qw_practise_instead": "S'entraîner sur ce sujet, gratuit",
+  "qw_practise_instead_body": "Jouez une manche seul maintenant : même chrono, rien à payer ni à gagner, et votre série continue.",
   "aq_left_title": "Vous avez quitté le quiz",
   "qw_back_to_quizzes": "Retour aux quiz",
   "qc_pick_title": "Choisissez comment jouer",

@@ -40,6 +40,7 @@ import { useUserBalance } from '@/lib/stacks/user-balance-stack';
 import { useActiveQuiz } from "@/lib/stacks/active-quiz-stack";
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { PoolChangeEvent } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
+import { useRouter } from 'next/navigation';
 import { useAwaitableRouter } from "@/hooks/useAwaitableRouter";
 import { useQuizDisplay } from "@/lib/stacks/quiz-display-stack";
 import { PinData } from '@/models/pin-data';
@@ -79,6 +80,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isMountedRef = useRef(true);
   const { replaceAndWait } = useAwaitableRouter();
+  const router = useRouter();
 
   const { userData, userData$ } = useUserData();
   const [userBalance] = useUserBalance(lang);
@@ -538,6 +540,34 @@ export default function QuizCommitment(props: QuizChallengeProps) {
     nav.popToRoot();
   };
 
+  // 5.4d step 6: nobody else came, so offer a free practice round on the same topic straight away.
+  // 5.4d step 6: offer practice only when a round can start (practice_available, _quiz_08). Hidden on a
+  // clear "not enough"; shown if the check cannot be read (the practice page then explains itself).
+  const practiceKey = `practice-available:${currentQuiz?.topicsId ?? ''}`;
+  const [practiceAvail, demandPracticeAvail] = useDemandState<string | null>(null, { key: practiceKey, scope: 'secondary_flow', deps: [practiceKey, lang] });
+  useEffect(() => {
+    if (infoState !== 'cancelled' || !currentQuiz?.topicsId) return;
+    demandPracticeAvail(async ({ set }) => {
+      const { data, error } = await supabaseBrowser.rpc('practice_available', { p_locale: lang, p_topic_id: currentQuiz.topicsId });
+      set(error ? 'unknown' : String(data?.status ?? 'unknown'));
+    });
+  }, [infoState, currentQuiz?.topicsId, lang, demandPracticeAvail]);
+
+  // popToRoot rewinds browser history (history.go), which lands as a popstate after the promise
+  // resolves; a push made before that lands is undone by it. So push once the rewind has landed.
+  const practiseInstead = async () => {
+    const topic = currentQuiz?.topicsId;
+    quizInfoBottomController.close();
+    const landed = new Promise<void>((resolve) => {
+      const done = () => { window.removeEventListener('popstate', done); resolve(); };
+      window.addEventListener('popstate', done);
+      window.setTimeout(done, 800);
+    });
+    await nav.popToRoot();
+    await landed;
+    if (topic) router.push(`/practice/${topic}`);
+  };
+
   // Format number with commas
   const formatNumber = useCallback((num: number) => {
     return Number(num).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",").replace('.00', '');
@@ -895,7 +925,15 @@ export default function QuizCommitment(props: QuizChallengeProps) {
               {infoState === 'cancelled' && t(joinedNow >= minSeats && minSeats > 0 ? 'aq_cancel_failed' : 'aq_cancel_short')}
               {infoState === 'closed' && tNode('pool_already_ended', { topic: <strong>{currentQuiz?.topicsIdentity || ''}</strong> })}
             </p>
-            <button onClick={onExit} type="button" className={styles.primary}>{t('qw_back_to_quizzes')}</button>
+            {infoState === 'cancelled' && !(joinedNow >= minSeats && minSeats > 0) && currentQuiz?.topicsId && practiceAvail !== 'Practice.not_enough' ? (
+              <>
+                <p className={styles.infoBody}>{t('qw_practise_instead_body')}</p>
+                <button onClick={() => void practiseInstead()} type="button" className={styles.primary}>{t('qw_practise_instead')}</button>
+                <button onClick={onExit} type="button" className={styles.quietWide}>{t('qw_back_to_quizzes')}</button>
+              </>
+            ) : (
+              <button onClick={onExit} type="button" className={styles.primary}>{t('qw_back_to_quizzes')}</button>
+            )}
           </div>
         </div>
       </BottomViewer>}
