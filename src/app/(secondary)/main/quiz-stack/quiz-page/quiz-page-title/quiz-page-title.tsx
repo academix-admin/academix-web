@@ -10,12 +10,11 @@ import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
 import DialogCancel from '@/components/DialogCancel';
-import { TextInput } from '@academix-admin/forms';
+import QuizJoinSheet from '../quiz-join-sheet/quiz-join-sheet';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useJoinCodeIntent } from '@/lib/stacks/quiz-intent-stack';
 import { UserDisplayQuizTopicModel, BackendUserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
-import dynamic from 'next/dynamic';
 import { useNav, useProvideObject } from "@academix-admin/navigation-stack";
 import { Header } from '@academix-admin/header';
 import { SearchViewer, Row, Column, useSearchController } from '@academix-admin/search-viewer';
@@ -64,7 +63,6 @@ function filterLocalQuizzes(list: UserDisplayQuizTopicModel[], text: string): Us
   );
 }
 
-const Scanner = dynamic(() => import('@yudiel/react-qr-scanner').then(mod => ({ default: mod.Scanner })), { ssr: false });
 
 export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
   const { theme, applyTheme } = useTheme();
@@ -276,7 +274,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
         closeThreshold={0.2}
         zIndex={1000}
       >
-        <QuizJoinContent theme={theme} t={t} onClose={handleDisplayClose} scannedQuizPool={scannedQuizPool} setScannedQuizPool={setScannedQuizPool} />
+        <QuizJoinSheet onClose={handleDisplayClose} onFound={setScannedQuizPool} />
       </BottomViewer>
 
       <SearchViewer
@@ -492,174 +490,6 @@ function QuizSearchSection({
       >
         {({ results }) => renderResults(results.map((r) => r.data))}
       </Row>
-    </div>
-  );
-}
-
-function QuizJoinContent({ theme, t, onClose, scannedQuizPool, setScannedQuizPool }: {
-  theme: string;
-  t: any;
-  onClose: () => void;
-  scannedQuizPool: UserDisplayQuizTopicModel | null;
-  setScannedQuizPool: (quiz: UserDisplayQuizTopicModel | null) => void;
-}) {
-  const { applyTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState(0);
-  const [code, setCode] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-  const { userData } = useUserData();
-  const { lang } = useLanguage();
-  const nav = useNav();
-
-  const handleCodeSubmit = async (submittedCode: string) => {
-    if (!userData || !submittedCode || submittedCode.length === 0) return;
-
-    setLoading(true);
-    setError(false);
-
-    try {
-
-      const { data, error: rpcError } = await supabaseBrowser.rpc("get_public_auth_quiz_pool", {
-        p_locale: lang ?? "",
-        p_pool_auth_code: submittedCode.toUpperCase()
-      });
-
-      if (rpcError || data?.error) {
-        setError(true);
-        setCode('');
-        return;
-      }
-
-      if (data?.status && data?.quiz_pool) {
-        const quizPool = new UserDisplayQuizTopicModel(data.quiz_pool);
-        const memberStatus = data?.is_member === true;
-
-        setScannedQuizPool(quizPool);
-
-        nav.push('quiz_commitment', {
-          poolsId: quizPool?.quizPool?.poolsId,
-          action: memberStatus ? 'active' : 'code'
-        });
-        onClose();
-      } else {
-        setError(true);
-        setCode('');
-      }
-    } catch (err) {
-      console.error('Error submitting code:', err);
-      setError(true);
-      setCode('');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && code.length > 0) {
-      handleCodeSubmit(code);
-    }
-  };
-
-  const handleScanResult = (result: any) => {
-    if (result?.[0]?.rawValue) {
-      handleCodeSubmit(result[0].rawValue);
-    }
-  };
-
-  const handleError = (err: any) => {
-    console.error('QR Scanner error:', err);
-  };
-
-  useEffect(() => {
-    if (code.length === 9) {
-      handleCodeSubmit(code);
-    }
-  }, [code]);
-
-  return (
-    <div className={`${applyTheme(styles, 'joinContainer')}`}>
-      <div className={`${applyTheme(styles, 'joinHeader')}`}>
-        <h2 className={`${applyTheme(styles, 'joinTitle')}`}>
-          {t('join_quiz_pool')}
-        </h2>
-      </div>
-
-      {loading && (
-        <div className={styles.joinContent}>
-          <div className={`${applyTheme(styles, 'loadingText')}`}>{t('loading')}</div>
-        </div>
-      )}
-
-      {error && (
-        <div className={styles.errorContainer}>
-          <p className={`${applyTheme(styles, 'errorText')}`}>{t('no_result_text')}</p>
-          <button onClick={() => setError(false)} className={`${applyTheme(styles, 'errorButton')}`}>
-            {t('continue')}
-          </button>
-        </div>
-      )}
-
-      {!loading && !error && (
-        <>
-          <div className={styles.joinContent}>
-            {activeTab === 0 ? (
-              <div className={styles.cameraContainer}>
-                <div className={`${applyTheme(styles, 'cameraBox')}`}>
-                  {Scanner && (
-                    <Scanner
-                      onScan={handleScanResult}
-                      onError={handleError}
-                      styles={{
-                        container: { width: '100%', height: '100%' }
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className={styles.codeContainer}>
-                <div className={`${applyTheme(styles, 'codeLabel')}`}>
-                  {t('code_placeholder')}
-                </div>
-                <TextInput
-                  value={code}
-                  onChange={(v) => setCode(v)}
-                  onKeyPress={handleKeyPress}
-                  transform="uppercase"
-                  maxLength={9}
-                  hint="XXXXXXXXX"
-                  autoFocus
-                  counter
-                  classNames={{
-                    root: styles.textInputRoot,
-                    field: styles.codeInputWrapper,
-                    input: applyTheme(styles, 'codeInput'),
-                    counter: applyTheme(styles, 'codeCounter'),
-                  }}
-                />
-              </div>
-            )}
-          </div>
-
-          <div className={`${applyTheme(styles, 'tabSwitcher')}`}>
-            <div className={`${applyTheme(styles, 'tabContainer')}`}>
-              <button
-                onClick={() => setActiveTab(0)}
-                className={`${applyTheme(styles, 'tabButton')} ${activeTab === 0 ? applyTheme(styles, 'tabButton_active') : styles.tabButton_inactive}`}
-              >
-                {t('qr_code')}
-              </button>
-              <button
-                onClick={() => setActiveTab(1)}
-                className={`${applyTheme(styles, 'tabButton')} ${activeTab === 1 ? applyTheme(styles, 'tabButton_active') : styles.tabButton_inactive}`}
-              >
-                {t('enter_text')}
-              </button>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
