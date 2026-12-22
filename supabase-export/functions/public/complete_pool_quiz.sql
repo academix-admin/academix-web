@@ -8,6 +8,7 @@ CREATE OR REPLACE FUNCTION public.complete_pool_quiz(p_pool_id uuid)
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
+  v_integrity       JSONB;  -- _quiz_04
   results             JSONB[];
   result              JSONB;
   member              UUID;
@@ -127,6 +128,25 @@ BEGIN
       paid_amount := -(price_amount);
     END IF;
 
+    -- _quiz_04 (APM measures 5-6; owner, 22 Dec 2026): a prize waits for review when the answers'
+    -- signals and timing say so (score under 60, from 2+ questions: never one slip alone). A held
+    -- prize stays unpaid (NULL) and does not stop the pool completing; an administrator releases or
+    -- voids it, or it is released after 72 hours. Scored once: a decided hold is never re-scored.
+    IF paid_amount > 0 THEN
+      IF EXISTS (SELECT 1 FROM prize_hold_table ph WHERE ph.pools_id = p_pool_id AND ph.users_id = member AND ph.hold_status = 'held') THEN
+        CONTINUE;
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM prize_hold_table ph WHERE ph.pools_id = p_pool_id AND ph.users_id = member) THEN
+        v_integrity := public._integrity_score(p_pool_id, member);
+        IF (v_integrity->>'score')::int < 60 AND (v_integrity->>'questions_flagged')::int >= 2 THEN
+          INSERT INTO prize_hold_table (pools_id, users_id, amount, score, evidence)
+          VALUES (p_pool_id, member, paid_amount, (v_integrity->>'score')::int, v_integrity)
+          ON CONFLICT (pools_id, users_id) DO NOTHING;
+          CONTINUE;
+        END IF;
+      END IF;
+    END IF;
+
     -- ── [4d] Resolve payment profiles ─────────────────────────────────────────
     SELECT * INTO receiver_profile FROM create_or_get_academix_profile(member);
     SELECT * INTO sender_profile   FROM create_or_get_wallet_profile(member,'','','','');
@@ -191,7 +211,10 @@ BEGIN
   SELECT COUNT(*) INTO unpaid_count
   FROM pools_members_table
   WHERE pools_id = p_pool_id
-    AND pools_members_paid_amount IS NULL;
+    AND pools_members_paid_amount IS NULL
+    -- _quiz_04: a prize held for review does not stop the pool completing.
+    AND NOT EXISTS (SELECT 1 FROM prize_hold_table ph
+                    WHERE ph.pools_id = p_pool_id AND ph.users_id = pools_members_table.users_id AND ph.hold_status = 'held');
 
   IF unpaid_count = 0 THEN
 

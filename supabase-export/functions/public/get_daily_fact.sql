@@ -23,4 +23,5 @@ AS $function$
     FROM active a
     WHERE a.i = ((CURRENT_DATE - DATE '2026-01-01') % a.n)
   ), jsonb_build_object('status', 'DailyFact.none'))
-$function$;
+$function$
+
