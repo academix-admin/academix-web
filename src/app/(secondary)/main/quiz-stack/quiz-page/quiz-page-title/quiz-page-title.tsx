@@ -241,10 +241,14 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
             {t('quiz_action_join')}
           </button>
         )}
-        <button type="button" className={styles.quickAction} onClick={handleQuizClick}>
-          <EditNoteIcon size={18} />
-          {t('quiz_action_make')}
-        </button>
+        {/* 5.4e (owner, 22 Dec): only someone whose role can contribute or review sees Make questions, as the app; the server
+            computes it (get_user_record, as assert_can_contribute), so a blocked contributor loses it too. */}
+        {(userData?.usersRole?.rolesCanContribute || userData?.usersRole?.rolesCanReview) && (
+          <button type="button" className={styles.quickAction} onClick={handleQuizClick}>
+            <EditNoteIcon size={18} />
+            {t('quiz_action_make')}
+          </button>
+        )}
       </div>
 
       <BottomViewer
