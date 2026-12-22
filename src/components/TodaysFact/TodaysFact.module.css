@@ -1,0 +1,9 @@
+/* The fact of the day (owner, 22 Dec 2026). Colour tokens only. */
+.body { display: grid; justify-items: center; gap: 10px; padding: 4px 4px 8px; text-align: center; }
+.bulb { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); animation: ax-fact-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.topic { padding: 4px 10px; border-radius: 999px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 800; }
+.text { margin: 0; max-width: 34ch; font-size: 18px; line-height: 1.5; font-weight: 700; color: var(--ink); }
+.loading { margin: 0; color: var(--muted); }
+.streak { margin: 4px 0 0; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }
+@keyframes ax-fact-in { from { opacity: 0; transform: scale(0.8) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .bulb { animation: none; } }

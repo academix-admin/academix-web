@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './page.module.css';
+import { DailyCheckIn } from '@/components/TodaysFact/TodaysFact';
 import { AppShell, type AppShellTab } from '@academix-admin/app-shell';
 import { HomeStack } from './home-stack/home-stack';
 import { RewardsStack } from './rewards-stack/rewards-stack';
@@ -93,6 +94,8 @@ const Main = () => {
     <>
     {/* A guest's shared-quiz scores move onto the account (share loop S3). */}
     <ShareClaim />
+    {/* Owner, 22 Dec: any visit keeps the day's streak. */}
+    <DailyCheckIn />
     <AppShell
       id="main"
       tabs={tabs}

@@ -94,3 +94,8 @@
 .toggleButton svg { transition: transform 0.2s ease; }
 .toggleButton .chevUp { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .toggleButton svg { transition: none; } }
+
+/* Owner, 22 Dec: today's fact, from the progress panel. */
+.progressFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.factButton { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.factButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

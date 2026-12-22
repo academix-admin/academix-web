@@ -23,6 +23,8 @@ import { CheckIcon, ClipboardIcon, CloseIcon, LockIcon } from '@/components/Icon
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 
 import { dialogLayout } from '@/styles/dialog-layout';
+import { useTodaysFact } from '@/components/TodaysFact/TodaysFact';
+import { usePageLifecycle } from '@academix-admin/navigation-stack';
 
 // Types
 type DayIndex = 'none' | 'checked' | 'missed' | 'inProcess';
@@ -182,7 +184,7 @@ const RewardView: React.FC<RewardViewProps> = ({ streak, onClaim, isClaiming, cl
           {isCurrentlyClaiming ? (
             <div className={styles.loadingSpinner}></div>
           ) : (
-            t('tap_to_reveal')
+            t('tf_see')
           )}
         </button>
       </>
@@ -285,6 +287,9 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
   const [isContainerOpen, setIsContainerOpen] = useState(false);
   const [isClaiming, setIsClaiming] = useState(false);
   const [claimingDate, setClaimingDate] = useState<number>();
+  // Owner, 22 Dec: the daily tap is today's fact; it also saves the day if a visit has not yet.
+  const [streakLine, setStreakLine] = useState<string | null>(null);
+  const todaysFact = useTodaysFact(streakLine);
 
   // Find initial index based on current day
   const findInitialIndex = useCallback(() => {
@@ -322,6 +327,16 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
       }
     });
   }, [lang, userData, demandDailyStreaks]);
+
+  usePageLifecycle(nav, {
+    onResume: () => {
+      if (!userData) return;
+      demandDailyStreaks(async ({ set }) => {
+        const { data, error } = await supabaseBrowser.rpc('get_user_streaks', { p_locale: lang });
+        if (!error && !data?.error && (data || []).length > 0) set((data as BackendDailyStreaksModel[]).map((row) => new DailyStreaksModel(row)));
+      });
+    },
+  }, [userData, lang, demandDailyStreaks]);
 
   useEffect(() => {
     if (dailyStreaks && dailyStreaks.length > 0) {
@@ -384,6 +399,10 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
       if (error || data?.error) throw error || data.error;
 
       const streak = new DailyStreaksModel(data.daily_streaks_details);
+      if (data.status === 'StreaksReward.success' && streak.dailyStreaksCount) {
+        setStreakLine(t('tf_streak_saved', { n: String(streak.dailyStreaksCount) }));
+      }
+      todaysFact.open();
       if (data.daily_streaks_details) {
         let changed = false;
         setDailyStreaks(dailyStreaks.map(m => {
@@ -468,12 +487,20 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
           <span className={styles.progressBar} aria-hidden="true">
             <i style={{ width: `${streakMax > 0 ? Math.min(100, (streakNow / streakMax) * 100) : 0}%` }} />
           </span>
-          <span className={styles.progressNote}>
-            {streakMax > 0 && streakNow >= streakMax ? t('st_done')
-              : savedToday ? t('st_left', { n: String(Math.max(0, streakMax - streakNow)) })
-              : t('st_tap_today')}
-          </span>
+          <div className={styles.progressFoot}>
+            <span className={styles.progressNote}>
+              {streakMax > 0 && streakNow >= streakMax ? t('st_done')
+                : savedToday ? t('st_left', { n: String(Math.max(0, streakMax - streakNow)) })
+                : t('st_tap_today')}
+            </span>
+            <button type="button" className={styles.factButton}
+              onClick={() => { if (savedToday) todaysFact.open(); else void handleClaimDailyStreak(getDateNumber()); }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {t('tf_button')}
+            </button>
+          </div>
         </div>
+        {todaysFact.view}
         <div className={styles.daysContainer}>
           <DaysRow
             days={dailyStreaks}
