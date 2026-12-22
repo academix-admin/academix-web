@@ -21,10 +21,10 @@ import { useNav, useProvideObject, useInfiniteScrollObserver } from '@academix-a
 import { usePublicQuiz } from "@/lib/stacks/public-quiz-stack";
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { PoolChangeEvent } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
-import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
+import { useBottomController } from "@academix-admin/bottom-viewer";
 import { TimelapseManager, useTimelapseManager, TimelapseType } from '@/lib/managers/TimelapseManager';
-import DialogCancel from '@/components/DialogCancel';
-import { QRCodeSVG } from 'qrcode.react';
+import QuizShareSheet from '../quiz-share-sheet/quiz-share-sheet';
+import { poolStatusWords, gameFacts } from '../pool-status';
 import { useActiveQuiz } from "@/lib/stacks/active-quiz-stack";
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
@@ -482,22 +482,7 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
   const previousJobRef = useRef<string | null>(null);
   const previousEndAtRef = useRef<string | null>(null);
 
-  // 5.4c: the pool's state in words, with the time left when there is one.
-  const formatQuizPoolStatusTime = useCallback((status: string | null, seconds: number): string => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    const time = hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? `${minutes}m ${secs}s` : `${secs}s`;
-    if (status === 'PoolJob.cancelled') return t('oq_cancelled');
-    if (!status || seconds <= 0) return t('oq_open');
-    switch (status) {
-      case 'PoolJob.waiting': return t('oq_waiting', { time });
-      case 'PoolJob.extended_waiting': return t('oq_extended', { time });
-      case 'PoolJob.pool_period': return t('oq_in_play', { time });
-      case 'PoolJob.start_pool': return t('oq_starting', { time });
-      default: return t('oq_open');
-    }
-  }, [t]);
+  const formatQuizPoolStatusTime = useCallback((status: string | null, seconds: number): string => poolStatusWords(t, status, seconds), [t]);
 
   const handleTimeUpdate = (remaining: number) => {
     setRemainingTime(Math.floor(remaining / 1000)); // Convert to seconds
@@ -554,13 +539,7 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
   const status = topic.quizPool?.poolsJob || '';
   const displayTime = formatQuizPoolStatusTime(status, remainingTime);
   const challenge = topic.quizPool?.challengeModel;
-  const facts = challenge
-    ? [
-        challenge.gameModeModel?.gameModeChecker === 'GameMode.1v1' ? t('qz_mode_1v1') : t('qz_mode_group'),
-        challenge.challengePrice > 0 ? t('qz_entry', { amount: challenge.challengePrice.toLocaleString() }) : t('qz_free'),
-        challenge.challengeQuestionCount > 0 ? t('qz_questions', { n: String(challenge.challengeQuestionCount) }) : null,
-      ].filter(Boolean).join(' · ')
-    : '';
+  const facts = gameFacts(t, challenge);
   const joined = challenge && challenge.challengeMaxParticipant > 0
     ? t('qz_joined', { n: String(topic.quizPool?.poolsMembersCount ?? 0), max: String(challenge.challengeMaxParticipant) })
     : null;
@@ -598,38 +577,14 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
           {t('join_text')}
         </button>
       </div>
-      {/* QR Code Bottom Sheet */}
-      <BottomViewer
+      <QuizShareSheet
         historyRoute="public-quiz-code"
         id={codeBottomViewerId}
         isOpen={codeBottomIsOpen}
         onClose={codeBottomController.close}
-        cancelButton={{
-          position: "right",
-          onClick: codeBottomController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={styles.oqSheet}>
-          <h3 className={styles.oqSheetTitle}>{t('oq_share_title')}</h3>
-          <p className={styles.oqSheetBody}>{t('oq_share_body')}</p>
-          <div className={styles.qrContainer}>
-            <QRCodeSVG value={quizCode} size={200} level="H" includeMargin
-              fgColor={theme === 'light' ? '#000000' : '#ffffff'} bgColor={theme === 'light' ? '#ffffff' : '#121212'} />
-          </div>
-          <div className={styles.oqCodeBox}>
-            <span className={styles.oqCodeValue}>{quizCode}</span>
-            <button type="button" className={styles.oqCopy} onClick={handleCopyCode}>{t('vtx_copy')}</button>
-          </div>
-        </div>
-      </BottomViewer>
+        code={quizCode}
+        onCopy={handleCopyCode}
+      />
     </div>
   );
 }

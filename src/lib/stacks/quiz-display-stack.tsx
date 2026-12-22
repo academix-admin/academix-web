@@ -27,7 +27,9 @@ export function useQuizDisplay() {
     const now = new Date();
     const endAt = new Date(jobEndAt);
 
-    if(now >= endAt){
+    // Past the end of play there is nothing to show. Past the START, the sheet stays: that is the
+    // moment Play opens (5.4c), until the server moves the pool on to its play period.
+    if (now >= endAt && status !== 'PoolJob.start_pool') {
         closeDisplay();
         return;
     }

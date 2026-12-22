@@ -593,10 +593,4 @@
 .oqCode { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
 .oqJoin { min-height: 44px; border: none; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .oqJoin:disabled { background: var(--sunken); color: var(--faint); cursor: default; }
-.oqCode:focus-visible, .oqJoin:focus-visible, .oqCopy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.oqSheet { display: grid; gap: 12px; padding: 8px 20px 24px; justify-items: center; text-align: center; }
-.oqSheetTitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
-.oqSheetBody { margin: 0; font-size: 14px; color: var(--muted); max-width: 32ch; }
-.oqCodeBox { width: 100%; max-width: 320px; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.oqCodeValue { flex: 1; text-align: left; font-size: 16px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink); }
-.oqCopy { min-height: 38px; padding: 0 14px; border: none; border-radius: 9px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.oqCode:focus-visible, .oqJoin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

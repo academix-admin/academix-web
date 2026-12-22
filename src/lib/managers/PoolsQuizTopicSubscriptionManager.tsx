@@ -24,6 +24,18 @@ class PoolsQuizTopicSubscriptionManager {
   private realtimeChannel: RealtimeChannel | null = null;
   private listeners: Map<PoolChangeListener, number> = new Map(); // listener -> attach timestamp
   private lastEventPerPool: Map<string, PoolChangeEvent> = new Map(); // poolId -> latest event
+  private reconnectListeners: Set<() => void> = new Set();
+  private wasDown = false;
+
+  /**
+   * Runs `listener` each time the pools channel comes back after dropping (network loss, sleep), so
+   * a screen re-reads what it may have missed. This is the no-polling way to stay current: Realtime
+   * while connected, a re-read on reconnect and on navigation-stack `onResume`. Returns the remover.
+   */
+  public onReconnect(listener: () => void): () => void {
+    this.reconnectListeners.add(listener);
+    return () => { this.reconnectListeners.delete(listener); };
+  }
 
   private get channel(): string {
     return `public:pools_table`;
@@ -122,6 +134,17 @@ class PoolsQuizTopicSubscriptionManager {
           }
         )
         .subscribe((status, error) => {
+          if (status === 'SUBSCRIBED') {
+            if (this.wasDown) {
+              this.wasDown = false;
+              this.reconnectListeners.forEach((listener) => {
+                try { listener(); } catch (e) { console.error('Pool reconnect listener error:', e); }
+              });
+            }
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            // A deliberate resubscribe closes the old channel (CLOSED); only a real drop counts.
+            this.wasDown = true;
+          }
           if (error) {
             this.handleQuizTopicError(error);
           }
