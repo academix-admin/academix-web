@@ -37,11 +37,10 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 24px;
-  padding-bottom: var(--nav-height);
   box-sizing: border-box;
 }
 @container page (max-width: 500px) {
-  .content { padding: 16px; padding-bottom: var(--nav-height); }
+  .content { padding: 16px; }
 }
 
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }

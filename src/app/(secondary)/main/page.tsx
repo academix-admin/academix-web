@@ -114,6 +114,9 @@ const Main = () => {
         widthExpanded: '220px',
         widthCollapsed: '60px',
       }}
+      // Owner, 22 Dec: every page ends clear of the tab bar and its floating button (app-shell 0.2.0);
+      // pages no longer pad themselves with var(--nav-height).
+      pageFoot
       navigationBar={{
         normalHeight: '70px',
         iconSize: '18px',

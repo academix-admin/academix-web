@@ -34,6 +34,7 @@ import { countdown } from '../quiz-page/pool-status';
 import { joinFailureKey } from '../join-words';
 import { useQuizLastChoice } from '@/lib/stacks/quiz-last-choice-stack';
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 
 interface QuizChallengeProps {
   topicsId: string;
@@ -315,12 +316,19 @@ export default function QuizChallenge(props: QuizChallengeProps) {
           </section>
         )}
 
+        {/* Owner, 22 Dec: Join floats at the tab bar's line (app-shell FloatingAction), always in reach and
+            never under the bar; the spacer lets the end of the page scroll clear of it. */}
         {challenge && currentQuiz && (
-          <div className={styles.joinBar}>
-            <button type="button" className={styles.primary} onClick={() => payController.open()}>
-              {price > 0 ? t('qc_join', { amount: amount(price) }) : t('qc_join_free')}
-            </button>
-          </div>
+          <>
+            <FloatingAction
+              label={price > 0 ? t('qc_join', { amount: amount(price) }) : t('qc_join_free')}
+              onClick={() => payController.open()}
+              align="center"
+              wide
+              className={styles.fab}
+            />
+            <FloatingActionSpacer />
+          </>
         )}
       </div>
 
