@@ -12,6 +12,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { UserBalanceModel } from '@/models/user-balance';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useUserBalance } from '@/lib/stacks//user-balance-stack';
+import { useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { userBalanceSubscriptionManager } from '@/lib/managers/UserBalanceManager';
 import { UserBalanceChangeEvent } from '@/lib/managers/UserBalanceManager';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
@@ -20,8 +21,7 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
   const { theme, applyTheme } = useTheme();
   const { t, lang, tNode } = useLanguage();
   const { userData } = useUserData();
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isMountedRef = useRef(true);
+  const nav = useNav();
 
   const [balanceVisibilityMap, , setBalanceVisibilityMap] = useDemandState<Record<string, boolean>>(
     {},
@@ -73,49 +73,26 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
           onStateChange?.('data');
         }
         userBalanceSubscriptionManager.updateSubscription(userData.usersId);
-        refreshData();
       } catch (err) {
         console.error("[HomeExperience] demand error:", err);
       }
     });
   }, [lang, userData, demandUserBalance]);
 
-  const refreshData = async () => {
+  // No polling (owner rule): the balance is live by Realtime; it is read again when Payment comes back
+  // into view or the browser tab is shown again (a missed change while away, a dropped socket).
+  const reread = useCallback(async () => {
     if (!userData) return;
-    try {
-      const { data, error } = await supabaseBrowser.rpc("get_user_balance", {
-        p_locale: lang,
-      });
-
-      if (error || data?.error) throw error || data.error;
-      const balance = new UserBalanceModel(data);
-
-      if (balance) {
-        setUserBalance(balance);
-      }
-    } catch (err) {
-      console.error("[HomeExperience] demand error:", err);
-    } finally {
-      // Schedule next call only if component is still mounted
-      if (isMountedRef.current) {
-        timeoutRef.current = setTimeout(() => {
-          refreshData();
-        }, 30000);
-      }
-    }
-
-  };
-
+    const { data, error } = await supabaseBrowser.rpc('get_user_balance', { p_locale: lang });
+    if (!error && data && !data.error) setUserBalance(new UserBalanceModel(data));
+    userBalanceSubscriptionManager.updateSubscription(userData.usersId);
+  }, [userData, lang, setUserBalance]);
+  usePageLifecycle(nav, { onResume: () => { void reread(); } }, [reread]);
   useEffect(() => {
-    isMountedRef.current = true;
-    // Cleanup function
-    return () => {
-      isMountedRef.current = false;
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
+    const onVisible = () => { if (!document.hidden) void reread(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reread]);
 
   useEffect(() => {
     if (userBalance) {
