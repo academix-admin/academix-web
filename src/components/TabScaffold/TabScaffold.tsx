@@ -30,6 +30,9 @@ export default function TabScaffold({
       appBar={<div className={`${frameClassName} ${styles.bar}`}>{title}</div>}
       appBarBehavior="scroll"
       snap
+      // Owner, 22 Dec: room above the first section that belongs to the page, so when the header
+      // snaps away your level doesn't touch the top (navigation-stack 1.15.0).
+      contentInset={16}
     >
       <div className={`${frameClassName} ${styles.content}`}>{children}</div>
     </Scaffold>
