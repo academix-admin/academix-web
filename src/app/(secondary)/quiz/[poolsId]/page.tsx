@@ -15,6 +15,7 @@ import { QuizResultBody } from '../../main/shared/quiz-result-page/quiz-result-b
 import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
 import { countdown } from '../../main/quiz-stack/quiz-page/pool-status';
 import styles from './page.module.css';
+import AnswerArea, { QUESTION_TYPE, type AnswerOption } from '../answer-area';
 
 /**
  * Answering a quiz (5.4c items 9-10, 22 Dec), on the server's one-question-at-a-time flow (_quiz_03,
@@ -26,14 +27,6 @@ import styles from './page.module.css';
  * once, a side drawer, a tracker) is in _unused/academix-web/quiz-play-v1.
  */
 
-type Option = {
-  options_id: string;
-  options_identity: string;
-  options_image?: string | null;
-  options_min?: number | null;
-  options_max?: number | null;
-  options_unit?: string | null;
-};
 type Question = {
   pools_question_id: string;
   question_data: { questions_id: string; questions_image?: string | null; questions_text: string };
@@ -51,13 +44,8 @@ type Phase =
   | { kind: 'closed' }
   | { kind: 'error' };
 
-const TYPE = {
-  one: 'QuestionType.one_choice',
-  tf: 'QuestionType.true_false',
-  many: 'QuestionType.multiple_choice',
-  slider: 'QuestionType.slider',
-  gap: 'QuestionType.fill_gap',
-};
+const TYPE = QUESTION_TYPE;
+type Option = AnswerOption;
 
 export default function Quiz({ params }: { params: Promise<{ poolsId: string }> }) {
   const { poolsId } = use(params);
@@ -268,52 +256,10 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
         )}
         {phase.kind === 'reading' ? (
           <p className={styles.hint}>{t('qp_reading')}</p>
-        ) : type === TYPE.slider ? (
-          <div className={styles.sliderBox}>
-            <span className={styles.sliderValue}>{slider}{options[0]?.options_unit ? ` ${options[0].options_unit}` : ''}</span>
-            <input type="range" className={styles.slider} min={options[0]?.options_min ?? 0} max={options[0]?.options_max ?? 100}
-              value={slider} onChange={(e) => setSlider(Number(e.target.value))} disabled={sending} aria-label={t('qp_pick_value')} />
-            <button type="button" className={styles.primary} disabled={sending || !options[0]}
-              onClick={() => send([{ options_id: options[0].options_id, options_identity: String(slider) }])}>{t('qp_submit')}</button>
-          </div>
-        ) : type === TYPE.gap ? (
-          <form className={styles.gapBox} onSubmit={(e) => { e.preventDefault(); if (options[0] && text.trim()) void send([{ options_id: options[0].options_id, options_identity: text.trim() }]); }}>
-            <input className={styles.gapInput} value={text} onChange={(e) => setText(e.target.value)} disabled={sending}
-              placeholder={t('qp_type_answer')} autoFocus autoComplete="off" autoCorrect="off" spellCheck={false} />
-            <button type="submit" className={styles.primary} disabled={sending || !text.trim()}>{t('qp_submit')}</button>
-          </form>
         ) : (
-          <div className={styles.options} role={type === TYPE.many ? 'group' : 'radiogroup'}>
-            {options.map((o, i) => {
-              const on = picked.includes(o.options_id);
-              return (
-                <button key={o.options_id} type="button" disabled={sending}
-                  className={on ? `${styles.option} ${styles.optionOn}` : styles.option}
-                  role={type === TYPE.many ? 'checkbox' : 'radio'} aria-checked={on}
-                  onClick={() => {
-                    if (type === TYPE.many) setPicked(on ? picked.filter((x) => x !== o.options_id) : [...picked, o.options_id]);
-                    else { setPicked([o.options_id]); void send([{ options_id: o.options_id, options_identity: o.options_identity }]); }
-                  }}>
-                  <span className={styles.optionKey}>{String.fromCharCode(65 + i)}</span>
-                  <span className={styles.optionText}>
-                    {o.options_image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img className={styles.optionImage} src={o.options_image} alt="" />
-                    )}
-                    {o.options_identity}
-                  </span>
-                </button>
-              );
-            })}
-            {type === TYPE.many && (
-              <button type="button" className={styles.primary} disabled={sending || picked.length === 0}
-                onClick={() => send(options.filter((o) => picked.includes(o.options_id)).map((o) => ({ options_id: o.options_id, options_identity: o.options_identity })))}>
-                {t('qp_submit')}
-              </button>
-            )}
-          </div>
+          <AnswerArea type={type} options={options} disabled={sending} picked={picked} onPick={setPicked}
+            text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)} t={t} />
         )}
-        {type === TYPE.many && phase.kind !== 'reading' && <p className={styles.hint}>{t('qp_pick_all')}</p>}
       </div>
     );
   } else if (phase.kind === 'feedback') {

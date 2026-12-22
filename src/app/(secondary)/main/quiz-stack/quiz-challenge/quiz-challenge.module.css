@@ -54,3 +54,12 @@
 .hint { margin: -4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
 .optionTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .optionMode { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+
+/* 5.4g: Practise first, free (owner, 22 Dec). One row above the entries. */
+.practice { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 12px; margin: 0 0 20px; padding: 14px; border: 1px dashed var(--accent); border-radius: 14px; background: var(--accent-soft); cursor: pointer; }
+.practice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.practiceIcon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); }
+.practiceWords { display: grid; gap: 2px; min-width: 0; }
+.practiceTitle { font-size: 16px; font-weight: 800; color: var(--ink); }
+.practiceBody { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.practiceGo { color: var(--accent); }

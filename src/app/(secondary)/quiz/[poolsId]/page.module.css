@@ -62,3 +62,11 @@
 .again { display: grid; gap: 10px; margin: 4px 0 8px; }
 
 @media (prefers-reduced-motion: reduce) { .clockBar i { transition: none; } }
+
+/* Practice (5.4g): after answering, the right option and a wrong pick are marked, and the right
+   answer to a slider or fill-in is written out. */
+.optionRight { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.optionRight .optionKey { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.optionWrong { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); background: var(--danger-soft); }
+.optionWrong .optionKey { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-accent); }
+.revealText { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 16px; font-weight: 700; text-align: center; }

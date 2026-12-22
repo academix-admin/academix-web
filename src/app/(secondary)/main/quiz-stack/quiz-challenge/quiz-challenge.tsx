@@ -33,6 +33,7 @@ import { dialogLayout } from '@/styles/dialog-layout';
 import { countdown } from '../quiz-page/pool-status';
 import { joinFailureKey } from '../join-words';
 import { useQuizLastChoice } from '@/lib/stacks/quiz-last-choice-stack';
+import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 
 interface QuizChallengeProps {
   topicsId: string;
@@ -73,6 +74,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
   const [, , setActiveQuizTopicModel] = useActiveQuiz(lang);
   const [lastChoice, , setLastChoice] = useQuizLastChoice();
+  const { pushAndWait } = useAwaitableRouter();
   const last = lastChoice[topicsId];
 
   const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
@@ -236,6 +238,18 @@ export default function QuizChallenge(props: QuizChallengeProps) {
     >
       <div className={styles.page}>
         {currentQuiz && <QuizDetailsViewer topicsModel={currentQuiz} />}
+
+        {/* 5.4g (owner, 22 Dec): the competition feel before any money. */}
+        <button type="button" className={styles.practice} onClick={() => void pushAndWait(`/practice/${topicsId}`)}>
+          <span className={styles.practiceIcon} aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </span>
+          <span className={styles.practiceWords}>
+            <span className={styles.practiceTitle}>{t('pr_first_title')}</span>
+            <span className={styles.practiceBody}>{t('pr_first_body')}</span>
+          </span>
+          <svg className={styles.practiceGo} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
 
         <section className={styles.section} aria-labelledby="qc-pick">
           <h2 id="qc-pick" className={styles.heading}>{t('qc_pick_title')}</h2>

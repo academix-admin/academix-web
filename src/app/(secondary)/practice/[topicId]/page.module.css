@@ -1,0 +1,41 @@
+/* Practice (5.4g): the live quiz's screen (quiz/[poolsId]/page.module.css) plus a verdict after each
+   answer and the end of a round. Colour tokens only. */
+.badge { justify-self: end; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+.verdict { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; animation: ax-verdict-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.verdictRight { background: var(--accent-soft); color: var(--accent); }
+.verdictWrong { background: var(--danger-soft); color: var(--danger); }
+.verdictMark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); font-size: 16px; font-weight: 800; }
+.verdictRight .verdictMark { background: var(--accent-fill); }
+.verdictWrong .verdictMark { background: var(--danger-fill); }
+.verdictText { font-size: 17px; font-weight: 800; }
+@keyframes ax-verdict-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+
+.result { display: grid; gap: 18px; padding-top: 8px; }
+.scoreCard { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.topic { font-size: 14px; font-weight: 700; color: var(--muted); }
+.score { margin: 0; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; animation: ax-score-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ax-score-in { from { opacity: 0; transform: scale(0.92); } }
+.figures { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.figures span { display: grid; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--bg); font-size: 13px; color: var(--muted); }
+.figures b { font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.streak { margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }
+.streakQuiet { margin: 0; font-size: 14px; color: var(--muted); }
+.actions { display: grid; gap: 10px; }
+
+.stats { display: grid; gap: 10px; }
+.statsTitle { margin: 6px 0 0; font-size: 18px; font-weight: 700; }
+.statRows { display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.statRows div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; }
+.statRows div + div { border-top: 1px solid var(--line); }
+.statRows span { color: var(--muted); }
+.statRows b { font-variant-numeric: tabular-nums; }
+.statsSub { margin: 6px 0 0; font-size: 15px; font-weight: 700; }
+.topics { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.topics li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.topics li span { min-width: 0; overflow-wrap: anywhere; }
+.note { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict, .score { animation: none; }
+}
