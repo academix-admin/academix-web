@@ -9,7 +9,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { UserDisplayQuizTopicModel, QuizPool } from '@/models/user-display-quiz-topic-model';
 import { ComponentStateProps } from '@/hooks/use-component-state';
-import { useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { useIsTop, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import { poolsSubscriptionManager, PoolChangeEvent } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { useBottomController, BottomViewer } from '@academix-admin/bottom-viewer';
@@ -49,6 +49,7 @@ function poolIsOver(pool?: QuizPool | null): boolean {
 export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) {
   const { t, lang } = useLanguage();
   const nav = useNav();
+  const pageOnTop = useIsTop();
   const { userData, __meta } = useUserData();
   const [activeQuiz, demandActiveQuiz, setActiveQuiz, { isHydrated }] = useActiveQuiz(lang);
   const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
@@ -72,7 +73,8 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
       if (poolIsOver(quizPool)) {
         // _quiz_02: a cancelled pool is kept (not deleted), so say why your quiz went and that the
         // entry is back. Enough players means the start itself failed.
-        if (quizPool.poolsJob === 'PoolJob.cancelled') {
+        // The waiting screen, when it is open over this page, says it in its own sheet; say it once.
+        if (quizPool.poolsJob === 'PoolJob.cancelled' && pageOnTop) {
           const min = activeQuiz?.quizPool?.challengeModel?.challengeMinParticipant ?? 2;
           const filled = (activeQuiz?.quizPool?.poolsMembersCount ?? 0) >= min;
           showToast(t(filled ? 'aq_cancel_failed' : 'aq_cancel_short'), 'error', 6000);
@@ -84,7 +86,7 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
       const topicModel = UserDisplayQuizTopicModel.from(activeQuiz);
       setActiveQuiz(topicModel.copyWith({ quizPool: topicModel?.quizPool?.getStreamedUpdate(quizPool) }));
     }
-  }, [activeQuiz, setActiveQuiz, showToast, t]);
+  }, [activeQuiz, setActiveQuiz, showToast, t, pageOnTop]);
 
   useEffect(() => {
     poolsSubscriptionManager.attachListener(handlePoolChange);
