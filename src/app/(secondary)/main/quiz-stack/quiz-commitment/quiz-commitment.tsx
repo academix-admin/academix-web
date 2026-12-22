@@ -6,7 +6,10 @@ import { useLanguage } from '@/context/LanguageContext';
 import Image from 'next/image';
 import styles from './quiz-commitment.module.css';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { useNav, usePageLifecycle, useProvideObject, useObject } from "@academix-admin/navigation-stack";
+import { Scaffold, useNav, usePageLifecycle, useProvideObject, useObject } from "@academix-admin/navigation-stack";
+import { poolStatusWords, gameFacts, reached, countdown } from '../quiz-page/pool-status';
+import { useSecondsLeft } from '../use-seconds-left';
+import { Header } from '@academix-admin/header';
 import { capitalizeWords } from '@/utils/textUtils';
 import { ensureSession } from '@/utils/checkers';
 import { useUserData } from '@/lib/stacks/user-stack';
@@ -28,10 +31,7 @@ import { ChallengeModel } from '@/models/user-display-quiz-topic-model';
 import QuizRuleAcceptance from "../quiz_rule-acceptance/quiz_rule-acceptance";
 import QuizPayoutAcceptance from "../quiz_payout-acceptance/quiz_payout-acceptance";
 import QuizRedeemCode from "../quiz-redeem-code/quiz-redeem-code";
-import QuizImageViewer from "./quiz-image-viewer/quiz-image-viewer";
 import QuizDetailsViewer from "../../shared/quiz-details-viewer/quiz-details-viewer";
-import QuizChallengeDetails from "./quiz-challenge-details/quiz-challenge-details";
-import QuizStatusInfo from "./quiz-status-info/quiz-status-info";
 import { TransactionModel } from '@/models/transaction-model';
 import { BackendTransactionModel } from '@/models/transaction-model';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
@@ -46,7 +46,6 @@ import { PinData } from '@/models/pin-data';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { refreshSessionIfNeeded } from '@/utils/sessionRefresh';
-import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 
 interface LeaveQuizResponse {
@@ -94,6 +93,8 @@ export default function QuizCommitment(props: QuizChallengeProps) {
   const [quizLoading, setQuizLoading] = useState(false);
   const [error, setError] = useState('');
   const [infoState, setInfoState] = useState('');
+  const [notice, setNotice] = useState('');
+  const autoStarted = useRef(false);
   const openRedeemCodeRef = useRef<(() => void) | null>(null);
 
   const [withdrawBottomViewerId, withdrawBottomController, withdrawBottomIsOpen] = useBottomController();
@@ -165,6 +166,15 @@ export default function QuizCommitment(props: QuizChallengeProps) {
       const topicModel = UserDisplayQuizTopicModel.from(quiz);
       const renewedPool = topicModel?.quizPool?.getStreamedUpdate(quizPool);
       setCurrentQuiz(topicModel.copyWith({ quizPool: renewedPool }));
+      fetchPoolMembers(quiz);
+      // _quiz_02: a pool that cannot run is cancelled (kept, not deleted): say so, entry back.
+      if (quizPool.poolsJob === 'PoolJob.cancelled' && isTop) {
+        setInfoState('cancelled');
+        closeDisplay();
+        withdrawBottomController.close();
+        quizInfoBottomController.open();
+        return;
+      }
       //         something else
       // old status was active, ended
       if (quizPool.poolsJob === 'PoolJob.pool_ended') {
@@ -213,6 +223,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
   // ✅ Clean lifecycle management with embedded hook
   usePageLifecycle(nav, {
     onResume: ({ stack, current }) => {
+      if (currentQuiz) fetchPoolMembers(currentQuiz);
       if (currentQuiz?.quizPool?.poolsJob && currentQuiz?.quizPool?.poolsJobEndAt) {
         controlDisplayMessage(currentQuiz.quizPool.poolsJob, currentQuiz.quizPool.poolsJobEndAt);
       }
@@ -262,12 +273,8 @@ export default function QuizCommitment(props: QuizChallengeProps) {
 
   const handleLeave = async () => {
     if (!userData || !currentQuiz) return;
-
-    leaveDialog.open(
-      <div style={{ textAlign: 'center' }}>
-        <p>{t('confirm_leave_quiz')}</p>
-      </div>
-    );
+    setNotice('');
+    leaveDialog.open();
   };
 
   const confirmLeave = async () => {
@@ -316,6 +323,8 @@ export default function QuizCommitment(props: QuizChallengeProps) {
           closeDisplay();
           quizInfoBottomController.open();
         }
+      } else {
+        setNotice(t(status === 'PoolActive.blocked' ? 'aq_leave_blocked' : 'aq_leave_failed'));
       }
       setQuizLoading(false);
       leaveDialog.close();
@@ -497,16 +506,8 @@ export default function QuizCommitment(props: QuizChallengeProps) {
     } catch (err) {
       console.error("[Members] error:", err);
       return;
-    } finally {
-      // Schedule next call only if component is still mounted
-      const latest = currentQuizRef.current;
-
-      if (isMountedRef.current && latest) {
-        timeoutRef.current = setTimeout(() => {
-          fetchPoolMembers(latest);
-        }, 10000);
-      }
     }
+    // 5.4c: no 10 s loop. Re-read when the pool's row changes (Realtime) and on onResume.
   }, []);
 
   useEffect(() => {
@@ -589,17 +590,84 @@ export default function QuizCommitment(props: QuizChallengeProps) {
   };
 
 
-  return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-      <Header title={selectedChallengeModel?.challengeIdentity} theme={theme} onBack={goBack} />
+  const pool = currentQuiz?.quizPool;
+  const job = pool?.poolsJob || '';
+  const secondsLeft = useSecondsLeft(pool?.poolsJobEndAt);
+  const joinedNow = membersCount ?? pool?.poolsMembersCount ?? 0;
+  const maxSeats = selectedChallengeModel?.challengeMaxParticipant ?? 0;
+  const minSeats = selectedChallengeModel?.challengeMinParticipant ?? 0;
+  const canPlay = getIsContinueEnabled(currentQuiz) || (job === 'PoolJob.start_pool' && reached(pool?.poolsJobEndAt) && pool?.poolsStatus === 'Pools.active');
+  const isOne = selectedChallengeModel?.gameModeModel?.gameModeChecker === 'GameMode.1v1';
+  const prize = selectedChallengeModel && selectedChallengeModel.challengeTopShare > 0
+    ? (isOne
+        ? t('qc_prize_1v1', { top: formatNumber(selectedChallengeModel.challengeTopShare), second: formatNumber(selectedChallengeModel.challengeMidShare) })
+        : t('qc_prize_group', { top: formatNumber(selectedChallengeModel.challengeTopShare), mid: formatNumber(selectedChallengeModel.challengeMidShare), bot: formatNumber(selectedChallengeModel.challengeBotShare) }))
+    : '';
+  // What happens next, in words (5.4c): the player always knows what they are waiting for.
+  const next = (() => {
+    if (job === 'PoolJob.waiting' || job === 'PoolJob.extended_waiting') {
+      if (maxSeats > 0 && joinedNow >= maxSeats) return t('qw_next_full');
+      return t('qw_next_waiting', { min: String(minSeats) });
+    }
+    if (job === 'PoolJob.start_pool') return canPlay ? t('qw_next_now') : t('qw_next_starting');
+    if (job === 'PoolJob.pool_period') return t('qw_next_playing');
+    return '';
+  })();
+  const seats = Math.min(maxSeats, 12);
+  // The panel's label says what the clock counts to; the clock itself carries the time.
+  const panelLabel = (() => {
+    if (job === 'PoolJob.start_pool') return canPlay ? t('qs_started') : t('qs_starts_in');
+    if (job === 'PoolJob.pool_period') return t('qs_time_left');
+    if (job === 'PoolJob.cancelled') return t('oq_cancelled');
+    if (job === 'PoolJob.waiting' || job === 'PoolJob.extended_waiting') return t('qs_waiting');
+    return poolStatusWords(t, job, secondsLeft);
+  })();
 
-      <div className={styles.innerBody}>
-        {currentQuiz && <QuizImageViewer imageUrl={currentQuiz.topicsImageUrl} identity={currentQuiz.topicsIdentity} />}
+  // 5.4d (owner): play starts by itself. On this page, the moment play opens, the questions open.
+  useEffect(() => {
+    if (action !== 'active' || !canPlay || autoStarted.current || !isTop) return;
+    autoStarted.current = true;
+    void onContinueClick();
+  }, [action, canPlay, isTop]);
+
+  return (
+    <Scaffold appBar={<Header title={action === 'active' ? t('aq_yours') : t('qw_join_title')} theme={theme} onBack={goBack} position="static" />}>
+      <div className={styles.page}>
         {currentQuiz && <QuizDetailsViewer topicsModel={currentQuiz} />}
-        {currentQuiz && <QuizChallengeDetails poolsId={currentQuiz?.quizPool?.poolsId || ''} membersCount={membersCount || currentQuiz?.quizPool?.poolsMembersCount || 0} minimumMembers={currentQuiz?.quizPool?.challengeModel?.challengeMinParticipant || 0} maximumMembers={currentQuiz?.quizPool?.challengeModel?.challengeMaxParticipant || 0} fee={currentQuiz?.quizPool?.challengeModel?.challengePrice || 0} status={currentQuiz?.quizPool?.poolsJob || ''} jobEndAt={currentQuiz?.quizPool?.poolsJobEndAt || ''} />}
-        {currentQuiz && <QuizStatusInfo status={formatStatus(currentQuiz?.quizPool?.poolsJob || '')} />}
-        {currentQuiz && <QuizRuleAcceptance />}
-        {currentQuiz && <QuizPayoutAcceptance challengeId={currentQuiz?.quizPool?.challengeModel?.challengeId || ''} />}
+
+        {currentQuiz && pool && (
+          <section className={styles.panel} aria-live="polite">
+            <span className={styles.panelState}>{panelLabel}</span>
+            {secondsLeft > 0 && <span className={styles.panelClock}>{countdown(secondsLeft)}</span>}
+            {next && <span className={styles.panelNote}>{next}</span>}
+            {maxSeats > 0 && (
+              <button type="button" className={styles.seats} onClick={() => nav.push('pool_members', { poolsId: pool.poolsId })}>
+                <span className={styles.seatDots} aria-hidden="true">
+                  {Array.from({ length: seats }, (_, i) => (
+                    <i key={i} className={i < Math.min(joinedNow, seats) ? styles.seatOn : undefined} />
+                  ))}
+                </span>
+                <span className={styles.seatWords}>{t('qz_joined', { n: String(joinedNow), max: String(maxSeats) })}</span>
+                <span className={styles.seatLink}>{t('qw_see_players')}</span>
+              </button>
+            )}
+          </section>
+        )}
+
+        {currentQuiz && selectedChallengeModel && (
+          <section className={styles.facts}>
+            <span className={styles.factsLine}>{gameFacts(t, selectedChallengeModel)}</span>
+            {prize && <span className={styles.prize}>{prize}</span>}
+          </section>
+        )}
+
+        {currentQuiz && (
+          <div className={styles.rows}>
+            <QuizRuleAcceptance />
+            <QuizPayoutAcceptance challengeId={selectedChallengeModel?.challengeId || ''} />
+          </div>
+        )}
+
         {currentQuiz && action != 'active' && (
           <QuizRedeemCode
             onRedeemCodeSelect={setSelectedRedeemCodeModel}
@@ -607,58 +675,40 @@ export default function QuizCommitment(props: QuizChallengeProps) {
             onRegisterOpen={(fn) => { openRedeemCodeRef.current = fn; }}
           />
         )}
+
+        {notice && <p className={styles.notice} role="alert">{notice}</p>}
+
         {showBottom && currentQuiz && action != 'active' && (
-          <button
-            onClick={() => withdrawBottomController.open()}
-            type="button"
-            className={styles.continueButton}
-          >
-            {t('commit_text')}
+          <button onClick={() => withdrawBottomController.open()} type="button" className={styles.primary}>
+            {(selectedChallengeModel?.challengePrice ?? 0) > 0
+              ? t('qc_join', { amount: formatNumber(selectedChallengeModel?.challengePrice ?? 0) })
+              : t('qc_join_free')}
           </button>
         )}
         {action === 'active' && currentQuiz && (
-          <div className={styles.actionsRow}>
-            <button
-              type="button"
-              className={styles.removeButton}
-              disabled={!currentQuiz || currentQuiz.quizPool?.poolsStatus != 'Pools.open'}
-              onClick={handleLeave}
-            >
-              {quizLoading ? <span className={styles.spinner}></span> : t('leave_text')}
+          pool?.poolsStatus === 'Pools.open' ? (
+            <button type="button" className={styles.quietWide} onClick={handleLeave} disabled={quizLoading}>
+              {quizLoading ? <span className={styles.spinner} /> : t('aq_leave')}
             </button>
-            <button
-              className={styles.continueButton}
-              onClick={onContinueClick}
-              disabled={!currentQuiz || !getIsContinueEnabled(currentQuiz)}
-            >
-              {toQuizLoading ? <span className={styles.spinner}></span> : t('continue')}
+          ) : (
+            <button type="button" className={styles.primary} onClick={onContinueClick} disabled={!canPlay || toQuizLoading}>
+              {toQuizLoading ? <span className={styles.spinner} /> : t('qs_play')}
             </button>
-          </div>
+          )
         )}
       </div>
 
       <leaveDialog.DialogViewer
         historyRoute="quiz-commitment-leave"
-        title={t('leave_quiz')}
+        title={t('aq_leave_title')}
+        message={t('aq_leave_body')}
         buttons={[
-          {
-            text: quizLoading ? '' : t('yes_text'),
-            variant: 'primary',
-            loading: quizLoading,
-            onClick: async () => {
-              await confirmLeave();
-            }
-          },
-          {
-            text: t('no_text'),
-            variant: 'secondary',
-            disabled: quizLoading,
-            onClick: () => leaveDialog.close()
-          }
+          { text: t('aq_stay'), variant: 'secondary', disabled: quizLoading, onClick: () => leaveDialog.close() },
+          { text: t('aq_leave'), variant: 'danger', loading: quizLoading, onClick: async () => { await confirmLeave(); } },
         ]}
         showCancel={false}
         closeOnBackdrop={!quizLoading}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
+        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
       />
 
       {showBottom && action != 'active' && <BottomViewer
@@ -815,7 +865,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
         </div>
       </BottomViewer>}
 
-      {currentQuiz && (action === 'active' || ['deleted', 'left', 'closed'].includes(infoState)) && <BottomViewer
+      {currentQuiz && (action === 'active' || ['deleted', 'left', 'closed', 'cancelled'].includes(infoState)) && <BottomViewer
         ref={quizInfoBottomRef}
         id={quizInfoBottomViewerId}
         isOpen={quizInfoBottomIsOpen}
@@ -835,25 +885,20 @@ export default function QuizCommitment(props: QuizChallengeProps) {
         zIndex={1000}
       >
         <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <div className={styles.poolInfoContainer}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>
-              {t('pool_closed')}
+          <div className={styles.infoSheet}>
+            <h3 className={styles.infoTitle}>
+              {infoState === 'left' ? t('aq_left_title') : infoState === 'cancelled' ? t('qw_cancelled_title') : t('pool_closed')}
             </h3>
-            <h3 className={`${applyTheme(styles, 'dialogBody')}`}>
+            <p className={styles.infoBody}>
               {infoState === 'deleted' && tNode('pool_info_reason', { topic: <strong>{currentQuiz?.topicsIdentity || ''}</strong> })}
-              {infoState === 'left' && t('user_left_pool')}
+              {infoState === 'left' && t('aq_left')}
+              {infoState === 'cancelled' && t(joinedNow >= minSeats && minSeats > 0 ? 'aq_cancel_failed' : 'aq_cancel_short')}
               {infoState === 'closed' && tNode('pool_already_ended', { topic: <strong>{currentQuiz?.topicsIdentity || ''}</strong> })}
-            </h3>
-            <button
-              onClick={onExit}
-              type="button"
-              className={styles.continueButton}
-            >
-              {t('exit_text')}
-            </button>
+            </p>
+            <button onClick={onExit} type="button" className={styles.primary}>{t('qw_back_to_quizzes')}</button>
           </div>
         </div>
       </BottomViewer>}
-    </main>
+    </Scaffold>
   );
 }

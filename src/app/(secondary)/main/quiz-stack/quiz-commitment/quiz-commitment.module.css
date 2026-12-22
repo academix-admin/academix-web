@@ -213,3 +213,39 @@
  }  .innerBody {  padding-top: 5rem;  max-width: 500px;  }  .backIcon {  width: 16px;  height: 16px;  }  .title {  font-size: 1.2rem;  }  .dialogContainer {  padding: 16px;  }  .currencyAmount,  .academixAmount {  font-size: 28px;  }  .infoLabel,  .infoValue {  font-size: 14px;  }  .confirmationTitle {  font-size: 16px;  }  .actionsRow {  padding: 0 16px 0 16px;  }
 
 }
+
+/* 5.4c: the waiting screen (and joining an open quiz): the topic, one panel saying what is happening
+   and what happens next, who is in, the game and its prizes, then one action. Colour tokens only.
+   The old styles are in _unused/academix-web/quiz-commitment-v1. */
+.page { box-sizing: border-box; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 18px; }
+
+.panel { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 22px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.panelState { font-size: 15px; font-weight: 700; color: var(--accent); }
+.panelClock { font-size: 44px; line-height: 1.05; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.panelNote { max-width: 40ch; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.seats { all: unset; box-sizing: border-box; margin-top: 10px; display: grid; gap: 6px; justify-items: center; cursor: pointer; border-radius: 12px; padding: 6px 10px; }
+.seats:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seatDots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.seatDots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; }
+.seatDots i.seatOn { background: var(--accent-fill); border-color: var(--accent-fill); }
+.seatWords { font-size: 14px; font-weight: 700; color: var(--ink); }
+.seatLink { font-size: 13px; font-weight: 600; color: var(--accent); }
+
+.facts { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.factsLine { font-size: 15px; font-weight: 600; color: var(--ink); }
+.prize { font-size: 14px; font-weight: 600; color: var(--accent); }
+.rows { display: grid; gap: 10px; }
+.notice { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--sunken); color: var(--danger); font-size: 14px; }
+
+.primary { width: 100%; min-height: 50px; display: grid; place-items: center; border: none; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary:disabled { background: var(--sunken); color: var(--faint); cursor: default; }
+.quietWide { width: 100%; min-height: 50px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary:focus-visible, .quietWide:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.infoSheet { display: grid; gap: 12px; padding: 8px 20px 28px; text-align: center; }
+.infoTitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+.infoBody { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
