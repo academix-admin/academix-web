@@ -193,3 +193,6 @@
 .avatar { width: 40px; height: 40px; border: none; padding: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 .avatarImg { width: 40px; height: 40px; object-fit: cover; }
 .balance:focus-visible, .avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The header's own row aligns to the top (for a long title); here everything sits on one centred line.
+   Four classes: the header injects .ax-header[data-variant="title"] .ax-header__content (three) after us. */
+.headerRow.headerRow.headerRow.headerRow { align-items: center; }

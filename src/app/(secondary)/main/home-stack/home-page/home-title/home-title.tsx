@@ -64,6 +64,8 @@ useEffect(() => {
       theme={theme}
       title={capitalize(getLastNameOrSingle(userData.usersNames))}
       description={t('welcome_back')}
+      // Owner, 22 Dec: the bell, the balance and your picture on one centred line with your name.
+      classNames={{ content: styles.headerRow }}
       actions={[
         {
           icon: <BellIcon />,

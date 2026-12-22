@@ -6,15 +6,18 @@
  * first section; the content starts right under it and keeps the room for the nav bar at its end.
  */
 .bar.bar {
-  padding-bottom: 24px;
+  padding-bottom: 8px;
 }
 
+/* Owner, 22 Dec: room above the first section that belongs to the page, not the header, so when the
+   header snaps away your level doesn't touch the top. Same 24px gap while the header shows (8 + 16).
+   navigation-stack 1.15.0 Scaffold contentInset does this; switch to it once published. */
 .content.content {
-  padding-top: 0;
+  padding-top: 16px;
 }
 
 @container page (max-width: 500px) {
   .bar.bar {
-    padding-bottom: 18px;
+    padding-bottom: 2px;
   }
 }
