@@ -18,6 +18,7 @@ import QuizPageTitle from "./quiz-page-title/quiz-page-title";
 import AvailableQuizTopics from "./available-quiz-topics/available-quiz-topics";
 import PublicQuizTopics from "./public-quiz-topics/public-quiz-topics";
 import ActiveQuizTopic from "./active-quiz-topic/active-quiz-topic";
+import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
 
 
 export default function QuizPage() {
@@ -26,6 +27,19 @@ export default function QuizPage() {
   const { t } = useLanguage();
   // Names the browser tab, the back/forward entry, and the slug in a path URL.
   nav.title(t('page_title_quiz'));
+
+  // 5.4d: Play again at the end of a quiz leaves the topic here; open Choose how to play for it on the
+  // Quiz tab (it arrives ready with the last way and entry), once.
+  const [playAgain, setPlayAgain] = usePlayAgainIntent();
+  useEffect(() => {
+    if (!playAgain) return;
+    const topicsId = playAgain;
+    setPlayAgain(null);
+    void (async () => {
+      const quiz = await nav.goToGroupId('quiz-stack');
+      quiz.push('quiz_challenge', { topicsId, pType: 'public' });
+    })();
+  }, [playAgain]);
 
     const { compState, handleStateChange, resetComponentState } = useComponentState();
 

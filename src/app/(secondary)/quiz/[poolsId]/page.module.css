@@ -1,23 +1,64 @@
-.sideDrawer_light{
-  background: var(--bg) !important;
-}
+/* 5.4c items 9-10: answering, one question at a time, then the end and the result. Colour tokens only.
+   The old styles are in _unused/academix-web/quiz-play-v1. */
+.page { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+.bar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.back { width: 40px; height: 40px; display: grid; place-items: center; border: none; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
+.back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.barTitle { text-align: center; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.barEnd { width: 40px; }
+.body { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
 
-.sideDrawer_dark{
-  background: var(--bg) !important;
-}
+.play { display: grid; gap: 18px; }
+.steps { display: flex; gap: 4px; }
+.steps i { flex: 1; height: 4px; border-radius: 999px; background: var(--sunken); }
+.steps i.stepDone { background: var(--accent-fill); }
+.steps i.stepNow { background: var(--accent); }
 
+.clock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.clockBar { height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.clockBar i { display: block; height: 100%; border-radius: inherit; background: var(--accent-fill); transition: width 0.2s linear; }
+.clockBar i.clockLow { background: var(--danger); }
+.clockText { min-width: 4ch; text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* Web Design */
-@media screen and (min-width: 801px) {
+.question { margin: 4px 0 0; font-size: 22px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.questionImage { width: 100%; max-height: 260px; object-fit: contain; border-radius: 14px; background: var(--surface); }
+.hint { margin: 0; font-size: 14px; color: var(--muted); }
 
-}
+.options { display: grid; gap: 10px; }
+.option { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 16px; font-weight: 600; cursor: pointer; }
+.option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.option:disabled { cursor: default; }
+.optionOn { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.optionKey { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); }
+.optionOn .optionKey { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.optionText { min-width: 0; display: grid; gap: 8px; overflow-wrap: anywhere; }
+.optionImage { width: 100%; max-height: 140px; object-fit: contain; border-radius: 10px; }
 
-/* Tablet Design */
-@media screen and (max-width: 800px) and (min-width: 501px) {
+.sliderBox, .gapBox { display: grid; gap: 14px; }
+.sliderValue { text-align: center; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.slider { width: 100%; accent-color: var(--accent-fill); }
+.gapInput { min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 17px; }
+.gapInput:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-}
+.primary { width: 100%; min-height: 50px; border: none; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary:disabled { background: var(--sunken); color: var(--faint); cursor: default; }
+.quiet { width: 100%; min-height: 50px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary:focus-visible, .quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Mobile Design */
-@media screen and (max-width: 500px) {
+.feedback { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 48px 16px; }
+.mark { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 800; background: var(--sunken); color: var(--muted); }
+.markRight { background: var(--accent-soft); color: var(--accent); }
+.markWrong { background: var(--sunken); color: var(--danger); }
+.feedbackText { margin: 0; font-size: 22px; font-weight: 800; }
 
-}
+.end { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 40px 8px; }
+.endTitle { margin: 0; font-size: 24px; font-weight: 800; }
+.endBody { margin: 0; max-width: 40ch; font-size: 15px; color: var(--muted); line-height: 1.5; }
+.endClock { display: grid; gap: 4px; padding: 18px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.endClockLabel { font-size: 14px; color: var(--muted); font-weight: 600; }
+.endClockValue { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.resultWrap { display: grid; }
+.again { display: grid; gap: 10px; margin: 4px 0 8px; }
+
+@media (prefers-reduced-motion: reduce) { .clockBar i { transition: none; } }

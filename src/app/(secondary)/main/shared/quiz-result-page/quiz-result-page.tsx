@@ -1,156 +1,24 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
-import Image from 'next/image';
-import { Scaffold, useNav, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
-import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useUserData } from '@/lib/stacks/user-stack';
-import { BackendPoolMemberModel, PoolMemberModel } from '@/models/pool-member';
-import { PaginateModel } from '@/models/paginate-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import actions from '@/styles/actions.module.css';
+import { QuizResultBody } from './quiz-result-body';
 import styles from './quiz-result-page.module.css';
 
 /**
- * A finished quiz (ACADEMIX_PLAN 5.4b, 22 Dec; opened from Home's history and a transaction), as the
- * app's result screen: your place and what you won first, then your points, right answers and time,
- * then everyone who played in rank order. The old podium with a Rank/Reward switch is in
- * _unused/academix-web/quiz-result-v1. Read with get_quiz_result (the server knows who you are) and
- * paged with fetch_pool_members; kept in state-stack per pool.
+ * A finished quiz (ACADEMIX_PLAN 5.4b, 22 Dec; opened from Home's history and a transaction): the
+ * shared result body in a page with a static header. The end of a quiz shows the same body.
  */
-type Result = { me: PoolMemberModel; members: PoolMemberModel[]; more: boolean };
-type Loaded = { data: Result | null; error: boolean };
-const PAGE = 20;
-
-function initials(text: string): string {
-  const w = text.trim().split(/\s+/).filter(Boolean);
-  return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '?';
-}
-
-/** Time spent answering, plainly: "850ms", "1.4s", "22s", "2m 5s" (as Home's history). */
-function spent(seconds: number): string {
-  if (seconds < 1) return `${Math.round(seconds * 1000)}ms`;
-  if (seconds < 60) return `${Number(seconds.toFixed(1))}s`;
-  return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`;
-}
-
 export default function QuizResultPage({ poolsId }: { poolsId: string }) {
   const { theme } = useTheme();
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const nav = useNav();
   nav.title(t('page_title_quiz_result'));
-  const { userData } = useUserData();
-  const key = `quiz-result:${poolsId}`;
-  const [state, demand, set] = useDemandState<Loaded>({ data: null, error: false }, { key, scope: 'secondary_flow', deps: [key, lang] });
-
-  const load = useCallback(() => {
-    if (!userData || !poolsId) return;
-    demand(async ({ get, set: put }) => {
-      const { data, error } = await supabaseBrowser.rpc('get_quiz_result', { p_pool_id: poolsId, p_locale: lang });
-      if (error || !data || data.status !== 'Pool.success' || !data.quiz) {
-        put({ data: get().data, error: true });
-        return;
-      }
-      const members = ((data.members ?? []) as BackendPoolMemberModel[]).map((r) => new PoolMemberModel(r))
-        .sort((a, b) => a.poolsMembersRank - b.poolsMembersRank);
-      put({ data: { me: new PoolMemberModel(data.quiz), members, more: members.length >= PAGE }, error: false });
-    });
-  }, [userData, poolsId, lang, demand]);
-
-  useEffect(() => { load(); }, [load]);
-  const retry = () => { StateStack.core.resetDemand('secondary_flow', key); load(); };
-
-  const loadMore = async () => {
-    const cur = state.data;
-    if (!cur?.more || cur.members.length === 0) return;
-    const last = cur.members[cur.members.length - 1];
-    const { data, error } = await supabaseBrowser.rpc('fetch_pool_members', {
-      p_pool_id: poolsId, p_locale: lang, p_limit_by: PAGE, p_for_ranking: true,
-      p_after_pool_members: new PaginateModel({ sortId: String(last.poolsMembersRank) }).toJson(),
-    });
-    if (error) return;
-    const next = ((data ?? []) as BackendPoolMemberModel[]).map((r) => new PoolMemberModel(r));
-    set((prev) => {
-      if (!prev.data) return prev;
-      const seen = new Set(prev.data.members.map((m) => m.userDetails.userId));
-      const members = [...prev.data.members, ...next.filter((m) => !seen.has(m.userDetails.userId))]
-        .sort((a, b) => a.poolsMembersRank - b.poolsMembersRank);
-      return { ...prev, data: { ...prev.data, members, more: next.length >= PAGE } };
-    });
-  };
-  const loaderRef = useInfiniteScrollObserver({ onLoadMore: () => { void loadMore(); } });
-
-  const place = (rank: number) =>
-    rank === 1 ? t('rank_1st', { rank }) : rank === 2 ? t('rank_2nd', { rank }) : rank === 3 ? t('rank_3rd', { rank }) : t('rank_other', { rank });
-
-  const r = state.data;
   return (
-    <Scaffold
-      bodyClassName={styles.body}
-      appBar={<Header title={t('qr_title')} theme={theme} onBack={() => nav.pop()} position="static" />}
-    >
-      {!r && !state.error ? (
-        <LoadingView />
-      ) : !r ? (
-        <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />
-      ) : (
-        <div className={styles.page}>
-          <section className={styles.summary} aria-labelledby="qr-place">
-            <p className={styles.label}>{t('qr_your_place')}</p>
-            <p id="qr-place" className={styles.place}>
-              {place(r.me.poolsMembersRank)}
-              {!r.more && r.members.length > 1 && <span className={styles.of}> {t('qr_of', { n: String(r.members.length) })}</span>}
-            </p>
-            <p className={r.me.poolsMembersPaidAmount > 0 ? `${styles.won} ${styles.wonYes}` : styles.won}>
-              {r.me.poolsMembersPaidAmount > 0
-                ? t('hist_coins_won', { coins: Math.round(r.me.poolsMembersPaidAmount).toLocaleString(lang) })
-                : t('qr_no_coins')}
-            </p>
-            <dl className={styles.figures}>
-              <div><dt>{t('qr_points')}</dt><dd>{Math.round(r.me.poolsMembersPoints).toLocaleString(lang)}</dd></div>
-              <div><dt>{t('qr_right')}</dt><dd>{t('qr_right_value', { done: String(r.me.poolsCompletedQuestionTrackerSize), total: String(r.me.challengeQuestionCount) })}</dd></div>
-              <div><dt>{t('qr_time')}</dt><dd>{r.me.poolsCompletedQuestionTrackerTime > 0 ? spent(r.me.poolsCompletedQuestionTrackerTime) : '–'}</dd></div>
-            </dl>
-          </section>
-
-          <section aria-labelledby="qr-everyone" className={styles.everyone}>
-            <h2 id="qr-everyone" className={styles.h2}>{t('qr_everyone')}</h2>
-            {r.members.length === 0 ? (
-              <p className={styles.note}>{t('qr_no_members')}</p>
-            ) : (
-              <ol className={styles.list}>
-                {r.members.map((m) => (
-                  <li key={m.poolsMemberId || m.userDetails.userId} className={m.poolsMembersIsUser ? `${styles.row} ${styles.rowMe}` : styles.row}>
-                    <span className={styles.rank}>{m.poolsMembersRank}</span>
-                    {m.userDetails.userImage ? (
-                      <Image className={styles.avatar} src={m.userDetails.userImage} alt="" width={36} height={36} />
-                    ) : (
-                      <span className={styles.avatar} aria-hidden="true">{initials(m.userDetails.userName || m.userDetails.userUsername)}</span>
-                    )}
-                    <span className={styles.who}>
-                      <span className={styles.name}>{m.poolsMembersIsUser ? t('qr_you') : m.userDetails.userUsername || m.userDetails.userName}</span>
-                      <span className={styles.line}>
-                        {t('hist_points', { points: Math.round(m.poolsMembersPoints).toLocaleString(lang) })} · {t('hist_answered', { done: String(m.poolsCompletedQuestionTrackerSize), total: String(m.challengeQuestionCount) })}
-                        {m.poolsCompletedQuestionTrackerTime > 0 ? ` · ${spent(m.poolsCompletedQuestionTrackerTime)}` : ''}
-                      </span>
-                    </span>
-                    <span className={m.poolsMembersPaidAmount > 0 ? styles.prize : styles.noPrize}>
-                      {m.poolsMembersPaidAmount > 0 ? `+${Math.round(m.poolsMembersPaidAmount).toLocaleString(lang)}` : '–'}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {r.more && <div ref={loaderRef} className={styles.sentinel} />}
-            {state.error && <button type="button" className={actions.link} onClick={retry}>{t('try_again')}</button>}
-          </section>
-        </div>
-      )}
+    <Scaffold bodyClassName={styles.body} appBar={<Header title={t('qr_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
+      <QuizResultBody poolsId={poolsId} />
     </Scaffold>
   );
 }

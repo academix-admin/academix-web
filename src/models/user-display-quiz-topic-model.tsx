@@ -267,6 +267,8 @@ export class QuizPool {
       pools_ranked_at: newPool.poolsRankedAt,
       pools_rewarded_at: newPool.poolsRewardedAt,
       pools_completed_at: newPool.poolsCompletedAt,
+      // _quiz_03: the row carries the live seat count; a payload without it keeps the one we had.
+      pools_members_count: newPool.poolsMembersCount > 0 ? newPool.poolsMembersCount : backendData.pools_members_count,
     });
   }
 
