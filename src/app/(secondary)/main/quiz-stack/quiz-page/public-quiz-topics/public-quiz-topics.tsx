@@ -482,36 +482,22 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
   const previousJobRef = useRef<string | null>(null);
   const previousEndAtRef = useRef<string | null>(null);
 
+  // 5.4c: the pool's state in words, with the time left when there is one.
   const formatQuizPoolStatusTime = useCallback((status: string | null, seconds: number): string => {
-    if (!status) return t('open_quiz');
-
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-
-    if (secs <= 0) return t('open_quiz');
-
-    const timeString = hours > 0
-      ? `${hours}h ${minutes}m`
-      : minutes > 0
-        ? `${minutes}m ${secs}s`
-        : `${secs}s`;
-
+    const time = hours > 0 ? `${hours}h ${minutes}m` : minutes > 0 ? `${minutes}m ${secs}s` : `${secs}s`;
+    if (status === 'PoolJob.cancelled') return t('oq_cancelled');
+    if (!status || seconds <= 0) return t('oq_open');
     switch (status) {
-      case 'PoolJob.waiting':
-        return `${t('waiting_time')} | ${timeString}`;
-      case 'PoolJob.extended_waiting':
-        return `${t('extended_time')} | ${timeString}`;
-      case 'PoolJob.pool_period':
-        return `${t('pool_time')} | ${timeString}`;
-      case 'PoolJob.start_pool':
-        return `${t('starting_time')} | ${timeString}`;
-      case 'PoolJob.cancelled':
-        return 'Quiz cancelled';
-      default:
-        return t('open_quiz');
+      case 'PoolJob.waiting': return t('oq_waiting', { time });
+      case 'PoolJob.extended_waiting': return t('oq_extended', { time });
+      case 'PoolJob.pool_period': return t('oq_in_play', { time });
+      case 'PoolJob.start_pool': return t('oq_starting', { time });
+      default: return t('oq_open');
     }
-  }, []);
+  }, [t]);
 
   const handleTimeUpdate = (remaining: number) => {
     setRemainingTime(Math.floor(remaining / 1000)); // Convert to seconds
@@ -567,83 +553,51 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
 
   const status = topic.quizPool?.poolsJob || '';
   const displayTime = formatQuizPoolStatusTime(status, remainingTime);
+  const challenge = topic.quizPool?.challengeModel;
+  const facts = challenge
+    ? [
+        challenge.gameModeModel?.gameModeChecker === 'GameMode.1v1' ? t('qz_mode_1v1') : t('qz_mode_group'),
+        challenge.challengePrice > 0 ? t('qz_entry', { amount: challenge.challengePrice.toLocaleString() }) : t('qz_free'),
+        challenge.challengeQuestionCount > 0 ? t('qz_questions', { n: String(challenge.challengeQuestionCount) }) : null,
+      ].filter(Boolean).join(' · ')
+    : '';
+  const joined = challenge && challenge.challengeMaxParticipant > 0
+    ? t('qz_joined', { n: String(topic.quizPool?.poolsMembersCount ?? 0), max: String(challenge.challengeMaxParticipant) })
+    : null;
   const quizCode = topic.quizPool?.poolsCode || '';
 
   return (
-    <div className={`${applyTheme(styles, 'quizContainer')} ${length > 1 ? '' : styles.expanded}`}>
+    <div className={length > 1 ? styles.oqCard : `${styles.oqCard} ${styles.oqWide}`}>
       <ToastComponent />
-      <div className={`${styles.topicCard} ${length > 1 ? '' : styles.expanded}`}>
-        {/* Main Image with Overlay */}
-        <div className={styles.imageContainer}>
+      <div className={styles.oqHead}>
+        <span className={styles.oqTile} aria-hidden="true">
           {topic.topicsImageUrl && !imageError ? (
-            <Image
-              src={topic.topicsImageUrl}
-              alt={topic.topicsIdentity}
-              fill
-              className={styles.image}
-              onError={() => setImageError(true)}
-            />
+            <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.oqTileImg} onError={() => setImageError(true)} />
           ) : (
-            <div className={styles.imageFallback}>
-              {getInitials(topic.topicsIdentity)}
-            </div>
+            getInitials(topic.topicsIdentity)
           )}
-
-          {/* Gradient Overlays */}
-          <div className={styles.bottomGradient} />
-
-          {/* Content Overlay */}
-          <div className={styles.contentOverlay}>
-            {/* Status Badge */}
-            <div className={styles.statusBadge}>
-              {displayTime}
-            </div>
-
-            {/* Text Content */}
-            <div className={styles.textContent}>
-              <div className={styles.challengeIdentity}>
-                {topic.quizPool?.challengeModel?.challengeIdentity?.toUpperCase()}
-                {topic.quizPool?.poolsLocale && (
-                  <>
-                    <span style={{ margin: '0 8px' }}>•</span>
-                    {topic.quizPool.poolsLocale.toUpperCase()}
-                  </>
-                )}
-              </div>
-              <h3 className={styles.topicTitle}>
-                {topic.topicsIdentity}
-              </h3>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Section with Code and Join Button */}
-        <div className={styles.bottomSection}>
-          {/* Quiz Code */}
-          <div
-            className={styles.codeContainer}
-            onClick={() => codeBottomController.open()}
-          >
-            <div className={styles.codeIcon}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
-              </svg>
-            </div>
-            <span className={styles.codeText}>
-              {quizCode}
-            </span>
-          </div>
-
-          {/* Join Button */}
-          <button
-            className={styles.joinButton}
-            onClick={onClick}
-          >
-            {t('join_text')}
-          </button>
-        </div>
+        </span>
+        <span className={styles.oqWords}>
+          <span className={styles.oqTitle}>{topic.topicsIdentity}</span>
+          <span className={styles.oqFacts}>{facts}</span>
+        </span>
       </div>
-
+      <div className={styles.oqStatus}>
+        <span className={status === 'PoolJob.cancelled' ? `${styles.oqChip} ${styles.oqChipQuiet}` : styles.oqChip} aria-live="polite">
+          {status !== 'PoolJob.cancelled' && <i aria-hidden="true" />}{displayTime}
+        </span>
+        {joined && <span className={styles.oqJoined}>{joined}</span>}
+      </div>
+      <div className={styles.oqActions}>
+        {quizCode && (
+          <button type="button" className={styles.oqCode} onClick={() => codeBottomController.open()} aria-label={t('oq_share_code')}>
+            {quizCode}
+          </button>
+        )}
+        <button type="button" className={styles.oqJoin} onClick={onClick} disabled={status === 'PoolJob.cancelled'}>
+          {t('join_text')}
+        </button>
+      </div>
       {/* QR Code Bottom Sheet */}
       <BottomViewer
         historyRoute="public-quiz-code"
@@ -663,45 +617,16 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
         closeThreshold={0.2}
         zIndex={1000}
       >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>
-            {t('scan_quiz_code') || 'Scan Quiz Code'}
-          </h3>
-
-          {/* QR Code Display */}
+        <div className={styles.oqSheet}>
+          <h3 className={styles.oqSheetTitle}>{t('oq_share_title')}</h3>
+          <p className={styles.oqSheetBody}>{t('oq_share_body')}</p>
           <div className={styles.qrContainer}>
-            <QRCodeSVG
-              value={quizCode}
-              size={200}
-              level="H"
-              includeMargin
-              fgColor={theme === 'light' ? '#000000' : '#ffffff'}
-              bgColor={theme === 'light' ? '#ffffff' : '#121212'}
-            />
+            <QRCodeSVG value={quizCode} size={200} level="H" includeMargin
+              fgColor={theme === 'light' ? '#000000' : '#ffffff'} bgColor={theme === 'light' ? '#ffffff' : '#121212'} />
           </div>
-
-          {/* Code with Copy Functionality */}
-          <div
-            className={styles.codeCopyContainer}
-            onClick={handleCopyCode}
-            role="button"
-            tabIndex={0}
-          >
-            <div className={styles.codeCopyIcon}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
-              </svg>
-            </div>
-            <span className={styles.codeCopyText}>
-              {quizCode}
-            </span>
-            <div className={styles.copyContainer}>
-              <div className={styles.copyIcon}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
-                </svg>
-              </div>
-            </div>
+          <div className={styles.oqCodeBox}>
+            <span className={styles.oqCodeValue}>{quizCode}</span>
+            <button type="button" className={styles.oqCopy} onClick={handleCopyCode}>{t('vtx_copy')}</button>
           </div>
         </div>
       </BottomViewer>
