@@ -1,6 +1,7 @@
 # _quiz_07: the sitting on the result (22 Dec 2026)
 
-> **Prepared 22 Dec 2026, not yet applied** (the apply was held for the owner's go-ahead). Precheck:
+> **Applied 23 Dec 2026** (owner: "apply and continue"); `anon` cannot call it; a real read as the test
+> account returned `Sitting.ok`, 0 today, no sitting (a fresh sign-in). Precheck:
 > `my_sitting` does not exist; `_play_grant_rules` does. Dry run `DRYRUN_OK played=5 games_left=4
 > coins_left=4700`. With no sitting it counted the player's finished games and showed no sitting. After a
 > grant and one game it showed 4 games and 4,700 coins left. Another sign-in session saw no sitting.
