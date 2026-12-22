@@ -8,6 +8,9 @@ import styles from './[poolsId]/page.module.css';
  *
  * `reveal` (practice, after answering): the right options are marked, a wrong pick is marked, and for
  * a slider or a fill-in the right answer is written out. Nothing can be changed then.
+ *
+ * A reverse question (5.4f measure 8) is answered as one choice: the one to pick is the wrong statement,
+ * and the area says so above the options.
  */
 
 export type AnswerOption = {
@@ -26,6 +29,7 @@ export const QUESTION_TYPE = {
   many: 'QuestionType.multiple_choice',
   slider: 'QuestionType.slider',
   gap: 'QuestionType.fill_gap',
+  reverse: 'QuestionType.reverse',
 };
 
 type Props = {
@@ -76,6 +80,7 @@ export default function AnswerArea({ type, options, disabled, picked, onPick, te
   const many = type === QUESTION_TYPE.many;
   return (
     <>
+      {type === QUESTION_TYPE.reverse && <p className={styles.reverse}>{t('qp_pick_wrong')}</p>}
       <div className={styles.options} role={many ? 'group' : 'radiogroup'}>
         {options.map((o, i) => {
           const on = picked.includes(o.options_id);

@@ -15,7 +15,7 @@ BEGIN
     FROM _practice_eligible(NULL, p_topic_id, p_locale) e
     JOIN questions_table qt ON qt.questions_id = e
     JOIN question_type_table qtt ON qtt.question_type_id = qt.question_type_id
-    WHERE qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice')
+    WHERE qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice', 'QuestionType.reverse')
     ORDER BY random() LIMIT v_n) s;
   IF COALESCE(cardinality(v_ids), 0) < 3 THEN
     RETURN jsonb_build_object('status', 'Practice.not_enough', 'available', COALESCE(cardinality(v_ids), 0), 'topic', _practice_topic_json(p_topic_id, p_locale));
@@ -31,5 +31,4 @@ BEGIN
         ORDER BY q.ord)
       FROM unnest(v_ids) WITH ORDINALITY AS q(id, ord)));
 END;
-$function$
-
+$function$;

@@ -32,7 +32,7 @@ type Topic = { name: string; age: Control[]; country: Control[]; language: Contr
 type Choice = { text: string; right: boolean };
 
 const ONE = 'QuestionType.one_choice', MANY = 'QuestionType.multiple_choice', TF = 'QuestionType.true_false',
-  SLIDER = 'QuestionType.slider', GAP = 'QuestionType.fill_gap';
+  SLIDER = 'QuestionType.slider', GAP = 'QuestionType.fill_gap', REV = 'QuestionType.reverse';
 const toOnline = (cs: Control[] | null | undefined) => (cs ?? []).map((c) => ({ id: c.control_key, value: !!c.control_value }));
 
 export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
@@ -84,7 +84,7 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   // The options as the API takes them (the app's OptionModel.toPromptJson), and what is still missing.
   const built = useMemo(() => {
     const plain = (option: string, right: boolean, i: number) => ({ id: i, option, is_correct: right, min: null, max: null, unit: null });
-    if (local === ONE || local === MANY) {
+    if (local === ONE || local === MANY || local === REV) {
       const filled = choices.filter((c) => c.text.trim());
       return filled.map((c, i) => plain(c.text.trim(), c.right, i));
     }
@@ -102,11 +102,12 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
     if (!type) return t('aq2_need_type');
     if (!time) return t('aq2_need_time');
     const opts = built.map((o) => String(o.option).toLowerCase());
-    if (local === ONE || local === MANY) {
+    if (local === ONE || local === MANY || local === REV) {
       if (built.length < 4) return t('aq2_need_four');
       const right = built.filter((o) => o.is_correct).length;
       if (local === ONE && right !== 1) return t('aq2_need_one_right');
       if (local === MANY && right < 2) return t('aq2_need_two_right');
+      if (local === REV && right !== 1) return t('aq2_need_one_wrong');
     }
     if (local === TF && tfRight === null) return t('aq2_need_tf');
     if (local === SLIDER) {
@@ -162,7 +163,7 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   };
 
   const chips = { root: form.chipsRoot, label: form.label, group: form.chips, chip: form.chip, chipSelected: form.chipOn };
-  const setChoice = (i: number, patch: Partial<Choice>) => setChoices(choices.map((c, j) => (j === i ? { ...c, ...patch } : local === ONE && patch.right ? { ...c, right: false } : c)));
+  const setChoice = (i: number, patch: Partial<Choice>) => setChoices(choices.map((c, j) => (j === i ? { ...c, ...patch } : (local === ONE || local === REV) && patch.right ? { ...c, right: false } : c)));
 
   return (
     <Scaffold appBar={<Header title={t('aq2_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
@@ -183,16 +184,16 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
 
             <ChoiceChips<string> label={t('aq2_type')} options={types.map((x) => ({ value: x.id, label: x.identity }))} value={type} onChange={setType} classNames={chips} />
 
-            {(local === ONE || local === MANY) && (
+            {(local === ONE || local === MANY || local === REV) && (
               <div className={form.block}>
-                <span className={form.label}>{local === ONE ? t('aq2_options_one') : t('aq2_options_many')}</span>
+                <span className={form.label}>{local === ONE ? t('aq2_options_one') : local === REV ? t('aq2_options_reverse') : t('aq2_options_many')}</span>
                 {choices.map((c, i) => (
                   <div key={i} className={form.choice}>
                     <TextInput id={`aq2-opt-${i}`} name={`aq2-opt-${i}`} value={c.text} onChange={(v) => setChoice(i, { text: v })} maxLength={120}
                       hint={t('aq2_option_n', { n: String(i + 1) })}
                       suffix={
                         <button type="button" className={c.right ? `${form.right} ${form.rightOn}` : form.right} aria-pressed={c.right}
-                          onClick={() => setChoice(i, { right: !c.right })}>{c.right ? t('aq2_is_right') : t('aq2_mark_right')}</button>
+                          onClick={() => setChoice(i, { right: !c.right })}>{local === REV ? (c.right ? t('aq2_is_wrong') : t('aq2_mark_wrong')) : c.right ? t('aq2_is_right') : t('aq2_mark_right')}</button>
                       }
                       classNames={authFieldClasses('default')} />
                     {choices.length > 4 && (

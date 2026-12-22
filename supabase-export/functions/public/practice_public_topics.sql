@@ -16,11 +16,10 @@ AS $function$
     JOIN questions_table qt ON qt.questions_id = e
     JOIN question_type_table qtt ON qtt.question_type_id = qt.question_type_id
     WHERE t.topics_visible
-      AND qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice')
+      AND qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice', 'QuestionType.reverse')
     GROUP BY t.topics_id
     HAVING count(*) >= 3
     ORDER BY count(*) DESC
     LIMIT 30
   ) x
-$function$
-
+$function$;

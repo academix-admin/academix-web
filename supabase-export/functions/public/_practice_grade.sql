@@ -22,7 +22,7 @@ BEGIN
     RETURN false;
   END IF;
   CASE v_type
-    WHEN 'QuestionType.one_choice', 'QuestionType.true_false' THEN
+    WHEN 'QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.reverse' THEN
       RETURN n = 1 AND (p_options->0->>'options_id')::uuid = v_ids[1];
     WHEN 'QuestionType.slider' THEN
       RETURN n = 1 AND (p_options->0->>'options_id')::uuid = v_ids[1]
@@ -43,5 +43,4 @@ BEGIN
 EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range OR data_exception THEN
   RETURN false;
 END;
-$function$
-
+$function$;

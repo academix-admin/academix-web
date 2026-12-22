@@ -1,0 +1,5 @@
+SELECT md5(replace(pg_get_functiondef('public.submit_question_tracker(text,jsonb)'::regprocedure), chr(13), '')) IN ('f77173737657f50ad68d493f8bd26e0b', '3cae71f10779a0a4d2cb633718c7a623') AS submit_question_tracker_matches;
+SELECT md5(replace(pg_get_functiondef('public._practice_grade(uuid,text,jsonb)'::regprocedure), chr(13), '')) IN ('1d93ff3898156b212e4bb622843cf89b', 'fb5207844f2b713a7a264884ca17448e') AS practice_grade_matches;
+SELECT md5(replace(pg_get_functiondef('public.practice_public_round(text,uuid,integer)'::regprocedure), chr(13), '')) IN ('89026626f67acf1773624fc5c63866cb', '65ce733e95e4d30348401f594b43c2d6') AS practice_public_round_matches;
+SELECT md5(replace(pg_get_functiondef('public.practice_public_topics(text)'::regprocedure), chr(13), '')) IN ('b9f14f9e99a8cffaf670b79b41cbca45', '7b488a6c210e8b142a7ed642ba8b05e7') AS practice_public_topics_matches;
+SELECT count(*) AS reverse_types_already FROM public.question_type_table WHERE question_type_local_identity = 'QuestionType.reverse';

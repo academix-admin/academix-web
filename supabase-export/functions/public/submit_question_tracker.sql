@@ -210,8 +210,8 @@ BEGIN
     -- ── [8] Grade submission by question type ─────────────────────────────────
     CASE question_type
 
-        -- Single correct answer
-        WHEN 'QuestionType.one_choice' THEN
+        -- Single correct answer; a reverse question (_quiz_06) marks the wrong statement to pick
+        WHEN 'QuestionType.one_choice', 'QuestionType.reverse' THEN
             IF submit_option_length = 1 AND
                (option_data[1]->>'options_id')::UUID = original_options[1]
             THEN
@@ -319,5 +319,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Submission.error"');
         RETURN result;
 END;
-$function$
-
+$function$;
