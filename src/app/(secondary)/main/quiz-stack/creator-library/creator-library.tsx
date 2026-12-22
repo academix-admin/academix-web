@@ -110,6 +110,15 @@ type ViewState = 'loading' | 'data' | 'error' | 'empty';
  * `catch { set([]) }`) with nothing to make it try again. Now the failure leaves any cached data
  * alone and retries once AppLock's `unlock()` broadcasts `ax:app-unlocked`.
  */
+/** Open a category's topics; the category goes along as an object, its id in the push (nav rule). */
+function useOpenCategory() {
+  const nav = useNav();
+  return useCallback((c: UserQuizCreatorCategoryModel) => {
+    nav.provideObject('creatorCategory', () => c, { global: true, scope: 'creator' });
+    nav.push('creator_topics', { categoryId: c.topicCategoryId });
+  }, [nav]);
+}
+
 function useCategorySection(
   pType: string,
   cacheKey: string,
@@ -193,6 +202,7 @@ function useCategorySection(
 }
 
 export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }: CreatorLibraryProps) {
+  const openCategory = useOpenCategory();
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
@@ -354,7 +364,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
         >
           {searchResults.map((r) => (
             <div key={r.data.topicCategoryId} style={{ padding: '0 12px' }}>
-              <CompactCategoryCard category={r.data} onClick={() => {}} />
+              <CompactCategoryCard category={r.data} onClick={() => openCategory(r.data)} />
             </div>
           ))}
         </SearchViewer>
@@ -429,6 +439,7 @@ function LibrarySearchSection({
   localDataDeps: React.DependencyList;
   queryData: (cursor: PaginateModel | undefined, text: string, signal?: AbortSignal) => Promise<{ data: UserQuizCreatorCategoryModel[]; cursor?: PaginateModel }>;
 }) {
+  const openCategory = useOpenCategory();
   const [results, setResults] = useState<SearchResult<UserQuizCreatorCategoryModel>[]>([]);
   const hasResults = results.length > 0;
 
@@ -452,7 +463,7 @@ function LibrarySearchSection({
         onResult={setResults}
       >
         {({ results }) => results.map((r, index) => (
-          <WideCategoryCard key={r.data.topicCategoryId} category={r.data} color={cardColor(index)} onClick={() => {}} />
+          <WideCategoryCard key={r.data.topicCategoryId} category={r.data} color={cardColor(index)} onClick={() => openCategory(r.data)} />
         ))}
       </Row>
     </div>
@@ -515,10 +526,12 @@ function RecentStrip({ onNew }: { onNew: () => void }) {
 }
 
 function RecentCard({ category }: { category: UserQuizCreatorCategoryModel }) {
+  const openCategory = useOpenCategory();
   const [imgError, setImgError] = useState(false);
   const pending = category.approvalBucket === 'pending';
   return (
-    <div className={styles.recentItem} role="button">
+    <div className={styles.recentItem} role="button" tabIndex={0} onClick={() => openCategory(category)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCategory(category); } }}>
       <span className={styles.recentCircle}>
         {category.topicCategoryImageUrl && !imgError ? (
           <Image src={category.topicCategoryImageUrl} alt={category.topicCategoryIdentity} width={64} height={64} onError={() => setImgError(true)} />
@@ -536,6 +549,7 @@ function RecentCard({ category }: { category: UserQuizCreatorCategoryModel }) {
 // Mirrors Flutter's _personalTopicsDisplay: <=2 items -> a vertical stack of CompactCategoryCards;
 // >2 items -> a horizontal strip of WideCategoryCards.
 function CardStrip({ pType, title }: { pType: string; title: string }) {
+  const openCategory = useOpenCategory();
   const { items, hasMore, paginating, loadMore } = useCategorySection(pType, `lib_strip_${pType}`, { pageSize: 10 });
   const stripRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useInfiniteScrollObserver({
@@ -554,13 +568,13 @@ function CardStrip({ pType, title }: { pType: string; title: string }) {
       {items.length <= 2 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {items.map((cat) => (
-            <CompactCategoryCard key={cat.topicCategoryId} category={cat} onClick={() => {}} />
+            <CompactCategoryCard key={cat.topicCategoryId} category={cat} onClick={() => openCategory(cat)} />
           ))}
         </div>
       ) : (
         <div className={styles.strip} ref={stripRef}>
           {items.map((cat, index) => (
-            <WideCategoryCard key={cat.topicCategoryId} category={cat} color={cardColor(index)} onClick={() => {}} />
+            <WideCategoryCard key={cat.topicCategoryId} category={cat} color={cardColor(index)} onClick={() => openCategory(cat)} />
           ))}
           {hasMore && <div ref={sentinelRef} className={styles.stripSentinel} />}
           {paginating && <div className={styles.stripSpinner}><span /></div>}
@@ -592,6 +606,7 @@ function CategoryList({
   useWideCards?: boolean;
   standalone?: boolean;
 }) {
+  const openCategory = useOpenCategory();
   const { t } = useLanguage();
   const { items, viewState, hasMore, paginating, loadMore, retry } = useCategorySection(
     pType,
@@ -611,9 +626,9 @@ function CategoryList({
     <div className={useWideCards ? `${styles.list} ${styles.listCards}` : styles.list}>
       {items.map((cat, index) => (
         useWideCards ? (
-          <WideCategoryCard key={cat.topicCategoryId} category={cat} color={cardColor(index)} onClick={() => {}} fullWidth />
+          <WideCategoryCard key={cat.topicCategoryId} category={cat} color={cardColor(index)} onClick={() => openCategory(cat)} fullWidth />
         ) : (
-          <CompactCategoryCard key={cat.topicCategoryId} category={cat} onClick={() => {}} />
+          <CompactCategoryCard key={cat.topicCategoryId} category={cat} onClick={() => openCategory(cat)} />
         )
       ))}
       {hasMore && <div ref={sentinelRef} className={styles.sentinel} />}

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@academix-admin/app-shell": "^0.2.0",
+    "@academix-admin/avatar": "^0.1.0",
     "@academix-admin/bottom-viewer": "^0.5.1",
     "@academix-admin/dialog-viewer": "^0.6.1",
     "@academix-admin/domain-types": "github:academix-admin/domain-types#v0.1.13",

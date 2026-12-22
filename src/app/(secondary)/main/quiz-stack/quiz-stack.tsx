@@ -10,6 +10,8 @@ import PoolMembers from "./pool-members/pool-members";
 import Pin from "../shared/pin/pin";
 import ContributionDashboardPage from "./contribution-dashboard-page/contribution-dashboard-page";
 import CreatorLibrary from "./creator-library/creator-library";
+import CreatorTopics from "./creator-topics/creator-topics";
+import CreatorQuestions from "./creator-questions/creator-questions";
 
 const quizStackNavLink = {
   quiz_page: QuizPage,
@@ -20,6 +22,8 @@ const quizStackNavLink = {
   contribution_page: ContributionDashboardPage,
   creator_library: CreatorLibrary,
   reviewer_library: CreatorLibrary,
+  creator_topics: CreatorTopics,
+  creator_questions: CreatorQuestions,
 };
 
 export const QuizStack = () => (
