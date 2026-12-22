@@ -12,8 +12,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { RedeemCodeModel } from '@/models/redeem-code-model';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import {
-  UserDisplayQuizTopicModel, GameModeModel, ChallengeModel,
-  BackendGameModeModel, BackendChallengeModel,
+  UserDisplayQuizTopicModel, ChallengeModel, BackendChallengeModel,
 } from '@/models/user-display-quiz-topic-model';
 import QuizRuleAcceptance from '../quiz_rule-acceptance/quiz_rule-acceptance';
 import QuizPayoutAcceptance from '../quiz_payout-acceptance/quiz_payout-acceptance';
@@ -78,8 +77,8 @@ export default function QuizChallenge(props: QuizChallengeProps) {
 
   const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
   const getQuizByTopicsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByTopicsId', { global: true, scope: 'quiz-topics' });
-  const [mode, setMode] = useState<GameModeModel | null>(null);
   const [challenge, setChallenge] = useState<ChallengeModel | null>(null);
+  const mode = challenge?.gameModeModel ?? null;
   const [code, setCode] = useState<RedeemCodeModel | null>(null);
   const [joining, setJoining] = useState(false);
   const openRedeemCodeRef = useRef<(() => void) | null>(null);
@@ -91,47 +90,33 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const [pinErrorText, setPinErrorText] = useState('');
   const [payId, payController, payIsOpen, , payRef] = useBottomController();
 
-  // Ways to play this topic, and the entries for the chosen way (state-stack, by topic and mode).
-  const modesKey = `quiz-modes:${topicsId}`;
-  const [modes, demandModes] = useDemandState<Loaded<GameModeModel>>({ items: [], error: false, loaded: false }, { key: modesKey, scope: 'secondary_flow', deps: [modesKey, lang] });
-  const entriesKey = `quiz-entries:${topicsId}:${mode?.gameModeId ?? ''}`;
+  // Every way to play this topic as one list of cards (5.4c, owner 22 Dec: "merge how do you want to
+  // play and pick your entry... few cards that have all"). 1v1 first, then with others, each by price.
+  const entriesKey = `quiz-entries:${topicsId}`;
   const [entries, demandEntries] = useDemandState<Loaded<ChallengeModel>>({ items: [], error: false, loaded: false }, { key: entriesKey, scope: 'secondary_flow', deps: [entriesKey, lang] });
 
-  const loadModes = useCallback(() => {
-    if (!userData) return;
-    demandModes(async ({ set }) => {
-      const { data, error } = await supabaseBrowser.rpc('fetch_quiz_modes', { p_locale: lang, p_topic_id: topicsId });
-      set({ items: error ? [] : (data || []).map((row: BackendGameModeModel) => new GameModeModel(row)), error: !!error, loaded: true });
-    });
-  }, [userData, demandModes, lang, topicsId]);
-
   const loadEntries = useCallback(() => {
-    if (!userData || !mode) return;
+    if (!userData) return;
     demandEntries(async ({ set }) => {
-      const { data, error } = await supabaseBrowser.rpc('fetch_quiz_challenges', { topic_id: topicsId, p_locale: lang, p_game_mode_id: mode.gameModeId });
-      set({ items: error ? [] : (data || []).map((row: BackendChallengeModel) => new ChallengeModel(row)), error: !!error, loaded: true });
+      const { data, error } = await supabaseBrowser.rpc('fetch_quiz_challenges', { topic_id: topicsId, p_locale: lang, p_game_mode_id: null });
+      const items: ChallengeModel[] = error ? [] : (data || []).map((row: BackendChallengeModel) => new ChallengeModel(row));
+      const oneFirst = (c: ChallengeModel) => (c.gameModeModel?.gameModeChecker === 'GameMode.1v1' ? 0 : 1);
+      items.sort((a, b) => oneFirst(a) - oneFirst(b) || a.challengePrice - b.challengePrice);
+      set({ items, error: !!error, loaded: true });
     });
-  }, [userData, demandEntries, lang, topicsId, mode]);
+  }, [userData, demandEntries, lang, topicsId]);
 
-  useEffect(() => { loadModes(); }, [loadModes]);
   useEffect(() => { loadEntries(); }, [loadEntries]);
-  const retryModes = () => { StateStack.core.resetDemand('secondary_flow', modesKey); loadModes(); };
   const retryEntries = () => { StateStack.core.resetDemand('secondary_flow', entriesKey); loadEntries(); };
 
-  // 5.4d: arrive ready. The way to play and entry joined last time on this topic are chosen again
-  // (a single way to play needs no choosing at all), so Join is one tap.
+  // 5.4d: arrive ready. The card joined last time on this topic (or the only card) is chosen again,
+  // so Join is one tap.
   useEffect(() => {
-    if (mode || modes.items.length === 0) return;
-    const again = last ? modes.items.find((m) => m.gameModeId === last.gameModeId) : undefined;
-    if (again) setMode(again);
-    else if (modes.items.length === 1) setMode(modes.items[0]);
-  }, [modes.items, mode, last]);
-
-  useEffect(() => {
-    if (challenge || !last || mode?.gameModeId !== last.gameModeId) return;
-    const again = entries.items.find((c) => c.challengeId === last.challengeId);
+    if (challenge || entries.items.length === 0) return;
+    const again = last ? entries.items.find((c) => c.challengeId === last.challengeId) : undefined;
     if (again) setChallenge(again);
-  }, [entries.items, challenge, mode, last]);
+    else if (entries.items.length === 1) setChallenge(entries.items[0]);
+  }, [entries.items, challenge, last]);
 
   useProvideObject<PinData>('pin_controller', () => ({
     inUse: challenge !== null,
@@ -157,19 +142,13 @@ export default function QuizChallenge(props: QuizChallengeProps) {
     return () => { alive = false; };
   }, [getQuizByTopicsIdObj.isProvided, topicsId, isTop, userData, lang]);
 
-  const pickMode = (m: GameModeModel) => {
-    if (m.gameModeId === mode?.gameModeId) return;
-    setMode(m);
-    setChallenge(null);
-  };
-
   const fail = (status: string | null | undefined) => {
     setErrorText(t(joinFailureKey(status)));
     errorDialog.open();
   };
 
   const handleEngage = async (userPin: string) => {
-    if (!userData || !mode || !challenge) return;
+    if (!userData || !challenge) return;
     try {
       setJoining(true);
       const jwt = await ensureSession();
@@ -198,7 +177,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
         if (poolsId) poolsSubscriptionManager.addQuizTopicPool({ poolsId, poolsSubscriptionType: 'active' });
         nav.provideObject('getActiveQuiz', () => () => quizModel, { global: true, scope: 'active-quiz' });
         setActiveQuizTopicModel(quizModel);
-        setLastChoice({ ...lastChoice, [topicsId]: { gameModeId: mode.gameModeId, challengeId: challenge.challengeId } });
+        setLastChoice({ ...lastChoice, [topicsId]: { gameModeId: mode?.gameModeId ?? '', challengeId: challenge.challengeId } });
         payController.close();
         await nav.pushAndPopUntil('quiz_commitment', (entry: any) => entry.key === 'quiz_page', { poolsId, action: 'active' });
       } else if (status === 'PoolStatus.pinError') {
@@ -258,30 +237,47 @@ export default function QuizChallenge(props: QuizChallengeProps) {
       <div className={styles.page}>
         {currentQuiz && <QuizDetailsViewer topicsModel={currentQuiz} />}
 
-        <section className={styles.section} aria-labelledby="qc-mode">
-          <h2 id="qc-mode" className={styles.heading}>{t('qc_mode_title')}</h2>
-          {!modes.loaded && <div className={styles.skeleton} aria-hidden="true" />}
-          {modes.loaded && modes.error && (
+        <section className={styles.section} aria-labelledby="qc-pick">
+          <h2 id="qc-pick" className={styles.heading}>{t('qc_pick_title')}</h2>
+          <p className={styles.hint}>{t('qc_pick_hint')}</p>
+          {!entries.loaded && <div className={styles.skeleton} aria-hidden="true" />}
+          {entries.loaded && entries.error && (
             <div className={styles.state}>
               <p>{t('qc_load_failed')}</p>
-              <button type="button" className={styles.quiet} onClick={retryModes}>{t('try_again')}</button>
+              <button type="button" className={styles.quiet} onClick={retryEntries}>{t('try_again')}</button>
             </div>
           )}
-          {modes.loaded && !modes.error && modes.items.length === 0 && (
+          {entries.loaded && !entries.error && entries.items.length === 0 && (
             <div className={styles.state}><p>{t('qc_modes_empty')}</p></div>
           )}
-          {modes.items.length > 0 && (
-            <div className={styles.options} role="radiogroup" aria-labelledby="qc-mode">
-              {modes.items.map((m) => {
-                const one = m.gameModeChecker === 'GameMode.1v1';
-                const on = mode?.gameModeId === m.gameModeId;
+          {entries.items.length > 0 && (
+            <div className={styles.options} role="radiogroup" aria-labelledby="qc-pick">
+              {entries.items.map((c) => {
+                const on = challenge?.challengeId === c.challengeId;
+                const one = c.gameModeModel?.gameModeChecker === 'GameMode.1v1';
+                const players = c.challengeMaxParticipant > c.challengeMinParticipant
+                  ? t('qc_players_range', { min: String(c.challengeMinParticipant), max: String(c.challengeMaxParticipant) })
+                  : t('qc_players', { n: String(c.challengeMinParticipant) });
+                const prize = one
+                  ? t('qc_prize_1v1', { top: amount(c.challengeTopShare), second: amount(c.challengeMidShare) })
+                  : t('qc_prize_group', { top: amount(c.challengeTopShare), mid: amount(c.challengeMidShare), bot: amount(c.challengeBotShare) });
                 return (
-                  <button key={m.gameModeId} type="button" role="radio" aria-checked={on}
-                    className={on ? `${styles.option} ${styles.optionOn}` : styles.option} onClick={() => pickMode(m)}>
+                  <button key={c.challengeId} type="button" role="radio" aria-checked={on}
+                    className={on ? `${styles.option} ${styles.optionOn}` : styles.option} onClick={() => setChallenge(c)}>
                     <span className={styles.radio} aria-hidden="true" />
                     <span className={styles.optionWords}>
-                      <span className={styles.optionTitle}>{one ? t('qz_mode_1v1') : t('qz_mode_group')}</span>
-                      <span className={styles.optionBody}>{one ? t('qc_mode_1v1_body') : t('qc_mode_group_body')}</span>
+                      <span className={styles.optionTop}>
+                        <span className={styles.optionMode}>{one ? t('qz_mode_1v1') : t('qz_mode_group')}</span>
+                        <span className={styles.optionTitle}>
+                          {c.challengePrice > 0 ? t('qz_entry', { amount: amount(c.challengePrice) }) : t('qz_free')}
+                        </span>
+                      </span>
+                      <span className={styles.optionBody}>
+                        {[t('qz_questions', { n: String(c.challengeQuestionCount) }), players,
+                          c.challengeWaitingTime ? t('qc_wait', { time: countdown(c.challengeWaitingTime) }) : null]
+                          .filter(Boolean).join(' · ')}
+                      </span>
+                      <span className={styles.prize}>{prize}</span>
                     </span>
                   </button>
                 );
@@ -289,53 +285,6 @@ export default function QuizChallenge(props: QuizChallengeProps) {
             </div>
           )}
         </section>
-
-        {mode && (
-          <section className={styles.section} aria-labelledby="qc-entry">
-            <h2 id="qc-entry" className={styles.heading}>{t('qc_entry_title')}</h2>
-            {!entries.loaded && <div className={styles.skeleton} aria-hidden="true" />}
-            {entries.loaded && entries.error && (
-              <div className={styles.state}>
-                <p>{t('qc_load_failed')}</p>
-                <button type="button" className={styles.quiet} onClick={retryEntries}>{t('try_again')}</button>
-              </div>
-            )}
-            {entries.loaded && !entries.error && entries.items.length === 0 && (
-              <div className={styles.state}><p>{t('qc_entries_empty')}</p></div>
-            )}
-            {entries.items.length > 0 && (
-              <div className={styles.options} role="radiogroup" aria-labelledby="qc-entry">
-                {entries.items.map((c) => {
-                  const on = challenge?.challengeId === c.challengeId;
-                  const one = mode.gameModeChecker === 'GameMode.1v1';
-                  const players = c.challengeMaxParticipant > c.challengeMinParticipant
-                    ? t('qc_players_range', { min: String(c.challengeMinParticipant), max: String(c.challengeMaxParticipant) })
-                    : t('qc_players', { n: String(c.challengeMinParticipant) });
-                  const prize = one
-                    ? t('qc_prize_1v1', { top: amount(c.challengeTopShare), second: amount(c.challengeMidShare) })
-                    : t('qc_prize_group', { top: amount(c.challengeTopShare), mid: amount(c.challengeMidShare), bot: amount(c.challengeBotShare) });
-                  return (
-                    <button key={c.challengeId} type="button" role="radio" aria-checked={on}
-                      className={on ? `${styles.option} ${styles.optionOn}` : styles.option} onClick={() => setChallenge(c)}>
-                      <span className={styles.radio} aria-hidden="true" />
-                      <span className={styles.optionWords}>
-                        <span className={styles.optionTitle}>
-                          {c.challengePrice > 0 ? t('qz_entry', { amount: amount(c.challengePrice) }) : t('qz_free')}
-                        </span>
-                        <span className={styles.optionBody}>
-                          {[t('qz_questions', { n: String(c.challengeQuestionCount) }), players,
-                            c.challengeWaitingTime ? t('qc_wait', { time: countdown(c.challengeWaitingTime) }) : null]
-                            .filter(Boolean).join(' · ')}
-                        </span>
-                        <span className={styles.prize}>{prize}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
 
         {challenge && (
           <section className={styles.section} aria-labelledby="qc-before">

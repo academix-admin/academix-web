@@ -224,6 +224,8 @@
   "oq_share_code": "Share this quiz’s code",
   "oq_share_title": "Share this quiz",
   "oq_share_body": "Friends scan this, or type the code under Join with a code.",
+  "qc_pick_title": "Pick how to play",
+  "qc_pick_hint": "1v1 is you against one other player. With others, the top places win and everyone ranked shares the rest.",
   "qc_code_type": "Type a code",
   "qc_code_yours": "Your codes",
   "qc_title": "Choose how to play",

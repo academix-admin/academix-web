@@ -223,6 +223,8 @@
   "oq_share_code": "Partager le code de ce quiz",
   "oq_share_title": "Partager ce quiz",
   "oq_share_body": "Vos amis scannent ceci, ou saisissent le code dans Rejoindre avec un code.",
+  "qc_pick_title": "Choisissez comment jouer",
+  "qc_pick_hint": "En 1v1, vous affrontez un autre joueur. À plusieurs, les premières places gagnent et tous les classés partagent le reste.",
   "qc_code_type": "Saisir un code",
   "qc_code_yours": "Vos codes",
   "qc_title": "Choisir comment jouer",

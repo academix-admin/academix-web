@@ -49,3 +49,8 @@
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .skeleton, .spinner { animation-duration: 3s; } }
+
+/* One list of cards: the way to play as a small label beside the price. */
+.hint { margin: -4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.optionTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.optionMode { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
