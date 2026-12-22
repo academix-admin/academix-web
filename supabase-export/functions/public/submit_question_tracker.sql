@@ -31,6 +31,8 @@ DECLARE
     i                       INT;
     options_selected        TEXT[];   -- ← ADDED
     v_time_limit            NUMERIC;  -- _quiz_01
+    v_serve                 RECORD;   -- _quiz_03
+    v_late                  BOOLEAN := FALSE;  -- _quiz_03
 BEGIN
 
   -- [gate] server-authoritative identity via public.gate_check
@@ -118,6 +120,25 @@ BEGIN
     time_taken := GREATEST(time_taken, 0);
     IF v_time_limit IS NOT NULL AND v_time_limit > 0 THEN
         time_taken := LEAST(time_taken, v_time_limit);
+    END IF;
+
+    -- _quiz_03: a question served one at a time (quiz_next_question / quiz_reveal_options) is timed
+    -- by the server, from when its options were shown to now; the phone's number is not used. An
+    -- answer more than 3 s past the limit counts as a miss. A question never served this way (the
+    -- previous app, for one release) keeps the held phone time above.
+    SELECT s.served_at, s.revealed_at INTO v_serve
+    FROM pools_question_serve_table s
+    WHERE s.pools_question_id = pool_question_id AND s.users_id = p_user_id;
+    IF FOUND THEN
+        IF v_serve.revealed_at IS NULL THEN
+            result := jsonb_set(result, '{status}', '"Submission.error"');
+            RETURN result;
+        END IF;
+        time_taken := GREATEST(0, EXTRACT(EPOCH FROM (clock_timestamp() - v_serve.revealed_at)))::NUMERIC;
+        IF v_time_limit IS NOT NULL AND v_time_limit > 0 THEN
+            v_late := time_taken > v_time_limit + 3;
+            time_taken := LEAST(time_taken, v_time_limit);
+        END IF;
     END IF;
 
     -- ── [5] Insert tracker row ────────────────────────────────────────────────
@@ -268,8 +289,16 @@ BEGIN
     END CASE;
 
     -- ── [9] Persist final grade ───────────────────────────────────────────────
+    IF v_late THEN
+        question_status := 'Question.failed';  -- _quiz_03: past the time limit
+    END IF;
+
     UPDATE question_tracker_table
-    SET question_tracker_question_status = question_status
+    SET question_tracker_question_status = question_status,
+        -- _quiz_03: what the quiz screen noticed while this question was open (left the app or tab,
+        -- focus lost, copy or paste, answered faster than reading allows). Kept for the integrity
+        -- score and for review (_quiz_04); never acted on alone.
+        question_tracker_signals = CASE WHEN jsonb_typeof(p_submission->'signals') = 'object' THEN p_submission->'signals' END
     WHERE question_tracker_id = new_tracker_id;
 
     -- ── [10] Build and return result ──────────────────────────────────────────
