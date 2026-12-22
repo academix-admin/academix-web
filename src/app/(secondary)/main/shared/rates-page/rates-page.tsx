@@ -10,6 +10,7 @@ import { useNav } from "@academix-admin/navigation-stack";
 import { capitalize } from '@/utils/textUtils';
 import Rates from '@/app/(public)/rates/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 
 
@@ -31,7 +32,7 @@ export default function RatesPage() {
       <Header title={t('rates_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Rates searchParams={Promise.resolve({ req: 'payment' })} />
+        <Rates searchParams={resolvedParams({ req: 'payment' })} />
       </CachedSuspense>
     </main>
   );

@@ -7,6 +7,7 @@ import styles from './instructions-page.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import Instructions from '@/app/(public)/instructions/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 export default function InstructionsPage() {
   const { theme, applyTheme } = useTheme();
@@ -24,7 +25,7 @@ export default function InstructionsPage() {
       <Header title={t('instructions_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Instructions searchParams={Promise.resolve({ req: 'profile' })} />
+        <Instructions searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );

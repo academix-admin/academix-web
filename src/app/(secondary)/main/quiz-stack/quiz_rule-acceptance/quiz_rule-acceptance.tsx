@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
 import Rules from '@/app/(public)/rules/page';
 import DialogCancel from '@/components/DialogCancel';
+import { resolvedParams } from '@/utils/resolved-params';
 
 
 interface QuizRuleAcceptanceProps {}
@@ -67,7 +68,7 @@ export default function QuizRuleAcceptance({ }: QuizRuleAcceptanceProps) {
         closeThreshold={0.2}
         zIndex={1000}
       >
-        <Rules searchParams={Promise.resolve({ req: 'quiz' })} />
+        <Rules searchParams={resolvedParams({ req: 'quiz' })} />
       </BottomViewer>
 
     </div>

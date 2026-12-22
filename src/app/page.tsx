@@ -13,6 +13,7 @@ import LandingFeatures from '@/components/LandingFeatures/LandingFeatures';
 import Instructions from './(public)/instructions/page';
 import Payout from './(public)/payout/page';
 import Rates from './(public)/rates/page';
+import { resolvedParams } from '@/utils/resolved-params';
 
 export default function LandingPage() {
   const { theme, applyTheme } = useTheme();
@@ -26,12 +27,12 @@ export default function LandingPage() {
       <IntroPanels />
       <LandingRoles />
       <CachedSuspense cached={true}>
-        <Instructions searchParams={Promise.resolve({ req: 'landing' })} />
+        <Instructions searchParams={resolvedParams({ req: 'landing' })} />
       </CachedSuspense>
       <LandingFeatures />
       <CachedSuspense cached={true}>
-        <Payout searchParams={Promise.resolve({ req: 'landing' })} />
-        <Rates searchParams={Promise.resolve({ req: 'landing'})} />
+        <Payout searchParams={resolvedParams({ req: 'landing' })} />
+        <Rates searchParams={resolvedParams({ req: 'landing'})} />
       </CachedSuspense>
       <LandingFooter />
     </div>

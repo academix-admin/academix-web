@@ -7,6 +7,7 @@ import styles from './terms-page.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import Terms from '@/app/(public)/terms/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 export default function TermsPage() {
   const { theme, applyTheme } = useTheme();
@@ -24,7 +25,7 @@ export default function TermsPage() {
       <Header title={t('terms_of_service')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Terms searchParams={Promise.resolve({ req: 'profile' })} />
+        <Terms searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );

@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
 import Payout from '@/app/(public)/payout/page';
 import DialogCancel from '@/components/DialogCancel';
+import { resolvedParams } from '@/utils/resolved-params';
 
 interface QuizPayoutAcceptanceProps {
   challengeId: string;
@@ -66,7 +67,7 @@ export default function QuizPayoutAcceptance({ challengeId }: QuizPayoutAcceptan
         closeThreshold={0.2}
         zIndex={1000}
       >
-        <Payout searchParams={Promise.resolve({ req: 'quiz', challengeId })} />
+        <Payout searchParams={resolvedParams({ req: 'quiz', challengeId })} />
       </BottomViewer>
 
     </div>

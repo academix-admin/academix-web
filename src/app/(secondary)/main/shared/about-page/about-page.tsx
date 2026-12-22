@@ -7,6 +7,7 @@ import styles from './about-page.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import About from '@/app/(public)/about/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 export default function AboutPage() {
   const { theme, applyTheme } = useTheme();
@@ -24,7 +25,7 @@ export default function AboutPage() {
       <Header title={t('about_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <About searchParams={Promise.resolve({ req: 'profile' })} />
+        <About searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );

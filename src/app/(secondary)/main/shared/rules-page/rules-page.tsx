@@ -10,6 +10,7 @@ import { useNav } from "@academix-admin/navigation-stack";
 import { capitalize } from '@/utils/textUtils';
 import Rules from '@/app/(public)/rules/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 
 
@@ -31,7 +32,7 @@ export default function RulesPage() {
       <Header title={t('rules_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Rules searchParams={Promise.resolve({ req: 'profile' })} />
+        <Rules searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );

@@ -15,6 +15,9 @@ import styles from './TabScaffold.module.css';
  *
  * `frameClassName` is the page's own column class (its width, edges and gaps): the header and the
  * content each get it, so the title still lines up with the sections beneath it at every width.
+ *
+ * A 16px band in the page colour is pinned at the top of the content, so after the header snaps away the
+ * sections scroll under a little room instead of touching the top edge.
  */
 export default function TabScaffold({
   title,
@@ -31,6 +34,11 @@ export default function TabScaffold({
       appBarBehavior="scroll"
       snap
     >
+      {/* Pinned to the top of the scrolling column: once the header has snapped away, the page keeps
+          16px of room under the browser's edge (Chrome on Android showed content flush to the top,
+          22 Dec). It sits between the header and the content, taking 16px of the gap the header
+          leaves (its bottom padding is 16px less), so at rest nothing moves. */}
+      <div className={styles.edge} aria-hidden="true" />
       <div className={`${frameClassName} ${styles.content}`}>{children}</div>
     </Scaffold>
   );

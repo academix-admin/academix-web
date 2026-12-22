@@ -10,6 +10,7 @@ import { useNav } from "@academix-admin/navigation-stack";
 import { capitalize } from '@/utils/textUtils';
 import Payout from '@/app/(public)/payout/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 
 
@@ -31,7 +32,7 @@ export default function PayoutPage() {
       <Header title={t('payout_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Payout searchParams={Promise.resolve({ req: 'profile' })} />
+        <Payout searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );

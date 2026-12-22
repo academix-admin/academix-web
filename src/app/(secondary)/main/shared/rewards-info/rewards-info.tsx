@@ -6,6 +6,7 @@ import { useNav, Scaffold } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import Rewards from '@/app/(public)/rewards/page';
 import styles from './rewards-info.module.css';
+import { resolvedParams } from '@/utils/resolved-params';
 
 /**
  * How rewards work, inside the signed-in app (Reward tab: the Academix Ratio row and the streak info).
@@ -22,7 +23,7 @@ export default function RewardsInfo({ sectionId }: { sectionId?: string | null }
       bodyClassName={styles.body}
       appBar={<Header title={t('reward_text')} theme={theme} onBack={() => nav.pop()} position="static" />}
     >
-      <Rewards searchParams={Promise.resolve({ req: 'reward', to: sectionId ?? null })} />
+      <Rewards searchParams={resolvedParams({ req: 'reward', to: sectionId ?? null })} />
     </Scaffold>
   );
 }

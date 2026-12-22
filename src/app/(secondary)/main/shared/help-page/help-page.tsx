@@ -7,6 +7,7 @@ import styles from './help-page.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import Help from '@/app/(public)/help/page';
 import { Header } from '@academix-admin/header';
+import { resolvedParams } from '@/utils/resolved-params';
 
 export default function HelpPage() {
   const { theme, applyTheme } = useTheme();
@@ -24,7 +25,7 @@ export default function HelpPage() {
       <Header title={t('help_text')} theme={theme} onBack={goBack} />
 
       <CachedSuspense cached={true}>
-        <Help searchParams={Promise.resolve({ req: 'profile' })} />
+        <Help searchParams={resolvedParams({ req: 'profile' })} />
       </CachedSuspense>
     </main>
   );
