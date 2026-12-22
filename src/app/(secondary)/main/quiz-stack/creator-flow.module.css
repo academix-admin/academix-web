@@ -33,3 +33,5 @@
 
 .section { display: grid; gap: 8px; }
 .sectionTitle { margin: 6px 0 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+
+.fab.fab { background: var(--accent-fill); color: var(--on-accent); }

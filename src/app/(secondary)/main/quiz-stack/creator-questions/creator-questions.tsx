@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Scaffold, useNav, useObject } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav, useObject, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 import { Header } from '@academix-admin/header';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { Avatar } from '@academix-admin/avatar';
@@ -74,6 +75,8 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
   }, [demandQuestions, page]);
 
   useEffect(() => { if (userData) load(); }, [userData, load]);
+  // Back from adding a question: its list was marked stale, so this reads it again.
+  usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
 
   useEffect(() => {
     if (topic || !userData) return;
@@ -145,7 +148,8 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
             {section(t('cf_others'), questions.others, questions.moreOthers, 'others')}
           </>
         )}
-        <p className={styles.note}>{t('cf_questions_note')}</p>
+        <FloatingActionSpacer />
+        <FloatingAction label={t('cf_add_question')} onClick={() => nav.push('creator_add_question', { topicsId })} align="center" wide className={styles.fab} />
       </div>
     </Scaffold>
   );
