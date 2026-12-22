@@ -384,7 +384,7 @@ export function TopicCard({ topic, getInitials, onClick }: TopicCardProps) {
   const maker = topic.usernameText && !/^unknown$/i.test(topic.usernameText) ? topic.usernameText : null;
 
   return (
-    <button type="button" className={styles.row} onClick={onClick}>
+    <button type="button" className={styles.topicRow} onClick={onClick}>
       <span className={styles.tile} aria-hidden="true">
         {topic.topicsImageUrl && !imageError ? (
           <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.tileImg} onError={() => setImageError(true)} />
@@ -394,7 +394,7 @@ export function TopicCard({ topic, getInitials, onClick }: TopicCardProps) {
       </span>
       <span className={styles.words}>
         <span className={styles.name}>{capitalize(topic.topicsIdentity)}</span>
-        <span className={styles.facts}>{facts.length ? facts.join(' · ') : t('qz_pick_challenge')}</span>
+        <span className={styles.facts}>{facts.length ? facts.join(' · ') : (topic.topicsDescription?.trim() || t('qz_pick_challenge'))}</span>
         {(maker || joined) && (
           <span className={styles.meta}>
             {maker && <span>{t('qz_by', { name: maker.startsWith('@') ? maker : `@${maker}` })}</span>}
