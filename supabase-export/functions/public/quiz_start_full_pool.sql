@@ -48,4 +48,5 @@ EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'quiz_start_full_pool for pool %: %', NEW.pools_id, SQLERRM;
     RETURN NULL;
 END;
-$function$;
+$function$
+

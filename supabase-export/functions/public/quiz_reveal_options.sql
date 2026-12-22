@@ -75,4 +75,5 @@ BEGIN
         'time_left_ms', GREATEST(0, (COALESCE(v_limit, 0) * 1000)::INT - (EXTRACT(EPOCH FROM (clock_timestamp() - v_serve.revealed_at)) * 1000)::INT)
     );
 END;
-$function$;
+$function$
+

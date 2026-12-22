@@ -14,4 +14,5 @@ AS $function$
     'deposit_rate', 0.10,     -- of the friend's first deposit, to the inviter as play credit...
     'deposit_cap', 300,       -- ...up to this
     'credit_days', 7)         -- play credit lasts this long
-$function$;
+$function$
+

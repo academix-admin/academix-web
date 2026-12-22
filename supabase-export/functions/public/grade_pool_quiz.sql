@@ -112,4 +112,5 @@ BEGIN
     WHERE pools_id = p_pool_id;
 
 END;
-$function$;
+$function$
+

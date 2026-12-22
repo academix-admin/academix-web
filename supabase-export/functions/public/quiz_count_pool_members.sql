@@ -17,4 +17,5 @@ BEGIN
     WHERE pools_id = v_pool;
     RETURN NULL;
 END;
-$function$;
+$function$
+

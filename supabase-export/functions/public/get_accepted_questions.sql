@@ -60,6 +60,8 @@ BEGIN
         -- the lateral joins even execute for those rows.
         qt.topics_id       = p_topic_id
         AND qt.questions_visible = p_visible
+        -- _quiz_04p: a practice question never goes into a paid game.
+        AND qt.questions_bank = 'paid'
  
         -- Now filter on the pre-materialized values
         AND tr_identity.identity_translation IS NOT NULL

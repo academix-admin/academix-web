@@ -42,4 +42,5 @@ EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'cancel_pool_quiz for pool %: %', p_pool_id, SQLERRM;
     RETURN FALSE;
 END;
-$function$;
+$function$
+

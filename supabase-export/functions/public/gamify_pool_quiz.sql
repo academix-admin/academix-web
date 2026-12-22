@@ -59,6 +59,14 @@ BEGIN
             )
       );
 
+      -- _rewards_01: a new level pays play credit (level x 50, valid 7 days). Its own block, so a
+      -- credit that fails never stops this game's other rewards; the next game catches it up.
+      BEGIN
+        PERFORM public.apply_level_credit(member);
+      EXCEPTION WHEN OTHERS THEN
+        RAISE WARNING 'gamify_pool_quiz: level credit for % failed: %', member, SQLERRM;
+      END;
+
     END LOOP;
 
     -- _invite_01: the inviters' share of this pool's charge and the first-paid-quiz credits, in this

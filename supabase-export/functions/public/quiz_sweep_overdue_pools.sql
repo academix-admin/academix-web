@@ -29,4 +29,5 @@ BEGIN
     END LOOP;
     RETURN n;
 END;
-$function$;
+$function$
+

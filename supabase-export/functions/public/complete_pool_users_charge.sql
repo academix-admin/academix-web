@@ -72,4 +72,5 @@ EXCEPTION
         RAISE NOTICE 'Error in complete_pool_users_charge for pool %: %', p_pool_id, SQLERRM;
         RETURN FALSE;
 END;
-$function$;
+$function$
+

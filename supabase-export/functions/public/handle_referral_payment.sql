@@ -50,4 +50,5 @@ EXCEPTION
         RAISE NOTICE 'handle_referral_payment error for user %: %', p_user_id, SQLERRM;
         RETURN NULL;
 END;
-$function$;
+$function$
+

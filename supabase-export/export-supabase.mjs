@@ -14,7 +14,7 @@
  *   node export-supabase.mjs           # your schemas (skips supabase-managed)
  *   node export-supabase.mjs --all     # include auth/storage/realtime/etc. too
  */
-import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, rmSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -213,7 +213,14 @@ async function exportSchemaDDL(schemas) {
 (async () => {
   console.log(`Project ${REF} | schemas: ${INCLUDE_ALL ? "ALL" : "user only"}`);
   // fresh output
-  for (const d of ["functions", "schema"]) { try { rmSync(join(ROOT, d), { recursive: true, force: true }); } catch {} }
+  // fresh output: the generated functions, and the generated <schema>.sql files only. The migration
+  // runbooks in schema/ (_name.sql, .precheck/.test/.rollback, .md) are hand-written and kept.
+  try { rmSync(join(ROOT, "functions"), { recursive: true, force: true }); } catch {}
+  try {
+    for (const f of readdirSync(join(ROOT, "schema"))) {
+      if (!f.startsWith("_")) rmSync(join(ROOT, "schema", f), { force: true });
+    }
+  } catch {}
   const schemas = await schemaList();
   console.log("Schemas:", schemas.join(", ") || "(none)");
   await exportFunctions();

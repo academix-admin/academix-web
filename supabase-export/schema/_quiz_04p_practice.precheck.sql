@@ -1,0 +1,2 @@
+SELECT md5(replace(pg_get_functiondef('public.get_accepted_questions(uuid,uuid,text,text,text,text,text,boolean,text)'::regprocedure), chr(13), '')) IN ('920e18e85bf529b4bb4966a3ae39628e', '3b46178d1a8fccec837ebdfb8125268f') AS matches;
+SELECT NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'questions_table' AND column_name = 'questions_bank') AS column_is_new, to_regclass('public.practice_round_table') IS NULL AS table_is_new, to_regprocedure('public.practice_start(text,uuid,integer)') IS NULL AS fn_is_new;

@@ -12,7 +12,13 @@ DECLARE
     v_sun_date DATE;
     v_today DATE := CURRENT_DATE;
     v_max_streak INT := 30;
+    v_cfg JSONB;  -- _rewards_01
 BEGIN
+    -- _rewards_01: the streak is as long as the caller's role says (claim_user_streaks already
+    -- counts by it; this said 30 for everyone), and says what a full streak pays.
+    v_cfg := public._my_streak_config();
+    v_max_streak := COALESCE((v_cfg->>'duration')::int, 30);
+
     -- Calculate the most recent Sunday
     v_sun_date := v_today - (EXTRACT(DOW FROM v_today)::int * INTERVAL '1 day');
 
@@ -20,6 +26,7 @@ BEGIN
     SELECT jsonb_build_object(
         'daily_streaks_count', COALESCE(dst.daily_streaks_count, 0),
         'daily_streaks_max', v_max_streak,
+        'daily_streaks_reward', (v_cfg->>'amount')::numeric,
         'daily_streaks_date_number', EXTRACT(DOW FROM days.day)::int + 1,
         'daily_streaks_created_at', dst.daily_streaks_created_at,
         'daily_streaks_date', to_char(days.day, 'YYYY-MM-DD'),

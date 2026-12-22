@@ -20,6 +20,7 @@ DECLARE
     p_user_id uuid := auth.uid();
     result JSONB := '{"status": null, "error": null, "user_engagement_details": null, "called": "10200"}';
     v RECORD;
+    v_info JSONB;  -- _rewards_01
 BEGIN
     SELECT
       COALESCE(SUM(pmt.pools_members_points), 0)                    AS points,
@@ -39,14 +40,36 @@ BEGIN
       AND pmt.users_id = p_user_id
       AND pt.pools_completed_at IS NOT NULL;
 
+    v_info := get_engagement_level_info_by_points(v.points, p_locale);
     result := jsonb_set(result, '{user_engagement_details}', jsonb_build_object(
-      'user_engagement_progress_points_details', get_engagement_level_info_by_points(v.points, p_locale),
+      'user_engagement_progress_points_details', v_info,
       'user_engagement_progress_questions',      v.correct,
       'user_engagement_progress_quiz_count',     v.quizzes,
       'user_engagement_progress_time',           v.time_used,
       'user_engagement_total_time',              v.time_allowed,
       'user_engagement_total_questions',         v.questions,
-      'user_engagement_progress_win_count',      v.top
+      'user_engagement_progress_win_count',      v.top,
+      -- _rewards_01: the play credit your latest level gave (a code, valid 7 days), and what the
+      -- next level pays. Home's level card shows both.
+      'user_engagement_level_credit', (
+        SELECT jsonb_build_object(
+          'level', lc.level,
+          'amount', lc.amount,
+          'redeem_code_id', rct.redeem_code_id,
+          'redeem_code_value', rct.redeem_code_value,
+          'redeem_code_expires', rct.redeem_code_expires,
+          'used', (NOT rct.redeem_code_active) OR EXISTS (SELECT 1 FROM redeemable_table rt WHERE rt.redeem_code_id = rct.redeem_code_id),
+          'expired', rct.redeem_code_expires IS NOT NULL AND rct.redeem_code_expires <= now()
+        )
+        FROM level_credit_table lc
+        JOIN redeem_code_table rct ON rct.redeem_code_id = lc.redeem_code_id
+        WHERE p_user_id IS NOT NULL AND lc.users_id = p_user_id AND NOT lc.baseline
+        ORDER BY lc.level DESC
+        LIMIT 1
+      ),
+      'user_engagement_next_level_credit',
+        CASE WHEN v_info->>'next_engagement_levels_id' IS NULL THEN NULL
+             ELSE (v_info->>'next_engagement_levels_id')::numeric * (public._level_credit_rules()->>'per_level')::numeric END
     ), false);
     result := jsonb_set(result, '{status}', '"EngagementStatus.success"', false);
     RETURN result;

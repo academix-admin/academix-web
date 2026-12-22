@@ -23,4 +23,5 @@ BEGIN
     END IF;
     RETURN OLD;
 END;
-$function$;
+$function$
+

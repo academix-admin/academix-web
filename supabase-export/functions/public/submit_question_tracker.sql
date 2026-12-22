@@ -319,4 +319,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Submission.error"');
         RETURN result;
 END;
-$function$;
+$function$
+

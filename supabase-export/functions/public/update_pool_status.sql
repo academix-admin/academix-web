@@ -145,4 +145,5 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'update_pool_status error for pool %: %', p_pools_id, SQLERRM;
 END;
-$function$;
+$function$
+

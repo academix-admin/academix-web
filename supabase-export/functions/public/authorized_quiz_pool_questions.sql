@@ -124,4 +124,5 @@ EXCEPTION
         result := jsonb_set(result, '{error}', to_jsonb('Error: ' || SQLERRM));
         RETURN result;
 END;
-$function$;
+$function$
+
