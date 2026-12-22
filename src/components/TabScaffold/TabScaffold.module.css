@@ -6,7 +6,7 @@
  * first section; the content starts right under it and keeps the room for the nav bar at its end.
  */
 .bar.bar {
-  padding-bottom: 8px;
+  padding-bottom: 24px;
 }
 
 .content.content {
@@ -15,19 +15,6 @@
 
 @container page (max-width: 500px) {
   .bar.bar {
-    padding-bottom: 2px;
+    padding-bottom: 18px;
   }
-}
-
-/* The band pinned to the top of the scrolling column (16px, page colour); the header's bottom padding
-   above is 16px less than the gap it used to leave, so at rest nothing moves. */
-.edge {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  flex-shrink: 0; /* the column is a flex box: without this the band was squeezed to 0 */
-  height: 16px;
-  margin-bottom: -1px;
-  background: var(--bg);
-  pointer-events: none;
 }

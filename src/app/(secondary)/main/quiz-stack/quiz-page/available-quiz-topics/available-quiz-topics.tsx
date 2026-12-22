@@ -360,88 +360,49 @@ export interface TopicCardProps {
   onClick: () => void;
 }
 
-export function TopicCard({ topic, theme, getInitials, formatDate, onClick }: TopicCardProps) {
-  const { applyTheme } = useTheme();
+/**
+ * A topic you can play (5.4b, as the app's topic row): its picture or initials on a soft tile, the
+ * name, and what a player needs before tapping: the game (1v1 or with others), the entry, how many
+ * questions, and how full an open pool is. The maker shows only when known. Tapping opens the topic's
+ * challenges.
+ */
+export function TopicCard({ topic, getInitials, onClick }: TopicCardProps) {
+  const { t } = useLanguage();
   const [imageError, setImageError] = useState(false);
-  const [userImageError, setUserImageError] = useState(false);
+  const pool = topic.quizPool;
+  const challenge = pool?.challengeModel;
+  const oneOnOne = challenge?.gameModeModel?.gameModeChecker === 'GameMode.1v1';
+  const facts: string[] = [];
+  if (challenge) {
+    facts.push(oneOnOne ? t('qz_mode_1v1') : t('qz_mode_group'));
+    facts.push(challenge.challengePrice > 0 ? t('qz_entry', { amount: challenge.challengePrice.toLocaleString() }) : t('qz_free'));
+    if (challenge.challengeQuestionCount > 0) facts.push(t('qz_questions', { n: String(challenge.challengeQuestionCount) }));
+  }
+  const joined = pool && challenge && challenge.challengeMaxParticipant > 0
+    ? t('qz_joined', { n: String(pool.poolsMembersCount ?? 0), max: String(challenge.challengeMaxParticipant) })
+    : null;
+  const maker = topic.usernameText && !/^unknown$/i.test(topic.usernameText) ? topic.usernameText : null;
 
   return (
-    <div
-      className={`${applyTheme(styles, 'topicCard')}`}
-      onClick={onClick}
-      role="button"
-    >
-      <div className={styles.cardContent}>
-        {/* Topic Image/Initials */}
-        <div className={styles.topicImageContainer}>
-          {topic.topicsImageUrl && !imageError ? (
-            <Image
-              src={topic.topicsImageUrl}
-              alt={topic.topicsIdentity}
-              width={60}
-              height={60}
-              className={styles.topicImage}
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            <div className={styles.topicInitials}>
-              {getInitials(topic.topicsIdentity)}
-            </div>
-          )}
-        </div>
-
-        {/* Topic Info */}
-        <div className={styles.topicInfo}>
-          <div className={styles.topicHeader}>
-            <h3 className={`${applyTheme(styles, 'topicTitle')}`}>
-              {capitalize(topic.topicsIdentity)}
-            </h3>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              {topic.quizPool?.poolsLocale && (
-                <span style={{
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  backgroundColor: theme === 'light' ? '#e3f2fd' : '#1e3a5f',
-                  color: theme === 'light' ? '#1976d2' : '#64b5f6'
-                }}>
-                  {topic.quizPool.poolsLocale.toUpperCase()}
-                </span>
-              )}
-              <span className={`${applyTheme(styles, 'topicDate')}`}>
-                {formatDate(topic.topicsCreatedAt)}
-              </span>
-            </div>
-          </div>
-
-          {/* Creator Info */}
-          <div className={styles.creatorInfo}>
-            <div className={styles.creatorImageContainer}>
-              {topic.userImageUrl && !userImageError ? (
-                <Image
-                  src={topic.userImageUrl}
-                  alt={topic.fullNameText}
-                  width={34}
-                  height={34}
-                  className={styles.creatorImage}
-                  onError={() => setUserImageError(true)}
-                />
-              ) : (
-                <div className={styles.creatorInitials}>
-                  {getInitials(topic.fullNameText || topic.usernameText)}
-                </div>
-              )}
-            </div>
-
-            <div className={styles.creatorDetails}>
-              <span className={`${applyTheme(styles, 'creatorName')}`}>
-                {topic.usernameText}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <button type="button" className={styles.row} onClick={onClick}>
+      <span className={styles.tile} aria-hidden="true">
+        {topic.topicsImageUrl && !imageError ? (
+          <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.tileImg} onError={() => setImageError(true)} />
+        ) : (
+          getInitials(topic.topicsIdentity)
+        )}
+      </span>
+      <span className={styles.words}>
+        <span className={styles.name}>{capitalize(topic.topicsIdentity)}</span>
+        <span className={styles.facts}>{facts.length ? facts.join(' · ') : t('qz_pick_challenge')}</span>
+        {(maker || joined) && (
+          <span className={styles.meta}>
+            {maker && <span>{t('qz_by', { name: maker.startsWith('@') ? maker : `@${maker}` })}</span>}
+            {joined && <span className={styles.joined}>{joined}</span>}
+          </span>
+        )}
+      </span>
+      <svg className={styles.chev} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </button>
   );
 }
