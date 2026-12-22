@@ -20,7 +20,7 @@
     "@academix-admin/lottie-cache": "^0.1.0",
     "@academix-admin/modal-sheet": "^0.3.2",
     "@academix-admin/navigation-bar": "^0.2.2",
-    "@academix-admin/navigation-stack": "^1.13.2",
+    "@academix-admin/navigation-stack": "^1.14.0",
     "@academix-admin/pin-input": "^0.2.2",
     "@academix-admin/scroll-date-picker": "^0.1.2",
     "@academix-admin/search-viewer": "^0.4.0",

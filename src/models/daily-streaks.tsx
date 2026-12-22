@@ -15,6 +15,8 @@ export class DailyStreaksModel {
   dailyStreaksDateNumber: number;
   dailyStreaksCount: number;
   dailyStreaksMax: number;
+  /** The play credit a full streak pays (your role's), when the server sends it. */
+  dailyStreaksReward: number | null;
   dailyStreaksAwarded: number;
   dailyStreaksReached: boolean;
   rewardRedeemCodeModel?: RewardRedeemCodeModel;
@@ -26,6 +28,8 @@ export class DailyStreaksModel {
     this.dailyStreaksDateNumber = data?.daily_streaks_date_number ?? 0;
     this.dailyStreaksCount = data?.daily_streaks_count ?? 0;
     this.dailyStreaksMax = data?.daily_streaks_max ?? 0;
+    // Not in @academix-admin/domain-types yet (added with the streak-reward migration); read narrowly.
+    this.dailyStreaksReward = (data as { daily_streaks_reward?: number | null } | undefined)?.daily_streaks_reward ?? null;
     this.dailyStreaksAwarded = data?.daily_streaks_awarded ?? 0;
     this.dailyStreaksReached = data?.daily_streaks_reached ?? false;
 

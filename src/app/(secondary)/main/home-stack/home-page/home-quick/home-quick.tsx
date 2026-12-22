@@ -25,7 +25,7 @@ export default function HomeQuick() {
         </span>
         <span className={styles.tileLabel}>{t('hq_make')}</span>
       </button>
-      <button type="button" className={styles.tile} onClick={() => void nav.goToGroupId('rewards-stack')}>
+      <button type="button" className={styles.tile} onClick={() => void nav.goToGroupId('rewards-stack', { section: 'friends' })}>
         <span className={styles.icon} aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M17 8v6M14 11h6" /></svg>
         </span>

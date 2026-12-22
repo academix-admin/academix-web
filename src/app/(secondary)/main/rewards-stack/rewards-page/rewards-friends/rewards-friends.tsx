@@ -1,5 +1,6 @@
 'use client';
 
+import { useNavSection } from '@academix-admin/navigation-stack';
 import { useCallback, useEffect, useState } from 'react';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { SearchViewer, useSearchController, type SearchResult } from '@academix-admin/search-viewer';
@@ -42,6 +43,8 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
   const usersId = userData?.usersId;
   const username = userData?.usersUsername ?? '';
   const [tab, setTab] = useState<FriendTab>('friends');
+  // Home's Invite lands here (navigation-stack sections, 1.14.0).
+  const sectionRef = useNavSection<HTMLElement>('friends');
   const { friends, reload, loadMore } = useFriends(tab, usersId);
   const counts = friends.data?.counts;
   const rows = friends.data?.rows ?? [];
@@ -111,7 +114,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
   );
 
   return (
-    <section className={styles.section} aria-labelledby="friends-title">
+    <section ref={sectionRef} className={styles.section} aria-labelledby="friends-title" style={{ scrollMarginTop: 16 }}>
       <ToastComponent />
       <div className={styles.head}>
         <h2 id="friends-title" className={styles.title}>{t('friends_text')}</h2>
