@@ -2,6 +2,7 @@
 
 import PrizeChecks from "./prize-checks/prize-checks";
 import AnswerReports from "./answer-reports/answer-reports";
+import GrowthStats from "./growth-stats/growth-stats";
 import styles from './profile-stack.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -54,6 +55,7 @@ const profileStackNavLink = {
   device_sessions: DeviceSessions,
   prize_checks: PrizeChecks,
   answer_reports: AnswerReports,
+  growth_stats: GrowthStats,
 };
 
 export const ProfileStack = () => (

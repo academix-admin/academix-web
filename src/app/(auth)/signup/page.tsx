@@ -78,7 +78,8 @@ export default function SignUp() {
    */
   const { invite, setInvite } = useShareInvite();
   useEffect(() => {
-    const u = new URLSearchParams(window.location.search).get('invite')?.replace(/^@/, '').trim();
+    const q = new URLSearchParams(window.location.search);
+    const u = (q.get('invite') ?? q.get('ref'))?.replace(/^@/, '').trim();
     if (!u || !/^[a-z0-9._]{3,30}$/i.test(u) || invite?.username?.toLowerCase() === u.toLowerCase()) return;
     setInvite({ username: u, names: '', title: '', dismissed: false });
   }, [invite?.username, setInvite]);

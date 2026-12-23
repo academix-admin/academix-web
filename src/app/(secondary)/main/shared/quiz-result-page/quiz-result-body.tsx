@@ -12,6 +12,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
 import styles from './quiz-result-page.module.css';
+import { withRef } from '@/lib/share/share-link';
 import { QuizReview } from './quiz-review';
 
 /**
@@ -133,6 +134,15 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
             </dl>
           </section>
           {slot}
+          {/* Owner, 23 Dec: growth through sharing. Your result, with a link that brings friends in as yours. */}
+          <button type="button" className={styles.challenge} onClick={async () => {
+            const url = withRef(`${window.location.origin}/signup`, userData?.usersUsername);
+            const text = t('qr_challenge_text', { place: place(r.me.poolsMembersRank), right: String(r.me.poolsCompletedQuestionTrackerSize), total: String(r.me.challengeQuestionCount) });
+            try {
+              if (navigator.share) await navigator.share({ text, url });
+              else await navigator.clipboard.writeText(`${text} ${url}`);
+            } catch { /* dismissed */ }
+          }}>{t('qr_challenge')}</button>
 
           <section aria-labelledby="qr-everyone" className={styles.everyone}>
             <h2 id="qr-everyone" className={styles.h2}>{t('qr_everyone')}</h2>

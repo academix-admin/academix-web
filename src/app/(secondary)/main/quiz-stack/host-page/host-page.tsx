@@ -1,5 +1,6 @@
 'use client';
 
+import { withRef } from '@/lib/share/share-link';
 import { useCallback, useEffect, useState } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
@@ -58,7 +59,7 @@ export default function HostPage({ hostId }: { hostId: string }) {
   };
 
   const share = async (topic: Topic) => {
-    const url = `${window.location.origin}/practise/${topic.topics_id}`;
+    const url = withRef(`${window.location.origin}/practise/${topic.topics_id}`, h?.host?.users_username);
     try {
       if (navigator.share) await navigator.share({ title: topic.topics_identity, url });
       else { await navigator.clipboard.writeText(url); toast.show({ id: 'hp-copied', tone: 'success', message: t('share_copied') }); }

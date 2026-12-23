@@ -1,5 +1,6 @@
 'use client';
 
+import { useUserData } from '@/lib/stacks/user-stack';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -41,6 +42,7 @@ type Phase =
 
 export default function PractiseRound({ topicId }: { topicId: string }) {
   const { theme } = useTheme();
+  const { userData } = useUserData();
   const { t, lang } = useLanguage();
   const router = useRouter();
   const { hasValidSession } = useAuthContext();
@@ -95,7 +97,9 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
   };
 
   const share = async () => {
-    const done = await shareLink(`/practise/${topicId}`, t('pp_share_text', { topic: round?.topic ?? '' }));
+    // Beat my score (owner, 23 Dec): the score goes with the link once the round is done.
+    const text = phase.kind === 'done' ? t('pp_beat_me', { n: String(right), total: String(total), topic: round?.topic ?? '' }) : t('pp_share_text', { topic: round?.topic ?? '' });
+    const done = await shareLink(`/practise/${topicId}`, text, userData?.usersUsername);
     if (done === 'copied') { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }
   };
 
@@ -173,7 +177,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
             ? <Link className={styles.primary} href="/main">{t('pr_play_for_real')}</Link>
             : <Link className={styles.primary} href="/signup">{t('pp_sign_up')}</Link>}
           <button type="button" className={quiz.quiet} onClick={() => void start()}>{t('pr_again')}</button>
-          <button type="button" className={quiz.quiet} onClick={() => void share()}>{copied ? t('pp_copied') : t('pp_send_friend')}</button>
+          <button type="button" className={quiz.quiet} onClick={() => void share()}>{copied ? t('pp_copied') : t('pp_beat_button')}</button>
         </div>
       </div>
     );

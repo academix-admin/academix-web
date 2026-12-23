@@ -1,5 +1,6 @@
 'use client';
 
+import { withRef } from '@/lib/share/share-link';
 import { useCallback, useEffect, useState } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
@@ -91,7 +92,7 @@ export default function ShareGroups() {
         <p className={styles.lead}>{t('sg_lead')}</p>
         {/* Owner, 23 Dec: pass Groups to a teacher or leader; they start at once, no account needed. */}
         <button type="button" className={styles.quiet} onClick={async () => {
-          const url = `${window.location.origin}/try/group`;
+          const url = withRef(`${window.location.origin}/try/group`, userData?.usersUsername);
           try {
             if (navigator.share) await navigator.share({ title: t('tg_title'), text: t('sg_share_text'), url });
             else { await navigator.clipboard.writeText(url); setMessage(t('share_copied')); }

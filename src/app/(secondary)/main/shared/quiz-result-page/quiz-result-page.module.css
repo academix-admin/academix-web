@@ -76,3 +76,7 @@
 .reportQuiet { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .reportSend { border: 0; background: var(--accent-fill); color: var(--on-accent); }
 .reportSend:disabled { opacity: 0.6; cursor: default; }
+
+/* Owner, 23 Dec: challenge a friend from a result. */
+.challenge { justify-self: stretch; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.challenge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import LandingHeader from '@/components/LandingHeader/LandingHeader';
 import LandingFooter from '@/components/LandingFooter/LandingFooter';
 import PracticeFab from '@/components/PracticeFab/PracticeFab';
+import RefCapture from '@/components/RefCapture/RefCapture';
 import LandingHero from '@/components/LandingHero/LandingHero';
 import IntroPanels from '@/components/IntroPanels/IntroPanels';
 import LandingRoles from '@/components/LandingRoles/LandingRoles';
@@ -37,6 +38,7 @@ export default function LandingPage() {
       </CachedSuspense>
       <LandingFooter />
       <PracticeFab />
+      <RefCapture />
     </div>
   );
 }

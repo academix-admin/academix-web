@@ -1,0 +1,10 @@
+/**
+ * Every shared link carries who sent it (owner, 23 Dec 2026), so a friend who signs up from it is theirs
+ * (RefCapture on the public pages, sign-up's "Who invited you?"). No username (a guest): the link as is.
+ */
+export function withRef(url: string, username?: string | null): string {
+  const u = username?.replace(/^@/, '').trim();
+  if (!u) return url;
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}ref=${encodeURIComponent(u)}`;
+}

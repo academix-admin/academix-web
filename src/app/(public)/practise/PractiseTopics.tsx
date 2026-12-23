@@ -1,5 +1,6 @@
 'use client';
 
+import { useUserData } from '@/lib/stacks/user-stack';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ const KEY = 'practise-public-topics';
 
 export default function PractiseTopics() {
   const { theme } = useTheme();
+  const { userData } = useUserData();
   const { t, lang } = useLanguage();
   const router = useRouter();
   const { hasValidSession } = useAuthContext();
@@ -41,7 +43,7 @@ export default function PractiseTopics() {
   }, [lang, demand]);
 
   const share = async (topic: Topic) => {
-    const done = await shareLink(`/practise/${topic.topics_id}`, t('pp_share_text', { topic: topic.topics_identity }));
+    const done = await shareLink(`/practise/${topic.topics_id}`, t('pp_share_text', { topic: topic.topics_identity }), userData?.usersUsername);
     if (done === 'copied') { setCopied(topic.topics_id); window.setTimeout(() => setCopied(null), 2500); }
   };
 

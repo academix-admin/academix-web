@@ -1,0 +1,36 @@
+/* Growth (owner, 23 Dec). Tokens only; the same frame as Answer reports. */
+.page { display: grid; gap: 14px; padding: 8px 16px 24px; max-width: 760px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--sunken); }
+.tab, .tabOn { min-height: 38px; border: none; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tab { background: transparent; color: var(--muted); }
+.tabOn { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent); }
+.tab:focus-visible, .tabOn:focus-visible, .quiet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.state { display: grid; gap: 10px; justify-items: center; margin: 0; padding: 24px 16px; text-align: center; color: var(--muted); }
+.state p { margin: 0; }
+.skeleton { height: 260px; border-radius: 16px; background: var(--sunken); }
+.hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 16px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.big { margin: 0; font-size: 44px; font-weight: 800; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.heroWords { display: grid; gap: 2px; min-width: 0; }
+.heroLabel { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.good, .short { margin: 0; font-size: 13px; font-weight: 700; }
+.good { color: var(--accent); }
+.short { color: var(--muted); }
+.meter { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.fill, .fillGood { display: block; height: 100%; border-radius: 999px; }
+.fill { background: var(--muted); }
+.fillGood { background: var(--accent); }
+.facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.facts > div { display: grid; gap: 2px; padding: 12px 14px; border-bottom: 1px solid var(--line); min-width: 0; }
+.facts > div:nth-child(odd) { border-right: 1px solid var(--line); }
+.facts > div:nth-last-child(-n + 2) { border-bottom: none; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.h2 { margin: 6px 0 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+.list { margin: 0; padding: 0; list-style: none; display: grid; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.place { width: 22px; text-align: center; font-size: 14px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.who { display: grid; flex: 1; min-width: 0; }
+.name { font-size: 15px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub { font-size: 13px; color: var(--muted); }
+.count { font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.quiet { justify-self: start; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }

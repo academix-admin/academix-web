@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StateStack } from '@academix-admin/state-stack';
 import { useSignup } from '@/lib/stacks/signup-stack';
 import { useSignupSecrets } from '@/lib/stacks/signup-secrets-stack';
@@ -23,11 +23,20 @@ export function useSignupStep7Model(locale: string, deps: AccountDeps = browserA
   const { signupSecrets: secrets, signupSecrets$: secrets$ } = useSignupSecrets();
   const { userData$ } = useUserData();
   const [busy, setBusy] = useState(false);
+  /*
+   * Set once a Google account exists. The answers are cleared right after (so Back cannot reuse them),
+   * which re-rendered this step with no provider and no name before /main had loaded: a flash of
+   * "Create a password", then the needs-step-1 guard sent the person to step 1 (owner, 23 Dec). From
+   * here the step holds still, busy, until the page is gone.
+   */
+  const doneRef = useRef(false);
+  const [done, setDone] = useState(false);
+  const finished = done || doneRef.current;
 
-  const isOAuth = signup.provider != null;
+  const isOAuth = finished || signup.provider != null;
   const rules = passwordRules(secrets.password, NEW_PASSWORD_MIN_LENGTH);
   const pin = pinState(secrets.pin);
-  const canSubmit = pin === 'ok' && (isOAuth || rules.valid);
+  const canSubmit = !finished && pin === 'ok' && (isOAuth || rules.valid);
 
   const submit = async (): Promise<Step7Result | null> => {
     if (!canSubmit || busy) return null;
@@ -41,6 +50,8 @@ export function useSignupStep7Model(locale: string, deps: AccountDeps = browserA
       setBusy(false);
       return { kind: 'failed', message: result.message };
     }
+    doneRef.current = true;
+    setDone(true);
     await StateStack.core.clearScope('secondary_flow');
     await userData$.set(result.user);
     __meta.clear();
@@ -49,13 +60,13 @@ export function useSignupStep7Model(locale: string, deps: AccountDeps = browserA
   };
 
   return {
-    needsStep1: !signup.fullName && __meta.isHydrated,
+    needsStep1: !finished && !signup.fullName && __meta.isHydrated,
     isOAuth,
     password: secrets.password,
     pinValue: secrets.pin,
     rules,
     pin,
-    busy,
+    busy: busy || finished,
     canSubmit,
     setPassword: (value: string) => secrets$.setPassword(value),
     setPin: (value: string) => secrets$.setPin(value.replace(/\D/g, '')),
