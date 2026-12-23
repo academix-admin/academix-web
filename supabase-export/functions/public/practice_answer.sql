@@ -48,9 +48,10 @@ BEGIN
     'correct_text', CASE WHEN v_type IN ('QuestionType.slider', 'QuestionType.fill_gap') THEN
         (SELECT (SELECT translation FROM translate(ot.options_identity, p_locale)) FROM options_table ot
          WHERE ot.questions_id = v_row.questions_id AND ot.options_is_correct LIMIT 1) END,
+    'explanation', _question_explanation(v_row.questions_id, p_locale),
+    'source', (SELECT NULLIF(btrim(COALESCE(questions_source, '')), '') FROM questions_table WHERE questions_id = v_row.questions_id),
     'answered', v_round.answered,
     'correct_count', v_round.correct,
     'total', cardinality(v_round.questions));
 END;
-$function$
-
+$function$;

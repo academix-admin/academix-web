@@ -30,6 +30,9 @@ BEGIN
         'language_control', (SELECT jsonb_agg(control) FROM build_control(qt.language_control, p_locale) AS control),
         'gender_control', (SELECT jsonb_agg(control) FROM build_control(qt.gender_control, p_locale) AS control),
         'decision_translation',qt.questions_identity,
+        -- _trust_01: what the reviewer checks the answer against (this language only, no fallback)
+        'questions_explanation', NULLIF(btrim(COALESCE(qt.questions_explanation->>p_locale, '')), ''),
+        'questions_source', NULLIF(btrim(COALESCE(qt.questions_source, '')), ''),
         'questions_identity', (SELECT translation FROM translate(qt.questions_identity, p_locale)) ,
         'users_table', get_user_fields((SELECT translation::uuid from translate(qt.questions_created_by, p_locale)) , ARRAY['users_id', 'users_names', 'users_username'])
     )
@@ -45,5 +48,4 @@ BEGIN
 
     RETURN result;
 END;
-$function$
-
+$function$;

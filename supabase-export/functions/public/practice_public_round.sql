@@ -27,7 +27,9 @@ BEGIN
     'questions', (
       SELECT jsonb_agg(
         _practice_question_json(q.id, p_locale, q.id::text)
-        || jsonb_build_object('correct_options', COALESCE((SELECT jsonb_agg(ot.options_id) FROM options_table ot WHERE ot.questions_id = q.id AND ot.options_is_correct), '[]'::jsonb))
+        || jsonb_build_object('correct_options', COALESCE((SELECT jsonb_agg(ot.options_id) FROM options_table ot WHERE ot.questions_id = q.id AND ot.options_is_correct), '[]'::jsonb),
+                              'explanation', _question_explanation(q.id, p_locale),
+                              'source', (SELECT NULLIF(btrim(COALESCE(questions_source, '')), '') FROM questions_table WHERE questions_id = q.id))
         ORDER BY q.ord)
       FROM unnest(v_ids) WITH ORDINALITY AS q(id, ord)));
 END;

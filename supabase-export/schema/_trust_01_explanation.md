@@ -1,8 +1,11 @@
 # _trust_01: a source and a one-line explanation on every question (23 Dec 2026)
 
-> **Prepared, not applied.** Precheck: the four functions it replaces match the mirror (md5), the
-> columns and new functions do not exist yet. Dry run
-> `DRYRUN_OK note=saved,locked gate=needs_note review=1 questions`.
+> **Applied 23 Dec 2026** (owner: "Apply as written"). Precheck: the four functions it replaces
+> matched the mirror (md5), the columns and new functions did not exist yet. Dry run
+> `DRYRUN_OK note=saved,locked gate=needs_note review=1 questions`. Post-check: both columns, the
+> gate and the practice changes are live; `anon` cannot call quiz_review or question_set_note; the
+> helper has no grants. A real read as the test account: quiz_review listed a finished game's three
+> questions with its answers, and question_get_note opened its own question (no notes yet: 0 of 87).
 
 ACADEMIX_PLAN 5.4e rule 1: "Every question carries a source (link, or book and page) and a one-line
 explanation; players see the explanation after the quiz, so every game teaches."

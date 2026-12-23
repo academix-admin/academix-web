@@ -43,6 +43,16 @@ BEGIN
         RETURN jsonb_build_object('status', NULL, 'code', 'approval_failure');
     END IF;
 
+    -- _trust_01 (5.4e rule 1): approval needs a source and an explanation in the reviewer's language.
+    IF p_approval_checker = 'Approval.approved' AND NOT EXISTS (
+        SELECT 1 FROM questions_table
+        WHERE questions_id = p_question_id
+          AND length(btrim(COALESCE(questions_explanation->>locale, ''))) > 0
+          AND length(btrim(COALESCE(questions_source, ''))) > 0
+    ) THEN
+        RETURN jsonb_build_object('status', NULL, 'code', 'approval_failure', 'reason', 'needs_note');
+    END IF;
+
     time := NOW()::TEXT;
     sort := tsid(time::timestamp);
     UPDATE questions_table
@@ -62,5 +72,4 @@ EXCEPTION
     WHEN OTHERS THEN
         RETURN jsonb_build_object('status', NULL, 'code', 'approval_error', 'message', SQLERRM);
 END;
-$function$
-
+$function$;

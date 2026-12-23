@@ -606,7 +606,9 @@ CREATE TABLE public.questions_table (
   gender_control jsonb NOT NULL,
   approval_status jsonb NOT NULL DEFAULT '{}'::jsonb,
   visibility text NOT NULL DEFAULT 'public'::text,
-  questions_bank text NOT NULL DEFAULT 'paid'::text
+  questions_bank text NOT NULL DEFAULT 'paid'::text,
+  questions_explanation jsonb NOT NULL DEFAULT '{}'::jsonb,
+  questions_source text
 );
 
 CREATE TABLE public.redeem_code_rule_table (
