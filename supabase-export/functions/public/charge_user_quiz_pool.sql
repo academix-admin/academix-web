@@ -22,6 +22,7 @@ DECLARE
     transaction_details JSONB;
     p_redeemable_id     UUID;
     user_redeem_id      UUID;
+    v_entry_id          UUID;       -- _wallet_01: the entry code made from play credit in this call
 BEGIN
     IF NOT (coalesce(auth.jwt()->>'role','')='service_role' OR session_user IN ('service_role','postgres')) THEN
         p_user_id := auth.uid();
@@ -52,6 +53,12 @@ BEGIN
     END IF;
  
     -- ── [2] Redeem code logic ─────────────────────────────────────────────────
+    -- _wallet_01: no code chosen and the switch on: play credit pays what it can, as one entry code.
+    IF p_redeem_code IS NULL AND quiz_amount > 0
+       AND COALESCE((SELECT auto_use FROM play_credit_setting_table WHERE users_id = p_user_id), TRUE) THEN
+        SELECT e.code_id, e.code_value INTO v_entry_id, p_redeem_code FROM _play_credit_entry_code(p_user_id, quiz_amount) e;
+    END IF;
+
     IF p_redeem_code IS NOT NULL THEN
  
         -- Code must belong to this exact user (users_id NOT NULL now).
@@ -61,6 +68,11 @@ BEGIN
         WHERE rct.redeem_code_value  = p_redeem_code
           AND rct.users_id           = p_user_id          -- strict ownership
           AND rct.redeem_code_active = TRUE
+          -- _wallet_01: an entry code only in the call that made it; a credit partly in use is not a whole code
+          AND (rct.redeem_code_source IS DISTINCT FROM 'ENTRY' OR rct.redeem_code_id = v_entry_id)
+          AND NOT EXISTS (SELECT 1 FROM play_credit_hold_table h
+                          WHERE h.source_code_id = rct.redeem_code_id AND h.returned_at IS NULL
+                            AND EXISTS (SELECT 1 FROM redeemable_table r WHERE r.redeem_code_id = h.entry_code_id))
           AND (rct.redeem_code_expires IS NULL OR rct.redeem_code_expires > NOW())
         FOR UPDATE;
  
@@ -182,7 +194,12 @@ BEGIN
  
         result := jsonb_set(result, '{status}', '"Payment.success"');
     END IF;
- 
+
+    -- _wallet_01: an entry code whose payment did not go through is never used.
+    IF v_entry_id IS NOT NULL AND COALESCE(result->>'status', '') <> 'Payment.success' THEN
+        UPDATE redeem_code_table SET redeem_code_active = FALSE WHERE redeem_code_id = v_entry_id;
+    END IF;
+
     RETURN result;
  
 EXCEPTION
@@ -194,5 +211,4 @@ EXCEPTION
         END IF;
         RETURN result;
 END;
-$function$
-
+$function$;

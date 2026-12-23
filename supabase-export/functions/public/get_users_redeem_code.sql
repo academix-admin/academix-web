@@ -37,6 +37,11 @@ BEGIN
     LEFT JOIN redeem_code_rule_table rcrt ON rcrt.redeem_code_rule_id = rct.redeem_code_rule_id
     WHERE (rct.users_id IS NULL OR rct.users_id = p_user_id) -- Code is either for all users or specific to the user
       AND rct.redeem_code_active = TRUE                   -- Code is active
+      -- _wallet_01: entry codes are not codes to pick; a credit partly in use is not a whole code
+      AND rct.redeem_code_source IS DISTINCT FROM 'ENTRY'
+      AND NOT EXISTS (SELECT 1 FROM play_credit_hold_table h
+                      WHERE h.source_code_id = rct.redeem_code_id AND h.returned_at IS NULL
+                        AND EXISTS (SELECT 1 FROM redeemable_table r WHERE r.redeem_code_id = h.entry_code_id))
       AND NOT EXISTS (
           SELECT 1 
           FROM redeemable_table rt 
@@ -62,5 +67,4 @@ BEGIN
       END ASC
     LIMIT p_limit_by;
 END;
-$function$
-
+$function$;

@@ -1,6 +1,11 @@
 # _wallet_01: play credit as one balance; entries pay themselves (23 Dec 2026)
 
-> **Prepared, not applied.** Precheck: the two functions it replaces match the mirror (md5); the
+> **Applied 23 Dec 2026** (owner: "Apply it"). Post-check: the trigger is on; `anon` cannot read play
+> credit; the helpers and tables have no grants; 3 players held 1,214 of live play credit at apply.
+> **Real entry, nothing mocked (test account):** 600 credit and 15,314.27 balance before; joined a 300
+> entry through the join Lambda: credit 300, balance unchanged; the game was cancelled (nobody else
+> came): credit back to 600, balance unchanged.
+> Precheck: the two functions it replaces match the mirror (md5); the
 > tables do not exist; `redeemable_table` has no triggers yet. Dry run
 > `DRYRUN_OK price=300 credit_before=400 after_entry=100 back=0 part_tx=t`: a 300 entry paid wholly
 > from 400 of credit (the soonest-expiring credit used first, no balance taken); leaving gave all of it
