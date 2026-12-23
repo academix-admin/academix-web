@@ -489,7 +489,7 @@ export default function PaymentWallet({ profileType, onWalletData, onWalletAmoun
             </div>
             <div>
               <dt>{t('fee_text')}</dt>
-              <dd>{buy ? `${cur} ${fee}` : (<><CurrencySymbol className={styles.coinIcon} />{fee}</>)}</dd>
+              <dd>{buy ? `${cur} ${fee.toFixed(2)}` : (<><CurrencySymbol className={styles.coinIcon} />{fee.toFixed(2)}</>)}</dd>
             </div>
             <div>
               <dt>{t('wallet_minimum')}</dt>

@@ -1,0 +1,1 @@
+SELECT md5(replace(pg_get_functiondef('public.submit_or_update_user_profile(text,uuid,jsonb,text,boolean,boolean)'::regprocedure), chr(13), '')) IN ('4dbed248c3829de3737b553e99e87584', '08183511fbf6e2d8f30d3e381c9d26fe') AS profile_fn_matches;

@@ -137,49 +137,56 @@ BEGIN
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.phone = p_phone
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.private_account' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.private_account = TRUE
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.e_naira' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.e_naira = TRUE
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.direct_debit' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.direct_debit = TRUE
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.opay' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.opay = TRUE
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.ussd' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.bank_code = p_bank_code
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         WHEN 'PaymentMethod.bank_transfer' THEN
             SELECT ppt.payment_profile_id, ppt.payment_profile_buy_active, ppt.payment_profile_sell_active
             INTO p_profile_id, old_buy_active, old_sell_active
             FROM payment_profile_table ppt
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE pdt.bank_code = p_bank_code AND pdt.account_number = p_account_number
-            AND ppt.users_id = p_user_id;
+            AND ppt.users_id = p_user_id
+            AND ppt.payment_method_id = p_method_id;  -- _pay_03: this method's account only
         -- More cases for other payment methods 
         ELSE
             -- Handle unsupported payment methods
@@ -286,8 +293,17 @@ BEGIN
             JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
             WHERE ppt.payment_profile_id = p_profile_id;
         ELSE
-            result := jsonb_set(result, '{status}', '"PaymentProfile.exists"', false);
-            RETURN result;
+            -- _pay_03: already saved with these switches. Answer with the account, not an error.
+            SELECT jsonb_build_object(
+                'payment_profile_id', ppt.payment_profile_id,
+                'sort_created_id',ppt.sort_created_id,
+                'payment_method_id', ppt.payment_method_id,
+                'payment_details', to_jsonb(pdt) - 'payment_details_id',
+                'users_id', ppt.users_id
+            ) INTO profile_details
+            FROM payment_profile_table ppt
+            JOIN payment_details_table pdt ON pdt.payment_details_id = ppt.payment_details_id
+            WHERE ppt.payment_profile_id = p_profile_id;
         END IF;
     END IF;
 
@@ -308,5 +324,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"PaymentProfile.error"', false);
         RETURN result;
 END;
-$function$
-
+$function$;

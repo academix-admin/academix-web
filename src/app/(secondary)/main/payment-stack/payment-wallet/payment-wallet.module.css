@@ -1,5 +1,6 @@
 .experienceContainer {
-  padding: 0 28px 0 28px;
+  /* The page gives the gutter (pay flow, add account: 16px), so the card lines up with the rows under it. */
+  padding: 0;
   box-sizing: border-box;
   overflow: hidden;
     width: 100%;
@@ -9,7 +10,7 @@
   font-size: 18px;
   font-weight: bold;
   margin: 0px;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 
 .experienceTitle_light {
@@ -407,9 +408,7 @@
 }
 
 @media screen and (max-width: 800px) {
-  .experienceContainer {
-    padding: 0 24px 0 24px;
-  }
+  .experienceContainer { padding: 0; }
 
   .amountInput {
     font-size: 32px;
@@ -417,13 +416,8 @@
 }
 
 @media screen and (max-width: 500px) {
-  .experienceContainer {
-    padding: 0 16px 0 16px;
-  }
+  .experienceContainer { padding: 0; }
 
-  .experienceTitle {
-    font-size: 16px;
-  }
 
   .walletImageContainer {
     width: 44px;
