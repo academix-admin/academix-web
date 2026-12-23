@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { useDialog } from '@academix-admin/dialog-viewer';
+import { ChoiceChips } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
@@ -20,6 +21,8 @@ import styles from './share-groups.module.css';
  */
 
 const SCOPE = 'secondary_flow';
+const BOARD_TOP = 10;
+const QUIZ_TOP = 5;
 const time = (ms: number) => (ms < 60000 ? `${Math.round(ms / 100) / 10}s` : `${Math.floor(ms / 60000)}m ${Math.round((ms % 60000) / 1000)}s`);
 
 export default function ShareGroupPage({ groupId }: { groupId: string }) {
@@ -32,6 +35,8 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
   const [group, demand] = useDemandState<ShareGroup | 'failed' | null>(null, { key, scope: SCOPE });
   const confirm = useDialog();
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<'board' | 'quizzes'>('board');
+  const [all, setAll] = useState(false);
   nav.title(group && group !== 'failed' ? group.name : t('sg_title'));
 
   const load = useCallback(() => {
@@ -92,11 +97,45 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
                 )}
               </section>
 
-              <section className={styles.section} aria-labelledby="sg-quizzes">
-                <h2 id="sg-quizzes" className={styles.h2}>{t('sg_quizzes_title')}</h2>
-                {g!.quizzes.length === 0 ? <p className={styles.empty}>{g!.mine ? t('sg_no_quizzes_host') : t('sg_no_quizzes')}</p> : (
+              {/* Owner, 23 Dec: two lists that both keep growing pushed the leaderboard out of sight. One at a
+                  time (Leaderboard first); each shows its top part with Show all. */}
+              <ChoiceChips<'board' | 'quizzes'>
+                label={t('sg_view')}
+                options={[{ value: 'board', label: t('sg_board') }, { value: 'quizzes', label: t('sg_quizzes_count', { n: String(g!.quizzes.length) }) }]}
+                value={view}
+                onChange={(v) => { setView(v); setAll(false); }}
+                classNames={{ root: styles.segRoot, label: styles.segLabel, group: styles.seg, chip: styles.segItem, chipSelected: styles.segOn }}
+              />
+
+              {view === 'board' ? (
+                g!.leaderboard.length === 0 ? <p className={styles.empty}>{t('sg_board_empty')}</p> : (() => {
+                  const top = all ? g!.leaderboard : g!.leaderboard.slice(0, BOARD_TOP);
+                  const me = g!.leaderboard.find((r) => r.you);
+                  const pinned = !all && me && !top.includes(me) ? me : null;
+                  return (
+                    <>
+                      <ol className={styles.list}>
+                        {[...top, ...(pinned ? [pinned] : [])].map((r) => (
+                          <li key={`${r.rank}-${r.name}`} className={`${styles.boardRow} ${r.you ? styles.boardYou : ''} ${r === pinned ? styles.boardPinned : ''}`}>
+                            <span className={styles.rank}>{r.rank}</span>
+                            <span className={styles.words}>
+                              <span className={styles.name}>{r.you ? t('qr_you') : r.name}</span>
+                              <span className={styles.meta}>{(r.played === 1 ? t('sg_played_one') : t('sg_played', { n: String(r.played) }))} · {time(r.ms)}</span>
+                            </span>
+                            <span className={styles.score}>{t('sg_right', { n: String(r.right) })}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      {!all && g!.leaderboard.length > BOARD_TOP && (
+                        <button type="button" className={styles.more} onClick={() => setAll(true)}>{t('sg_show_all', { n: String(g!.leaderboard.length) })}</button>
+                      )}
+                    </>
+                  );
+                })()
+              ) : g!.quizzes.length === 0 ? <p className={styles.empty}>{g!.mine ? t('sg_no_quizzes_host') : t('sg_no_quizzes')}</p> : (
+                <>
                   <ul className={styles.list}>
-                    {g!.quizzes.map((q) => (
+                    {(all ? g!.quizzes : g!.quizzes.slice(0, QUIZ_TOP)).map((q) => (
                       <li key={q.quiz_id} className={styles.quizRow}>
                         <span className={styles.words}>
                           <span className={styles.name}>{q.title}</span>
@@ -112,26 +151,11 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
                       </li>
                     ))}
                   </ul>
-                )}
-              </section>
-
-              <section className={styles.section} aria-labelledby="sg-board">
-                <h2 id="sg-board" className={styles.h2}>{t('sg_board')}</h2>
-                {g!.leaderboard.length === 0 ? <p className={styles.empty}>{t('sg_board_empty')}</p> : (
-                  <ol className={styles.list}>
-                    {g!.leaderboard.map((r) => (
-                      <li key={`${r.rank}-${r.name}`} className={r.you ? `${styles.boardRow} ${styles.boardYou}` : styles.boardRow}>
-                        <span className={styles.rank}>{r.rank}</span>
-                        <span className={styles.words}>
-                          <span className={styles.name}>{r.you ? t('qr_you') : r.name}</span>
-                          <span className={styles.meta}>{(r.played === 1 ? t('sg_played_one') : t('sg_played', { n: String(r.played) }))} · {time(r.ms)}</span>
-                        </span>
-                        <span className={styles.score}>{t('sg_right', { n: String(r.right) })}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </section>
+                  {!all && g!.quizzes.length > QUIZ_TOP && (
+                    <button type="button" className={styles.more} onClick={() => setAll(true)}>{t('sg_show_all', { n: String(g!.quizzes.length) })}</button>
+                  )}
+                </>
+              )}
 
               <button type="button" className={styles.danger} onClick={() => confirm.open()} disabled={busy}>{g!.mine ? t('sg_close') : t('sg_leave')}</button>
             </>
