@@ -12,6 +12,7 @@ AS $function$
   FROM questions_table qt
   WHERE qt.topics_id = p_topic
     AND qt.questions_visible
+    AND qt.questions_pulled_at IS NULL  -- _trust_02: a wrong answer leaves practice too
     AND EXISTS (SELECT 1 FROM options_table o WHERE o.questions_id = qt.questions_id)
     AND (SELECT translation FROM translate(qt.questions_identity, p_locale)) IS NOT NULL
     AND (SELECT translation FROM translate(qt.approval_status, p_locale)) = 'Approval.approved'
@@ -31,5 +32,4 @@ AS $function$
                 AND t.question_tracker_question_status = 'Question.completed'
                 AND pt.pools_completed_at IS NOT NULL)))
     )
-$function$
-
+$function$;

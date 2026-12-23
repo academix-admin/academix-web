@@ -62,6 +62,9 @@ BEGIN
         AND qt.questions_visible = p_visible
         -- _quiz_04p: a practice question never goes into a paid game.
         AND qt.questions_bank = 'paid'
+        -- _trust_02: not while paused by reports, never once pulled.
+        AND qt.questions_suspended_at IS NULL
+        AND qt.questions_pulled_at IS NULL
  
         -- Now filter on the pre-materialized values
         AND tr_identity.identity_translation IS NOT NULL
@@ -84,5 +87,4 @@ BEGIN
               AND qtt.question_tracker_question_status      = p_tracker_status
         );
 END;
-$function$
-
+$function$;

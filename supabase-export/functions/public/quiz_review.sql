@@ -25,6 +25,9 @@ BEGIN
   END IF;
   RETURN jsonb_build_object(
     'status', 'Review.ready',
+    -- _trust_02: what Academix paid you when a wrong answer in this game was taken out
+    'corrections', COALESCE((SELECT jsonb_agg(jsonb_build_object('amount', cp.amount, 'old_rank', cp.old_rank, 'new_rank', cp.new_rank, 'at', cp.created_at))
+                             FROM question_correction_pay_table cp WHERE cp.pools_id = p_pool_id AND cp.users_id = v_user AND cp.pay_status = 'paid'), '[]'::jsonb),
     'questions', COALESCE((
       SELECT jsonb_agg(x.item ORDER BY x.served_first, x.served_at, x.ord)
       FROM (
@@ -53,6 +56,9 @@ BEGIN
                     ) ORDER BY md5(p_pool_id::text || v_user::text || ot.options_id::text))
                     FROM options_table ot WHERE ot.questions_id = qt.questions_id), '[]'::jsonb),
                  'explanation', _question_explanation(qt.questions_id, p_locale),
+                 -- _trust_02: you reported it; it was found wrong and taken out
+                 'reported', EXISTS (SELECT 1 FROM answer_report_table ar WHERE ar.questions_id = qt.questions_id AND ar.users_id = v_user),
+                 'pulled', qt.questions_pulled_at IS NOT NULL,
                  'source', NULLIF(btrim(COALESCE(qt.questions_source, '')), '')
                ) AS item
         FROM pools_question_table pqt

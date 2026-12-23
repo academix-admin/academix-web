@@ -608,7 +608,9 @@ CREATE TABLE public.questions_table (
   visibility text NOT NULL DEFAULT 'public'::text,
   questions_bank text NOT NULL DEFAULT 'paid'::text,
   questions_explanation jsonb NOT NULL DEFAULT '{}'::jsonb,
-  questions_source text
+  questions_source text,
+  questions_suspended_at timestamp with time zone,
+  questions_pulled_at timestamp with time zone
 );
 
 CREATE TABLE public.redeem_code_rule_table (

@@ -1,6 +1,11 @@
 # _trust_02: Report this answer, and fixing paid games when an answer was wrong (23 Dec 2026)
 
-> **Prepared, not applied.** Precheck: the three functions it replaces match the mirror (md5); the
+> **Applied 23 Dec 2026** (owner: "Apply it"). Post-check: RLS on, no direct table access, `anon`
+> cannot report or decide, the helpers have no grants, paid selection skips paused questions; 0
+> reports and 0 paused questions at apply. Live as the test account: the result showed Report this
+> answer on all three questions; the server refused "Something else" with no words (`Report.need_note`)
+> and a question from a game the account was not in (`Report.not_allowed`), writing nothing.
+> Precheck: the three functions it replaces match the mirror (md5); the
 > tables and new functions do not exist; `_play_credit`, `handle_user_payment` and `_is_examiner`
 > exist. Dry run `DRYRUN_OK pool=c537e49c games=5 paid=0 total=0 credits=3 preview_total=0`.
 > Payment dry run (an uphold where ranks change, rolled back): 23 settled paid games, 8 top-ups of
