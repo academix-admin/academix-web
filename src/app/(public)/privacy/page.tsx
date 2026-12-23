@@ -152,6 +152,7 @@ export default function Privacy({ searchParams }: PrivacyPageProps) {
               <li>{t('privacy_data_usage', resolvedLang)}</li>
               <li>{t('privacy_data_device', resolvedLang)}</li>
               <li>{t('privacy_data_payment', resolvedLang)}</li>
+              <li>{t('privacy_data_guardian', resolvedLang)}</li>
             </ul>
           </div>
 
@@ -168,6 +169,16 @@ export default function Privacy({ searchParams }: PrivacyPageProps) {
           <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
             <h2 className={styles.sectionTitle}>{t('privacy_data_sharing_title', resolvedLang)}</h2>
             <p className={styles.sectionText}>{t('privacy_data_sharing_text', resolvedLang)}</p>
+          </div>
+
+          <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
+            <h2 className={styles.sectionTitle}>{t('privacy_children_title', resolvedLang)}</h2>
+            <p className={styles.sectionText}>{t('privacy_children_text', resolvedLang)}</p>
+          </div>
+
+          <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
+            <h2 className={styles.sectionTitle}>{t('privacy_retention_title', resolvedLang)}</h2>
+            <p className={styles.sectionText}>{t('privacy_retention_text', resolvedLang)}</p>
           </div>
 
           <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
@@ -192,8 +203,8 @@ export default function Privacy({ searchParams }: PrivacyPageProps) {
           </div>
 
           <div className={`${styles.footer} ${styles[`footer_${resolvedTheme}`]}`}>
-            <p>{t('privacy_last_updated', resolvedLang)}: January 2025</p>
-            <p>© 2025 Jimstech Innovations Nigeria Limited</p>
+            <p>{t('privacy_last_updated', resolvedLang)}: 23 December 2026</p>
+            <p>© 2026 Jimstech Innovations Nigeria Limited</p>
           </div>
         </div>
       </div>

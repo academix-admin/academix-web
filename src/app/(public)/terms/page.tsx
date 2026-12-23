@@ -170,6 +170,28 @@ export default function Terms({ searchParams }: TermsPageProps) {
           </div>
 
           <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
+            <h2 className={styles.sectionTitle}>{t('terms_play_title', resolvedLang)}</h2>
+            <ul className={styles.list}>
+              <li>{t('terms_play_skill', resolvedLang)}</li>
+              <li>{t('terms_play_adults', resolvedLang)}</li>
+              <li>{t('terms_play_payments', resolvedLang)}</li>
+              <li>{t('terms_play_fair', resolvedLang)}</li>
+              <li>{t('terms_play_corrections', resolvedLang)}</li>
+              <li>{t('terms_play_credit', resolvedLang)}</li>
+            </ul>
+          </div>
+
+          <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
+            <h2 className={styles.sectionTitle}>{t('terms_content_title', resolvedLang)}</h2>
+            <p className={styles.sectionText}>{t('terms_content_text', resolvedLang)}</p>
+          </div>
+
+          <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
+            <h2 className={styles.sectionTitle}>{t('terms_guest_title', resolvedLang)}</h2>
+            <p className={styles.sectionText}>{t('terms_guest_text', resolvedLang)}</p>
+          </div>
+
+          <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
             <h2 className={styles.sectionTitle}>{t('terms_conduct_title', resolvedLang)}</h2>
             <ul className={styles.list}>
               <li>{t('terms_conduct_cheat', resolvedLang)}</li>
@@ -206,8 +228,8 @@ export default function Terms({ searchParams }: TermsPageProps) {
           </div>
 
           <div className={`${styles.footer} ${styles[`footer_${resolvedTheme}`]}`}>
-            <p>{t('terms_last_updated', resolvedLang)}: January 2025</p>
-            <p>© 2025 Jimstech Innovations Nigeria Limited</p>
+            <p>{t('terms_last_updated', resolvedLang)}: 23 December 2026</p>
+            <p>© 2026 Jimstech Innovations Nigeria Limited</p>
           </div>
         </div>
       </div>
