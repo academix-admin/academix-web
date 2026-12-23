@@ -28,3 +28,7 @@ is Flutterwave sandbox money.
   reset is the one recorded exception (D16); they are switched back on before COMMIT.
 - A dry run first, rolled back, printing the row counts it would remove per table.
 - Afterwards: the administrator signs in, the counts are checked to be zero, and the mirror is refreshed.
+- Then the launch bank goes in (`_bank_02`): `SELECT bank_publish('<administrator users_id>');` publishes every
+  topic that is ready (approved on its sample, or the approved questions of a topic under a full check), as
+  normal approved questions in the paid bank, credited to the administrator. Run it again whenever more topics
+  are approved; it never publishes a question twice, and drafts published before the reset go out again.
