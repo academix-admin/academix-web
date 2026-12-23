@@ -273,6 +273,7 @@ export default function NewProfilePage(props: NewProfileProps) {
   const [network, setNetwork] = useState<PaymentNetworkModel | null>(null);
   const [details, setDetails] = useState<ProfileModel | null>(null);
   const [saving, setSaving] = useState(false);
+  const [nameRefused, setNameRefused] = useState(false);   // _pay_04: the account is in another name
   const errorDialog = useDialog();
   const savedDialog = useDialog();
 
@@ -304,7 +305,8 @@ export default function NewProfilePage(props: NewProfileProps) {
     }[checker] }));
   }, [method, noDetails, checker, userData]);
 
-  const ready = !!method && !!details && (!needsNetwork || !!network);
+  const ready = !!method && !!details && (!needsNetwork || !!network) && !nameRefused;
+  useEffect(() => { setNameRefused(false); }, [details]);
 
   const readBack = async (): Promise<PaymentProfileModel | null> => {
     const { data } = await supabaseBrowser.rpc(buy ? 'fetch_top_up_profiles' : 'fetch_withdraw_profiles', {
@@ -326,6 +328,7 @@ export default function NewProfilePage(props: NewProfileProps) {
         ...(buy ? { p_buy_status: true } : { p_sell_status: true }),
       });
       if (error) throw error;
+      if (data?.status === 'PaymentProfile.name_mismatch') { setNameRefused(true); setSaving(false); return; }
       let saved: PaymentProfileModel | null = null;
       if (data?.status === 'PaymentProfile.success' && data.payment_profile_details) saved = new PaymentProfileModel(data.payment_profile_details);
       else if (data?.status === 'PaymentProfile.exists') saved = await readBack();
@@ -402,6 +405,7 @@ export default function NewProfilePage(props: NewProfileProps) {
           </section>
         )}
         {method && noDetails && <p className={styles.note}>{t('payx_nothing_to_fill')}</p>}
+        {nameRefused && <p className={styles.refused} role="alert">{t('payx_name_mismatch')}</p>}
 
         {method && (
           <button type="button" className={styles.primary} onClick={save} disabled={!ready || saving} aria-busy={saving}>

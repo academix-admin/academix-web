@@ -150,7 +150,7 @@ const UserNameView = ({ onEditing }: ViewProps) => {
         userData$.set(UserData.from(userData).copyWith({ usersUsername: data.profile_value }));
         setEditing(false);
       } else {
-        errorDialog.open(<p>{data.status}</p>);
+        errorDialog.open(<p>{t('error_occurred')}</p>);
       }
       setSaveLoading(false);
     } catch (err) {
@@ -497,7 +497,7 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
         userData$.set(UserData.from(userData).copyWith({ usersPhone: data.profile_value }));
         setEditing(false);
       } else {
-        errorDialog.open(<p>{data.status}</p>);
+        errorDialog.open(<p>{t('error_occurred')}</p>);
       }
       setSaveLoading(false);
     } catch (err) {
@@ -611,7 +611,7 @@ const EmailView = ({ onEditing }: ViewProps) => {
         userData$.set(UserData.from(userData).copyWith({ usersEmail: data.profile_value }));
         setEditing(false);
       } else {
-        errorDialog.open(<p>{data.status}</p>);
+        errorDialog.open(<p>{t('error_occurred')}</p>);
       }
       setSaveLoading(false);
     } catch (err) {
@@ -721,7 +721,8 @@ const FullnameView = ({ onEditing }: ViewProps) => {
         userData$.set(UserData.from(userData).copyWith({ usersNames: data.profile_value }));
         setEditing(false);
       } else {
-        errorDialog.open(<p>{data.status}</p>);
+        // _pay_04: with a withdrawal account saved, the name is locked (withdrawals go to accounts in this name).
+        errorDialog.open(<p>{t(data.status === 'ProfileStatus.name_locked' ? 'payx_name_locked' : 'error_occurred')}</p>);
       }
       setSaveLoading(false);
     } catch (err) {

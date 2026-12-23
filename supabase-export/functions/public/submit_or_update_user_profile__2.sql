@@ -129,6 +129,15 @@ BEGIN
         RETURN result;
     END IF;
 
+    -- _pay_04: a withdrawal account must be in the person's own name (switch: withdraw_name_match).
+    IF method_checker = 'PaymentMethod.bank_transfer'
+       AND (p_profile_type = 'ProfileType.sell' OR (p_profile_type = 'ProfileType.both' AND p_sell_status))
+       AND public._withdraw_name_rule_on()
+       AND NOT public._withdraw_name_ok(n_fullname, p_fullname) THEN
+        result := jsonb_set(result, '{status}', '"PaymentProfile.name_mismatch"', false);
+        RETURN result;
+    END IF;
+
     -- Get profile data based on the payment method extraction
     CASE method_checker
         WHEN 'PaymentMethod.mobile_money' THEN

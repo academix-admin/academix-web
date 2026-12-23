@@ -248,6 +248,12 @@ export default function PayFlow({ kind }: { kind: Kind }) {
         }
         return;
       }
+      if (payment.status === 'Payment.nameMismatch' || payment.status === 'Payment.nameUnchecked') {
+        // _pay_04: withdrawals only to an account in the person's own name; nothing was created.
+        sheet.close(); setSheetStep('confirm');
+        showError(payment.status === 'Payment.nameMismatch' ? 'payx_name_mismatch_pay' : 'payx_name_unchecked');
+        return;
+      }
       if (payment.status !== 'Payment.success' || !payment.transaction_details) {
         console.error('[PayFlow] payment refused:', payment.status, payment.error);
         sheet.close(); setSheetStep('confirm');

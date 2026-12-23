@@ -21,6 +21,7 @@
 .groupTitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
 .stack { display: grid; gap: 24px; }
 .hidden { display: none; }
+.refused { margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--danger); font-size: 15px; line-height: 1.45; color: var(--danger); font-weight: 600; }
 .note { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 
 /* What the account is for: two choices side by side. */

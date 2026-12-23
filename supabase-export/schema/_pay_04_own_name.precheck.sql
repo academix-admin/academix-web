@@ -1,0 +1,2 @@
+SELECT md5(replace(pg_get_functiondef('public.submit_or_update_user_profile(text,uuid,jsonb,text,boolean,boolean)'::regprocedure), chr(13), '')) IN ('ac14d990111403ac5e7a9d0fc6c5bdbd', 'e74590cef385c80ab6363e1a2888c9bc')
+   AND md5(replace(pg_get_functiondef('public.update_user_fullname(text,text)'::regprocedure), chr(13), '')) IN ('5fedc2a1ea49fdf6b6cf5c040f3c0b1a', '949c442992bd160354f2f8b381f98815') AS both_match;

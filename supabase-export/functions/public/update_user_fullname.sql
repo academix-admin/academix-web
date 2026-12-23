@@ -19,6 +19,16 @@ BEGIN
         RETURN result;
     END IF;
 
+    -- _pay_04: with a withdrawal account saved, the name is locked (only a change of case or spacing passes),
+    -- or anyone could rename to match someone else's account. Off with the withdraw_name_match switch.
+    IF public._withdraw_name_rule_on()
+       AND EXISTS (SELECT 1 FROM payment_profile_table ppt JOIN payment_method_table pm ON pm.payment_method_id = ppt.payment_method_id
+                   WHERE ppt.users_id = p_user_id AND ppt.payment_profile_sell_active AND pm.payment_method_checker = 'PaymentMethod.bank_transfer')
+       AND public._name_words(p_fullname) IS DISTINCT FROM public._name_words((SELECT users_names FROM users_table WHERE users_id = p_user_id)) THEN
+        result := jsonb_set(result, '{status}', '"ProfileStatus.name_locked"', false);
+        RETURN result;
+    END IF;
+
     -- Update the full name
     UPDATE users_table 
     SET users_names = p_fullname 
@@ -42,5 +52,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"ProfileStatus.error"', false);
         RETURN result;
 END;
-$function$
-
+$function$;
