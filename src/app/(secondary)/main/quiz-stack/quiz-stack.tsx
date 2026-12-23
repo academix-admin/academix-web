@@ -13,6 +13,7 @@ import CreatorLibrary from "./creator-library/creator-library";
 import CreatorTopics from "./creator-topics/creator-topics";
 import CreatorQuestions from "./creator-questions/creator-questions";
 import CreatorAddQuestion from "./creator-add-question/creator-add-question";
+import CreatorQuestionNote from "./creator-question-note/creator-question-note";
 
 const quizStackNavLink = {
   quiz_page: QuizPage,
@@ -26,6 +27,7 @@ const quizStackNavLink = {
   creator_topics: CreatorTopics,
   creator_questions: CreatorQuestions,
   creator_add_question: CreatorAddQuestion,
+  creator_question_note: CreatorQuestionNote,
 };
 
 export const QuizStack = () => (

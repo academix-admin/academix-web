@@ -12,6 +12,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
 import styles from './quiz-result-page.module.css';
+import { QuizReview } from './quiz-review';
 
 /**
  * A finished quiz (ACADEMIX_PLAN 5.4b, 22 Dec; opened from Home's history and a transaction), as the
@@ -160,6 +161,7 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
             {r.more && <div ref={loaderRef} className={styles.sentinel} />}
             {state.error && <button type="button" className={actions.link} onClick={retry}>{t('try_again')}</button>}
           </section>
+          <QuizReview poolsId={poolsId} />
         </div>
   );
 }

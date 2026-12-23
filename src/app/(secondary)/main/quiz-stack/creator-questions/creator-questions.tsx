@@ -104,19 +104,32 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
     <section className={styles.section} aria-label={title}>
       <h2 className={styles.sectionTitle}>{title}</h2>
       <ul className={styles.list}>
-        {list.map((q) => (
-          <li key={q.id} className={styles.qrow}>
-            {q.image && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img className={styles.qimg} src={q.image} alt="" loading="lazy" />
-            )}
-            <span className={styles.words}>
-              <span className={styles.qtext}>{q.text}</span>
-              <span className={styles.sub}>{[q.type, q.seconds ? t('cf_seconds', { n: String(q.seconds) }) : null].filter(Boolean).join(' · ')}</span>
-            </span>
-            <ApprovalChip approval={q.approval} />
-          </li>
-        ))}
+        {list.map((q) => {
+          const inner = (
+            <>
+              {q.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className={styles.qimg} src={q.image} alt="" loading="lazy" />
+              )}
+              <span className={styles.words}>
+                <span className={styles.qtext}>{q.text}</span>
+                <span className={styles.sub}>{[q.type, q.seconds ? t('cf_seconds', { n: String(q.seconds) }) : null].filter(Boolean).join(' · ')}</span>
+                {which === 'yours' && <span className={styles.noteLink}>{t('cf_note_open')}</span>}
+              </span>
+              <ApprovalChip approval={q.approval} />
+            </>
+          );
+          // Your own questions open their source and explanation (5.4e rule 1).
+          return (
+            <li key={q.id}>
+              {which === 'yours' ? (
+                <button type="button" className={`${styles.qrow} ${styles.qbutton}`} onClick={() => nav.push('creator_question_note', { questionsId: q.id })}>{inner}</button>
+              ) : (
+                <div className={styles.qrow}>{inner}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {more && <button type="button" className={styles.quiet} onClick={() => void loadMore(which)} disabled={busy}>{busy ? t('loading') : t('cf_more')}</button>}
     </section>

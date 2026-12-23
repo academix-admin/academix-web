@@ -11,6 +11,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import AnswerArea, { QUESTION_TYPE, type AnswerData, type AnswerOption } from '../../quiz/answer-area';
 import quiz from '../../quiz/[poolsId]/page.module.css';
+import WhyNote from '../../quiz/why-note';
 import styles from './page.module.css';
 
 /**
@@ -27,7 +28,7 @@ type Question = {
   question_time_data: { question_time_value: number };
   question_type_data: { question_type_local_identity: string };
 };
-type Reveal = { right: boolean; late: boolean; correct: string[]; correctText: string | null };
+type Reveal = { right: boolean; late: boolean; correct: string[]; correctText: string | null; explanation: string | null; source: string | null };
 type Finished = {
   total: number; answered: number; correct: number; accuracy: number; average_ms: number; best_run: number;
   streak_status?: string | null; daily_streaks_details?: { daily_streaks_count?: number; daily_streaks_max?: number } | null;
@@ -128,7 +129,8 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
     if (error || (data?.status !== 'Practice.answered' && data?.status !== 'Practice.already')) { setPhase({ kind: 'error' }); return; }
     setPhase({
       kind: 'reveal', q, position, total,
-      reveal: { right: data.correct === true, late: data.late === true, correct: data.correct_options ?? [], correctText: data.correct_text ?? null },
+      reveal: { right: data.correct === true, late: data.late === true, correct: data.correct_options ?? [], correctText: data.correct_text ?? null,
+        explanation: data.explanation ?? null, source: data.source ?? null },
     });
   }, [phase, lang]);
 
@@ -222,6 +224,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
         <AnswerArea type={type} options={q.options_data} disabled={phase.kind === 'sending'} picked={picked} onPick={setPicked}
           text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)}
           reveal={reveal ? { correct: reveal.correct, correctText: reveal.correctText } : null} t={t} />
+        {reveal && <WhyNote explanation={reveal.explanation} source={reveal.source} t={t} />}
         {reveal && (
           <button type="button" className={quiz.primary} onClick={() => void next()} autoFocus>
             {phase.position < phase.total ? t('pr_next') : t('pr_see_score')}

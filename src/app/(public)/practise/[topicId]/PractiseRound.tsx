@@ -11,6 +11,7 @@ import LoadingView from '@/components/LoadingView/LoadingView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import AnswerArea, { type AnswerData, type AnswerOption } from '../../../(secondary)/quiz/answer-area';
 import quiz from '../../../(secondary)/quiz/[poolsId]/page.module.css';
+import WhyNote from '../../../(secondary)/quiz/why-note';
 import { shareLink } from '../share';
 import styles from '../practise.module.css';
 
@@ -27,6 +28,8 @@ type Question = {
   question_time_data: { question_time_value: number };
   question_type_data: { question_type_local_identity: string };
   correct_options: string[];
+  explanation?: string | null;
+  source?: string | null;
 };
 type Phase =
   | { kind: 'loading' }
@@ -149,6 +152,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
         <AnswerArea type={q.question_type_data.question_type_local_identity} options={q.options_data} disabled={false}
           picked={picked} onPick={setPicked} text="" onText={() => {}} slider={0} onSlider={() => {}} onSend={answer}
           reveal={phase.kind === 'reveal' ? { correct: q.correct_options, correctText: null } : null} t={t} />
+        {phase.kind === 'reveal' && <WhyNote explanation={q.explanation} source={q.source} t={t} />}
         {phase.kind === 'reveal' && (
           <button type="button" className={quiz.primary} onClick={next} autoFocus>
             {phase.i + 1 < total ? t('pr_next') : t('pr_see_score')}

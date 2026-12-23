@@ -32,3 +32,21 @@
 
 /* _quiz_04: a prize being checked. */
 .checking { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.45; }
+
+/* 5.4e rule 1: questions and answers after the game. Wrong and missed ones open, right ones fold. */
+.review { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.reviewItem + .reviewItem { border-top: 1px solid var(--line); }
+.reviewHead { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.reviewHead::-webkit-details-marker { display: none; }
+.reviewHead:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.reviewNo { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.reviewQ { color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.verdict { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.verdictRight { background: var(--accent-soft); color: var(--accent); }
+.verdictWrong { background: var(--danger-soft); color: var(--danger); }
+.reviewBody { display: grid; gap: 6px; padding: 0 14px 14px 48px; }
+.reviewLine { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.reviewLine span { color: var(--muted); }
+.why { margin: 2px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+.reviewMeta { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.sourceLink { color: var(--accent); font-weight: 600; }

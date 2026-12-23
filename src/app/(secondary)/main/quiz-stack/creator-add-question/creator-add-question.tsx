@@ -19,7 +19,8 @@ import form from './creator-add-question.module.css';
 /**
  * Add a question (owner, 22 Dec 2026: web reaches the app's creator flow), as the app's question form:
  * the question, how it is answered (one choice, several, true or false, a value on a slider, a word to
- * fill in), its time, and optionally practice-only. The same rules as the app before it can be sent,
+ * fill in), its time, why the answer is right and its source (5.4e rule 1, saved with question_set_note
+ * once the question is in), and optionally practice-only. The same rules as the app before it can be sent,
  * and the same API (`/prod/question`, called straight from the browser so the authorizer sees the
  * caller's country). The audience is the topic's. What the checker refuses comes back in words.
  */
@@ -55,6 +56,9 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   const [slider, setSlider] = useState({ min: '', max: '', unit: '', value: '' });
   const [gap, setGap] = useState('');
   const [practiceOnly, setPracticeOnly] = useState(false);
+  // 5.4e rule 1: why the answer is right, and where it comes from; players see both after the quiz.
+  const [explanation, setExplanation] = useState('');
+  const [source, setSource] = useState('');
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<string[] | null>(null);
@@ -117,8 +121,10 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
     }
     if (local === GAP && !gap.trim()) return t('aq2_need_answer');
     if (new Set(opts).size !== opts.length) return t('aq2_same_options');
+    if (explanation.trim().length < 10) return t('aq2_need_explanation');
+    if (source.trim().length < 4) return t('aq2_need_source');
     return null;
-  }, [text, type, time, built, local, tfRight, slider, gap, t]);
+  }, [text, type, time, built, local, tfRight, slider, gap, explanation, source, t]);
 
   const reasons = (codes: string[]): string[] => {
     const q = text.trim().length > 40 ? `${text.trim().slice(0, 40)}…` : text.trim();
@@ -152,6 +158,9 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
         return;
       }
       const id = body?.questions_details?.questions_id;
+      if (id) {
+        await supabaseBrowser.rpc('question_set_note', { p_locale: lang, p_questions_id: id, p_explanation: explanation.trim(), p_source: source.trim() });
+      }
       if (practiceOnly && id) await supabaseBrowser.rpc('practice_mark_question', { p_locale: lang, p_question_id: id });
       StateStack.core.resetDemand('secondary_flow', `creatorQuestions:${topicsId}`);
       nav.pop();
@@ -226,6 +235,14 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
             )}
 
             <ChoiceChips<string> label={t('aq2_time')} options={times.map((x) => ({ value: x.id, label: t('cf_seconds', { n: String(x.seconds) }) }))} value={time} onChange={setTime} classNames={chips} />
+
+            <label className={form.block}>
+              <span className={form.label}>{t('aq2_explanation')}</span>
+              <textarea className={form.textarea} value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={2} maxLength={240}
+                placeholder={t('aq2_explanation_hint')} aria-invalid={tried && explanation.trim().length < 10} />
+            </label>
+            <TextInput id="aq2-source" name="aq2-source" label={t('aq2_source')} hint={t('aq2_source_hint')} value={source} onChange={setSource}
+              maxLength={300} classNames={authFieldClasses('default')} />
 
             <div className={form.practice}>
               <Checkbox checked={practiceOnly} onChange={setPracticeOnly} classNames={{ label: form.checkLabel, input: form.checkInput }}>
