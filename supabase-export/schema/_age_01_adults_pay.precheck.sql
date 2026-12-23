@@ -1,0 +1,1 @@
+SELECT md5(replace(pg_get_functiondef('public.charge_user_quiz_pool(uuid,uuid,text,text,text,text,text)'::regprocedure), chr(13), '')) IN ('900d62efc5d28deca328b3877ffdaccc', 'd2043fd79e05c90a987664ccf64e06ab') AS charge_matches;

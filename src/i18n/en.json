@@ -1932,5 +1932,6 @@
   "gr_guests_value": "{signed} of {tried}",
   "gr_top": "Bringing the most",
   "gr_top_empty": "Nobody has brought anyone in this period.",
-  "gr_played": "{n} played a paid game"
+  "gr_played": "{n} played a paid game",
+  "qj_adults_only": "Paid entries are for 18 and over. Practice and group quizzes are free."
 }

@@ -51,6 +51,13 @@ BEGIN
         result := jsonb_set(result, '{error}',  '"Challenge price cannot be negative"');
         RETURN result;
     END IF;
+
+    -- _age_01 (D8): a paid entry is for adults, read from the date of birth on the server.
+    IF quiz_amount > 0 AND NOT public._share_is_adult(p_user_id) THEN
+        result := jsonb_set(result, '{status}', '"Payment.adults_only"');
+        result := jsonb_set(result, '{error}',  '"Paid entries are for 18 and over"');
+        RETURN result;
+    END IF;
  
     -- ── [2] Redeem code logic ─────────────────────────────────────────────────
     -- _wallet_01: no code chosen and the switch on: play credit pays what it can, as one entry code.

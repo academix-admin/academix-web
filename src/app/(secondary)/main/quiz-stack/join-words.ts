@@ -13,6 +13,7 @@ export function joinFailureKey(status: string | null | undefined): string {
     case 'PoolStatus.unavailable': return 'qj_unavailable';
     case 'Payment.insufficient_balance': return 'qj_balance';
     case 'Payment.temporary_block': return 'qj_on_hold';
+    case 'Payment.adults_only': return 'qj_adults_only';
     case 'Feature.unavailable': return 'feature_unavailable';
     case 'Region.blocked': return 'region_blocked';
     default: return 'qj_failed';

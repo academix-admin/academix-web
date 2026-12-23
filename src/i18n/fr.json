@@ -1932,5 +1932,6 @@
   "gr_guests_value": "{signed} sur {tried}",
   "gr_top": "Ceux qui amènent le plus",
   "gr_top_empty": "Personne n’a amené quelqu’un sur cette période.",
-  "gr_played": "{n} ont joué une partie payante"
+  "gr_played": "{n} ont joué une partie payante",
+  "qj_adults_only": "Les inscriptions payantes sont réservées aux 18 ans et plus. L’entraînement et les quiz de groupe sont gratuits."
 }
