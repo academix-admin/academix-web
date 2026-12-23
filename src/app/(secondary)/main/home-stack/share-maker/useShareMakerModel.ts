@@ -19,7 +19,7 @@ export type BoxMode = 'build' | 'title';
  * added question goes back into the box to edit. "Change title" turns the same box into the title.
  * The draft, the question in the box included, is kept on this device until published.
  */
-export function useShareMakerModel(titleFor: (firstName: string) => string) {
+export function useShareMakerModel(titleFor: (firstName: string) => string, groupId: string | null = null) {
   const { userData } = useUserData();
   const usersId = userData?.usersId ?? null;
   const firstName = userData ? capitalize(getLastNameOrSingle(userData.usersNames)) : '';
@@ -80,14 +80,14 @@ export function useShareMakerModel(titleFor: (firstName: string) => string) {
     const problem = draftProblem(draft);
     if (problem || busy) { setError(problem); return false; }
     setBusy(true);
-    const r = await shareService.create(draft);
+    const r = await shareService.create(draft, groupId);
     setBusy(false);
     if (!r.ok) { setError(errorKey(r.error)); return false; }
     setMade({ code: r.data.code, title: draft.title.trim() });
     setDraft(starterDraft(titleFor(firstName)));
     reloadMine();
     return true;
-  }, [draft, busy, setDraft, titleFor, firstName, reloadMine]);
+  }, [draft, busy, setDraft, titleFor, firstName, reloadMine, groupId]);
 
   return {
     draft, building, step, mode, text, busy, error, made, mine, reloadMine, editingAt,

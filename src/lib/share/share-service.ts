@@ -30,6 +30,13 @@ export type ShareComment = {
 export type ShareReplies = { rows: ShareComment[]; more: boolean };
 export type ShareComments = { rows: ShareComment[]; more: boolean; can_post: boolean; is_maker: boolean };
 export type MyShareQuiz = { quiz_id: string; code: string; title: string; status: string; plays: number; created_at: string };
+/** 5.4j: groups (Class 3B, Youth Fellowship): quizzes for the group and a leaderboard over all of them. */
+export type ShareGroupHost = { users_names?: string; users_username?: string; users_image?: string | null } | null;
+export type ShareGroupItem = { group_id: string; name: string; code: string | null; mine: boolean; members: number; quizzes: number; host: ShareGroupHost };
+export type ShareGroupQuiz = { quiz_id: string; code: string; title: string; status: string; plays: number; created_at: string; played: boolean };
+export type ShareGroupRow = { rank: number; name: string; right: number; ms: number; played: number; you: boolean };
+export type ShareGroup = { status: string; group_id: string; name: string; mine: boolean; code: string | null; closed: boolean; host: ShareGroupHost;
+  members: number; quizzes: ShareGroupQuiz[]; leaderboard: ShareGroupRow[] };
 
 export type Outcome<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -45,7 +52,13 @@ export const shareService = {
   start: (code: string, name: string | null) => call<ShareStep>('share_start', { p_code: code, p_name: name }),
   answer: (attemptId: string, optionId: string | null) => call<ShareAnswer>('share_answer', { p_attempt: attemptId, p_option: optionId }),
   review: (code: string) => call<ShareReviewItem[]>('share_review', { p_code: code }),
-  create: (d: DraftQuiz) => call<{ quiz_id: string; code: string }>('share_create_quiz', draftPayload(d)),
+  create: (d: DraftQuiz, groupId?: string | null) =>
+    call<{ quiz_id: string; code: string }>('share_create_quiz', groupId ? { ...draftPayload(d), p_group_id: groupId } : draftPayload(d)),
+  myGroups: () => call<{ status: string; groups: ShareGroupItem[] }>('share_my_groups'),
+  groupCreate: (name: string) => call<{ status: string; group_id?: string; code?: string }>('share_group_create', { p_name: name }),
+  groupJoin: (code: string) => call<{ status: string; group_id?: string }>('share_group_join', { p_code: code }),
+  groupLeave: (groupId: string) => call<{ status: string }>('share_group_leave', { p_group_id: groupId }),
+  group: (groupId: string) => call<ShareGroup>('share_group_get', { p_group_id: groupId }),
   myQuizzes: () => call<MyShareQuiz[]>('share_my_quizzes'),
   close: (quizId: string) => call<{ quiz_id: string; status: string }>('share_close_quiz', { p_quiz_id: quizId }),
   claimTicket: () => call<{ ticket: string }>('share_claim_ticket'),

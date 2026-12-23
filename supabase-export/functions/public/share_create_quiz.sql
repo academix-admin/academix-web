@@ -1,8 +1,8 @@
 -- schema:   public
--- function: share_create_quiz(p_title text, p_questions jsonb, p_seconds integer)
+-- function: share_create_quiz(p_title text, p_questions jsonb, p_seconds integer, p_group_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.share_create_quiz(p_title text, p_questions jsonb, p_seconds integer DEFAULT 20)
+CREATE OR REPLACE FUNCTION public.share_create_quiz(p_title text, p_questions jsonb, p_seconds integer DEFAULT 20, p_group_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -29,6 +29,11 @@ BEGIN
     RAISE EXCEPTION 'share_quiz_limit';
   END IF;
 
+  -- _hosts_01: a quiz for a group is made by the group's owner.
+  IF p_group_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM public.share_group_table WHERE share_group_id = p_group_id AND share_group_owner = v_uid AND share_group_closed_at IS NULL) THEN
+    RAISE EXCEPTION 'share_group_not_yours';
+  END IF;
   -- Check everything before writing anything.
   IF char_length(v_title) NOT BETWEEN 3 AND 80
      OR coalesce(p_seconds, 0) NOT BETWEEN 10 AND 60
@@ -55,8 +60,8 @@ BEGIN
   END LOOP;
 
   v_code := public._share_new_code();
-  INSERT INTO public.share_quiz_table (share_quiz_code, share_quiz_owner, share_quiz_title, share_quiz_seconds)
-  VALUES (v_code, v_uid, v_title, p_seconds)
+  INSERT INTO public.share_quiz_table (share_quiz_code, share_quiz_owner, share_quiz_title, share_quiz_seconds, share_group_id)
+  VALUES (v_code, v_uid, v_title, p_seconds, p_group_id)
   RETURNING share_quiz_id INTO v_quiz;
 
   FOR v_q IN SELECT * FROM jsonb_array_elements(p_questions) LOOP
@@ -74,5 +79,4 @@ BEGIN
 
   RETURN jsonb_build_object('quiz_id', v_quiz, 'code', v_code);
 END;
-$function$
-
+$function$;

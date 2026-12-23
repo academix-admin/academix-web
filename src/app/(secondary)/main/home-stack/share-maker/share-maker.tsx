@@ -26,13 +26,14 @@ const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prom
  * right answer is a tap on its chip; Done adds it to the list. Idea chips start a question in one
  * tap. "Change title" turns the same box into the title. Then Try it first, and Publish.
  */
-export default function ShareMaker() {
+export default function ShareMaker({ groupId = null, groupName = null }: { groupId?: string | null; groupName?: string | null }) {
   const { theme } = useTheme();
   const { t } = useLanguage();
   const nav = useNav();
   const toast = useToast();
   useNavTitle(t('share_maker_title'));
-  const m = useShareMakerModel((name) => (name ? t('share_default_title', { name }) : t('share_default_title_plain')));
+  // 5.4j: made for a group (its owner), or a quiz about yourself.
+  const m = useShareMakerModel((name) => (groupId ? t('sg_default_title') : name ? t('share_default_title', { name }) : t('share_default_title_plain')), groupId);
   usePageLifecycle(nav, { onResume: () => m.reloadMine() }, [m.reloadMine]);
   const closeDialog = useDialog();
   const [closing, setClosing] = useState<MyShareQuiz | null>(null);
@@ -63,6 +64,17 @@ export default function ShareMaker() {
       appBar={<div className={cols.appBar}><Header title={t('share_maker_title')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
     >
       <div className={styles.content}>
+        {groupId ? (
+          <p className={styles.forGroup}>{t('sg_making_for', { name: groupName ?? '' })}</p>
+        ) : (
+          <button type="button" className={styles.groupsLink} onClick={() => nav.push('share_groups')}>
+            <span className={styles.groupsWords}>
+              <span className={styles.groupsTitle}>{t('sg_link_title')}</span>
+              <span className={styles.groupsBody}>{t('sg_link_body')}</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        )}
         {m.made ? (
           <section className={styles.made} aria-live="polite">
             <h2 className={styles.h2}>{t('share_made_title')}</h2>

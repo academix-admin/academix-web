@@ -86,3 +86,12 @@
 .mineTitle { color: var(--ink); font-weight: 700; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mineTitle:hover { text-decoration: underline; }
 .mineActions { display: flex; gap: 16px; }
+
+/* 5.4j: groups, from the maker. */
+.groupsLink { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.groupsLink:hover { background: var(--sunken); }
+.groupsLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.groupsWords { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.groupsTitle { font-size: 15px; font-weight: 700; }
+.groupsBody { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.forGroup { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }

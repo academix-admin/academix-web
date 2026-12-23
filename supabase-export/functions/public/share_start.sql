@@ -59,6 +59,11 @@ BEGIN
       now())
     RETURNING * INTO v_attempt;
     UPDATE public.share_quiz_table SET share_quiz_plays = share_quiz_plays + 1 WHERE share_quiz_id = v_quiz.share_quiz_id;
+    -- _hosts_01: playing a group's quiz makes you a member of the group.
+    IF v_quiz.share_group_id IS NOT NULL THEN
+      INSERT INTO public.share_group_member_table (share_group_id, users_id) VALUES (v_quiz.share_group_id, v_uid)
+      ON CONFLICT DO NOTHING;
+    END IF;
   END IF;
 
   RETURN jsonb_build_object(
@@ -69,5 +74,4 @@ BEGIN
     'served_at', v_attempt.share_attempt_served,
     'question', public._share_question_json(v_attempt));
 END;
-$function$
-
+$function$;
