@@ -1974,5 +1974,20 @@
   "cp_load_failed": "Impossible d’ouvrir cette page. Vérifiez votre connexion.",
   "cp_invalid_title": "Ce lien ne fonctionne plus",
   "cp_expired_title": "Ce lien a expiré",
-  "cp_invalid_lead": "Demandez à l’enfant d’en envoyer un nouveau depuis Academix."
+  "cp_invalid_lead": "Demandez à l’enfant d’en envoyer un nouveau depuis Academix.",
+  "aq2_draft_title": "Brouillon par IA",
+  "aq2_draft_body": "3 idées pour ce sujet. Vous vérifiez, modifiez et signez.",
+  "aq2_draft": "Proposer",
+  "aq2_draft_again": "3 de plus",
+  "aq2_drafting": "Rédaction…",
+  "aq2_draft_answer": "Réponse : {answer}",
+  "aq2_draft_use": "Utiliser ce brouillon",
+  "aq2_draft_limit": "Vous avez utilisé les 30 brouillons du jour. Réessayez demain.",
+  "aq2_draft_not_allowed": "Les brouillons sont réservés aux créateurs.",
+  "aq2_draft_none": "Aucun brouillon utilisable cette fois. Réessayez.",
+  "aq2_draft_failed": "Brouillon impossible. Vérifiez votre connexion et réessayez.",
+  "aq2_source_check": "Vérifiez, puis indiquez votre source. Piste : {hint}",
+  "aq2_checked": "J’ai vérifié chaque fait avec ma source",
+  "aq2_checked_body": "Cette question est publiée sous votre nom.",
+  "aq2_need_checked": "Cochez que vous avez vérifié le brouillon avec votre source."
 }

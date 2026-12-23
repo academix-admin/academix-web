@@ -1974,5 +1974,20 @@
   "cp_load_failed": "Couldn’t open this page. Check your connection.",
   "cp_invalid_title": "This link no longer works",
   "cp_expired_title": "This link has expired",
-  "cp_invalid_lead": "Ask the child to send a new one from Academix."
+  "cp_invalid_lead": "Ask the child to send a new one from Academix.",
+  "aq2_draft_title": "Draft with AI",
+  "aq2_draft_body": "Get 3 ideas for this topic. You check, edit and sign.",
+  "aq2_draft": "Draft",
+  "aq2_draft_again": "3 more",
+  "aq2_drafting": "Drafting…",
+  "aq2_draft_answer": "Answer: {answer}",
+  "aq2_draft_use": "Use this draft",
+  "aq2_draft_limit": "You’ve used today’s 30 drafts. Try again tomorrow.",
+  "aq2_draft_not_allowed": "Drafts are for creators.",
+  "aq2_draft_none": "No usable drafts this time. Try again.",
+  "aq2_draft_failed": "Couldn’t draft. Check your connection and try again.",
+  "aq2_source_check": "Check it, then name your source. Hint: {hint}",
+  "aq2_checked": "I checked every fact against my source",
+  "aq2_checked_body": "This question goes out under your name.",
+  "aq2_need_checked": "Tick that you checked the draft against your source."
 }

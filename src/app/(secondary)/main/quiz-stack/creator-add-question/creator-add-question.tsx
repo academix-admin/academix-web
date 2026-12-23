@@ -31,6 +31,7 @@ type QTime = { id: string; seconds: number };
 type Control = { control_key: string; control_value: boolean };
 type Topic = { name: string; age: Control[]; country: Control[]; language: Control[]; gender: Control[] };
 type Choice = { text: string; right: boolean };
+type Draft = { question: string; options: { text: string; correct: boolean }[]; explanation: string; source_hint: string };
 
 const ONE = 'QuestionType.one_choice', MANY = 'QuestionType.multiple_choice', TF = 'QuestionType.true_false',
   SLIDER = 'QuestionType.slider', GAP = 'QuestionType.fill_gap', REV = 'QuestionType.reverse';
@@ -62,6 +63,13 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<string[] | null>(null);
+  // R4 (owner, 23 Dec 2026): AI drafts, a person checks, edits and signs. A used draft needs the tick.
+  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const [sourceHint, setSourceHint] = useState<string | null>(null);
+  const [aiUsed, setAiUsed] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
     if (!userData) return;
@@ -123,8 +131,43 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
     if (new Set(opts).size !== opts.length) return t('aq2_same_options');
     if (explanation.trim().length < 10) return t('aq2_need_explanation');
     if (source.trim().length < 4) return t('aq2_need_source');
+    if (aiUsed && !checked) return t('aq2_need_checked');
     return null;
-  }, [text, type, time, built, local, tfRight, slider, gap, explanation, source, t]);
+  }, [text, type, time, built, local, tfRight, slider, gap, explanation, source, aiUsed, checked, t]);
+
+  const draft = async () => {
+    setDraftNote(null);
+    setDrafting(true);
+    try {
+      const jwt = await ensureSession();
+      if (!jwt) { setDraftNote(t('aq2_signed_out')); return; }
+      const res = await fetchWithTimeout(QUESTION_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'draft', topicsId, count: 3, locale: lang }),
+      }, 60000);
+      const body = await res.json().catch(() => ({}));
+      const s = String(body?.status ?? 'error');
+      if (s === 'Draft.ok' && Array.isArray(body.drafts)) { setDrafts(body.drafts as Draft[]); return; }
+      setDraftNote(t(({ 'Draft.limit': 'aq2_draft_limit', 'Draft.not_allowed': 'aq2_draft_not_allowed', 'Draft.none': 'aq2_draft_none' } as Record<string, string>)[s] ?? 'aq2_draft_failed'));
+    } catch {
+      setDraftNote(t('aq2_draft_failed'));
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const applyDraft = (d: Draft) => {
+    const one = types.find((x) => x.local === ONE)?.id;
+    if (one) setType(one);
+    setText(d.question);
+    setChoices(d.options.map((o) => ({ text: o.text, right: o.correct })));
+    setExplanation(d.explanation);
+    setSourceHint(d.source_hint || null);
+    setAiUsed(true);
+    setChecked(false);
+    setDrafts(null);
+  };
 
   const reasons = (codes: string[]): string[] => {
     const q = text.trim().length > 40 ? `${text.trim().slice(0, 40)}…` : text.trim();
@@ -185,6 +228,30 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
           <form className={form.form} onSubmit={(e) => { e.preventDefault(); void send(); }}>
             <p className={styles.leadSub}>{t('aq2_in_topic', { topic: topic.name })}</p>
 
+            <section className={form.draftCard} aria-live="polite">
+              <div className={form.draftHead}>
+                <span className={form.draftWords}>
+                  <span className={form.practiceTitle}>{t('aq2_draft_title')}</span>
+                  <span className={form.practiceBody}>{t('aq2_draft_body')}</span>
+                </span>
+                <button type="button" className={form.draftButton} onClick={() => void draft()} disabled={drafting}>
+                  {drafting ? t('aq2_drafting') : drafts ? t('aq2_draft_again') : t('aq2_draft')}
+                </button>
+              </div>
+              {draftNote && <p className={form.practiceBody}>{draftNote}</p>}
+              {drafts && (
+                <ul className={form.draftList}>
+                  {drafts.map((d, i) => (
+                    <li key={i} className={form.draftItem}>
+                      <span className={form.draftQ}>{d.question}</span>
+                      <span className={form.practiceBody}>{t('aq2_draft_answer', { answer: d.options.find((o) => o.correct)?.text ?? '' })}</span>
+                      <button type="button" className={form.link} onClick={() => applyDraft(d)}>{t('aq2_draft_use')}</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
             <label className={form.block}>
               <span className={form.label}>{t('aq2_question')}</span>
               <textarea className={form.textarea} value={text} onChange={(e) => setText(e.target.value)} rows={3} maxLength={300}
@@ -241,8 +308,19 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
               <textarea className={form.textarea} value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={2} maxLength={240}
                 placeholder={t('aq2_explanation_hint')} aria-invalid={tried && explanation.trim().length < 10} />
             </label>
-            <TextInput id="aq2-source" name="aq2-source" label={t('aq2_source')} hint={t('aq2_source_hint')} value={source} onChange={setSource}
+            <TextInput id="aq2-source" name="aq2-source" label={t('aq2_source')} hint={sourceHint ? t('aq2_source_check', { hint: sourceHint }) : t('aq2_source_hint')} value={source} onChange={setSource}
               maxLength={300} classNames={authFieldClasses('default')} />
+
+            {aiUsed && (
+              <div className={form.practice}>
+                <Checkbox checked={checked} onChange={setChecked} classNames={{ label: form.checkLabel, input: form.checkInput }}>
+                  <span className={form.practiceWords}>
+                    <span className={form.practiceTitle}>{t('aq2_checked')}</span>
+                    <span className={form.practiceBody}>{t('aq2_checked_body')}</span>
+                  </span>
+                </Checkbox>
+              </div>
+            )}
 
             <div className={form.practice}>
               <Checkbox checked={practiceOnly} onChange={setPracticeOnly} classNames={{ label: form.checkLabel, input: form.checkInput }}>
