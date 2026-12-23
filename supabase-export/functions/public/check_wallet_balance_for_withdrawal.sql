@@ -1,10 +1,11 @@
 -- schema:   public
--- function: check_wallet_balance_for_withdrawal(p_wallet_id uuid, p_amount numeric, p_fw_balance numeric)
+-- function: check_wallet_balance_for_withdrawal(p_wallet_id uuid, p_amount numeric, p_fw_balance numeric, p_transaction_id uuid)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.check_wallet_balance_for_withdrawal(p_wallet_id uuid, p_amount numeric, p_fw_balance numeric)
+CREATE OR REPLACE FUNCTION public.check_wallet_balance_for_withdrawal(p_wallet_id uuid, p_amount numeric, p_fw_balance numeric, p_transaction_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE
@@ -70,7 +71,8 @@ BEGIN
     FROM public.payment_wallet_table pw
     WHERE pw.payment_wallet_id = p_wallet_id;
 
-    -- ── 3. Net pending withdrawals ────────────────────────────────────────
+    -- ── 3. Withdrawals queued but not yet sent (_float_01) ──────────────────
+    -- Sent ones carry transaction_external_id and are already off Flutterwave's balance.
     SELECT COALESCE(SUM(ABS(tt.transaction_receiver_amount)), 0)
     INTO v_net_pending_out
     FROM public.transaction_table tt
@@ -80,7 +82,9 @@ BEGIN
         ON pm.payment_method_id = pp.payment_method_id
     WHERE pm.payment_wallet_id           = p_wallet_id
       AND tt.transaction_type            = 'TransactionType.withdraw'
-      AND tt.transaction_receiver_status = 'TransactionStatus.pending';
+      AND tt.transaction_receiver_status = 'TransactionStatus.pending'
+      AND tt.transaction_external_id IS NULL
+      AND (p_transaction_id IS NULL OR tt.transaction_id <> p_transaction_id);
 
     -- ── 4. Effective float metrics ────────────────────────────────────────
     v_effective_float  := p_fw_balance - v_net_pending_out;
@@ -88,7 +92,11 @@ BEGIN
     v_replenish_needed := v_effective_float < v_float_minimum;
 
     -- ── 5. Can this withdrawal proceed? ──────────────────────────────────
-    IF p_fw_balance < p_amount THEN
+    IF p_fw_balance IS NULL THEN
+        -- _float_01: never pay out on an unknown balance; the worker retries later.
+        can_proceed := FALSE;
+        reason := 'Flutterwave balance unknown; retry later';
+    ELSIF v_effective_float < p_amount THEN
         can_proceed := FALSE;
         reason := format(
             'FW balance insufficient: available %s (effective %s after %s pending), need %s',
@@ -159,5 +167,4 @@ BEGIN
         'safe_balance',     LEAST(v_wallet_balance, p_fw_balance)
     );
 END;
-$function$
-
+$function$;

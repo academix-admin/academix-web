@@ -1,0 +1,1 @@
+SELECT md5(replace(pg_get_functiondef('public.check_wallet_balance_for_withdrawal(uuid,numeric,numeric)'::regprocedure), chr(13), '')) IN ('7096dc381b95a5cbca14cc970c9dd811', '70ed3ddcf431b7845f8bb5c20ccf0a8d') AS float_matches;
