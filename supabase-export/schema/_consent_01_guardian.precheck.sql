@@ -1,0 +1,3 @@
+SELECT md5(replace(pg_get_functiondef('public.enforce_request()'::regprocedure), chr(13), '')) IN ('a49c92ded2348f10d129000ddf196419', 'f3ea3d06feac98d336a7daae4586a395') AS enforce_request_matches;
+SELECT md5(replace(pg_get_functiondef('public.guest_allowed_path(text)'::regprocedure), chr(13), '')) IN ('73128be1c632be16440957d061d466b6', 'd03066ab5ad82201f68f2fc0665a78dc') AS guest_allowed_path_matches;
+SELECT md5(replace(pg_get_functiondef('public.gate_check(text,text,uuid,text,inet)'::regprocedure), chr(13), '')) IN ('405945be0af03a1738685a77075433f9', '4e1eb46e2bba40fe3871c6c9fb938375') AS gate_check_matches;

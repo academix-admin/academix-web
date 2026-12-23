@@ -1,0 +1,1 @@
+SELECT md5(replace(pg_get_functiondef('public.gate_check(text,text,uuid,text,inet)'::regprocedure), chr(13), '')) IN ('58c3934d678b2c8bf6cdaee567e692ab', 'eb005abffb142d5c5e568b5376678958') AS gate_matches;

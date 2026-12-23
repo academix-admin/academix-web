@@ -42,6 +42,12 @@ BEGIN
     END IF;
   END IF;
 
-  RETURN QUERY SELECT v_uid, v_country, v_gender, v_age, v_status;
-END $function$
+  -- _consent_01 (D15): an account under 18 without a guardian's approval does nothing through the Lambdas.
+  IF v_status IS NULL AND public._consent_needed(v_uid)
+     AND COALESCE(p_feature, '') NOT IN ('Features.sign_in', 'Features.sign_up', 'Features.sign_up_email', 'Features.sign_up_phone',
+                                         'Features.login_pin', 'Features.email_recovery', 'Features.phone_recovery') THEN
+    v_status := 'Consent.required';
+  END IF;
 
+  RETURN QUERY SELECT v_uid, v_country, v_gender, v_age, v_status;
+END $function$;
