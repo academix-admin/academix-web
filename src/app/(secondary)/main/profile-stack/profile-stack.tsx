@@ -3,6 +3,8 @@
 import PrizeChecks from "./prize-checks/prize-checks";
 import AnswerReports from "./answer-reports/answer-reports";
 import GrowthStats from "./growth-stats/growth-stats";
+import QuestionBank from "./question-bank/question-bank";
+import QuestionBankReview from "./question-bank/question-bank-review";
 import styles from './profile-stack.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -56,6 +58,8 @@ const profileStackNavLink = {
   prize_checks: PrizeChecks,
   answer_reports: AnswerReports,
   growth_stats: GrowthStats,
+  question_bank: QuestionBank,
+  question_bank_review: QuestionBankReview,
 };
 
 export const ProfileStack = () => (
