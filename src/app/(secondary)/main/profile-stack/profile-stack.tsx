@@ -12,7 +12,6 @@ import SecurityVerification from "./security-verification/security-verification"
 import SecurityOtp from "./security-otp/security-otp";
 import PinManagement from "./pin-management/pin-management";
 import PasswordManagement from "./password-management/password-management";
-import RedeemCodes from "./redeem-codes/redeem-codes";
 import AboutPage from "../shared/about-page/about-page";
 import HelpPage from "../shared/help-page/help-page";
 import RewardsInfo from "../shared/rewards-info/rewards-info";
@@ -33,7 +32,6 @@ import DeviceSessions from "./device-sessions/device-sessions";
 const profileStackNavLink = {
   profile_page: ProfilePage,
   edit_profile: EditProfile,
-  redeem_codes: RedeemCodes,
   about_page: AboutPage,
   rewards_info: RewardsInfo,
   rates_page: RatesPage,

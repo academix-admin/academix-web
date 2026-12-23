@@ -24,7 +24,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
     { id: 1, label: t('edit_profile'), icon: 'edit' },
 //     { id: 2, label: t('friends_text'), icon: 'family' },
     { id: 3, label: t('security'), icon: 'security' },
-    { id: 4, label: t('redeem_codes'), icon: 'redeem' },
+    { id: 4, label: t('pcr_title'), icon: 'redeem' },
     { id: 5, label: t('devices_sessions'), icon: 'devices' }
   ]);
 
@@ -41,7 +41,8 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
               nav.push('security_page');
               break;
             case 4:
-              nav.push('redeem_codes');
+              // 5.4i: codes are play credit now; this opens Payment > Play credit.
+              void nav.goToGroupId('payment-stack').then((g) => g.push('play_credit'));
               break;
             case 5:
               nav.push('device_sessions');
