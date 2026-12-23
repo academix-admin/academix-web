@@ -11,9 +11,9 @@ AS $function$
 -- _hosts_01: a named group (Class 3B, Youth Fellowship) for anyone with an account; 20 at most.
 DECLARE v_uid uuid := auth.uid(); v_name text := regexp_replace(btrim(coalesce(p_name, '')), '\s+', ' ', 'g'); v_id uuid; v_code text;
 BEGIN
-  IF v_uid IS NULL OR public.is_guest() THEN RETURN jsonb_build_object('status', 'Group.sign_up'); END IF;
+  IF v_uid IS NULL THEN RETURN jsonb_build_object('status', 'Group.sign_up'); END IF;  -- _try_01: guests too (3 open)
   IF char_length(v_name) NOT BETWEEN 3 AND 60 THEN RETURN jsonb_build_object('status', 'Group.name_length'); END IF;
-  IF (SELECT count(*) FROM public.share_group_table WHERE share_group_owner = v_uid AND share_group_closed_at IS NULL) >= 20 THEN
+  IF (SELECT count(*) FROM public.share_group_table WHERE share_group_owner = v_uid AND share_group_closed_at IS NULL) >= (CASE WHEN public.is_guest() THEN 3 ELSE 20 END) THEN
     RETURN jsonb_build_object('status', 'Group.limit');
   END IF;
   v_code := public._share_group_code();

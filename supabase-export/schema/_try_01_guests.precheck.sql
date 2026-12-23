@@ -1,0 +1,4 @@
+SELECT md5(replace(pg_get_functiondef('public.share_create_quiz(text,jsonb,integer,uuid)'::regprocedure), chr(13), '')) IN ('16f14f05bfc5e09c5a85761fc93eabf7', '0e846ef5c0b8ddb6b00124e1471abf2c') AS share_create_quiz_matches;
+SELECT md5(replace(pg_get_functiondef('public.share_group_create(text)'::regprocedure), chr(13), '')) IN ('d83bc3c27bcd29a6b0b7f503b1deb5fc', 'df4de779d373ba36a326468f3894451b') AS share_group_create_matches;
+SELECT md5(replace(pg_get_functiondef('public.share_claim(text)'::regprocedure), chr(13), '')) IN ('8f72938b3994f04276b9bee9f016fd51', 'cd7d897f7379edc2c131aaf99df9ef6c') AS share_claim_matches;
+SELECT to_regprocedure('public._guest_cleanup()') IS NULL AS not_yet, (SELECT count(*) FROM cron.job WHERE jobname = 'guest-cleanup') AS job, (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'auth' AND table_name = 'users' AND column_name = 'is_anonymous') AS has_anon_col;

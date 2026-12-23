@@ -20,12 +20,12 @@ DECLARE
   v_opos int;
   v_right int;
 BEGIN
-  IF v_uid IS NULL OR public.is_guest()
-     OR NOT EXISTS (SELECT 1 FROM public.users_table WHERE users_id = v_uid) THEN
+  -- _try_01: a guest may make quizzes too (3 a day); an account needs its profile.
+  IF v_uid IS NULL OR (NOT public.is_guest() AND NOT EXISTS (SELECT 1 FROM public.users_table WHERE users_id = v_uid)) THEN
     RAISE EXCEPTION 'share_sign_up_required';
   END IF;
   IF (SELECT count(*) FROM public.share_quiz_table
-       WHERE share_quiz_owner = v_uid AND share_quiz_created_at > now() - interval '1 day') >= 10 THEN
+       WHERE share_quiz_owner = v_uid AND share_quiz_created_at > now() - interval '1 day') >= (CASE WHEN public.is_guest() THEN 3 ELSE 10 END) THEN
     RAISE EXCEPTION 'share_quiz_limit';
   END IF;
 

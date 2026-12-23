@@ -89,6 +89,14 @@ export default function ShareGroups() {
     <Scaffold appBar={<Header title={t('sg_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
         <p className={styles.lead}>{t('sg_lead')}</p>
+        {/* Owner, 23 Dec: pass Groups to a teacher or leader; they start at once, no account needed. */}
+        <button type="button" className={styles.quiet} onClick={async () => {
+          const url = `${window.location.origin}/try/group`;
+          try {
+            if (navigator.share) await navigator.share({ title: t('tg_title'), text: t('sg_share_text'), url });
+            else { await navigator.clipboard.writeText(url); setMessage(t('share_copied')); }
+          } catch { /* dismissed */ }
+        }}>{t('sg_share_feature')}</button>
         <form onSubmit={(e) => { e.preventDefault(); void create(); }}>
           <TextInput id="sg-name" name="sg-name" label={t('sg_new')} hint={t('sg_new_hint')} value={name} onChange={setName} maxLength={60}
             classNames={authFieldClasses('default')}

@@ -14,7 +14,7 @@ export default function PracticeFab() {
   const { t } = useLanguage();
   const router = useRouter();
   const path = usePathname() ?? '';
-  if (path.startsWith('/practise') || path.startsWith('/q/')) return null;
+  if (path.startsWith('/practise') || path.startsWith('/q/') || path.startsWith('/try')) return null;
   return (
     <FloatingAction
       label={t('pp_fab')}
