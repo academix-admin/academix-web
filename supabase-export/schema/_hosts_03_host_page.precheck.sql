@@ -1,0 +1,1 @@
+SELECT to_regprocedure('public.host_page(text,uuid)') IS NULL AS not_yet, to_regclass('public.question_correction_table') IS NOT NULL AS has_corrections, to_regclass('public.share_group_table') IS NOT NULL AS has_groups;

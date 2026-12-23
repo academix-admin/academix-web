@@ -12,6 +12,7 @@ import Image from 'next/image';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useDialog } from '@academix-admin/dialog-viewer';
+import { useNav } from '@academix-admin/navigation-stack';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import { dialogLayout } from '@/styles/dialog-layout';
@@ -23,6 +24,7 @@ interface QuizDetailsViewerProps {
 export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProps) {
   const { theme, applyTheme } = useTheme();
   const { t } = useLanguage();
+  const nav = useNav();
   const { userData } = useUserData();
   const [codeBottomViewerId, codeBottomController, codeBottomIsOpen] = useBottomController();
   const [userImageError, setUserImageError] = useState(false);
@@ -157,6 +159,10 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
               onClick={handleFollowToggle} disabled={isFollowLoading} aria-pressed={isFollowed}>
               {isFollowLoading ? <span className={styles.spinner} aria-label={t('loading')} /> : (isFollowed ? t('qd_following') : t('qd_follow', { name: maker ?? '' }))}
             </button>
+          )}
+          {/* 5.4j: the host's page (their topics and badges). */}
+          {!isMe && topicsModel.creatorId && (
+            <button type="button" className={styles.chip} onClick={() => nav.push('host_page', { hostId: topicsModel.creatorId })}>{t('hp_open')}</button>
           )}
           {code && (
             <button type="button" className={styles.chip} onClick={() => codeBottomController.open()} aria-label={t('oq_share_code')}>

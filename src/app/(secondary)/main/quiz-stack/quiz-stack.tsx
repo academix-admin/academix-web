@@ -5,6 +5,7 @@ import {useNav } from "@academix-admin/navigation-stack";
 import NavigationStack from "@academix-admin/navigation-stack";
 import QuizPage from "./quiz-page/quiz-page";
 import QuizChallenge from "./quiz-challenge/quiz-challenge";
+import HostPage from "./host-page/host-page";
 import QuizCommitment from "./quiz-commitment/quiz-commitment";
 import PoolMembers from "./pool-members/pool-members";
 import Pin from "../shared/pin/pin";
@@ -18,6 +19,7 @@ import CreatorQuestionNote from "./creator-question-note/creator-question-note";
 const quizStackNavLink = {
   quiz_page: QuizPage,
   quiz_challenge: QuizChallenge,
+  host_page: HostPage,
   quiz_commitment: QuizCommitment,
   pool_members: PoolMembers,
   pin: Pin,
