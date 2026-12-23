@@ -1137,7 +1137,7 @@
   "terms_account_notify": "Nous informer immédiatement de tout accès non autorisé",
   "terms_adc_title": "Pièces Academix (ADC)",
   "terms_adc_text": "Les pièces Academix (ADC) sont la monnaie virtuelle de la plateforme. Conditions importantes :",
-  "terms_adc_rate": "1 000 ADC = 1,00 USD",
+  "terms_adc_rate": "Les taux d’achat et de vente suivent les taux de change et les frais de paiement. Ils sont mis à jour chaque heure et affichés avant de payer.",
   "terms_adc_non_refundable": "Les achats d'ADC ne sont pas remboursables",
   "terms_adc_withdrawal": "Les retraits sont soumis à des frais de traitement et à une vérification",
   "terms_conduct_title": "Conduite de l'utilisateur",

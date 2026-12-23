@@ -1138,7 +1138,7 @@
   "terms_account_notify": "Notify us immediately of any unauthorized access",
   "terms_adc_title": "Academix Coins (ADC)",
   "terms_adc_text": "Academix Coins (ADC) are the platform's virtual currency. Important terms:",
-  "terms_adc_rate": "1,000 ADC = $1.00 USD",
+  "terms_adc_rate": "Buy and sell rates follow live exchange rates and payment fees. They update every hour and are shown before you pay.",
   "terms_adc_non_refundable": "ADC purchases are non-refundable",
   "terms_adc_withdrawal": "Withdrawals are subject to processing fees and verification",
   "terms_conduct_title": "User conduct",
