@@ -39,6 +39,9 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
   const closeDialog = useDialog();
   const [closing, setClosing] = useState<MyShareQuiz | null>(null);
   const [closeBusy, setCloseBusy] = useState(false);
+  // Owner, 23 Dec: the maker and a growing list on one page looked unprofessional. One view at a time.
+  const [view, setView] = useState<'new' | 'mine'>('new');
+  const [allOpen, setAllOpen] = useState(false);
 
   const copy = async (code: string) => {
     try {
@@ -68,15 +71,15 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
         {groupId ? (
           <p className={styles.forGroup}>{t('sg_making_for', { name: groupName ?? '' })}</p>
         ) : (
-          <button type="button" className={styles.groupsLink} onClick={() => nav.push('share_groups')}>
-            <span className={styles.groupsWords}>
-              <span className={styles.groupsTitle}>{t('sg_link_title')}</span>
-              <span className={styles.groupsBody}>{t('sg_link_body')}</span>
-            </span>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+          <ChoiceChips<'new' | 'mine'>
+            label={t('sg_view')}
+            options={[{ value: 'new', label: t('mk_new') }, { value: 'mine', label: t('mk_yours', { n: String((m.mine.data ?? []).length) }) }]}
+            value={view}
+            onChange={setView}
+            classNames={{ root: styles.segRoot, label: styles.segLabel, group: styles.seg, chip: styles.segItem, chipSelected: styles.segOn }}
+          />
         )}
-        {m.made ? (
+        {view === 'mine' && !groupId ? null : m.made ? (
           <section className={styles.made} aria-live="polite">
             <h2 className={styles.h2}>{t('share_made_title')}</h2>
             <p className={styles.muted}>{m.made.title}</p>
@@ -94,19 +97,26 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
           </section>
         ) : (
           <section className={styles.composer} aria-label={t('share_maker_title')}>
-            <div className={styles.titleRow}>
-              <h2 className={styles.quizTitle}>{m.draft.title}</h2>
-              {m.mode !== 'title' && <button type="button" className={actions.link} onClick={m.changeTitle}>{t('share_change_title')}</button>}
+            <div className={styles.titleCard}>
+              <div className={styles.titleRow}>
+                <h2 className={styles.quizTitle}>{m.draft.title}</h2>
+                {m.mode !== 'title' && <button type="button" className={actions.link} onClick={m.changeTitle}>{t('share_change_title')}</button>}
+              </div>
+              <ChoiceChips<number>
+                label={t('share_seconds_label')}
+                options={SHARE_SECONDS.map((s) => ({ value: s, label: t('share_seconds_each', { s }) }))}
+                value={m.draft.seconds}
+                onChange={m.setSeconds}
+                classNames={chips}
+              />
+              <div className={styles.progress} aria-hidden="true">
+                <i style={{ width: `${Math.min(100, (count / SHARE_MIN_QUESTIONS) * 100)}%` }} className={count >= SHARE_MIN_QUESTIONS ? styles.progressDone : undefined} />
+              </div>
+              <p className={styles.countLine}>{t('share_count_line', { n: count, min: SHARE_MIN_QUESTIONS, max: SHARE_MAX_QUESTIONS })}</p>
             </div>
-            <ChoiceChips<number>
-              label={t('share_seconds_label')}
-              options={SHARE_SECONDS.map((s) => ({ value: s, label: t('share_seconds_each', { s }) }))}
-              value={m.draft.seconds}
-              onChange={m.setSeconds}
-              classNames={chips}
-            />
-
-            <p className={styles.countLine}>{t('share_count_line', { n: count, min: SHARE_MIN_QUESTIONS, max: SHARE_MAX_QUESTIONS })}</p>
+            {!groupId && (
+              <button type="button" className={styles.groupLine} onClick={() => nav.push('share_groups')}>{t('mk_group_line')}</button>
+            )}
             {count > 0 && (
               <ol className={styles.list}>
                 {m.draft.questions.map((q, i) => (
@@ -200,17 +210,18 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
           </section>
         )}
 
-        <section className={styles.mine} aria-labelledby="share-mine">
-          <h2 id="share-mine" className={styles.h2}>{t('share_my_quizzes')}</h2>
+        {view === 'mine' && !groupId && (
+        <section className={styles.mine} aria-label={t('share_my_quizzes')}>
           {(m.mine.data ?? []).length === 0 ? (
             <p className={styles.muted}>{m.mine.loading ? t('share_loading') : t('share_my_quizzes_empty')}</p>
-          ) : (
-            <ul className={styles.mineList}>
-              {m.mine.data!.map((q) => (
+          ) : (() => {
+            const open = (m.mine.data ?? []).filter((q) => q.status === 'open');
+            const closed = (m.mine.data ?? []).filter((q) => q.status !== 'open');
+            const row = (q: MyShareQuiz) => (
                 <li key={q.quiz_id} className={styles.mineRow}>
                   <div className={styles.mineText}>
                     <a className={styles.mineTitle} href={`/q/${q.code}`} target="_blank" rel="noopener noreferrer">{q.title}</a>
-                    <p className={styles.muted}>{t('share_played_count', { n: q.plays })}{q.status === 'closed' ? `, ${t('share_closed')}` : ''}</p>
+                    <p className={styles.muted}>{t('share_played_count', { n: q.plays })}</p>
                   </div>
                   <div className={styles.mineActions}>
                     <button type="button" className={actions.link} onClick={() => copy(q.code)}>{t('share_copy_link')}</button>
@@ -219,10 +230,26 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
                     )}
                   </div>
                 </li>
-              ))}
-            </ul>
-          )}
+            );
+            return (
+              <>
+                {open.length === 0 ? <p className={styles.muted}>{t('mk_none_open')}</p> : (
+                  <ul className={styles.mineList}>{(allOpen ? open : open.slice(0, 5)).map(row)}</ul>
+                )}
+                {!allOpen && open.length > 5 && (
+                  <button type="button" className={styles.more} onClick={() => setAllOpen(true)}>{t('sg_show_all', { n: String(open.length) })}</button>
+                )}
+                {closed.length > 0 && (
+                  <details className={styles.closed}>
+                    <summary>{t('mk_closed', { n: String(closed.length) })}</summary>
+                    <ul className={styles.mineList}>{closed.map(row)}</ul>
+                  </details>
+                )}
+              </>
+            );
+          })()}
         </section>
+        )}
       </div>
 
       <closeDialog.DialogViewer
