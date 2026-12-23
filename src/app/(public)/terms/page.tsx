@@ -224,7 +224,7 @@ export default function Terms({ searchParams }: TermsPageProps) {
           <div className={`${styles.section} ${styles[`section_${resolvedTheme}`]}`}>
             <h2 className={styles.sectionTitle}>{t('terms_contact_title', resolvedLang)}</h2>
             <p className={styles.sectionText}>{t('terms_contact_text', resolvedLang)}</p>
-            <p className={styles.contactInfo}>support@academix.com</p>
+            <p className={styles.contactInfo}>academix.tech4u@gmail.com</p>
           </div>
 
           <div className={`${styles.footer} ${styles[`footer_${resolvedTheme}`]}`}>
