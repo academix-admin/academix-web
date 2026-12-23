@@ -1,0 +1,30 @@
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
+import { FloatingAction } from '@academix-admin/app-shell';
+import { useLanguage } from '@/context/LanguageContext';
+import styles from './PracticeFab.module.css';
+
+/**
+ * "Practise free" floating on the public pages and the landing page (ACADEMIX_PLAN 5.4g item 8, owner
+ * 22 Dec: "so people just hop into practising, and we hook them to sign up"). One tap to /practise.
+ * Not on /practise itself, nor on a shared quiz (/q/), which has its own Play.
+ */
+export default function PracticeFab() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const path = usePathname() ?? '';
+  if (path.startsWith('/practise') || path.startsWith('/q/')) return null;
+  return (
+    <FloatingAction
+      label={t('pp_fab')}
+      onClick={() => router.push('/practise')}
+      className={styles.fab}
+      icon={
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />
+        </svg>
+      }
+    />
+  );
+}

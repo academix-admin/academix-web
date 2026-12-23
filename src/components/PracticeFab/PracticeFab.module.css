@@ -1,0 +1,2 @@
+/* Outside the app shell there is no --ax-shell-accent; use the brand fill. */
+.fab.fab { background: var(--accent-fill); color: var(--on-accent); }

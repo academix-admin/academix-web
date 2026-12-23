@@ -1,3 +1,4 @@
+import PracticeFab from '@/components/PracticeFab/PracticeFab';
 import styles from './layout.module.css';
 
 /**
@@ -7,5 +8,5 @@ import styles from './layout.module.css';
  * area is also `page`, so there they follow the sidebar too. Changes no URL (a route group).
  */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return <div className={styles.page}>{children}</div>;
+  return <div className={styles.page}>{children}<PracticeFab /></div>;
 }

@@ -6,6 +6,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import LandingHeader from '@/components/LandingHeader/LandingHeader';
 import LandingFooter from '@/components/LandingFooter/LandingFooter';
+import PracticeFab from '@/components/PracticeFab/PracticeFab';
 import LandingHero from '@/components/LandingHero/LandingHero';
 import IntroPanels from '@/components/IntroPanels/IntroPanels';
 import LandingRoles from '@/components/LandingRoles/LandingRoles';
@@ -35,6 +36,7 @@ export default function LandingPage() {
         <Rates searchParams={resolvedParams({ req: 'landing'})} />
       </CachedSuspense>
       <LandingFooter />
+      <PracticeFab />
     </div>
   );
 }

@@ -1,0 +1,43 @@
+/* Free practice for anyone (5.4g items 6 and 8): the topic list, and the round's verdict and score. */
+.page { background: var(--bg); color: var(--ink); min-height: 100dvh; padding-top: 56px; }
+.logoLink { display: inline-flex; }
+.inner { max-width: 720px; margin: 0 auto; padding: 16px 16px 120px; display: grid; gap: 20px; }
+.top { display: grid; gap: 8px; }
+.title { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 62ch; }
+.state { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.skeleton { height: 220px; border-radius: 16px; background: var(--sunken); animation: ax-pp-pulse 1.2s ease-in-out infinite; }
+@keyframes ax-pp-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.empty { display: grid; gap: 10px; padding: 20px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.emptyTitle { margin: 0; font-size: 18px; font-weight: 700; }
+
+/* Edge to edge rows: the topic, its question count, and Share. */
+.list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.row { display: flex; align-items: center; gap: 8px; padding-right: 12px; }
+.row + .row { border-top: 1px solid var(--line); }
+.rowMain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 14px; color: inherit; text-decoration: none; }
+.rowMain:focus-visible, .share:focus-visible, .primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rowWords { min-width: 0; display: grid; gap: 2px; }
+.rowTitle { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowSub { font-size: 13px; color: var(--muted); }
+.share { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+.primary { display: grid; place-items: center; width: 100%; min-height: 50px; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font-size: 16px; font-weight: 700; text-decoration: none; }
+
+/* The round (same look as signed-in practice). */
+.badge { justify-self: end; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.verdict { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-weight: 700; animation: ax-pp-verdict 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.verdictRight { background: var(--accent-soft); color: var(--accent); }
+.verdictWrong { background: var(--danger-soft); color: var(--danger); }
+.verdictMark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); font-size: 16px; font-weight: 800; }
+.verdictRight .verdictMark { background: var(--accent-fill); }
+.verdictWrong .verdictMark { background: var(--danger-fill); }
+@keyframes ax-pp-verdict { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.result { display: grid; gap: 18px; padding-top: 8px; }
+.scoreCard { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 24px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.score { margin: 0; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; animation: ax-pp-score 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ax-pp-score { from { opacity: 0; transform: scale(0.92); } }
+.actions { display: grid; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .verdict, .score { animation: none; } }
