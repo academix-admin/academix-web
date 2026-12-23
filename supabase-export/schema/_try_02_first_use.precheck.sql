@@ -1,0 +1,2 @@
+SELECT md5(replace(pg_get_functiondef('public.share_create_quiz(text,jsonb,integer,uuid)'::regprocedure), chr(13), '')) IN ('13c3b2a3427610fc664e5e638d1da8a7', 'd5ef0eb14c3fed44979133b753149276') AS share_create_quiz_matches;
+SELECT md5(replace(pg_get_functiondef('public.share_group_create(text)'::regprocedure), chr(13), '')) IN ('6b2ccedcbfb07fb2ab63dc6b05eaf374', 'b0b7fcdc5dc8b7fbd4687609119b6328') AS share_group_create_matches;

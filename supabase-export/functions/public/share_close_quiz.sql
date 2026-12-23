@@ -11,7 +11,7 @@ AS $function$
 DECLARE
   v_uid uuid := auth.uid();
 BEGIN
-  IF v_uid IS NULL OR public.is_guest() THEN
+  IF v_uid IS NULL THEN  -- _try_02b: a guest sees and closes their own quizzes too
     RAISE EXCEPTION 'share_sign_up_required';
   END IF;
   UPDATE public.share_quiz_table
@@ -25,5 +25,4 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('quiz_id', p_quiz_id, 'status', 'closed');
 END;
-$function$
-
+$function$;

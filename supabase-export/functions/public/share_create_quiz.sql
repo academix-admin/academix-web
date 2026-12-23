@@ -34,6 +34,10 @@ BEGIN
        SELECT 1 FROM public.share_group_table WHERE share_group_id = p_group_id AND share_group_owner = v_uid AND share_group_closed_at IS NULL) THEN
     RAISE EXCEPTION 'share_group_not_yours';
   END IF;
+  -- _try_02: a guest's first quiz is free to try; the next one asks them to sign up.
+  IF public.is_guest() AND EXISTS (SELECT 1 FROM public.share_quiz_table WHERE share_quiz_owner = v_uid) THEN
+    RAISE EXCEPTION 'share_sign_up_to_continue';
+  END IF;
   -- Check everything before writing anything.
   IF char_length(v_title) NOT BETWEEN 3 AND 80
      OR coalesce(p_seconds, 0) NOT BETWEEN 10 AND 60

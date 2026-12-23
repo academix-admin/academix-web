@@ -6,7 +6,7 @@ import { TextInput } from '@academix-admin/forms';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { shareService, shareDevice, sessionKind, ensureGuestSession, quizUrl, type ShareGroup } from '@/lib/share/share-service';
-import { draftProblem, SHARE_MIN_QUESTIONS, SHARE_MAX_QUESTIONS, type DraftQuiz } from '@/lib/share/share-rules';
+import QuizCards, { toDraft, startCards, type CardQ } from '../QuizCards';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from './try.module.css';
 
@@ -18,8 +18,6 @@ import styles from './try.module.css';
  * that, what was made is deleted (_try_01).
  */
 
-type Q = { body: string; options: string[]; right: number | null };
-const blank = (): Q => ({ body: '', options: ['', '', ''], right: null });
 
 export default function TryGroup() {
   const { t } = useLanguage();
@@ -28,7 +26,7 @@ export default function TryGroup() {
   const [group, setGroup] = useState<ShareGroup | null>(null);
   const [name, setName] = useState('');
   const [title, setTitle] = useState('');
-  const [questions, setQuestions] = useState<Q[]>(() => Array.from({ length: SHARE_MIN_QUESTIONS }, blank));
+  const [questions, setQuestions] = useState<CardQ[]>(startCards);
   const [making, setMaking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -75,31 +73,22 @@ export default function TryGroup() {
       setMaking(true);
       return;
     }
-    setProblem(t(r.ok && r.data.status === 'Group.limit' ? 'tg_limit' : 'sg_failed'));
+    setProblem(t(r.ok && (r.data.status === 'Group.sign_up_to_continue' || r.data.status === 'Group.limit') ? 'tg_next_needs_account' : 'sg_failed'));
   };
-
-  const setQ = (i: number, patch: Partial<Q>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
-  const setOpt = (i: number, oi: number, v: string) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, options: q.options.map((o, k) => (k === oi ? v : o)) } : q)));
 
   const publish = async () => {
     if (!group) return;
     setProblem(null);
-    const filled = questions.filter((q) => q.body.trim());
-    const draft: DraftQuiz = {
-      title: title.trim(), seconds: 20,
-      questions: filled.map((q) => ({ body: q.body.trim(), options: q.options.map((o, k) => ({ body: o.trim(), correct: k === q.right })).filter((o) => o.body) })),
-    };
-    if (filled.some((q) => q.right === null || !q.options[q.right]?.trim())) { setProblem(t('tg_pick_right')); return; }
-    const p = draftProblem(draft);
+    const { draft, problem: p } = toDraft(title, questions);
     if (p) { setProblem(t(p)); return; }
     setBusy(true);
     const r = await shareService.create(draft, group.group_id);
     setBusy(false);
-    if (!r.ok) { setProblem(t(r.error === 'share_quiz_limit' ? 'tg_quiz_limit' : 'sg_failed')); return; }
+    if (!r.ok) { setProblem(t(r.error === 'share_sign_up_to_continue' || r.error === 'share_quiz_limit' ? 'tg_next_needs_account' : 'sg_failed')); return; }
     await keepTicket();
     setMade(r.data.code);
     setMaking(false);
-    setQuestions(Array.from({ length: SHARE_MIN_QUESTIONS }, blank));
+    setQuestions(startCards());
     await loadGroup(group.group_id);
   };
 
@@ -144,7 +133,12 @@ export default function TryGroup() {
                 <span><span className={styles.meta}>{t('sg_code_label')}</span><span className={styles.code}>{group.code}</span></span>
               </div>
             )}
-            {!making && <button type="button" className={styles.primary} onClick={() => { setMaking(true); setMade(null); if (!title) setTitle(t('sg_default_title')); }}>{t('sg_make_quiz')}</button>}
+            {/* Owner, 23 Dec: the first use is free; the next one is sign-up (everything made comes along). */}
+            {!making && (kind === 'guest' && group.quizzes.length >= 1 ? (
+              <Link href="/signup" className={styles.primary} onClick={() => { void keepTicket(); }} style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>{t('tg_next_sign_up')}</Link>
+            ) : (
+              <button type="button" className={styles.primary} onClick={() => { setMaking(true); setMade(null); if (!title) setTitle(t('sg_default_title')); }}>{t('sg_make_quiz')}</button>
+            ))}
           </section>
 
           {made && (
@@ -159,29 +153,8 @@ export default function TryGroup() {
           )}
 
           {making && (
-            <form className={styles.builder} onSubmit={(e) => { e.preventDefault(); void publish(); }}>
-              <TextInput id="tg-title" name="tg-title" label={t('tg_quiz_title')} value={title} onChange={setTitle} maxLength={80} classNames={authFieldClasses('default')} />
-              {questions.map((q, i) => (
-                <fieldset key={i} className={styles.q}>
-                  <legend className={styles.qLabel}>{t('tg_question_n', { n: String(i + 1) })}</legend>
-                  <input className={styles.input} value={q.body} onChange={(e) => setQ(i, { body: e.target.value })} maxLength={160} placeholder={t('tg_question_hint')} />
-                  {q.options.map((o, oi) => (
-                    <div key={oi} className={styles.optRow}>
-                      <input className={styles.input} value={o} onChange={(e) => setOpt(i, oi, e.target.value)} maxLength={80} placeholder={t('tg_option_n', { n: String(oi + 1) })} />
-                      <button type="button" className={q.right === oi ? `${styles.right} ${styles.rightOn}` : styles.right} aria-pressed={q.right === oi} onClick={() => setQ(i, { right: oi })}>
-                        {q.right === oi ? t('aq2_is_right') : t('aq2_mark_right')}
-                      </button>
-                    </div>
-                  ))}
-                  {q.options.length < 4 && <button type="button" className={styles.link2} onClick={() => setQ(i, { options: [...q.options, ''] })}>{t('aq2_add_option')}</button>}
-                </fieldset>
-              ))}
-              {questions.length < SHARE_MAX_QUESTIONS && (
-                <button type="button" className={styles.link2} onClick={() => setQuestions((qs) => [...qs, blank()])}>{t('tg_add_question')}</button>
-              )}
-              {problem && <p className={styles.problem} role="alert">{problem}</p>}
-              <button type="submit" className={styles.primary} disabled={busy}>{busy ? t('aq2_sending') : t('tg_publish')}</button>
-            </form>
+            <QuizCards title={title} setTitle={setTitle} questions={questions} setQuestions={setQuestions} busy={busy} problem={problem}
+              submitLabel={t('tg_publish')} onSubmit={() => void publish()} t={t} />
           )}
 
           {group.quizzes.length > 0 && (

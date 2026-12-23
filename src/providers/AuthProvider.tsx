@@ -306,7 +306,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const resolveRef = useRef(false);
 
   // /practise: free practice for anyone (5.4g item 8).
-  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE, '/practise', /^\/practise\/[a-f0-9-]+$/, '/try/group'];
+  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE, '/practise', /^\/practise\/[a-f0-9-]+$/, '/try/group', '/try/quiz'];
   // /auth/callback is where OAuth lands — treat it like an internal route so a signed-in
   // user with a profile is forwarded to /main once resolved.
   const internalRoutes:  RoutePattern[] = ['/', '/login', '/signup', '/welcome', '/auth/callback'];
