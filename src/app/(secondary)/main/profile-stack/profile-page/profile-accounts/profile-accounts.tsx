@@ -49,6 +49,9 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             case 6:
               nav.push('prize_checks');
               break;
+            case 7:
+              nav.push('answer_reports');
+              break;
             default:
               break;
           }
@@ -108,7 +111,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
   return (
     <ProfileMenu
       title={t('accounts_text')}
-      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }] : [])]
+      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }] : [])]
         .map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
       onSelect={handleItemClick}
     />

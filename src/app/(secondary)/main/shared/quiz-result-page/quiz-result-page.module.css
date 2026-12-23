@@ -50,3 +50,29 @@
 .why { margin: 2px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .reviewMeta { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .sourceLink { color: var(--accent); font-weight: 600; }
+
+/* 5.4e rule 4: Report this answer, a wrong answer taken out, and what Academix paid. */
+.reportLink { justify-self: start; margin-top: 2px; padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.reportLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reportThanks, .corrected { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; line-height: 1.45; }
+.pulled { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.45; }
+.report { display: grid; gap: 14px; text-align: left; }
+.reportTitle { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); }
+.reportQ { margin: -6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.reportChipsRoot { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+.reportChipsRoot legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.reportLabel { font-size: 14px; font-weight: 700; color: var(--ink); }
+.reportChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.reportChip { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.reportChip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reportChipOn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.reportBlock { display: grid; gap: 8px; }
+.reportText { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+.reportText:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.reportMeta { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.reportProblem { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; }
+.reportActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reportQuiet, .reportSend { min-height: 46px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.reportQuiet { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.reportSend { border: 0; background: var(--accent-fill); color: var(--on-accent); }
+.reportSend:disabled { opacity: 0.6; cursor: default; }

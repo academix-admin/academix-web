@@ -12,6 +12,9 @@ import ErrorView from '@/components/ErrorView/ErrorView';
 import AnswerArea, { QUESTION_TYPE, type AnswerData, type AnswerOption } from '../../quiz/answer-area';
 import quiz from '../../quiz/[poolsId]/page.module.css';
 import WhyNote from '../../quiz/why-note';
+import { useDialog } from '@academix-admin/dialog-viewer';
+import { dialogLayout } from '@/styles/dialog-layout';
+import ReportAnswerForm from '../../main/shared/quiz-result-page/report-answer';
 import styles from './page.module.css';
 
 /**
@@ -59,6 +62,9 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [topicName, setTopicName] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
+  // 5.4e rule 4: Report this answer, from the reveal.
+  const reportDialog = useDialog();
+  const [reported, setReported] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [slider, setSlider] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -225,6 +231,13 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
           text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)}
           reveal={reveal ? { correct: reveal.correct, correctText: reveal.correctText } : null} t={t} />
         {reveal && <WhyNote explanation={reveal.explanation} source={reveal.source} t={t} />}
+        {reveal && (reported.includes(q.question_data.questions_id)
+          ? <p className={styles.reported}>{t('ra_sent_short')}</p>
+          : <button type="button" className={styles.reportLink} onClick={() => reportDialog.open(
+              <ReportAnswerForm questionsId={q.question_data.questions_id} poolsId={null} questionText={q.question_data.questions_text} lang={lang} t={t}
+                onCancel={() => reportDialog.close()}
+                onDone={() => { reportDialog.close(); setReported((r) => [...r, q.question_data.questions_id]); }} />,
+            )}>{t('ra_open')}</button>)}
         {reveal && (
           <button type="button" className={quiz.primary} onClick={() => void next()} autoFocus>
             {phase.position < phase.total ? t('pr_next') : t('pr_see_score')}
@@ -285,6 +298,8 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
 
   return (
     <main className={quiz.page} data-theme-mode={theme}>
+      <reportDialog.DialogViewer historyRoute="report-answer" buttons={[]} showCancel={false} closeOnBackdrop
+        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '460px', borderRadius: '16px' }} />
       {header}
       <div className={quiz.body}>{content}</div>
     </main>
