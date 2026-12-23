@@ -9,14 +9,13 @@ import { Scaffold, useNav, useProvideObject, useObject } from '@academix-admin/n
 import { ensureSession } from '@/utils/checkers';
 import { fetchWithTimeout } from '@/utils/timeout';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { RedeemCodeModel } from '@/models/redeem-code-model';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import {
   UserDisplayQuizTopicModel, ChallengeModel, BackendChallengeModel,
 } from '@/models/user-display-quiz-topic-model';
 import QuizRuleAcceptance from '../quiz_rule-acceptance/quiz_rule-acceptance';
 import QuizPayoutAcceptance from '../quiz_payout-acceptance/quiz_payout-acceptance';
-import QuizRedeemCode from '../quiz-redeem-code/quiz-redeem-code';
+import { usePlayCredit, entrySplit } from '@/lib/stacks/play-credit-stack';
 import { TransactionModel, BackendTransactionModel } from '@/models/transaction-model';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
 import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
@@ -58,7 +57,7 @@ const amount = (n: number) => Number(n).toLocaleString(undefined, { maximumFract
 /**
  * Choosing how to play a topic (5.4c, 22 Dec): the topic, how you play (1v1 or with others), your
  * entry (price, questions, players, what each place wins, how soon it starts), the rules and how
- * prizes are paid, an optional redeem code, then Join, which confirms the payment and asks for the
+ * prizes are paid, then Join, which confirms the payment (play credit first, then the balance: 5.4i) and asks for the
  * PIN. Ways to play and entries live in state-stack (they lived in useState). The old page and its
  * game-mode, game-challenge and quiz-allocation parts are in _unused/academix-web/quiz-challenge-v1.
  */
@@ -72,6 +71,8 @@ export default function QuizChallenge(props: QuizChallengeProps) {
 
   const { userData } = useUserData();
   const [userBalance] = useUserBalance(lang);
+  const { summary: playCredit, load: loadPlayCredit, reload: reloadPlayCredit } = usePlayCredit(lang);
+  useEffect(() => { loadPlayCredit(); }, [loadPlayCredit]);
   const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
   const [, , setActiveQuizTopicModel] = useActiveQuiz(lang);
   const [lastChoice, , setLastChoice] = useQuizLastChoice();
@@ -82,9 +83,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const getQuizByTopicsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByTopicsId', { global: true, scope: 'quiz-topics' });
   const [challenge, setChallenge] = useState<ChallengeModel | null>(null);
   const mode = challenge?.gameModeModel ?? null;
-  const [code, setCode] = useState<RedeemCodeModel | null>(null);
   const [joining, setJoining] = useState(false);
-  const openRedeemCodeRef = useRef<(() => void) | null>(null);
 
   const errorDialog = useDialog();
   const pinErrorDialog = useDialog();
@@ -127,7 +126,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
       payController.open();
       await handleEngage(pin);
     },
-  }), { scope: 'pin_scope', dependencies: [challenge, code] });
+  }), { scope: 'pin_scope', dependencies: [challenge] });
 
   // The topic comes from the Quiz tab's lists; opened from anywhere else (Play again, a link), it is
   // read from the database (nav.push carries ids, never records).
@@ -169,12 +168,13 @@ export default function QuizChallenge(props: QuizChallengeProps) {
         headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           topicsId, challengeId: challenge.challengeId, poolsId: null,
-          redeemCode: code?.redeemCodeValue, locale: lang, ...(userPin ? { userPin } : {}),
+          locale: lang, ...(userPin ? { userPin } : {}),
         }),
       }, 20000, 'Quiz engagement');
       const engagement: EngageQuizResponse = await response.json();
       const status = engagement.status;
 
+      if (status === 'PoolStatus.engaged') reloadPlayCredit();
       if (status === 'PoolStatus.engaged' || status === 'PoolStatus.this_active') {
         const quizModel = new UserDisplayQuizTopicModel(engagement.quiz_pool);
         if (engagement.transaction_details) setTransactionModels([new TransactionModel(engagement.transaction_details), ...transactionModels]);
@@ -222,9 +222,10 @@ export default function QuizChallenge(props: QuizChallengeProps) {
 
   const price = challenge?.challengePrice ?? 0;
   const balance = userBalance?.usersBalanceAmount ?? 0;
-  const codeAmount = code?.redeemCodeAmount ?? 0;
-  const fromCode = Math.min(codeAmount, price);
-  const fromWallet = Math.max(0, price - fromCode);
+  // 5.4i: play credit pays first (unless switched off), the balance the rest; the server decides.
+  const split = entrySplit(price, playCredit);
+  const fromCode = split.credit;
+  const fromWallet = split.balance;
   const enough = balance >= fromWallet;
 
   const getUserPin = () => {
@@ -235,6 +236,10 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   const goTopUp = async () => {
     payController.close();
     await (await nav.goToGroupId('payment-stack')).push('top_up_page');
+  };
+  const goPlayCredit = async () => {
+    payController.close();
+    await (await nav.goToGroupId('payment-stack')).push('play_credit');
   };
 
   return (
@@ -312,11 +317,6 @@ export default function QuizChallenge(props: QuizChallengeProps) {
               <QuizRuleAcceptance />
               <QuizPayoutAcceptance challengeId={challenge.challengeId} />
             </div>
-            <QuizRedeemCode
-              onRedeemCodeSelect={setCode}
-              onSkip={() => {}}
-              onRegisterOpen={(fn) => { openRedeemCodeRef.current = fn; }}
-            />
           </section>
         )}
 
@@ -360,14 +360,14 @@ export default function QuizChallenge(props: QuizChallengeProps) {
             <h4 className={styles.sheetSub}>{t('qc_pay_with')}</h4>
             <div className={styles.method}>
               <span className={styles.methodWords}>
-                <span className={styles.methodName}>{t('qc_code')}</span>
+                <span className={styles.methodName}>{t('pcr_title')}</span>
                 <span className={styles.methodNote}>
-                  {code ? t('qc_code_covers', { amount: amount(fromCode) }) : t('qc_code_none')}
+                  {playCredit?.autoUse === false
+                    ? t('pcr_sheet_off')
+                    : fromCode > 0 ? t('pcr_pays', { amount: amount(fromCode), balance: amount(playCredit?.balance ?? 0) }) : t('pcr_sheet_none')}
                 </span>
               </span>
-              <button type="button" className={styles.quiet} onClick={() => { payController.close(); openRedeemCodeRef.current?.(); }}>
-                {code ? t('qc_change') : t('qc_add')}
-              </button>
+              <button type="button" className={styles.quiet} onClick={() => void goPlayCredit()}>{t('pcr_manage')}</button>
             </div>
             <div className={styles.method}>
               <span className={styles.methodWords}>

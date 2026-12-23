@@ -1,0 +1,3 @@
+SELECT md5(replace(pg_get_functiondef('public.charge_user_quiz_pool(uuid,uuid,text,text,text,text,text)'::regprocedure), chr(13), '')) IN ('af07861f296b5c3a66f1149a0c6a4fee', '386e5c1879bf8858bec2488ec88d228b') AS charge_user_quiz_pool_matches;
+SELECT md5(replace(pg_get_functiondef('public.get_users_redeem_code(text,integer,jsonb,text)'::regprocedure), chr(13), '')) IN ('85a9ddeccfb97dd7f085427333c896e4', '06079973459016842d31603e36dce71f') AS get_users_redeem_code_matches;
+SELECT to_regclass('public.play_credit_hold_table') IS NULL AS table_not_yet, (SELECT count(*) FROM pg_trigger WHERE tgrelid = 'public.redeemable_table'::regclass AND NOT tgisinternal) AS redeemable_triggers;

@@ -16,6 +16,7 @@ import { useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { userBalanceSubscriptionManager } from '@/lib/managers/UserBalanceManager';
 import { UserBalanceChangeEvent } from '@/lib/managers/UserBalanceManager';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
+import { usePlayCredit } from '@/lib/stacks/play-credit-stack';
 
 export default function UserBalance({ onStateChange }: ComponentStateProps) {
   const { theme, applyTheme } = useTheme();
@@ -39,6 +40,9 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
   };
 
   const [userBalance, demandUserBalance, setUserBalance] = useUserBalance(lang);
+  // 5.4i: play credit on the same card, like a second account.
+  const { summary: credit, load: loadCredit, reload: reloadCredit } = usePlayCredit(lang);
+  useEffect(() => { if (userData) loadCredit(); }, [userData, loadCredit]);
 
   // Subscribe to changes
   const handleBalanceChange = useCallback((event: UserBalanceChangeEvent) => {
@@ -87,7 +91,7 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
     if (!error && data && !data.error) setUserBalance(new UserBalanceModel(data));
     userBalanceSubscriptionManager.updateSubscription(userData.usersId);
   }, [userData, lang, setUserBalance]);
-  usePageLifecycle(nav, { onResume: () => { void reread(); } }, [reread]);
+  usePageLifecycle(nav, { onResume: () => { void reread(); reloadCredit(); } }, [reread, reloadCredit]);
   useEffect(() => {
     const onVisible = () => { if (!document.hidden) void reread(); };
     document.addEventListener('visibilitychange', onVisible);
@@ -118,6 +122,8 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
         {t('payment_details')}
       </h2>
 
+      {/* 5.4i (owner, 23 Dec): one compact card, two accounts. The balance large; a thin footer with play
+          credit (tap for what made it up) and the holder. */}
       <div className={styles.paymentCard}>
         <div className={styles.cardHeader}>
           <span className={styles.balanceLabel}>{t('current_balance')}</span>
@@ -146,19 +152,28 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
 
         <div className={styles.balanceAmount}>
           <div className={styles.currencySymbol}>
-            <CurrencySymbol size={34} color="white" />
+            <CurrencySymbol size={30} color="white" />
           </div>
           <div className={styles.amount}>
             {balanceVisible ? formatBalance(userBalance.usersBalanceAmount) : '*****'}
           </div>
         </div>
 
-        <div className={styles.userInfo}>
-          <div className={styles.nameSection}>
-            <div className={styles.nameLabel}>{t('card_holder')}</div>
-            <div className={styles.userName}>{userData.usersNames.toUpperCase()}</div>
+        <div className={styles.cardFoot}>
+          <button type="button" className={styles.creditRow} onClick={() => nav.push('play_credit')}>
+            <span className={styles.creditLabel}>{t('pcr_title')}</span>
+            <span className={styles.creditAmount}>
+              <CurrencySymbol size={12} color="white" /> {balanceVisible ? formatBalance(credit?.balance ?? 0) : '*****'}
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
+            {credit?.nextExpiry && credit.balance > 0 && (
+              <span className={styles.creditNote}>{t('pcr_next_expiry', { date: new Date(credit.nextExpiry).toLocaleDateString(lang, { day: 'numeric', month: 'short' }) })}</span>
+            )}
+          </button>
+          <div className={styles.holder}>
+            <span className={styles.userName}>{userData.usersNames.toUpperCase()}</span>
+            <span className={styles.institution}>ADC</span>
           </div>
-          <div className={styles.institution}>ADC</div>
         </div>
       </div>
     </div>

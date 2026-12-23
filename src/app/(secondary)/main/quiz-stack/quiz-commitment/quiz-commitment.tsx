@@ -30,13 +30,13 @@ import { GameModeModel } from '@/models/user-display-quiz-topic-model';
 import { ChallengeModel } from '@/models/user-display-quiz-topic-model';
 import QuizRuleAcceptance from "../quiz_rule-acceptance/quiz_rule-acceptance";
 import QuizPayoutAcceptance from "../quiz_payout-acceptance/quiz_payout-acceptance";
-import QuizRedeemCode from "../quiz-redeem-code/quiz-redeem-code";
 import QuizDetailsViewer from "../../shared/quiz-details-viewer/quiz-details-viewer";
 import { TransactionModel } from '@/models/transaction-model';
 import { BackendTransactionModel } from '@/models/transaction-model';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
 import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
 import { useUserBalance } from '@/lib/stacks/user-balance-stack';
+import { usePlayCredit, entrySplit } from '@/lib/stacks/play-credit-stack';
 import { useActiveQuiz } from "@/lib/stacks/active-quiz-stack";
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { PoolChangeEvent } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
@@ -84,6 +84,9 @@ export default function QuizCommitment(props: QuizChallengeProps) {
 
   const { userData, userData$ } = useUserData();
   const [userBalance] = useUserBalance(lang);
+  // 5.4i: entries pay themselves, play credit first, then the balance; no code to pick.
+  const { summary: playCredit, load: loadPlayCredit, reload: reloadPlayCredit } = usePlayCredit(lang);
+  useEffect(() => { loadPlayCredit(); }, [loadPlayCredit]);
   const [transactionModels, demandTransactionModels, setTransactionModels] = useTransactionModel(lang);
 
   const [currentQuiz, setCurrentQuiz] = useState<UserDisplayQuizTopicModel | null>(null);
@@ -91,13 +94,11 @@ export default function QuizCommitment(props: QuizChallengeProps) {
   const getQuizByPoolsIdObj = useObject<(id: string) => UserDisplayQuizTopicModel | undefined>('getQuizByPoolsId', { global: true, scope: 'quiz-topics' });
   const getCodeQuizObj = useObject<UserDisplayQuizTopicModel | null>('getCodeQuiz', { global: true, scope: 'quiz-topics' });
   const [selectedRedeemCodeModel, setSelectedRedeemCodeModel] = useState<RedeemCodeModel | null>(null);
-  const [selectedSkip, setSelectedSkip] = useState(false);
   const [quizLoading, setQuizLoading] = useState(false);
   const [error, setError] = useState('');
   const [infoState, setInfoState] = useState('');
   const [notice, setNotice] = useState('');
   const autoStarted = useRef(false);
-  const openRedeemCodeRef = useRef<(() => void) | null>(null);
 
   const [withdrawBottomViewerId, withdrawBottomController, withdrawBottomIsOpen] = useBottomController();
 
@@ -401,6 +402,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
       }
 
 
+      if (status === 'PoolStatus.engaged') reloadPlayCredit();
       if (status === 'PoolStatus.engaged' || status === 'PoolStatus.this_active') {
         const quizModel = new UserDisplayQuizTopicModel(engagement.quiz_pool);
         const transaction = new TransactionModel(engagement.transaction_details);
@@ -592,17 +594,14 @@ export default function QuizCommitment(props: QuizChallengeProps) {
 
   const selectedChallengeModel = currentQuiz?.quizPool?.challengeModel;
   const balance = userBalance?.usersBalanceAmount ?? 0;
-  const codeBalance = selectedRedeemCodeModel?.redeemCodeAmount || 0;
-  const balanceSufficient = balance >= (selectedChallengeModel?.challengePrice || 0);
-  const codeSufficient = codeBalance >= (selectedChallengeModel?.challengePrice || 0);
-  const bothSufficient = (balance < (selectedChallengeModel?.challengePrice || 0)) &&
-    (codeBalance < (selectedChallengeModel?.challengePrice || 0)) &&
-    (balance + codeBalance) >= (selectedChallengeModel?.challengePrice || 0);
-  const codeCheck = codeSufficient || bothSufficient;
-  const balanceCheck = codeSufficient ? false : (balanceSufficient || bothSufficient);
-  const bothCheck = codeCheck || balanceCheck;
+  const price = selectedChallengeModel?.challengePrice || 0;
+  // A code picked the old way still pays first (none can be picked here now); otherwise play credit.
+  const split = selectedRedeemCodeModel
+    ? { credit: Math.min(selectedRedeemCodeModel.redeemCodeAmount || 0, price), balance: Math.max(price - (selectedRedeemCodeModel.redeemCodeAmount || 0), 0) }
+    : entrySplit(price, playCredit);
+  const bothCheck = split.balance <= balance;
 
-  const showBottom = currentQuiz && selectedChallengeModel && (selectedSkip || selectedRedeemCodeModel);
+  const showBottom = currentQuiz && selectedChallengeModel;
 
   const getIsContinueEnabled = (quiz: UserDisplayQuizTopicModel | null): boolean => {
     if (!quiz?.quizPool) return false;
@@ -698,13 +697,6 @@ export default function QuizCommitment(props: QuizChallengeProps) {
           </div>
         )}
 
-        {currentQuiz && action != 'active' && (
-          <QuizRedeemCode
-            onRedeemCodeSelect={setSelectedRedeemCodeModel}
-            onSkip={setSelectedSkip}
-            onRegisterOpen={(fn) => { openRedeemCodeRef.current = fn; }}
-          />
-        )}
 
         {notice && <p className={styles.notice} role="alert">{notice}</p>}
 
@@ -806,6 +798,19 @@ export default function QuizCommitment(props: QuizChallengeProps) {
                 <CurrencySymbol /> {formatNumber(selectedChallengeModel?.challengePrice || 0)}
               </span>
             </div>
+            {/* 5.4i: what pays it */}
+            {split.credit > 0 && (
+              <>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>{t('pcr_from_credit')}:</span>
+                  <span className={styles.infoValue}><CurrencySymbol /> {formatNumber(split.credit)}</span>
+                </div>
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>{t('pcr_from_balance')}:</span>
+                  <span className={styles.infoValue}><CurrencySymbol /> {formatNumber(split.balance)}</span>
+                </div>
+              </>
+            )}
             <div className={styles.divider} />
 
             {/* Payment Method */}
@@ -829,26 +834,14 @@ export default function QuizCommitment(props: QuizChallengeProps) {
 
                 <div className={styles.walletInfo}>
                   <div className={styles.walletName}>
-                    {t('redeem_code_text')} (
+                    {t('pcr_title')} (
                     <span className={styles.academixBalance}>
-                      <CurrencySymbol /> {formatNumber(codeBalance)}
+                      <CurrencySymbol /> {formatNumber(playCredit?.balance ?? 0)}
                     </span>
                     )
                   </div>
-                  {!codeCheck && <span> {t('insufficient_balance')} </span>}
+                  <span>{playCredit?.autoUse === false ? t('pcr_sheet_off') : (playCredit?.balance ?? 0) > 0 ? t('pcr_sheet_on') : t('pcr_sheet_none')}</span>
                 </div>
-
-                <button
-                  type="button"
-                  className={styles.walletAddButton}
-                  onClick={() => {
-                    withdrawBottomController.close();
-                    openRedeemCodeRef.current?.();
-                  }}
-                  aria-label="Add redeem code"
-                >
-                  +
-                </button>
               </div>
 
               <div className={styles.walletCard}>
@@ -874,7 +867,7 @@ export default function QuizCommitment(props: QuizChallengeProps) {
                     </span>
                     )
                   </div>
-                  {!balanceCheck && !balanceSufficient && <span> {t('insufficient_balance')} </span>}
+                  {!bothCheck && <span> {t('insufficient_balance')} </span>}
                 </div>
               </div>
             </div>
