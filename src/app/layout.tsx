@@ -6,6 +6,7 @@ import { Almarai } from 'next/font/google'
 import { AuthProvider } from '@/providers/AuthProvider'
 import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
+import GuardianGate from '@/components/GuardianGate/GuardianGate'
 import AppToasts from '@/providers/AppToasts'
 import { NavigationDevtools } from "@academix-admin/navigation-stack/devtools";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AppToasts>
             <AuthProvider>
               <AppLock>
+              <GuardianGate>
                 {/* revealFocusedField: the field being typed in is scrolled clear of the keyboard by its
                     own scroller (the auth body, a page), as on a native screen. */}
                 <ViewportInsetsProvider revealFocusedField>
@@ -50,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   */}
                   <NavigationDevtools />
                 </ViewportInsetsProvider>
+              </GuardianGate>
               </AppLock>
             </AuthProvider>
             </AppToasts>

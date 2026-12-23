@@ -206,8 +206,23 @@ const gateFetch: typeof fetch = async (input, init) => {
     // app-lock signal we don't recognise, not an auth failure).
     if (!handled && res.status === 401) void revokeIfSessionDead();
   }
+  // _consent_01 (D15): an account under 18 waiting for a parent or guardian. GuardianGate listens and
+  // shows the consent screen; the request itself is not retried.
+  if (res.status === 403 && typeof window !== 'undefined') {
+    try {
+      const b = (await res.clone().json()) as { code?: string; message?: string };
+      let code = b?.code;
+      if (code !== 'AX_GUARDIAN_CONSENT' && typeof b?.message === 'string') {
+        try { code = (JSON.parse(b.message) as { code?: string }).code; } catch { /* not JSON */ }
+      }
+      if (code === 'AX_GUARDIAN_CONSENT') window.dispatchEvent(new CustomEvent(GUARDIAN_CONSENT_EVENT));
+    } catch { /* non-JSON body */ }
+  }
   return res;
 };
+
+/** Fired when the server holds the account for a parent's or guardian's approval (D15). */
+export const GUARDIAN_CONSENT_EVENT = 'ax:guardian-consent';
 
 export const supabaseBrowser = createClient(supabaseUrl, supabaseAnonKey, {
   global: { fetch: gateFetch },

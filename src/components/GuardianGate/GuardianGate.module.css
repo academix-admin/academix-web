@@ -1,0 +1,6 @@
+/* The guardian screen (D15). On the auth frame; tokens only. */
+.sent { display: grid; gap: 12px; }
+.sentLine { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.small { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.links { display: flex; justify-content: center; }
+.problem { margin: 0; font-size: 14px; font-weight: 600; color: var(--danger); }
