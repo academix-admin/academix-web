@@ -15,6 +15,7 @@ import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { SHARE_MAX_QUESTIONS, SHARE_MIN_OPTIONS, SHARE_MIN_QUESTIONS, SHARE_SECONDS, shareText } from '@/lib/share/share-rules';
 import { quizUrl, type MyShareQuiz } from '@/lib/share/share-service';
+import { ShareRewardForm } from '@/lib/share/share-reward';
 import { useShareMakerModel } from './useShareMakerModel';
 import styles from './share-maker.module.css';
 
@@ -28,7 +29,7 @@ const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prom
  */
 export default function ShareMaker({ groupId = null, groupName = null }: { groupId?: string | null; groupName?: string | null }) {
   const { theme } = useTheme();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const nav = useNav();
   const toast = useToast();
   useNavTitle(t('share_maker_title'));
@@ -80,6 +81,8 @@ export default function ShareMaker({ groupId = null, groupName = null }: { group
             <h2 className={styles.h2}>{t('share_made_title')}</h2>
             <p className={styles.muted}>{m.made.title}</p>
             <p className={styles.link}>{quizUrl(m.made.code)}</p>
+            {/* 5.4j: put up a reward now, before anyone plays. */}
+            <ShareRewardForm quizId={m.made.quizId} t={t} lang={lang} />
             <div className={styles.row2}>
               <button type="button" className={actions.primary} onClick={() => copy(m.made!.code)}>{t('share_copy_link')}</button>
               <a className={actions.secondary} href={`https://wa.me/?text=${encodeURIComponent(shareText(m.made.title, quizUrl(m.made.code)))}`} target="_blank" rel="noopener noreferrer">{t('share_whatsapp')}</a>

@@ -29,7 +29,7 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
   const [mode, setMode] = useState<BoxMode>('build');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [made, setMade] = useState<{ code: string; title: string } | null>(null);
+  const [made, setMade] = useState<{ code: string; title: string; quizId: string } | null>(null);
 
   const building: Building = draft.building ?? emptyBuilding();
   const step = boxStep(building);
@@ -83,7 +83,7 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     const r = await shareService.create(draft, groupId);
     setBusy(false);
     if (!r.ok) { setError(errorKey(r.error)); return false; }
-    setMade({ code: r.data.code, title: draft.title.trim() });
+    setMade({ code: r.data.code, title: draft.title.trim(), quizId: r.data.quiz_id });
     setDraft(starterDraft(titleFor(firstName)));
     reloadMine();
     return true;

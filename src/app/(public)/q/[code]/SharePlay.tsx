@@ -1,5 +1,6 @@
 'use client';
 
+import { ShareRewardLine } from '@/lib/share/share-reward';
 import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
@@ -21,7 +22,7 @@ import styles from './SharePlay.module.css';
  * clock; then the score, the place, and "Sign up to keep your score" / "Make yours".
  */
 export default function SharePlay({ code }: { code: string }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const m = useSharePlayModel(code);
   const quiz = m.quiz.data;
 
@@ -78,6 +79,8 @@ export default function SharePlay({ code }: { code: string }) {
             </header>
 
             {m.error && <p className={styles.error} role="alert">{t(m.error)}</p>}
+
+            {(m.play.phase === 'card' || m.play.phase === 'result') && <ShareRewardLine code={code} t={t} lang={lang} refresh={m.play.phase === 'result' ? 1 : 0} />}
 
             {m.play.phase === 'card' && (
               <div className={styles.actions}>
