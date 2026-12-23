@@ -1,0 +1,5 @@
+-- _pay_02_methods_off: eNaira and mobile money off until each is proved live on v4 (owner, 23 Dec).
+BEGIN;
+UPDATE payment_method_table SET payment_method_buy_active = FALSE, payment_method_sell_active = FALSE
+ WHERE payment_method_id IN ('df23ea4d-fb3c-4483-89ba-b3b4bb56278d', '1655c953-499a-43bb-80e8-9bb0b265bfa5', '92bf53a6-fc67-428a-bcf8-ac1dd1df306e', '719800a5-025a-43a0-bd5d-2f35e7de6c5c', '51406bbd-bbe9-4e17-8f2d-6ed99881b78e', 'a2575d83-08e9-46c0-b294-c8bc4fc7a311', '0c8b826e-76ac-428b-b9c6-6a72b9937704', 'c3109085-6e23-40fb-9586-41232e9d1456', '7a4b1964-a338-447c-9c23-134efe7498d1', 'ddfdffa9-533e-49b2-a475-435494146bec', '08767233-af2c-4b37-b51e-bce8adad5870', '7b678731-2024-4357-8da1-4e61c9295f1a', 'ce9cae16-4b00-49ba-ab6f-eaffc4bfa8d5', '82556fe3-2701-4815-9f3a-e5412350c9b4', '9e5bc6b2-3543-4b5b-b60b-5e34768e17e0', 'e0dcc67c-fb3a-464d-8110-a22cbcda6a8c', 'e7035df9-a026-400c-88bd-a7c1e38481cd', '1e631d36-1d71-481a-b705-d210fead7f4f', 'c3c67a22-727f-4d32-82b2-3eb347fbcf1b', 'd3f55308-ee92-48d3-a35a-e6e1ab70087d');
+COMMIT;
