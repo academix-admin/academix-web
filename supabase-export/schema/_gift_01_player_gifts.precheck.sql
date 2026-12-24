@@ -1,0 +1,1 @@
+SELECT to_regclass('public.gift_code_table') IS NULL AND to_regprocedure('public._share_debit(uuid,numeric)') IS NOT NULL AND to_regprocedure('public._user_age(uuid)') IS NOT NULL AND to_regprocedure('public._can_earn(uuid)') IS NOT NULL AS ready;

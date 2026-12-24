@@ -55,6 +55,18 @@ export default function PlayCredit() {
     setMessage(null);
     if (!code || claiming) return;
     setClaiming(true);
+    // _gift_01: a player's gift code first; not one of those, then the older giveback codes
+    const gift = await supabaseBrowser.rpc('gift_claim', { p_code: code });
+    const gs = String(gift.data?.status ?? '');
+    if (!gift.error && gs && gs !== 'Gift.not_found') {
+      setClaiming(false);
+      if (gs === 'Gift.claimed') {
+        setVoucher(''); setMessage({ text: t('pcr_voucher_gift_claimed', { amount: String(gift.data.amount), from: String(gift.data.from ?? '') }), good: true });
+        reload(); return;
+      }
+      setMessage({ text: t(`pcr_voucher_gift_${gs.replace('Gift.', '')}`), good: false });
+      return;
+    }
     const { data, error } = await supabaseBrowser.rpc('claim_giveback_code', { p_giveback_code: code, p_locale: lang, ...(password ? { p_password: password } : {}) });
     setClaiming(false);
     const s = error ? 'error' : String(data?.status ?? 'error');

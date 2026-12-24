@@ -26,6 +26,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
     { id: 3, label: t('security'), icon: 'security' },
     { id: 4, label: t('pcr_title'), icon: 'redeem' },
     { id: 11, label: t('pr_my_adverts'), icon: 'redeem' },
+    { id: 13, label: t('gift_title'), icon: 'redeem' },
     { id: 5, label: t('devices_sessions'), icon: 'devices' }
   ]);
 
@@ -65,6 +66,12 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
               break;
             case 11:
               nav.push('my_adverts');
+              break;
+            case 12:
+              nav.push('advert_review');
+              break;
+            case 13:
+              nav.push('gift_codes');
               break;
             default:
               break;
@@ -125,7 +132,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
   return (
     <ProfileMenu
       title={t('accounts_text')}
-      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }] : [])]
+      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }, { id: 12, label: t('ar2_title'), icon: 'checks' }] : [])]
         .map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
       onSelect={handleItemClick}
     />

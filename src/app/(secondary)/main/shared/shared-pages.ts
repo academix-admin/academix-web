@@ -9,6 +9,7 @@ import HuntsPage from '../rewards-stack/earn/hunts-page';
 import AdvertisePage from './ads/advertise-page';
 import MyAdverts from './ads/my-adverts';
 import AdvertDetail from './ads/advert-detail';
+import GiftCodes from './ads/gift-codes';
 
 export const SHARED_PAGES = {
   top_up_page: TopUpPage,
@@ -19,4 +20,5 @@ export const SHARED_PAGES = {
   advertise_page: AdvertisePage,
   my_adverts: MyAdverts,
   advert_detail: AdvertDetail,
+  gift_codes: GiftCodes,
 };

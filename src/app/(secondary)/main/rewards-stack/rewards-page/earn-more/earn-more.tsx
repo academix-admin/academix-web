@@ -67,6 +67,18 @@ export default function EarnMore({ onStateChange }: ComponentStateProps) {
             <span className={styles.chevron} aria-hidden="true">›</span>
           </button>
         </li>
+        <li>
+          <button type="button" className={styles.row} onClick={() => nav.push('gift_codes')}>
+            <span className={styles.icon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h.5v7a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-7h.5a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-1a1 1 0 1 1 0 2h-2a2 2 0 0 1 2-2ZM9 6a2 2 0 0 1 2 2H9a1 1 0 1 1 0-2Zm2 13H6.5v-7H11Zm0-9H5V9h6Zm6.5 9H13v-7h4.5Zm1.5-9h-6V9h6Z" /></svg>
+            </span>
+            <span className={styles.text}>
+              <span className={styles.label}>{t('gift_entry')}</span>
+              <span className={styles.detail}>{t('gift_entry_detail')}</span>
+            </span>
+            <span className={styles.chevron} aria-hidden="true">›</span>
+          </button>
+        </li>
       </ul>
     </section>
   );
