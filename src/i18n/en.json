@@ -2144,5 +2144,6 @@
   "tn_joined": "You're in. Be back at the start.",
   "tn_full": "Tonight's games are full right now. Pick the topic in Quiz to open another for the same time.",
   "tn_failed": "Couldn't open tonight's game. Try again.",
-  "tn_rule": "If fewer than {min} join, everyone gets their entry back and can practise for free."
+  "tn_rule": "If fewer than {min} join, everyone gets their entry back and can practise for free.",
+  "rw_refilling": "Rewards are refilling as games are played. Claim this again soon."
 }

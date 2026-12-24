@@ -109,6 +109,12 @@ const AchievementsCard: React.FC<{ achievements: AchievementsModel, tab: string,
         return;
       }
 
+      // _treasury_04: the reward's pot is empty; the claim stays open
+      if (data.status === 'AchievementReward.pot_empty') {
+        errorDialog.open(<p>{t('rw_refilling')}</p>);
+        return;
+      }
+
       if (data.status === 'AchievementReward.success') {
         const claimDetails = new RewardClaimModel(data.reward_claim_details);
 

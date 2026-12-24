@@ -2144,5 +2144,6 @@
   "tn_joined": "Vous êtes inscrit. Revenez au début.",
   "tn_full": "Les jeux du soir sont pleins. Choisissez le thème dans Quiz pour en ouvrir un autre à la même heure.",
   "tn_failed": "Impossible d'ouvrir le jeu du soir. Réessayez.",
-  "tn_rule": "Si moins de {min} s'inscrivent, chacun est remboursé et peut s'entraîner gratuitement."
+  "tn_rule": "Si moins de {min} s'inscrivent, chacun est remboursé et peut s'entraîner gratuitement.",
+  "rw_refilling": "Les récompenses se rechargent au fil des parties. Réessayez bientôt."
 }

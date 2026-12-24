@@ -109,6 +109,12 @@ const MissionCard: React.FC<{ mission: MissionModel, tab: string, handleCollecte
         return;
       }
 
+      // _treasury_04: the reward's pot is empty; the claim stays open
+      if (data.status === 'MissionReward.pot_empty') {
+        errorDialog.open(<p>{t('rw_refilling')}</p>);
+        return;
+      }
+
       if (data.status === 'MissionReward.success') {
         const claimDetails = new RewardClaimModel(data.reward_claim_details);
 
