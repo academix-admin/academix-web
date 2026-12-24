@@ -24,6 +24,7 @@ import LoadingView from '@/components/LoadingView/LoadingView'
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal } from '@/hooks/use-component-state';
+import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 
 
@@ -68,6 +69,7 @@ export default function HomePage() {
             <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
             <HomeTonight />
             <HomeQuick />
+            <SponsoredCard placement="home_banner" />
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
           </div>

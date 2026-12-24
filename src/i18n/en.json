@@ -2406,5 +2406,7 @@
   "pcr_voucher_gift_ended": "This gift has ended.",
   "pcr_voucher_gift_not_for_you": "This gift is for a different age or country.",
   "pcr_voucher_gift_phone_needed": "Add your phone number in Edit profile to claim gifts.",
-  "earn_more_title": "Earn more"
+  "earn_more_title": "Earn more",
+  "ad_sponsored": "Sponsored",
+  "ad_sponsored_by": "Sponsored by {name}:"
 }

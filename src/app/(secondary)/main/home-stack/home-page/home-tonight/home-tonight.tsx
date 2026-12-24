@@ -10,6 +10,7 @@ import { BackendUserDisplayQuizTopicModel, UserDisplayQuizTopicModel } from '@/m
 import { PaginateModel } from '@/models/paginate-model';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './home-tonight.module.css';
+import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 /**
  * The daily 8pm game (launch gate 7, _games_01; owner 24 Dec 2026: daily 8pm, MINI, a different topic each day).
@@ -103,6 +104,7 @@ export default function HomeTonight() {
         : <button type="button" className={styles.join} onClick={join} disabled={opening} aria-busy={opening}>{t('tn_join')}</button>}
       {note && <p className={styles.note} role="status">{note}</p>}
       <p className={styles.small}>{t('tn_rule', { min: String(game.min_players) })}</p>
+      <SponsoredCard placement="tonight_sponsor" variant="line" />
     </section>
   );
 }

@@ -14,6 +14,7 @@ import actions from '@/styles/actions.module.css';
 import styles from './quiz-result-page.module.css';
 import { withRef } from '@/lib/share/share-link';
 import { QuizReview } from './quiz-review';
+import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 /**
  * A finished quiz (ACADEMIX_PLAN 5.4b, 22 Dec; opened from Home's history and a transaction), as the
@@ -172,6 +173,8 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
             {state.error && <button type="button" className={actions.link} onClick={retry}>{t('try_again')}</button>}
           </section>
           <QuizReview poolsId={poolsId} />
+          {/* 5.4n: between rounds = after a game, never during play */}
+          <SponsoredCard placement="between_rounds" />
         </div>
   );
 }
