@@ -1,0 +1,61 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useNav } from '@academix-admin/navigation-stack';
+import { useLanguage } from '@/context/LanguageContext';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import type { ComponentStateProps } from '@/hooks/use-component-state';
+import styles from '../milestone-view/milestone-view.module.css';
+
+/**
+ * Earn more (ACADEMIX_PLAN 5.4m/5.4n, _earn_01; owner 24 Dec 2026): play credit from rewarded adverts (advertisers'
+ * money) and sponsored hunts. Two rows in the Rewards list style; each opens its page.
+ */
+export default function EarnMore({ onStateChange }: ComponentStateProps) {
+  const nav = useNav();
+  const { t } = useLanguage();
+  const [hunts, setHunts] = useState<number | null>(null);
+  const report = useRef(onStateChange);
+  report.current = onStateChange;
+
+  useEffect(() => {
+    let live = true;
+    void supabaseBrowser.rpc('hunt_list').then(({ data }) => {
+      if (live) setHunts(data?.status === 'Hunt.ok' ? (data.hunts ?? []).length : 0);
+    });
+    report.current?.('data');   // the rows are useful before the count arrives
+    return () => { live = false; };
+  }, []);
+
+  return (
+    <section className={styles.section} aria-labelledby="earn-more">
+      <h2 id="earn-more" className={styles.title}>{t('earn_title')}</h2>
+      <ul className={styles.list}>
+        <li>
+          <button type="button" className={styles.row} onClick={() => nav.push('watch_earn')}>
+            <span className={styles.icon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" /></svg>
+            </span>
+            <span className={styles.text}>
+              <span className={styles.label}>{t('earn_watch')}</span>
+              <span className={styles.detail}>{t('earn_watch_detail')}</span>
+            </span>
+            <span className={styles.chevron} aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className={styles.row} onClick={() => nav.push('hunts_page')}>
+            <span className={styles.icon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" /></svg>
+            </span>
+            <span className={styles.text}>
+              <span className={styles.label}>{t('earn_hunts')}</span>
+              <span className={styles.detail}>{hunts ? t('earn_hunts_live', { n: String(hunts) }) : t('earn_hunts_detail')}</span>
+            </span>
+            {hunts ? <span className={styles.claim}>{t('earn_live')}</span> : <span className={styles.chevron} aria-hidden="true">›</span>}
+          </button>
+        </li>
+      </ul>
+    </section>
+  );
+}

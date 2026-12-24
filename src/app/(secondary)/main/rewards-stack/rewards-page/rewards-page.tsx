@@ -17,6 +17,7 @@ import AcademixRatio from "./academix-ratio/academix-ratio";
 import RewardsStreaks from "./rewards-streaks/rewards-streaks";
 import MilestoneView from "./milestone-view/milestone-view";
 import RewardsFriends from "./rewards-friends/rewards-friends";
+import EarnMore from "./earn-more/earn-more";
 import LoadingView from '@/components/LoadingView/LoadingView'
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -55,6 +56,7 @@ export default function RewardsPage() {
             <AcademixRatio onStateChange={(state) => handleStateChange('academixRatio', state)}/>
             <RewardsStreaks onStateChange={(state) => handleStateChange('rewardsStreaks', state)}/>
             <MilestoneView onStateChange={(state) => handleStateChange('milestoneView', state)}/>
+            <EarnMore onStateChange={(state) => handleStateChange('earnMore', state)}/>
           </div>
           <div className={cols.rest}>
             <RewardsFriends onStateChange={(state) => handleStateChange('rewardsFriends', state)}/>
