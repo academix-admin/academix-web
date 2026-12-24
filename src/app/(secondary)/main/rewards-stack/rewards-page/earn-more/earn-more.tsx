@@ -56,6 +56,18 @@ export default function EarnMore({ onStateChange }: ComponentStateProps) {
           </button>
         </li>
         <li>
+          <button type="button" className={styles.row} onClick={() => nav.push('check_answers')}>
+            <span className={styles.icon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z" /></svg>
+            </span>
+            <span className={styles.text}>
+              <span className={styles.label}>{t('earn_check')}</span>
+              <span className={styles.detail}>{t('earn_check_detail')}</span>
+            </span>
+            <span className={styles.chevron} aria-hidden="true">›</span>
+          </button>
+        </li>
+        <li>
           <button type="button" className={styles.row} onClick={() => nav.push('my_adverts')}>
             <span className={styles.icon} aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l4.3 3.6A1 1 0 0 0 12 17.8V6.2a1 1 0 0 0-1.7-.8L6 9H4a1 1 0 0 0-1 1Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" /></svg>

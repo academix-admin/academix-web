@@ -10,6 +10,7 @@ import AdvertisePage from './ads/advertise-page';
 import MyAdverts from './ads/my-adverts';
 import AdvertDetail from './ads/advert-detail';
 import GiftCodes from './ads/gift-codes';
+import CheckAnswers from './ads/check-answers';
 
 export const SHARED_PAGES = {
   top_up_page: TopUpPage,
@@ -21,4 +22,5 @@ export const SHARED_PAGES = {
   my_adverts: MyAdverts,
   advert_detail: AdvertDetail,
   gift_codes: GiftCodes,
+  check_answers: CheckAnswers,
 };
