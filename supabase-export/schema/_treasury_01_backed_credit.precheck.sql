@@ -1,0 +1,1 @@
+SELECT to_regclass('public.credit_treasury_table') IS NULL AND md5(replace(pg_get_functiondef('public.play_credit_summary(text)'::regprocedure), chr(13), '')) IN ('9f5b020a781aa170a19879827fd5b118', '472b57ed82c26530d574eb2667106e12') AS ready;
