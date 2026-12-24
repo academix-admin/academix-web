@@ -75,7 +75,7 @@
 .rowWords { display: grid; gap: 3px; flex: 1; min-width: 0; }
 .rowTitle { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .rowMeta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pill { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--sunken); color: var(--muted); }
+.pill { flex: none; white-space: nowrap; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--sunken); color: var(--muted); }
 .pillLive { background: var(--accent-soft); color: var(--accent); }
 .pillWarn { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
 .empty { display: grid; gap: 12px; justify-items: start; padding: 18px; border: 1px dashed var(--line); border-radius: 16px; }

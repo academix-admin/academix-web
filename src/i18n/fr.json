@@ -2416,7 +2416,7 @@
   "lbl_pending": "en attente (payé à {at})",
   "lbl_paid_total": "payé jusqu’ici",
   "lbl_warmup": "Encore {n} vérifications avant votre premier paiement. Certains éléments sont placés pour voir qui lit attentivement.",
-  "lbl_marked": "Réponse marquée",
+  "lbl_marked": "Marquée",
   "lbl_ask": "La réponse marquée est-elle juste ?",
   "lbl_right": "Juste",
   "lbl_wrong": "Fausse",

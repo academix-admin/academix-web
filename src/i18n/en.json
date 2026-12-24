@@ -2416,7 +2416,7 @@
   "lbl_pending": "pending (pays at {at})",
   "lbl_paid_total": "paid so far",
   "lbl_warmup": "{n} more checks before your first pay. Some items are planted to see who reads carefully.",
-  "lbl_marked": "Marked answer",
+  "lbl_marked": "Marked",
   "lbl_ask": "Is the marked answer right?",
   "lbl_right": "Right",
   "lbl_wrong": "Wrong",
