@@ -1,8 +1,8 @@
 -- schema:   public
--- function: bank_publish(p_admin uuid, p_topic uuid)
+-- function: bank_publish(p_admin uuid, p_topic uuid, p_skip_review boolean, p_practice_share numeric)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.bank_publish(p_admin uuid, p_topic uuid DEFAULT NULL::uuid)
+CREATE OR REPLACE FUNCTION public.bank_publish(p_admin uuid, p_topic uuid DEFAULT NULL::uuid, p_skip_review boolean DEFAULT false, p_practice_share numeric DEFAULT 0.2)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -27,7 +27,7 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM questions_table q WHERE q.questions_id = bd.bank_draft_published_question_id);
 
   FOR t IN SELECT * FROM question_bank_topic_table
-            WHERE bank_topic_review IN ('approved', 'full') AND (p_topic IS NULL OR bank_topic_id = p_topic)
+            WHERE (p_skip_review OR bank_topic_review IN ('approved', 'full')) AND (p_topic IS NULL OR bank_topic_id = p_topic)
             ORDER BY bank_topic_group, bank_topic_name LOOP
     -- The group's category, made once.
     SELECT c.topic_category_id INTO v_cat FROM question_bank_category_table c
@@ -60,14 +60,17 @@ BEGIN
     FOR d IN SELECT * FROM question_bank_draft_table
               WHERE bank_topic_id = t.bank_topic_id AND bank_draft_published_question_id IS NULL
                 AND bank_draft_passed
-                AND (CASE WHEN t.bank_topic_review = 'approved' THEN bank_draft_review IN ('waiting', 'approved', 'fixed')
+                AND (CASE WHEN p_skip_review OR t.bank_topic_review = 'approved' THEN bank_draft_review IN ('waiting', 'approved', 'fixed')
                           ELSE bank_draft_review IN ('approved', 'fixed') END)
               ORDER BY bank_draft_created_at LOOP
       INSERT INTO questions_table (questions_identity, topics_id, topic_category_id, age_control, language_control, gender_control,
           country_control, questions_visible, approval_status, visibility, questions_bank, question_time_id, question_type_id,
           questions_created_by, questions_reviewed_by, questions_explanation, questions_source)
       VALUES (jsonb_build_object('en', d.bank_draft_question, 'default', d.bank_draft_question), v_topic, v_cat, v_ac, v_lc, v_gc, v_cc,
-              true, '{"en": "Approval.approved"}', 'public', 'paid', CASE WHEN d.bank_draft_difficulty = 'hard' THEN v_60 ELSE v_45 END, v_one,
+              true, '{"en": "Approval.approved"}', 'public',
+              -- _bank_03: a share goes to free practice, chosen by the draft's id (the same split after a republish)
+              CASE WHEN (('x' || substr(md5(d.bank_draft_id::text), 1, 8))::bit(32)::bigint % 1000) < GREATEST(0, LEAST(1, coalesce(p_practice_share, 0))) * 1000 THEN 'practice' ELSE 'paid' END,
+              CASE WHEN d.bank_draft_difficulty = 'hard' THEN v_60 ELSE v_45 END, v_one,
               v_by, v_by, CASE WHEN coalesce(d.bank_draft_explanation, '') <> '' THEN jsonb_build_object('en', d.bank_draft_explanation) ELSE '{}'::jsonb END,
               d.bank_draft_source)
       RETURNING questions_id INTO v_q;
