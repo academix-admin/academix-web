@@ -24,11 +24,11 @@ BEGIN
   SELECT COALESCE(MAX(level), 1) INTO v_last FROM level_credit_table WHERE users_id = p_user;
   FOR l IN (v_last + 1)..v_level LOOP
     v_code := public._play_credit(p_user, l * v_per, 'LEVEL', now() + (v_rules->>'days')::int * INTERVAL '1 day', 'LEVEL');
+    EXIT WHEN v_code IS NULL;   -- _treasury_03: the level pot is empty; this level pays when it refills
     INSERT INTO level_credit_table (users_id, level, amount, redeem_code_id)
     VALUES (p_user, l, l * v_per, (v_code->>'redeem_code_id')::uuid);
     v_n := v_n + 1;
   END LOOP;
   RETURN v_n;
 END;
-$function$
-
+$function$;

@@ -52,10 +52,10 @@ BEGIN
     END IF;   
 
     -- Handle different reward types
-    -- _treasury_02: play credit given out each day stays within the day's budget (30% of yesterday's income)
+    -- _treasury_03: a credit is given only from a pot that holds the money (missions, achievements: 30% of game fees)
     IF reward_record.reward_type = 'RewardType.redeem_code'
-       AND public._credit_budget_left() < COALESCE(reward_record.reward_value::numeric, 0) THEN
-        result := jsonb_set(result, '{status}', '"RewardStatus.budget_spent"', false);
+       AND public._credit_pot_left(public._credit_pot_of(p_source, NULL)) < COALESCE(reward_record.reward_value::numeric, 0) THEN
+        result := jsonb_set(result, '{status}', '"RewardStatus.pot_empty"', false);
         RETURN result;
     END IF;
 

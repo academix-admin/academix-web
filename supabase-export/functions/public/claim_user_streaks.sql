@@ -124,7 +124,8 @@ BEGIN
         ) INTO streaks_details;
 
         -- ── Issue redeem code if max streak reached ──────────────────────────
-        IF current_streak_count = v_max_duration AND v_paid_amount > 0 THEN
+        -- _treasury_03: the streak reward comes from the streak pot (part of 30% of game fees); the day counts regardless
+        IF current_streak_count = v_max_duration AND v_paid_amount > 0 AND public._credit_pot_left('streak') >= v_paid_amount THEN
             expire_time := NOW() + v_reward_expires_hour * INTERVAL '1 hour';
 
             SELECT create_reward_redeem_code(
@@ -193,5 +194,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"StreaksReward.error"', false);
         RETURN result;
 END;
-$function$
-
+$function$;

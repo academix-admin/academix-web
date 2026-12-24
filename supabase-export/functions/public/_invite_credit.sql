@@ -22,8 +22,10 @@ BEGIN
     EXCEPTION WHEN unique_violation THEN
       v_try := v_try + 1;
       IF v_try > 5 THEN RAISE; END IF;
+    WHEN raise_exception THEN
+      IF SQLERRM = 'Credit.pot_empty' THEN RETURN NULL; END IF;   -- _treasury_03: no money in this reward's pot
+      RAISE;
     END;
   END LOOP;
 END;
-$function$
-
+$function$;

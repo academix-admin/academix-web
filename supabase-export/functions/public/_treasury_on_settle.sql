@@ -9,8 +9,6 @@ CREATE OR REPLACE FUNCTION public._treasury_on_settle()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF coalesce(NEW.pools_platform_kept, 0) > 0 THEN
-    PERFORM _treasury_post('fund', round(NEW.pools_platform_kept, 2), 'fees', NULL, NEW.pools_id);
-  END IF;
+  PERFORM _treasury_fill(NEW.pools_platform_kept, 'fees', NEW.pools_id);
   RETURN NULL;
 END $function$;
