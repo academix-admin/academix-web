@@ -1,0 +1,1 @@
+SELECT md5(replace(pg_get_functiondef('public.update_pool_status(uuid,text,boolean)'::regprocedure), chr(13), '')) IN ('b8c443fb49be598acdfd65bd64be7927', 'af45eda6845d98839444397f6134ce9f') AS pool_status_matches;
