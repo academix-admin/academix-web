@@ -14,7 +14,7 @@ DECLARE v_cut numeric := coalesce((SELECT config_value FROM platform_config_tabl
 BEGIN
   IF auth.role() <> 'service_role' AND NOT public._is_examiner(auth.uid()) THEN RETURN jsonb_build_object('status', 'Treasury.not_allowed'); END IF;
   IF p_source NOT IN ('advert', 'sponsor', 'owner') OR coalesce(p_amount, 0) <= 0
-     OR (p_pot IS NOT NULL AND p_pot NOT IN ('streak', 'mission', 'achievement', 'level', 'invite', 'report', 'promo', 'advert', 'hunt')) THEN
+     OR (p_pot IS NOT NULL AND p_pot NOT IN ('streak', 'mission', 'achievement', 'level', 'invite', 'report', 'promo', 'advert', 'hunt', 'labelling')) THEN
     RETURN jsonb_build_object('status', 'Treasury.bad_request');
   END IF;
   IF p_source = 'advert' THEN
