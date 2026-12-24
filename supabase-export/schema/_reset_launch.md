@@ -3,10 +3,12 @@
 Owner, 23 Dec 2026: a full reset, except the administrator account, once, right before launch. Prepared,
 **not run**. It runs only on the owner's word on launch day, after these are true:
 
-1. **Supabase is on Pro** (daily backups). Today the project is on the free plan: no backup exists, so a
-   reset could not be undone.
-2. A fresh backup has been taken that day, and its time written here.
-3. The owner has answered the content question below.
+1. **A full export that day** (the owner declined Supabase Pro for now, so no backup exists):
+   `python export_before_reset.py` (academix-platform/tools/launch-reset) saves every table in public and personal
+   and auth.users/identities as JSON to `_private/backup-<time>/` with a manifest of counts. Tested 24 Dec 2026:
+   102 tables, 18,876 rows, 23 MB, counts matching the live tables.
+2. The dry run, the same day: `python q.py _reset_launch.test.sql` must end in DRYRUN_OK with the counts.
+3. The owner's word on the day. (The content question is answered: a fresh bank, 23 Dec.)
 
 ## What the inventory found (23 Dec 2026, estimates)
 
@@ -32,3 +34,17 @@ is Flutterwave sandbox money.
   topic that is ready (approved on its sample, or the approved questions of a topic under a full check), as
   normal approved questions in the paid bank, credited to the administrator. Run it again whenever more topics
   are approved; it never publishes a question twice, and drafts published before the reset go out again.
+
+## The scripts (24 Dec 2026)
+
+- `_reset_launch.test.sql`, the dry run, safe any time: everything, then the counts, then ROLLBACK. 24 Dec: 51 tables
+  emptied (transactions 4,328, served questions 1,173, the test topics and questions...), logins 45 to 1, profiles 27
+  to 1, every reference table and the launch bank unchanged.
+- `_reset_launch.sql`, the real thing, one transaction. It stops unless there is exactly one administrator and every
+  public table is classified Keep or Clear in the generator (a new table makes it refuse until classified). The four
+  append-only guards (security audit log, role grants x2, quiz transactions) are off inside it and back on before
+  COMMIT. Activity is cleared first (retried until the foreign keys allow), then every login but the
+  administrator's; the administrator's balance and the platform wallets' amounts go to zero (floats and the settlement
+  rate are settings and stay). The newsletter list stays: those may be real people waiting for launch news.
+- Then `SELECT bank_publish('<administrator id>');` and refresh the mirror.
+
