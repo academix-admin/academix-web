@@ -65,7 +65,7 @@ export default function MoneyRewards() {
   const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
 
   const data = state && typeof state === 'object' ? state : null;
-  const money = (v: number) => '₦' + Math.round(Number(v) || 0).toLocaleString(lang);
+  const money = (v: number) => `${Math.round(Number(v) || 0).toLocaleString(lang)} ${lang.startsWith('fr') ? 'pièces' : 'coins'}`;   // amounts are coins
   const env = (k: string) => data?.envelopes.find((e) => e.envelope === k) ?? { envelope: k, balance: 0, received: 0, spent: 0 };
   const pot = (k: string) => data?.pots.find((p) => p.pot === k) ?? { pot: k, balance: 0, funded: 0, given: 0 };
   const kept = data ? data.envelopes.reduce((s, e) => s + Number(e.received || 0), 0) : 0;

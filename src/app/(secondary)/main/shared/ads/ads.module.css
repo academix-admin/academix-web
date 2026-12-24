@@ -1,0 +1,85 @@
+/* Advertise and My adverts (_ads_01, 24 Dec 2026). Tokens only; the app's sheet-and-list look. */
+.page { display: grid; gap: 22px; padding: 8px 16px 40px; max-width: 980px; margin: 0 auto; width: 100%; box-sizing: border-box; align-content: start; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+@container page (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.form { display: grid; gap: 22px; min-width: 0; }
+.aside { position: sticky; top: 12px; display: grid; gap: 12px; min-width: 0; }
+@container page (max-width: 860px) { .aside { position: static; order: -1; } }
+.section { display: grid; gap: 12px; }
+.h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ink); }
+.sub { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* chips (ChoiceChips draws a fieldset + legend) */
+.chipsRoot { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+.chipsRoot legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chipOn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+/* the two ways to pay, as choice rows */
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choiceOn { border-color: var(--accent); background: var(--accent-soft); }
+.choiceWords { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.choiceTitle { font-weight: 700; }
+.choiceNote { font-size: 13px; color: var(--muted); }
+.dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); }
+.choiceOn .dot { border: 6px solid var(--accent); }
+
+.switchRow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; }
+.switchWords { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.switch { appearance: none; flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; margin: 0; transition: background 0.15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 0.15s; }
+.switch:checked { background: var(--accent-fill); }
+.switch:checked::after { transform: translateX(18px); }
+.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the advert as players will see it */
+.preview { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.previewTag { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.media { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; background: var(--sunken); display: grid; place-items: center; color: var(--faint); font-size: 13px; }
+.previewTitle { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
+.previewBody { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.previewCta { justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--accent-fill); color: var(--on-accent); font-weight: 700; display: inline-flex; align-items: center; }
+
+/* money */
+.money { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.moneyBig { margin: 0; font-size: 30px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.moneyLine { margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.short { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--sunken); }
+.short p { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.inline { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.inline:disabled { opacity: 0.5; cursor: default; }
+.quietBtn { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+.primary { width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.primary:disabled { opacity: 0.55; cursor: default; }
+.primary:focus-visible, .quietBtn:focus-visible, .inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.good { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.problem { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger, var(--ink)); font-weight: 600; }
+
+/* My adverts */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@container page (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.stat b { font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.list > li + li { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.row:hover { background: var(--sunken); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rowWords { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.rowTitle { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.rowMeta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--sunken); color: var(--muted); }
+.pillLive { background: var(--accent-soft); color: var(--accent); }
+.pillWarn { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.empty { display: grid; gap: 12px; justify-items: start; padding: 18px; border: 1px dashed var(--line); border-radius: 16px; }
+.empty p { margin: 0; color: var(--muted); }
+.headRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.skeleton { height: 300px; border-radius: 16px; background: var(--sunken); }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }

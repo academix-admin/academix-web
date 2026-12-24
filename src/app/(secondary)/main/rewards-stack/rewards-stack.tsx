@@ -10,6 +10,7 @@ import AchievementsPage from "./achievements-page/achievements-page";
 import RewardsInfo from "../shared/rewards-info/rewards-info";
 import WatchEarn from "./earn/watch-earn";
 import HuntsPage from "./earn/hunts-page";
+import { SHARED_PAGES } from '../shared/shared-pages';
 
 
 const rewardsStackNavLink = {
@@ -23,6 +24,7 @@ const rewardsStackNavLink = {
 
 export const RewardsStack = () => (
   <NavigationStack
+    additionalNavLinks={[SHARED_PAGES]}
     id="rewards-stack"
     navLink={rewardsStackNavLink}
     entry="reward_page"

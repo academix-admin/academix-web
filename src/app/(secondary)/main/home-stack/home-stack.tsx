@@ -10,6 +10,7 @@ import ShareMaker from "./share-maker/share-maker";
 import ShareGroups from "./share-groups/share-groups";
 import ShareGroupPage from "./share-groups/share-group";
 import SharePreview from "./share-preview/share-preview";
+import { SHARED_PAGES } from '../shared/shared-pages';
 
 
 const homeStackNavLink = {
@@ -24,6 +25,7 @@ const homeStackNavLink = {
 
 export const HomeStack = () => (
   <NavigationStack
+    additionalNavLinks={[SHARED_PAGES]}
     id="home-stack"
     navLink={homeStackNavLink}
     entry="home_page"

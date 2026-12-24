@@ -31,6 +31,7 @@ import NewProfilePage from "../shared/new-profile-page/new-profile-page";
 import ViewTransactionPage from "../shared/view-transaction-page/view-transaction-page";
 import GiveBackPage from "./giveback-page/giveback-page";
 import DeviceSessions from "./device-sessions/device-sessions";
+import { SHARED_PAGES } from '../shared/shared-pages';
 
 
 const profileStackNavLink = {
@@ -66,6 +67,7 @@ const profileStackNavLink = {
 
 export const ProfileStack = () => (
   <NavigationStack
+    additionalNavLinks={[SHARED_PAGES]}
     id="profile-stack"
     navLink={profileStackNavLink}
     entry="profile_page"

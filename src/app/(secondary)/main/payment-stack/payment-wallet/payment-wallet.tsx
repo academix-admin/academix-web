@@ -32,6 +32,8 @@ interface PaymentWalletProps {
   paymentWalletId?: string | null;
   modify?: boolean;
   scopeKey?: string;
+  /** Coins to fill in once the wallet is known (a top up pushed from another page with the amount it needs). */
+  initialCoins?: number;
 }
 
 interface WalletItemProps {
@@ -79,7 +81,7 @@ const WalletItem = ({ onClick, wallet, isSelected }: WalletItemProps) => {
   );
 };
 
-export default function PaymentWallet({ profileType, onWalletData, onWalletAmount, entryMode = false, paymentWalletId, modify = true, scopeKey = 'payment_flow', onStateChange, retryToken }: PaymentWalletProps & ComponentStateProps & { retryToken?: number }) {
+export default function PaymentWallet({ profileType, onWalletData, onWalletAmount, entryMode = false, paymentWalletId, modify = true, scopeKey = 'payment_flow', onStateChange, retryToken, initialCoins }: PaymentWalletProps & ComponentStateProps & { retryToken?: number }) {
   const { theme, applyTheme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
@@ -377,9 +379,17 @@ export default function PaymentWallet({ profileType, onWalletData, onWalletAmoun
     setWalletQuery(query);
   }, []);
 
-  // Reset amounts when wallet changes
+  // Reset amounts when wallet changes; the first wallet takes the amount a caller asked for (initialCoins).
+  const seeded = useRef(false);
   useEffect(() => {
     if (walletData) {
+      const rate = walletData.paymentWalletRate || 0;
+      if (!seeded.current && initialCoins && initialCoins > 0 && rate > 0) {
+        seeded.current = true;
+        setWalletAmount(String(Math.ceil(initialCoins / rate)));
+        setAcademixAmount(String(Math.ceil(initialCoins)));
+        return;
+      }
       setWalletAmount('');
       setAcademixAmount('');
       setPaymentAmount(0);

@@ -14,6 +14,7 @@ import NewProfilePage from "../shared/new-profile-page/new-profile-page";
 import RatesPage from "../shared/rates-page/rates-page";
 import Pin from "../shared/pin/pin";
 import QuizResultPage from "../shared/quiz-result-page/quiz-result-page";
+import { SHARED_PAGES } from '../shared/shared-pages';
 
 const paymentStackNavLink = {
   payment_page: PaymentPage,
@@ -30,6 +31,7 @@ const paymentStackNavLink = {
 
 export const PaymentStack = () => (
   <NavigationStack
+    additionalNavLinks={[SHARED_PAGES]}
     id="payment-stack"
     navLink={paymentStackNavLink}
     entry="payment_page"

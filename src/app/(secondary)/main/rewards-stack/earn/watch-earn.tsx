@@ -25,10 +25,12 @@ export default function WatchEarn() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const next = useCallback(async () => {
-    setPhase({ kind: 'loading' });
+    setPhase({ kind: 'loading' }); setReporting(false); setReported(false);
     const { data, error } = await supabaseBrowser.rpc('advert_next', { p_placement: 'rewarded' });
     if (error || !data) { setPhase({ kind: 'none', status: 'Advert.error' }); return; }
     if (data.status !== 'Advert.ok') { setPhase({ kind: 'none', status: data.status, cap: data.cap }); return; }
@@ -63,6 +65,12 @@ export default function WatchEarn() {
     void supabaseBrowser.rpc('advert_click', { p_view: ad.view_id });
   };
 
+  const report = async (reason: string) => {
+    if (phase.kind !== 'ad') return;
+    setReporting(false); setReported(true);
+    await supabaseBrowser.rpc('advert_report', { p_view: phase.ad.view_id, p_reason: reason });
+  };
+
   const words = (status: string, extra: Record<string, string> = {}) => t(`earn_ad_${status.replace('Advert.', '')}`, extra);
 
   return (
@@ -92,6 +100,15 @@ export default function WatchEarn() {
               {phase.ad.link_url && <button type="button" className={styles.quiet} onClick={() => visit(phase.ad)}>{phase.ad.cta || t('earn_ad_visit')}</button>}
             </div>
             <p className={styles.meta}>{t('earn_ad_today', { n: String(phase.ad.paid_today), cap: String(phase.ad.cap) })}</p>
+            {reported ? <p className={styles.meta} role="status">{t('earn_ad_reported')}</p> : reporting ? (
+              <div className={styles.actions} role="group" aria-label={t('earn_ad_report_reason')}>
+                {(['misleading', 'scam', 'adult', 'offensive'] as const).map((r) => (
+                  <button key={r} type="button" className={styles.quiet} onClick={() => void report(r)}>{t(`earn_ad_r_${r}`)}</button>
+                ))}
+              </div>
+            ) : (
+              <button type="button" className={styles.quiet} style={{ justifySelf: 'start' }} onClick={() => setReporting(true)}>{t('earn_ad_report')}</button>
+            )}
           </article>
         )}
 

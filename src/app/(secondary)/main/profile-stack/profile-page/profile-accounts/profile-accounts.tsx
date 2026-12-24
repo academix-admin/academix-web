@@ -25,6 +25,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
 //     { id: 2, label: t('friends_text'), icon: 'family' },
     { id: 3, label: t('security'), icon: 'security' },
     { id: 4, label: t('pcr_title'), icon: 'redeem' },
+    { id: 11, label: t('pr_my_adverts'), icon: 'redeem' },
     { id: 5, label: t('devices_sessions'), icon: 'devices' }
   ]);
 
@@ -61,6 +62,9 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
               break;
             case 10:
               nav.push('money_rewards');
+              break;
+            case 11:
+              nav.push('my_adverts');
               break;
             default:
               break;

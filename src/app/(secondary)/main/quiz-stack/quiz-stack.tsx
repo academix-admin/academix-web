@@ -15,6 +15,7 @@ import CreatorTopics from "./creator-topics/creator-topics";
 import CreatorQuestions from "./creator-questions/creator-questions";
 import CreatorAddQuestion from "./creator-add-question/creator-add-question";
 import CreatorQuestionNote from "./creator-question-note/creator-question-note";
+import { SHARED_PAGES } from '../shared/shared-pages';
 
 const quizStackNavLink = {
   quiz_page: QuizPage,
@@ -34,6 +35,7 @@ const quizStackNavLink = {
 
 export const QuizStack = () => (
   <NavigationStack
+    additionalNavLinks={[SHARED_PAGES]}
     id="quiz-stack"
     navLink={quizStackNavLink}
     entry="quiz_page"

@@ -14,7 +14,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { useNav, useProvideObject, usePageLifecycle, Scaffold } from '@academix-admin/navigation-stack';
+import { useNav, useLocation, useProvideObject, usePageLifecycle, Scaffold } from '@academix-admin/navigation-stack';
 import { StateStack } from '@academix-admin/state-stack';
 import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
 import { useDialog } from '@academix-admin/dialog-viewer';
@@ -85,6 +85,9 @@ export default function PayFlow({ kind }: { kind: Kind }) {
   nav.title(t(buy ? 'page_title_top_up' : 'page_title_withdraw'));
   const { userData } = useUserData();
   const isTop = nav.isTop();
+  // A top up pushed from another page (an advert, a gift code) may say how many coins it needs.
+  const location = useLocation();
+  const needCoins = buy ? Number(location?.params?.amount ?? 0) || 0 : 0;
 
   const [, , , { clear: clearMethods }] = usePaymentMethodModel(lang, scope);
   const [, , , { clear: clearProfiles }] = usePaymentProfileModel(lang, scope);
@@ -356,6 +359,7 @@ export default function PayFlow({ kind }: { kind: Kind }) {
           profileType={profileType}
           onWalletData={onWallet}
           onWalletAmount={onAmount}
+          initialCoins={needCoins}
           entryMode
           scopeKey={scope}
           onStateChange={(st) => handleStateChange('paymentWallet', st)}
