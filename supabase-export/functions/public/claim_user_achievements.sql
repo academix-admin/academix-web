@@ -97,6 +97,9 @@ BEGIN
         END IF;
 
         result := jsonb_set(result, '{status}', '"AchievementReward.success"', false);
+    -- _treasury_04: the reward's pot is empty; the claim stays open and the app says rewards are refilling
+    ELSIF (reward_data->>'status')::TEXT = 'RewardStatus.pot_empty' THEN
+        result := jsonb_set(result, '{status}', '"AchievementReward.pot_empty"', false);
     ELSE 
         result := jsonb_set(result, '{status}', '"AchievementReward.failed"', false);
         result := jsonb_set(result, '{error}', reward_data->'error', false);
@@ -110,5 +113,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"AchievementReward.error"', false);
         RETURN result;
 END;
-$function$
-
+$function$;
