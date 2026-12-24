@@ -280,6 +280,7 @@ BEGIN
                   AND p.challenge_id = p_challenge_id
                   AND p.pools_locale = p_locale
                   AND p.pools_status IN ('Pools.open', 'Pools.sealed')
+                  AND p.pools_starting_at IS NULL   -- _games_02: normal pools; a scheduled one is joined by its id
                 FOR UPDATE;
 
                 -- Pool disappeared between INSERT conflict and this SELECT.
@@ -507,5 +508,4 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
     RAISE EXCEPTION '%', SQLERRM;
 END;
-$function$
-
+$function$;

@@ -14,12 +14,12 @@ import styles from './home-tonight.module.css';
 /**
  * The daily 8pm game (launch gate 7, _games_01; owner 24 Dec 2026: daily 8pm, MINI, a different topic each day).
  * Shows nothing until a game is scheduled (the switch is off until launch). Join opens the game like the Quiz tab
- * does: the open-games page is read, an open pool of tonight's game (its topic and challenge; sealing can make many)
- * is handed over, and quiz_commitment takes it from there (pay, PIN, waiting room until 8pm).
+ * does: the open-games page is read, the open pool of tonight's game the server names (sealing can make many; a normal
+ * game of the same topic runs beside them and is not one) is handed over, and quiz_commitment takes it from there (pay, PIN, waiting room until 8pm).
  */
 
 type Game = {
-  status: 'Games.ok'; starts_at: string; topics_id: string; challenge_id: string; pools_id: string | null; topic: string;
+  status: 'Games.ok'; starts_at: string; topics_id: string; challenge_id: string; pools_id: string | null; open_pools_id: string | null; topic: string;
   price: number; min_players: number; questions: number; started: boolean; players: number; games: number; joined: boolean;
 };
 type Loaded = Game | { status: 'Games.none' } | null;
@@ -68,8 +68,8 @@ export default function HomeTonight() {
       });
       if (error) throw error;
       const quizzes = ((data || []) as BackendUserDisplayQuizTopicModel[]).map((r) => new UserDisplayQuizTopicModel(r));
-      const pick = quizzes.find((q) => q.quizPool?.poolsId === game.pools_id)
-        ?? quizzes.find((q) => q.topicsId === game.topics_id && q.quizPool?.challengeModel?.challengeId === game.challenge_id);
+      // Only a pool of tonight's game: a normal game of the same topic runs beside it (_games_02) and is not this one.
+      const pick = game.open_pools_id ? quizzes.find((q) => q.quizPool?.poolsId === game.open_pools_id) : undefined;
       if (!pick?.quizPool?.poolsId) {
         // Every pool of the game is full right now: the Quiz tab opens a new one for the same 8pm start.
         setNote(t('tn_full'));

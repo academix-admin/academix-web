@@ -22,7 +22,10 @@ BEGIN
     'starts_at', g.starts_at, 'topics_id', g.topics_id, 'challenge_id', g.challenge_id, 'pools_id', g.pools_id,
     'topic', coalesce(g.topics_identity->>p_locale, g.topics_identity->>'default', g.topics_identity->>'en'),
     'price', g.challenge_price, 'min_players', g.challenge_min_participants, 'questions', g.challenge_question_count,
-    'pool_status', g.pools_status, 'started', g.pools_job IS DISTINCT FROM 'PoolJob.waiting',
+    'pool_status', g.pools_status,
+    'open_pools_id', (SELECT p.pools_id FROM scheduled_game_pool_table sp JOIN pools_table p ON p.pools_id = sp.pools_id
+                       WHERE sp.game_date = g.game_date AND p.pools_status = 'Pools.open' AND p.pools_job = 'PoolJob.waiting'
+                       ORDER BY p.pools_created_at LIMIT 1), 'started', g.pools_job IS DISTINCT FROM 'PoolJob.waiting',
     'players', (SELECT count(*) FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date),
     'games', (SELECT count(*) FROM scheduled_game_pool_table sp WHERE sp.game_date = g.game_date),
     'joined', EXISTS (SELECT 1 FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date AND m.users_id = auth.uid()));

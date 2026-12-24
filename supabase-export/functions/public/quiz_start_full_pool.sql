@@ -17,7 +17,20 @@ DECLARE
     v_at   TIMESTAMPTZ := clock_timestamp() + INTERVAL '5 seconds';
 BEGIN
     -- _games_01b: a full pool of a scheduled game waits for its start (other pools of the game may still fill).
-    IF NEW.pools_starting_at IS NOT NULL AND NEW.pools_starting_at > clock_timestamp() THEN
+    IF NEW.pools_starting_at IS NOT NULL AND NEW.pools_starting_at::timestamptz > clock_timestamp() THEN
+        -- _games_02: open a sibling pool for the same start (parallel scheduled pools), linked to the day's game.
+        DECLARE v_sibling uuid; v_day date;
+        BEGIN
+            SELECT game_date INTO v_day FROM scheduled_game_pool_table WHERE pools_id = NEW.pools_id;
+            IF NOT EXISTS (SELECT 1 FROM pools_table WHERE topics_id = NEW.topics_id AND challenge_id = NEW.challenge_id
+                             AND pools_locale = NEW.pools_locale AND pools_starting_at = NEW.pools_starting_at AND pools_status = 'Pools.open') THEN
+                INSERT INTO pools_table (topics_id, challenge_id, pools_locale, pools_starting_at)
+                VALUES (NEW.topics_id, NEW.challenge_id, NEW.pools_locale, NEW.pools_starting_at) RETURNING pools_id INTO v_sibling;
+                IF v_day IS NOT NULL THEN
+                    INSERT INTO scheduled_game_pool_table (game_date, pools_id) VALUES (v_day, v_sibling) ON CONFLICT DO NOTHING;
+                END IF;
+            END IF;
+        END;
         RETURN NULL;
     END IF;
     IF NEW.pools_job IS DISTINCT FROM 'PoolJob.waiting'

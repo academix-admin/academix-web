@@ -129,7 +129,8 @@ BEGIN
             pt.pools_status    <> 'Pools.active'
             AND pt.pools_visible = true
             AND pt.pools_locale  = p_locale
-            AND pt.pools_starting_at IS NULL
+            AND (pt.pools_starting_at IS NULL   -- _games_02: and scheduled pools still waiting for their start
+                 OR (pt.pools_starting_at::timestamptz > NOW() AND pt.pools_job = 'PoolJob.waiting'))
             AND (pt.pools_job IS NULL
                 OR (pt.pools_job <> 'PoolJob.cancelled'
                     AND pt.pools_job <> 'PoolJob.pool_ended'))
@@ -255,5 +256,4 @@ BEGIN
     )
     FROM with_tracker wt;
 END;
-$function$
-
+$function$;
