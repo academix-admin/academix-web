@@ -667,7 +667,7 @@
   "ms_code_expires": "À utiliser pour un quiz avant le {date}",
   "ms_code_use": "À utiliser pour un quiz",
   "ms_code_expired": "Ce code a expiré",
-  "earn_title": "Gagner plus",
+  "earn_title": "Ce que votre travail rapporte",
   "earn_this_month": "Ce mois-ci",
   "earn_all_time": "Au total",
   "earn_src_questions": "Vos questions",
@@ -2405,5 +2405,6 @@
   "pcr_voucher_gift_all_claimed": "Tout le monde a déjà réclamé ce cadeau.",
   "pcr_voucher_gift_ended": "Ce cadeau est terminé.",
   "pcr_voucher_gift_not_for_you": "Ce cadeau est destiné à un autre âge ou pays.",
-  "pcr_voucher_gift_phone_needed": "Ajoutez votre numéro de téléphone dans Modifier le profil pour réclamer des cadeaux."
+  "pcr_voucher_gift_phone_needed": "Ajoutez votre numéro de téléphone dans Modifier le profil pour réclamer des cadeaux.",
+  "earn_more_title": "Gagner plus"
 }

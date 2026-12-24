@@ -29,7 +29,7 @@ export default function EarnMore({ onStateChange }: ComponentStateProps) {
 
   return (
     <section className={styles.section} aria-labelledby="earn-more">
-      <h2 id="earn-more" className={styles.title}>{t('earn_title')}</h2>
+      <h2 id="earn-more" className={styles.title}>{t('earn_more_title')}</h2>
       <ul className={styles.list}>
         <li>
           <button type="button" className={styles.row} onClick={() => nav.push('watch_earn')}>

@@ -668,7 +668,7 @@
   "ms_code_expires": "Use it on a quiz entry before {date}",
   "ms_code_use": "Use it on a quiz entry",
   "ms_code_expired": "This code has expired",
-  "earn_title": "Earn more",
+  "earn_title": "What your work earns",
   "earn_this_month": "This month",
   "earn_all_time": "In all",
   "earn_src_questions": "Your questions",
@@ -2405,5 +2405,6 @@
   "pcr_voucher_gift_all_claimed": "Everyone has claimed this gift already.",
   "pcr_voucher_gift_ended": "This gift has ended.",
   "pcr_voucher_gift_not_for_you": "This gift is for a different age or country.",
-  "pcr_voucher_gift_phone_needed": "Add your phone number in Edit profile to claim gifts."
+  "pcr_voucher_gift_phone_needed": "Add your phone number in Edit profile to claim gifts.",
+  "earn_more_title": "Earn more"
 }
