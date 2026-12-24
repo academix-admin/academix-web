@@ -2368,7 +2368,7 @@
   "gift_claims": "How many people can claim",
   "gift_claims_hint": "Up to {max}",
   "gift_code": "Your code (optional)",
-  "gift_code_hint": "5 to 20 letters or numbers; we make one if you leave it",
+  "gift_code_hint": "5 to 20 letters or numbers",
   "gift_message": "Message (optional)",
   "gift_message_hint": "Shown to people who claim it",
   "gift_days": "Lasts",

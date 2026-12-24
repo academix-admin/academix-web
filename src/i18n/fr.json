@@ -2368,7 +2368,7 @@
   "gift_claims": "Combien de personnes peuvent le réclamer",
   "gift_claims_hint": "Jusqu’à {max}",
   "gift_code": "Votre code (facultatif)",
-  "gift_code_hint": "5 à 20 lettres ou chiffres ; nous en créons un sinon",
+  "gift_code_hint": "5 à 20 lettres ou chiffres",
   "gift_message": "Message (facultatif)",
   "gift_message_hint": "Montré à ceux qui le réclament",
   "gift_days": "Durée",
