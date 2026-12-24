@@ -21,6 +21,7 @@ DECLARE
     jobEndTime       TIMESTAMP WITH TIME ZONE;
     executionTime    TIMESTAMP WITH TIME ZONE;
     schedule_time    TIMESTAMP WITH TIME ZONE;
+    game_day         DATE;  -- _games_01b
 BEGIN
     config       := get_platform_config();
     bearer_token := config->>'scheduler_bearer_token';
@@ -62,6 +63,23 @@ BEGIN
         IF p_public = TRUE THEN
             task     := 'PoolJob.waiting';
             duration := (challenge_record->>'challenge_waiting_time')::INT;
+            -- _games_01: a scheduled game (a start time in the future) waits until its start time.
+            schedule_time := (pool_record->>'pools_starting_at')::TIMESTAMPTZ;
+            -- _games_01b: a pool opened before the start for the day's topic and challenge joins that game (sealing
+            -- lets many pools of it run together); it inherits the start time and is linked to the day's game.
+            IF schedule_time IS NULL THEN
+                SELECT sg.starts_at, sg.game_date INTO schedule_time, game_day FROM scheduled_game_table sg
+                 WHERE sg.topics_id = (pool_record->>'topics_id')::UUID AND sg.challenge_id = (pool_record->>'challenge_id')::UUID
+                   AND sg.starts_at > NOW() + INTERVAL '5 seconds'
+                 ORDER BY sg.starts_at LIMIT 1;
+                IF schedule_time IS NOT NULL THEN
+                    UPDATE pools_table SET pools_starting_at = schedule_time WHERE pools_id = p_pools_id;
+                    INSERT INTO scheduled_game_pool_table (game_date, pools_id) VALUES (game_day, p_pools_id) ON CONFLICT DO NOTHING;
+                END IF;
+            END IF;
+            IF schedule_time IS NOT NULL AND schedule_time > NOW() + INTERVAL '5 seconds' THEN
+                duration := CEIL(EXTRACT(EPOCH FROM (schedule_time - NOW())))::INT;
+            END IF;
         ELSE
             schedule_time := (pool_record->>'pools_starting_at')::TIMESTAMPTZ;
             IF schedule_time IS NOT NULL AND schedule_time > NOW() THEN
@@ -145,5 +163,4 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'update_pool_status error for pool %: %', p_pools_id, SQLERRM;
 END;
-$function$
-
+$function$;

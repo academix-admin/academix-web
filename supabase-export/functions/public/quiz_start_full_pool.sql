@@ -16,6 +16,10 @@ DECLARE
     config JSONB;
     v_at   TIMESTAMPTZ := clock_timestamp() + INTERVAL '5 seconds';
 BEGIN
+    -- _games_01b: a full pool of a scheduled game waits for its start (other pools of the game may still fill).
+    IF NEW.pools_starting_at IS NOT NULL AND NEW.pools_starting_at > clock_timestamp() THEN
+        RETURN NULL;
+    END IF;
     IF NEW.pools_job IS DISTINCT FROM 'PoolJob.waiting'
        OR NEW.pools_job_end_at IS NULL
        OR NEW.pools_job_end_at::TIMESTAMPTZ <= v_at THEN
@@ -48,5 +52,4 @@ EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'quiz_start_full_pool for pool %: %', NEW.pools_id, SQLERRM;
     RETURN NULL;
 END;
-$function$
-
+$function$;

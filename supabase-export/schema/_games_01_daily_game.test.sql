@@ -18,6 +18,7 @@ DECLARE
     jobEndTime       TIMESTAMP WITH TIME ZONE;
     executionTime    TIMESTAMP WITH TIME ZONE;
     schedule_time    TIMESTAMP WITH TIME ZONE;
+    game_day         DATE;  -- _games_01b
 BEGIN
     config       := get_platform_config();
     bearer_token := config->>'scheduler_bearer_token';
@@ -61,6 +62,18 @@ BEGIN
             duration := (challenge_record->>'challenge_waiting_time')::INT;
             -- _games_01: a scheduled game (a start time in the future) waits until its start time.
             schedule_time := (pool_record->>'pools_starting_at')::TIMESTAMPTZ;
+            -- _games_01b: a pool opened before the start for the day's topic and challenge joins that game (sealing
+            -- lets many pools of it run together); it inherits the start time and is linked to the day's game.
+            IF schedule_time IS NULL THEN
+                SELECT sg.starts_at, sg.game_date INTO schedule_time, game_day FROM scheduled_game_table sg
+                 WHERE sg.topics_id = (pool_record->>'topics_id')::UUID AND sg.challenge_id = (pool_record->>'challenge_id')::UUID
+                   AND sg.starts_at > NOW() + INTERVAL '5 seconds'
+                 ORDER BY sg.starts_at LIMIT 1;
+                IF schedule_time IS NOT NULL THEN
+                    UPDATE pools_table SET pools_starting_at = schedule_time WHERE pools_id = p_pools_id;
+                    INSERT INTO scheduled_game_pool_table (game_date, pools_id) VALUES (game_day, p_pools_id) ON CONFLICT DO NOTHING;
+                END IF;
+            END IF;
             IF schedule_time IS NOT NULL AND schedule_time > NOW() + INTERVAL '5 seconds' THEN
                 duration := CEIL(EXTRACT(EPOCH FROM (schedule_time - NOW())))::INT;
             END IF;
@@ -166,6 +179,14 @@ CREATE TABLE IF NOT EXISTS public.scheduled_game_table (
 ALTER TABLE public.scheduled_game_table ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.scheduled_game_table FROM anon, authenticated;
 
+CREATE TABLE IF NOT EXISTS public.scheduled_game_pool_table (   -- _games_01b: every pool of a day's game
+  game_date date NOT NULL REFERENCES public.scheduled_game_table (game_date) ON DELETE CASCADE,
+  pools_id uuid NOT NULL,
+  PRIMARY KEY (game_date, pools_id)
+);
+ALTER TABLE public.scheduled_game_pool_table ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.scheduled_game_pool_table FROM anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.schedule_daily_game(p_date date DEFAULT NULL)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public', 'extensions', 'personal' AS $f$
 DECLARE
@@ -201,9 +222,11 @@ BEGIN
   IF v_topic IS NULL THEN RETURN jsonb_build_object('status', 'Games.no_free_topic'); END IF;
 
   -- The pool, starting at 20:00: the insert trigger asks update_pool_status, which waits until then.
+  INSERT INTO scheduled_game_table (game_date, pools_id, topics_id, challenge_id, starts_at) VALUES (v_date, NULL, v_topic, v_challenge, v_start);
   INSERT INTO pools_table (topics_id, challenge_id, pools_locale, pools_starting_at)
   VALUES (v_topic, v_challenge, 'en', v_start) RETURNING pools_id INTO v_pool;
-  INSERT INTO scheduled_game_table (game_date, pools_id, topics_id, challenge_id, starts_at) VALUES (v_date, v_pool, v_topic, v_challenge, v_start);
+  UPDATE scheduled_game_table SET pools_id = v_pool WHERE game_date = v_date;
+  INSERT INTO scheduled_game_pool_table (game_date, pools_id) VALUES (v_date, v_pool) ON CONFLICT DO NOTHING;
   RETURN jsonb_build_object('status', 'Games.ok', 'pools_id', v_pool, 'topics_id', v_topic, 'starts_at', v_start);
 END $f$;
 REVOKE ALL ON FUNCTION public.schedule_daily_game(date) FROM PUBLIC, anon, authenticated;
@@ -227,11 +250,64 @@ BEGIN
     'topic', coalesce(g.topics_identity->>p_locale, g.topics_identity->>'default', g.topics_identity->>'en'),
     'price', g.challenge_price, 'min_players', g.challenge_min_participants, 'questions', g.challenge_question_count,
     'pool_status', g.pools_status, 'started', g.pools_job IS DISTINCT FROM 'PoolJob.waiting',
-    'players', (SELECT count(*) FROM pools_members_table m WHERE m.pools_id = g.pools_id),
-    'joined', EXISTS (SELECT 1 FROM pools_members_table m WHERE m.pools_id = g.pools_id AND m.users_id = auth.uid()));
+    'players', (SELECT count(*) FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date),
+    'games', (SELECT count(*) FROM scheduled_game_pool_table sp WHERE sp.game_date = g.game_date),
+    'joined', EXISTS (SELECT 1 FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date AND m.users_id = auth.uid()));
 END $f$;
 REVOKE ALL ON FUNCTION public.get_scheduled_game(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_scheduled_game(text) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.quiz_start_full_pool()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'extensions', 'personal'
+AS $function$
+-- _quiz_01: a pool that fills starts in 5 seconds instead of waiting out the rest of its waiting
+-- time. It brings the waiting step's end forward and schedules the step again; the scheduler names
+-- every schedule uniquely (and runs anything due within a minute directly), and update_pool_status
+-- ignores a firing whose step has already moved on, so the original firing later does nothing.
+DECLARE
+    config JSONB;
+    v_at   TIMESTAMPTZ := clock_timestamp() + INTERVAL '5 seconds';
+BEGIN
+    -- _games_01b: a full pool of a scheduled game waits for its start (other pools of the game may still fill).
+    IF NEW.pools_starting_at IS NOT NULL AND NEW.pools_starting_at > clock_timestamp() THEN
+        RETURN NULL;
+    END IF;
+    IF NEW.pools_job IS DISTINCT FROM 'PoolJob.waiting'
+       OR NEW.pools_job_end_at IS NULL
+       OR NEW.pools_job_end_at::TIMESTAMPTZ <= v_at THEN
+        RETURN NULL;
+    END IF;
+
+    UPDATE pools_table
+    SET pools_job_end_at = v_at
+    WHERE pools_id = NEW.pools_id
+      AND pools_job = 'PoolJob.waiting';
+
+    config := get_platform_config();
+    PERFORM net.http_post(
+        url     := config->>'scheduler_api_url',
+        headers := jsonb_build_object(
+            'Authorization', config->>'scheduler_bearer_token',
+            'Content-Type',  'application/json'
+        ),
+        body    := jsonb_build_object(
+            'record', jsonb_build_object(
+                'pools_id',           NEW.pools_id,
+                'utc_execution_time', v_at,
+                'task',               'PoolJob.waiting'
+            )
+        )
+    );
+    RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+    -- Never block a join: if this fails, the pool starts at its usual time.
+    RAISE WARNING 'quiz_start_full_pool for pool %: %', NEW.pools_id, SQLERRM;
+    RETURN NULL;
+END;
+$function$;
 
 SELECT cron.schedule('scheduled-daily-game', '0 6 * * *', 'SELECT public.schedule_daily_game()');
 
@@ -266,6 +342,17 @@ BEGIN
   INSERT INTO pools_table (topics_id, challenge_id, pools_locale) VALUES (v_topic2, '7832bc4f-7b50-46e5-9ec3-ef5684232e90', 'fr') RETURNING pools_id INTO v_pool;
   SELECT EXTRACT(EPOCH FROM (pools_job_end_at::timestamptz - now()))::int INTO v_wait FROM pools_table WHERE pools_id = v_pool;
   IF v_wait NOT BETWEEN 55 AND 65 THEN RAISE EXCEPTION 'TEST a normal pool waits % s (expected 60)', v_wait; END IF;
-  RAISE EXCEPTION 'DRYRUN_OK off by default; 8pm Lagos pool waits until its start; once a day; app read; normal pools unchanged (topic %)', r->>'topic';
+  -- parallel pools: the scheduled pool sealed (full) does not start early; the next pool for the topic joins the 8pm game
+  DECLARE v_game_pool uuid := (r->>'pools_id')::uuid; v_p2 uuid; v_s2 timestamptz; v_end2 timestamptz;
+  BEGIN
+    UPDATE pools_table SET pools_status = 'Pools.sealed' WHERE pools_id = v_game_pool;
+    IF abs(EXTRACT(EPOCH FROM ((SELECT pools_job_end_at::timestamptz FROM pools_table WHERE pools_id = v_game_pool) - v_start))) > 5 THEN
+      RAISE EXCEPTION 'TEST a full scheduled pool moved its start'; END IF;
+    INSERT INTO pools_table (topics_id, challenge_id, pools_locale) VALUES ((r->>'topics_id')::uuid, '7832bc4f-7b50-46e5-9ec3-ef5684232e90', 'en') RETURNING pools_id INTO v_p2;
+    SELECT pools_starting_at, pools_job_end_at::timestamptz INTO v_s2, v_end2 FROM pools_table WHERE pools_id = v_p2;
+    IF v_s2 IS DISTINCT FROM v_start OR abs(EXTRACT(EPOCH FROM (v_end2 - v_start))) > 5 THEN RAISE EXCEPTION 'TEST the second pool did not join the 8pm game: % %', v_s2, v_end2; END IF;
+    IF (get_scheduled_game('en')->>'games')::int <> 2 THEN RAISE EXCEPTION 'TEST two pools not counted: %', get_scheduled_game('en'); END IF;
+  END;
+  RAISE EXCEPTION 'DRYRUN_OK parallel pools at 8pm, no early start when full; off by default; 8pm Lagos pool waits until its start; once a day; app read; normal pools unchanged (topic %)', r->>'topic';
 END $t$;
 ROLLBACK;
