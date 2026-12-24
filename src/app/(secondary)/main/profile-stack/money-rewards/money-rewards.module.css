@@ -1,0 +1,10 @@
+/* Money and rewards (24 Dec 2026): on the question bank frame; only what that frame lacks. Tokens only. */
+.amount { flex: 0 0 auto; font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amountEmpty { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.out { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.form { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.inlineAction { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.inlineAction:disabled { opacity: 0.5; cursor: default; }
+.good { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }
+.problem { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; }
+.move { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; }
