@@ -286,6 +286,14 @@ BEGIN
         RETURN result;
     END IF;
 
+    -- _treasury_02: prize money won with play credit unlocks as you play your own money; until then it plays, not withdraws
+    IF p_type = 'TransactionType.withdraw' AND debit_type = 'risk'
+       AND (balance_amount - new_balance) > balance_amount - public._credit_locked(p_user_id) THEN
+        result := jsonb_set(result, '{status}', '"Payment.credit_locked"');
+        result := result || jsonb_build_object('withdrawable', GREATEST(balance_amount - public._credit_locked(p_user_id), 0));
+        RETURN result;
+    END IF;
+
     IF debit_type = 'risk' AND referral_block IS NOT NULL 
     -- AND referral_block >= NOW() 
     THEN 
@@ -446,5 +454,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"Payment.failed"');
         RETURN result;
 END;
-$function$
-
+$function$;

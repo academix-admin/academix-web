@@ -52,6 +52,13 @@ BEGIN
     END IF;   
 
     -- Handle different reward types
+    -- _treasury_02: play credit given out each day stays within the day's budget (30% of yesterday's income)
+    IF reward_record.reward_type = 'RewardType.redeem_code'
+       AND public._credit_budget_left() < COALESCE(reward_record.reward_value::numeric, 0) THEN
+        result := jsonb_set(result, '{status}', '"RewardStatus.budget_spent"', false);
+        RETURN result;
+    END IF;
+
     CASE reward_record.reward_type
         WHEN 'RewardType.redeem_code' THEN 
             SELECT create_reward_redeem_code(
@@ -126,5 +133,4 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"RewardStatus.error"', false);
         RETURN result;
 END;
-$function$
-
+$function$;
