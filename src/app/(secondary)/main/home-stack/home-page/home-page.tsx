@@ -19,6 +19,7 @@ import HomePerformance from "./home-performance/home-performance";
 import HomeStatistics from "./home-statistics/home-statistics";
 import HomeQuizHistory from "./home-quiz-history/home-quiz-history";
 import HomeQuick from "./home-quick/home-quick";
+import HomeTonight from "./home-tonight/home-tonight";
 import LoadingView from '@/components/LoadingView/LoadingView'
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -65,6 +66,7 @@ export default function HomePage() {
             {/* Owner, 22 Dec: your level stays top-most; then Play, Make, Invite. The Make a challenge
                 panel is now the Make button (the panel is HomeShare, unused here). */}
             <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
+            <HomeTonight />
             <HomeQuick />
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />

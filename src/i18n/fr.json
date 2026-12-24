@@ -2132,5 +2132,17 @@
   "bk_edit": "Modifier",
   "bk_approve": "Approuver",
   "bk_save_approve": "Enregistrer et approuver",
-  "bk_keys": "Touches : A approuver, E modifier, R rejeter"
+  "bk_keys": "Touches : A approuver, E modifier, R rejeter",
+  "tn_label": "Le jeu du soir",
+  "tn_today": "Aujourd'hui à {time}",
+  "tn_tomorrow": "Demain à {time}",
+  "tn_starts_in": "Début dans {h} h {m} min",
+  "tn_starting": "Ça commence",
+  "tn_questions": "{n} questions",
+  "tn_players": "{n} inscrits (au moins {min} pour jouer)",
+  "tn_join": "Rejoindre le jeu du soir",
+  "tn_joined": "Vous êtes inscrit. Revenez au début.",
+  "tn_full": "Les jeux du soir sont pleins. Choisissez le thème dans Quiz pour en ouvrir un autre à la même heure.",
+  "tn_failed": "Impossible d'ouvrir le jeu du soir. Réessayez.",
+  "tn_rule": "Si moins de {min} s'inscrivent, chacun est remboursé et peut s'entraîner gratuitement."
 }

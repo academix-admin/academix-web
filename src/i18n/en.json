@@ -2132,5 +2132,17 @@
   "bk_edit": "Edit",
   "bk_approve": "Approve",
   "bk_save_approve": "Save and approve",
-  "bk_keys": "Keys: A approve, E edit, R reject"
+  "bk_keys": "Keys: A approve, E edit, R reject",
+  "tn_label": "Tonight's game",
+  "tn_today": "Today at {time}",
+  "tn_tomorrow": "Tomorrow at {time}",
+  "tn_starts_in": "Starts in {h} h {m} min",
+  "tn_starting": "Starting now",
+  "tn_questions": "{n} questions",
+  "tn_players": "{n} joined (at least {min} to play)",
+  "tn_join": "Join tonight's game",
+  "tn_joined": "You're in. Be back at the start.",
+  "tn_full": "Tonight's games are full right now. Pick the topic in Quiz to open another for the same time.",
+  "tn_failed": "Couldn't open tonight's game. Try again.",
+  "tn_rule": "If fewer than {min} join, everyone gets their entry back and can practise for free."
 }
