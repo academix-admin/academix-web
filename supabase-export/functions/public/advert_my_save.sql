@@ -28,7 +28,7 @@ BEGIN
     VALUES (v_user, coalesce(nullif(trim(p->>'advertiser'), ''), (SELECT users_username FROM users_table WHERE users_id = v_user)), trim(p->>'title'), p->>'body',
             p->>'image_url', nullif(p->>'link_url', ''), p->>'cta', p->>'category', v_place, v_pricing, v_bid,
             GREATEST(coalesce((p->>'min_age')::int, 0), 0), (p->>'max_age')::int,
-            (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'countries') x), (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'languages') x),
+            (CASE WHEN coalesce((p->>'my_country')::boolean, false) THEN ARRAY[(SELECT country_id FROM users_table WHERE users_id = v_user)] ELSE (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'countries') x) END), (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'languages') x),
             15, 0, 3, 'live', 'waiting', v_user)
     RETURNING campaign_id INTO v_id;
   ELSE
@@ -37,7 +37,7 @@ BEGIN
     UPDATE advert_campaign_table SET advertiser = coalesce(nullif(trim(p->>'advertiser'), ''), advertiser), title = trim(p->>'title'), body = p->>'body',
            image_url = p->>'image_url', link_url = nullif(p->>'link_url', ''), cta = p->>'cta', category = p->>'category', placement = v_place, pricing = v_pricing,
            bid = v_bid, min_age = GREATEST(coalesce((p->>'min_age')::int, 0), 0), max_age = (p->>'max_age')::int,
-           countries = (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'countries') x),
+           countries = (CASE WHEN coalesce((p->>'my_country')::boolean, false) THEN ARRAY[(SELECT country_id FROM users_table WHERE users_id = v_user)] ELSE (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'countries') x) END),
            languages = (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p->'languages') x),
            review_status = CASE WHEN c.title IS DISTINCT FROM trim(p->>'title') OR c.body IS DISTINCT FROM p->>'body' OR c.image_url IS DISTINCT FROM p->>'image_url'
                                      OR c.link_url IS DISTINCT FROM nullif(p->>'link_url', '') OR c.category IS DISTINCT FROM p->>'category'
