@@ -1,0 +1,10 @@
+BEGIN;
+DROP FUNCTION IF EXISTS public.advert_next(text); DROP FUNCTION IF EXISTS public.advert_complete(uuid); DROP FUNCTION IF EXISTS public.advert_click(uuid);
+DROP FUNCTION IF EXISTS public.advert_campaign_save(jsonb); DROP FUNCTION IF EXISTS public.advert_campaign_fund(uuid, numeric, text); DROP FUNCTION IF EXISTS public.advert_campaigns_admin();
+DROP FUNCTION IF EXISTS public.hunt_list(); DROP FUNCTION IF EXISTS public.hunt_claim(text); DROP FUNCTION IF EXISTS public.hunt_save(jsonb);
+DROP FUNCTION IF EXISTS public.hunt_code_add(uuid, text, text, numeric, int); DROP FUNCTION IF EXISTS public.hunt_fund(uuid, numeric, text, text); DROP FUNCTION IF EXISTS public.hunts_admin();
+DROP FUNCTION IF EXISTS public._can_earn(uuid); DROP FUNCTION IF EXISTS public._hunt_hash(text);
+DROP TABLE IF EXISTS public.hunt_guess_table; DROP TABLE IF EXISTS public.hunt_find_table; DROP TABLE IF EXISTS public.hunt_code_table; DROP TABLE IF EXISTS public.hunt_table;
+DROP TABLE IF EXISTS public.advert_view_table; DROP TABLE IF EXISTS public.advert_campaign_table;
+DELETE FROM public.platform_config_table WHERE config_key IN ('advert_rewarded_daily', 'hunt_wrong_per_hour');
+COMMIT;

@@ -1,0 +1,1 @@
+SELECT to_regclass('public.advert_campaign_table') IS NULL AND to_regclass('public.hunt_table') IS NULL AND to_regprocedure('public.treasury_fund(numeric,text,text,text)') IS NOT NULL AND to_regprocedure('public._play_credit(uuid,numeric,text,timestamp with time zone,text)') IS NOT NULL AS ready;
