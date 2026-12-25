@@ -17,7 +17,7 @@ import styles from '../security-shared/security.module.css';
  * Changing asks for the current PIN first. The PINs stay in this page's memory only. The app's
  * SecurityPinScreen is the same.
  */
-export default function PinManagement({ isNew, returnGroup }: { isNew: boolean; returnGroup?: string }) {
+export default function PinManagement({ isNew }: { isNew: boolean }) {
   const { t } = useLanguage();
   const nav = useNav();
   nav.title(t('page_title_pin_management'));
@@ -35,13 +35,6 @@ export default function PinManagement({ isNew, returnGroup }: { isNew: boolean; 
   const match = confirm.length === 6 ? (confirm === pin ? 'match' : 'mismatch') : 'none';
   const canSave = currentOk && state === 'ok' && match === 'match' && !busy;
 
-  const leave = async () => {
-    if (returnGroup) {
-      nav.pop();
-      await nav.goToGroupId(returnGroup);
-    } else nav.pop();
-  };
-
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
@@ -52,7 +45,7 @@ export default function PinManagement({ isNew, returnGroup }: { isNew: boolean; 
     if (result.kind === 'done') {
       setCurrent(''); setPin(''); setConfirm('');
       if (isNew) markSet();
-      await leave();
+      await nav.pop();
       return;
     }
     if (result.kind === 'noSession') setError(t('authentication_error'));
@@ -69,7 +62,7 @@ export default function PinManagement({ isNew, returnGroup }: { isNew: boolean; 
   return (
     <SecurityFrame
       title={t('security_page_title')}
-      onBack={() => (returnGroup ? nav.goToGroupId(returnGroup) : nav.pop())}
+      onBack={() => nav.pop()}
       busy={busy}
     >
       <AuthHeading title={isNew ? t('sec_create_pin') : t('sec_change_pin')} subtitle={t('signup_pin_subtitle')} />

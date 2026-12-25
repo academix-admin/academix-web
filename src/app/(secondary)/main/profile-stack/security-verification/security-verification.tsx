@@ -15,7 +15,6 @@ import styles from '../security-shared/security.module.css';
 interface SecurityVerificationProps {
   request: 'Pin' | 'Password';
   isNew?: boolean;
-  returnGroup?: string;
 }
 
 type Channel = 'Email' | 'Phone';
@@ -23,9 +22,9 @@ type Channel = 'Email' | 'Phone';
 /**
  * Check it's you (ACADEMIX_PLAN 5.4b, 21 Dec): before a PIN or password changes, a 6-digit code goes
  * to the account's email or phone. Chosen as cards, as sign-in's recovery; the first one is chosen
- * already. The app's SecurityVerifyScreen is the same.
+ * already. A PIN can be created from any tab: it opens there and goes back there. The app's SecurityVerifyScreen is the same.
  */
-export default function SecurityVerification({ request, isNew, returnGroup }: SecurityVerificationProps) {
+export default function SecurityVerification({ request, isNew }: SecurityVerificationProps) {
   const { t } = useLanguage();
   const nav = useNav();
   nav.title(t('page_title_security_verification'));
@@ -41,8 +40,6 @@ export default function SecurityVerification({ request, isNew, returnGroup }: Se
   const title = request === 'Pin' ? (isNew ? t('sec_create_pin') : t('sec_change_pin')) : t('sec_change_password');
   const value = channel === 'Email' ? email : channel === 'Phone' ? phone : '';
 
-  const goBack = () => (returnGroup ? nav.goToGroupId(returnGroup) : nav.pop());
-
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!channel || !value || loading) return;
@@ -56,8 +53,8 @@ export default function SecurityVerification({ request, isNew, returnGroup }: Se
       otpTimer$.start(300);
       nav.pushAndPopUntil(
         'security_otp',
-        (entry) => entry.key === (isNew && returnGroup ? 'profile_page' : 'security_page'),
-        { request, verification: channel, isNew: isNew ?? false, value, returnGroup },
+        (entry) => (request === 'Pin' ? entry.key !== 'security_verification' : entry.key === 'security_page'),
+        { request, verification: channel, isNew: isNew ?? false, value },
       );
     } catch (err) {
       console.error('send code', err);
@@ -68,7 +65,7 @@ export default function SecurityVerification({ request, isNew, returnGroup }: Se
   };
 
   return (
-    <SecurityFrame title={t('security_page_title')} onBack={goBack} busy={loading}>
+    <SecurityFrame title={t('security_page_title')} onBack={() => nav.pop()} busy={loading}>
       <AuthHeading title={title} subtitle={t('sec_verify_subtitle')} />
       <form className={authStyles.form} onSubmit={send}>
         <RadioGroup

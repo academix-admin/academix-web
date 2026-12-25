@@ -11,6 +11,13 @@ import MyAdverts from './ads/my-adverts';
 import AdvertDetail from './ads/advert-detail';
 import GiftCodes from './ads/gift-codes';
 import CheckAnswers from './ads/check-answers';
+import PlayCredit from '../payment-stack/play-credit/play-credit';
+import QuizCommitment from '../quiz-stack/quiz-commitment/quiz-commitment';
+import QuizChallenge from '../quiz-stack/quiz-challenge/quiz-challenge';
+import PoolMembers from '../quiz-stack/pool-members/pool-members';
+import SecurityVerification from '../profile-stack/security-verification/security-verification';
+import SecurityOtp from '../profile-stack/security-otp/security-otp';
+import PinManagement from '../profile-stack/pin-management/pin-management';
 
 export const SHARED_PAGES = {
   top_up_page: TopUpPage,
@@ -23,4 +30,12 @@ export const SHARED_PAGES = {
   advert_detail: AdvertDetail,
   gift_codes: GiftCodes,
   check_answers: CheckAnswers,
+  // 25 Dec 2026 (Part X): a game and everything joining one needs, so any tab can open it in place.
+  play_credit: PlayCredit,
+  quiz_commitment: QuizCommitment,
+  quiz_challenge: QuizChallenge,
+  pool_members: PoolMembers,
+  security_verification: SecurityVerification,
+  security_otp: SecurityOtp,
+  pin_mangement: PinManagement,
 };

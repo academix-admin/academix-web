@@ -15,6 +15,7 @@ import { QuizResultBody } from '../../main/shared/quiz-result-page/quiz-result-b
 import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
 import { countdown } from '../../main/quiz-stack/quiz-page/pool-status';
 import styles from './page.module.css';
+import { askQuestion, sendAnswer } from '@/lib/play/answer-service';
 import AnswerArea, { QUESTION_TYPE, type AnswerOption } from '../answer-area';
 import SittingLine from '../sitting-line';
 
@@ -34,19 +35,37 @@ type Question = {
   question_time_data: { question_time_value: number };
   question_type_data: { question_type_identity?: string; question_type_local_identity: string };
 };
+/** What became of an answer: 'saved' = the server has it but its mark was lost on the way. */
+type Mark = 'right' | 'wrong' | 'saved' | 'timeUp' | 'notSent';
 type Phase =
   | { kind: 'loading' }
   | { kind: 'reading'; q: Question; position: number; total: number }
   | { kind: 'answering'; q: Question; position: number; total: number; options: Option[]; endsAt: number }
   | { kind: 'sending'; q: Question; position: number; total: number; options: Option[]; endsAt: number }
-  | { kind: 'feedback'; right: boolean | null; position: number; total: number }
+  | { kind: 'feedback'; mark: Mark; position: number; total: number }
   | { kind: 'done'; answered: number; total: number }
   | { kind: 'result' }
   | { kind: 'closed' }
   | { kind: 'error' };
 
+type NextQuestion = { status: string; answered: number; total: number; question: Question; position: number; reveal_in_ms?: number };
+type Reveal = { status: string; wait_ms?: number; options_data?: AnswerOption[]; time_left_ms?: number };
+
+/** Sending for longer than this says so, so a slow network never looks like a frozen screen. */
+const SLOW_AFTER_MS = 2500;
+const MARK_WORDS: Record<Mark, string> = { right: 'qp_right', wrong: 'qp_wrong', saved: 'qp_saved', timeUp: 'qp_times_up', notSent: 'qp_not_sent' };
+
 const TYPE = QUESTION_TYPE;
 type Option = AnswerOption;
+
+/** Right and saved: a tick; wrong: a cross; time up: a clock; not sent: an exclamation. */
+function MarkIcon({ mark }: { mark: Mark }) {
+  const d = mark === 'right' || mark === 'saved' ? 'M5 12.5l4.5 4.5L19 7.5'
+    : mark === 'wrong' ? 'M6.5 6.5l11 11M17.5 6.5l-11 11'
+      : mark === 'timeUp' ? 'M12 7v5l3.5 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'
+        : 'M12 6v8M12 17.5v.5';
+  return <svg width="28" height="28" viewBox="0 0 24 24"><path d={d} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 
 export default function Quiz({ params }: { params: Promise<{ poolsId: string }> }) {
   const { poolsId } = use(params);
@@ -64,14 +83,15 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   const [text, setText] = useState('');
   const [slider, setSlider] = useState<number>(0);
   const [now, setNow] = useState(Date.now());
+  const [slow, setSlow] = useState(false);
   const signals = useRef({ left_app: 0, blur: 0, copy: 0, paste: 0 });
   const busy = useRef(false);
 
   // ── The pool (its clock, whether it is still open, when results are in) ─────────────────────────
   const readPool = useCallback(async (): Promise<QuizPool | null> => {
-    const { data, error } = await supabaseBrowser.rpc('result_quiz_pool_update', { p_locale: lang, p_pool_id: poolsId });
-    if (error || data?.status !== 'Pool.allowed') return null;
-    const p = new QuizPool(data.pools_quiz as BackendQuizPool);
+    const data = await askQuestion<{ status: string; pools_quiz: BackendQuizPool & { topics_id?: string } }>('result_quiz_pool_update', { p_locale: lang, p_pool_id: poolsId });
+    if (data?.status !== 'Pool.allowed') return null;
+    const p = new QuizPool(data.pools_quiz);
     setPool(p);
     setTopicId(data.pools_quiz?.topics_id ?? null);
     return p;
@@ -98,8 +118,8 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
     try {
       setPicked([]); setText('');
       signals.current = { left_app: 0, blur: 0, copy: 0, paste: 0 };
-      const { data, error } = await supabaseBrowser.rpc('quiz_next_question', { p_locale: lang, p_pool_id: poolsId });
-      if (error) { setPhase({ kind: 'error' }); return; }
+      const data = await askQuestion<NextQuestion>('quiz_next_question', { p_locale: lang, p_pool_id: poolsId });
+      if (!data) { setPhase({ kind: 'error' }); return; }
       if (data.status === 'Quiz.done') { setPhase({ kind: 'done', answered: data.answered, total: data.total }); return; }
       if (data.status !== 'Question.served') {
         const p = await readPool();
@@ -115,8 +135,8 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   }, [lang, poolsId, readPool]);
 
   const reveal = useCallback(async (q: Question, position: number, total: number) => {
-    const { data, error } = await supabaseBrowser.rpc('quiz_reveal_options', { p_locale: lang, p_pools_question_id: q.pools_question_id });
-    if (error) { setPhase({ kind: 'error' }); return; }
+    const data = await askQuestion<Reveal>('quiz_reveal_options', { p_locale: lang, p_pools_question_id: q.pools_question_id });
+    if (!data) { setPhase({ kind: 'error' }); return; }
     if (data.status === 'Options.too_soon') {
       window.setTimeout(() => { void reveal(q, position, total); }, Math.max(100, data.wait_ms ?? 300));
       return;
@@ -147,7 +167,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   }, [phase.kind]);
   useEffect(() => {
     if (phase.kind === 'answering' && now >= phase.endsAt) {
-      setPhase({ kind: 'feedback', right: null, position: phase.position, total: phase.total });
+      setPhase({ kind: 'feedback', mark: 'timeUp', position: phase.position, total: phase.total });
       window.setTimeout(() => { void next(); }, 3500);
     }
   }, [now, phase, next]);
@@ -174,7 +194,8 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
     if (phase.kind !== 'answering' || optionData.length === 0) return;
     const { q, position, total } = phase;
     setPhase({ ...phase, kind: 'sending' });
-    const { data, error } = await supabaseBrowser.rpc('submit_question_tracker', {
+    const slowly = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    const outcome = await sendAnswer({
       p_locale: lang,
       p_submission: {
         pools_question_id: q.pools_question_id,
@@ -182,11 +203,13 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
         option_data: optionData,
         signals: signals.current,
       },
-    });
-    const ok = !error && (data?.status === 'Submission.success' || data?.status === 'Submission.duplicate');
-    const right = ok && data?.question_status ? data.question_status === 'Question.completed' : null;
-    setPhase({ kind: 'feedback', right, position, total });
-    window.setTimeout(() => { void next(); }, 800);
+    }, phase.endsAt);
+    window.clearTimeout(slowly);
+    setSlow(false);
+    if (outcome.kind === 'closed') { await next(); return; }
+    const mark: Mark = outcome.kind === 'notSent' ? 'notSent' : outcome.right === null ? 'saved' : outcome.right ? 'right' : 'wrong';
+    setPhase({ kind: 'feedback', mark, position, total });
+    window.setTimeout(() => { void next(); }, mark === 'notSent' ? 2500 : 800);
   }, [phase, lang, next]);
 
   // ── Leaving ──────────────────────────────────────────────────────────────────────────────────────
@@ -261,6 +284,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
           <AnswerArea type={type} options={options} disabled={sending} picked={picked} onPick={setPicked}
             text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)} t={t} />
         )}
+        {sending && slow && <p className={styles.hint} role="status">{t('qp_sending_slow')}</p>}
       </div>
     );
   } else if (phase.kind === 'feedback') {
@@ -268,10 +292,10 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
       <div className={styles.play}>
         {progress}
         <div className={styles.feedback} role="status">
-          <span className={phase.right === true ? `${styles.mark} ${styles.markRight}` : phase.right === false ? `${styles.mark} ${styles.markWrong}` : styles.mark} aria-hidden="true">
-            {phase.right === true ? '✓' : phase.right === false ? '✕' : '…'}
+          <span className={phase.mark === 'right' ? `${styles.mark} ${styles.markRight}` : phase.mark === 'wrong' || phase.mark === 'notSent' ? `${styles.mark} ${styles.markWrong}` : styles.mark} aria-hidden="true">
+            <MarkIcon mark={phase.mark} />
           </span>
-          <p className={styles.feedbackText}>{phase.right === true ? t('qp_right') : phase.right === false ? t('qp_wrong') : t('qp_times_up')}</p>
+          <p className={styles.feedbackText}>{t(MARK_WORDS[phase.mark])}</p>
           <p className={styles.hint}>{phase.position < phase.total ? t('qp_next_coming') : t('qp_last_done')}</p>
         </div>
       </div>

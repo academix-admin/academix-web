@@ -4,9 +4,8 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import styles from './active-quiz-topic.module.css';
 import { useLanguage } from '@/context/LanguageContext';
-import { ensureSession } from '@/utils/checkers';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { leaveGame, readActiveGame, type Read } from '@/lib/play/game-service';
 import { UserDisplayQuizTopicModel, QuizPool } from '@/models/user-display-quiz-topic-model';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useIsTop, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
@@ -27,13 +26,6 @@ import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import { dialogLayout } from '@/styles/dialog-layout';
 
-interface LeaveQuizResponse {
-  status: string;
-  pools_id?: string;
-}
-
-const LEAVE_URL = 'https://elfoxu5sxf.execute-api.eu-north-1.amazonaws.com/prod/leave';
-
 /** A pool that has closed, ended or been cancelled is no longer "your quiz". */
 function poolIsOver(pool?: QuizPool | null): boolean {
   if (!pool) return false;
@@ -51,18 +43,13 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
   const nav = useNav();
   const pageOnTop = useIsTop();
   const { userData, __meta } = useUserData();
-  const [activeQuiz, demandActiveQuiz, setActiveQuiz, { isHydrated }] = useActiveQuiz(lang);
+  const [activeQuiz, demandActiveQuiz, setActiveQuiz] = useActiveQuiz(lang);
   const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
   const { closeDisplay } = useQuizDisplay();
   const { showToast, ToastComponent } = useTopViewer();
   const activeRef = useRef(activeQuiz);
   activeRef.current = activeQuiz;
   const refreshingRef = useRef(false);
-
-  useEffect(() => {
-    if (!isHydrated || !activeQuiz) return;
-    nav.provideObject('getActiveQuiz', () => activeQuiz, { global: true, scope: 'quiz-topics' });
-  }, [isHydrated, activeQuiz, nav]);
 
   const handlePoolChange = useCallback((event: PoolChangeEvent) => {
     const { eventType, newRecord: quizPool, oldRecordId: poolsId } = event;
@@ -102,28 +89,20 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
     if (poolsId) poolsSubscriptionManager.addQuizTopicPool({ poolsId, poolsSubscriptionType: 'active' });
   }, [activeQuiz]);
 
-  const fetchActiveQuiz = useCallback(async (): Promise<UserDisplayQuizTopicModel | null> => {
-    try {
-      const { data, error } = await supabaseBrowser.rpc('get_active_quiz', { p_locale: lang });
-      if (error) {
-        console.error('[ActiveQuizTopic] get_active_quiz:', error);
-        return null;
-      }
-      return data ? new UserDisplayQuizTopicModel(data) : null;
-    } catch (err) {
-      console.error('[ActiveQuizTopic] get_active_quiz:', err);
-      onStateChange?.('error');
-      return null;
-    }
+  // "No game" and "couldn't ask" differ: only an answer may take the player's game off the screen.
+  const fetchActiveQuiz = useCallback(async (): Promise<Read<UserDisplayQuizTopicModel | null>> => {
+    const read = await readActiveGame(lang);
+    return read.ok ? { ok: true, value: read.value ? new UserDisplayQuizTopicModel(read.value) : null } : read;
   }, [lang]);
 
   useEffect(() => {
     if (!userData) return;
     demandActiveQuiz(async ({ set }) => {
-      const active = await fetchActiveQuiz();
-      set(active);
+      const read = await fetchActiveQuiz();
+      if (!read.ok) { onStateChange?.(activeRef.current ? 'data' : 'error'); return; }
+      set(read.value);
       // 'data' only when there really is an active quiz, so the page's empty/error view can show.
-      onStateChange?.(active ? 'data' : 'none');
+      onStateChange?.(read.value ? 'data' : 'none');
     });
   }, [demandActiveQuiz, userData]);
 
@@ -132,7 +111,9 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
     if (!userData || refreshingRef.current) return;
     refreshingRef.current = true;
     try {
-      const active = await fetchActiveQuiz();
+      const read = await fetchActiveQuiz();
+      if (!read.ok) return;
+      const active = read.value;
       const prev = activeRef.current;
       if (JSON.stringify(active?.quizPool ?? null) === JSON.stringify(prev?.quizPool ?? null)) return;
       if (active?.quizPool) {
@@ -162,30 +143,14 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
   };
 
   const handleLeave = async () => {
-    try {
-      const jwt = await ensureSession();
-      if (!jwt) {
-        showToast(t('aq_leave_failed'), 'error');
-        return;
-      }
-      // No user id: the Lambda reads the caller from the JWT.
-      const response = await fetch(LEAVE_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ locale: lang }),
-      });
-      const leave: LeaveQuizResponse = await response.json();
-      if (leave.status === 'PoolActive.success' || leave.status === 'PoolActive.no_active') {
-        dropActive(leave.pools_id);
-        showToast(t('aq_left'), 'success');
-      } else if (leave.status === 'PoolActive.blocked') {
-        showToast(t('aq_leave_blocked'), 'error');
-        void refresh();
-      } else {
-        showToast(t('aq_leave_failed'), 'error');
-      }
-    } catch (error) {
-      console.error('[ActiveQuizTopic] leave:', error);
+    const outcome = await leaveGame(lang);
+    if (outcome.kind === 'left') {
+      dropActive(outcome.poolsId);
+      showToast(t('aq_left'), 'success');
+    } else if (outcome.kind === 'started') {
+      showToast(t('aq_leave_blocked'), 'error');
+      void refresh();
+    } else if (outcome.kind === 'failed') {
       showToast(t('aq_leave_failed'), 'error');
     }
   };

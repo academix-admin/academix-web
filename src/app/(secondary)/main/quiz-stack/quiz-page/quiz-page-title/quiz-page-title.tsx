@@ -179,12 +179,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
   useEffect(() => {
     if (!scannedQuizPool) return;
     nav.provideObject(
-      'getActiveQuiz',
-      () => scannedQuizPool,
-      { global: true, scope: 'quiz-topics' }
-    );
-
-    nav.provideObject(
       'getCodeQuiz',
       () => scannedQuizPool,
       { global: true, scope: 'quiz-topics' }

@@ -36,7 +36,7 @@ const csp = [
   // them needs nonce-based CSP via middleware — tracked as the hardening follow-up in Part V, S15.
   `script-src 'self' 'unsafe-inline' 'unsafe-eval'${VERCEL_TOOLBAR.script}`,
   `style-src 'self' 'unsafe-inline'${VERCEL_TOOLBAR.style}`,
-  `img-src 'self' data: blob: ${SUPABASE_ORIGIN} https://flagcdn.com${VERCEL_TOOLBAR.img}`,
+  `img-src 'self' data: blob: ${SUPABASE_ORIGIN} https://flagcdn.com https://lh3.googleusercontent.com${VERCEL_TOOLBAR.img}`,
   `font-src 'self' data:${VERCEL_TOOLBAR.font}`,
   `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS} ${API_GATEWAYS}${VERCEL_TOOLBAR.connect}`,
   ...(VERCEL_TOOLBAR.frame ? [VERCEL_TOOLBAR.frame] : []),
@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
         hostname: 'iewqfmkngcgayxbbnpiz.supabase.co',
         // optional: pathPattern: '/**',
       },
+      // Photos of people who signed in with Google; without it next/image refuses them.
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
   },
   async headers() {
@@ -90,10 +92,11 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           // Don't leak in-app paths (which can carry ids) to third-party sites via Referer.
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          // Deny hardware/ambient APIs this app never uses, so injected script can't reach them.
+          // Deny hardware/ambient APIs this app never uses, so injected script can't reach them. The camera
+          // is used on our own pages only: joining a game by its QR code.
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+            value: 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
           },
           // 2 years + preload is the HSTS preload-list requirement.
           {

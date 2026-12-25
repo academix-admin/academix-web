@@ -40,11 +40,7 @@ export default function SetPinPrompt() {
           variant: 'primary',
           onClick: async () => {
             prompt.close();
-            await (await nav.goToGroupId('profile-stack')).push('security_verification', {
-              request: 'Pin',
-              isNew: true,
-              returnGroup: 'home-stack',
-            });
+            await nav.push('security_verification', { request: 'Pin', isNew: true });
           },
         },
       ]}

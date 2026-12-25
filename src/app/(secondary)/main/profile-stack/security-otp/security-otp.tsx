@@ -14,7 +14,6 @@ interface SecurityOtpProps {
   verification: 'Email' | 'Phone';
   value: string;
   isNew: boolean;
-  returnGroup: string | undefined;
 }
 
 const HELP: Record<CodeState, string> = {
@@ -33,16 +32,16 @@ const BAD: CodeState[] = ['wrong', 'regionBlocked', 'failed', 'resendFailed'];
  * view model (useOtpModel, 'Recovery'), so the check, the resend countdown and the wording agree. A
  * right code opens the new PIN or password. The app's SecurityOtpScreen is the same.
  */
-export default function SecurityOtp({ request, verification, value, isNew, returnGroup }: SecurityOtpProps) {
+export default function SecurityOtp({ request, verification, value, isNew }: SecurityOtpProps) {
   const { t, tNode, lang } = useLanguage();
   const nav = useNav();
   nav.title(t('page_title_security_otp'));
   const isTop = nav.isTop();
   const model = useOtpModel('Recovery', verification === 'Email' ? 'UserLoginType.email' : 'UserLoginType.phone', value, lang);
 
-  // Opened with no code on its way (a reload after the countdown's time): back to the start.
+  // Opened with no code on its way (a reload after the countdown's time): back to where it was asked for.
   useEffect(() => {
-    if (model.expired && isTop) nav.popToRoot();
+    if (model.expired && isTop) nav.pop();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nav is stable for this page.
   }, [model.expired, isTop]);
 
@@ -50,7 +49,7 @@ export default function SecurityOtp({ request, verification, value, isNew, retur
     const outcome = await model.enter(next);
     if (outcome?.kind !== 'reset') return;
     if (request === 'Pin') {
-      nav.pushAndPopUntil('pin_mangement', (entry) => entry.key === (isNew && returnGroup ? 'profile_page' : 'security_page'), { isNew, returnGroup });
+      nav.pushAndPopUntil('pin_mangement', (entry) => entry.key !== 'security_otp', { isNew });
     } else {
       nav.pushAndPopUntil('password_management', (entry) => entry.key === 'security_page');
     }

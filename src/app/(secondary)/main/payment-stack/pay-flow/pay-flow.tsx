@@ -445,7 +445,7 @@ export default function PayFlow({ kind }: { kind: Kind }) {
             pinDialog.close();
             if (pinErrorType === 'not_set') {
               setPinErrorType(null);
-              await (await nav.goToGroupId('profile-stack')).push('security_verification', { request: 'Pin', isNew: true, returnGroup: 'payment-stack' });
+              await nav.push('security_verification', { request: 'Pin', isNew: true });
             }
           },
         }]}

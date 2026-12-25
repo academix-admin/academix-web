@@ -1,22 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIsTop, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { BackendUserDisplayQuizTopicModel, UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
-import { PaginateModel } from '@/models/paginate-model';
+import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './home-tonight.module.css';
 import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 /**
  * The daily 8pm game (launch gate 7, _games_01; owner 24 Dec 2026: daily 8pm, MINI, a different topic each day).
- * Shows nothing until a game is scheduled (the switch is off until launch). Join opens the game like the Quiz tab
- * does: the open-games page is read, the open pool of tonight's game the server names (sealing can make many; a normal
- * game of the same topic runs beside them and is not one) is handed over, and quiz_commitment takes it from there (pay, PIN, waiting room until 8pm).
+ * Shows nothing until a game is scheduled (the switch is off until launch). Join opens the pool the server
+ * names, by id, in this stack (it scanned 200 open games for it); with every pool full it opens the entry
+ * itself, which starts another pool for the same 8pm. Once you are in, it opens your waiting room.
  */
 
 type Game = {
@@ -37,8 +36,7 @@ export default function HomeTonight() {
   const { userData } = useUserData();
   const nav = useNav();
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow', deps: [lang] });
-  const [opening, setOpening] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  const [activeQuiz] = useActiveQuiz(lang);
   const now = useNow(30000);
 
   const load = useCallback(() => {
@@ -50,6 +48,13 @@ export default function HomeTonight() {
   const reload = useCallback(() => { StateStack.core.resetDemand('secondary_flow', KEY); load(); }, [load]);
   useEffect(() => { if (userData) load(); }, [userData, load]);
   usePageLifecycle(nav, { onResume: () => { if (userData) reload(); } }, [userData, reload]);
+  // Joining happens over this page now: read again when it is back on top.
+  const isTop = useIsTop();
+  const covered = useRef(false);
+  useEffect(() => {
+    if (!isTop) covered.current = true;
+    else if (covered.current) { covered.current = false; reload(); }
+  }, [isTop, reload]);
 
   const game = state && state.status === 'Games.ok' ? (state as Game) : null;
   if (!game || game.started) return null;
@@ -60,31 +65,10 @@ export default function HomeTonight() {
   const today = new Date(now).toDateString() === start.toDateString();
   const time = start.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
 
-  const join = async () => {
-    if (opening) return;
-    setOpening(true); setNote(null);
-    try {
-      const { data, error } = await supabaseBrowser.rpc('fetch_public_quizzes', {
-        p_locale: lang, p_limit_by: 200, p_type: 'public', p_after_quiz_topics: new PaginateModel().toJson(),
-      });
-      if (error) throw error;
-      const quizzes = ((data || []) as BackendUserDisplayQuizTopicModel[]).map((r) => new UserDisplayQuizTopicModel(r));
-      // Only a pool of tonight's game: a normal game of the same topic runs beside it (_games_02) and is not this one.
-      const pick = game.open_pools_id ? quizzes.find((q) => q.quizPool?.poolsId === game.open_pools_id) : undefined;
-      if (!pick?.quizPool?.poolsId) {
-        // Every pool of the game is full right now: the Quiz tab opens a new one for the same 8pm start.
-        setNote(t('tn_full'));
-        void nav.goToGroupId('quiz-stack');
-        return;
-      }
-      nav.provideObject('getQuizByPoolsId', () => (id: string) => quizzes.find((q) => q.quizPool?.poolsId === id), { global: true, scope: 'quiz-topics' });
-      await nav.push('quiz_commitment', { poolsId: pick.quizPool.poolsId, action: 'public' });
-    } catch (err) {
-      console.error('[HomeTonight] join failed:', err);
-      setNote(t('tn_failed'));
-    } finally {
-      setOpening(false);
-    }
+  const mine = game.joined && activeQuiz?.topicsId === game.topics_id ? activeQuiz.quizPool?.poolsId : undefined;
+  const join = () => {
+    if (game.open_pools_id) void nav.push('quiz_commitment', { poolsId: game.open_pools_id, action: 'public' });
+    else void nav.push('quiz_challenge', { topicsId: game.topics_id, pType: 'public', challengeId: game.challenge_id });
   };
 
   return (
@@ -99,10 +83,9 @@ export default function HomeTonight() {
         <span>{t('tn_questions', { n: String(game.questions) })}</span>
         <span>{t('tn_players', { n: game.players.toLocaleString(lang), min: String(game.min_players) })}</span>
       </p>
-      {game.joined
-        ? <p className={styles.joined}>{t('tn_joined')}</p>
-        : <button type="button" className={styles.join} onClick={join} disabled={opening} aria-busy={opening}>{t('tn_join')}</button>}
-      {note && <p className={styles.note} role="status">{note}</p>}
+      {game.joined && <p className={styles.joined}>{t('tn_joined')}</p>}
+      {mine && <button type="button" className={styles.join} onClick={() => void nav.push('quiz_commitment', { poolsId: mine, action: 'active' })}>{t('tn_open')}</button>}
+      {!game.joined && <button type="button" className={styles.join} onClick={join}>{t('tn_join')}</button>}
       <p className={styles.small}>{t('tn_rule', { min: String(game.min_players) })}</p>
       <SponsoredCard placement="tonight_sponsor" variant="line" />
     </section>
