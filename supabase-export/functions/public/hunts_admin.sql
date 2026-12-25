@@ -15,4 +15,5 @@ BEGIN
                 FROM hunt_code_table k WHERE k.hunt_id = h.hunt_id),
       'players', (SELECT count(DISTINCT f.users_id) FROM hunt_find_table f JOIN hunt_code_table k ON k.hunt_code_id = f.hunt_code_id WHERE k.hunt_id = h.hunt_id)) ORDER BY h.created_at DESC)
     FROM hunt_table h), '[]'::jsonb));
-END $function$;
+END $function$
+

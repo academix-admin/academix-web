@@ -17,4 +17,5 @@ BEGIN
                                      our_profit_amount, adc_amount, exchange_rate, currency, method_checker, pools_id, redeem_code_id)
     VALUES (v_adc, NULL, 'profit', p_amount, 0, 0, p_amount, p_amount, 1, 'ADC', 'advert', NULL, NULL);
   END IF;
-END $function$;
+END $function$
+

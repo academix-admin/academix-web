@@ -21,4 +21,5 @@ BEGIN
                AND (d.bank_draft_sample OR v_mode = 'full')
              ORDER BY d.bank_draft_sample DESC, d.bank_draft_created_at
              LIMIT LEAST(GREATEST(coalesce(p_limit, 20), 1), 100)) d), '[]'::jsonb));
-END $function$;
+END $function$
+

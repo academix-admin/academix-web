@@ -194,4 +194,5 @@ EXCEPTION
         result := jsonb_set(result, '{status}', '"StreaksReward.error"', false);
         RETURN result;
 END;
-$function$;
+$function$
+

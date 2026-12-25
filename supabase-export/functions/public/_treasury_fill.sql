@@ -29,4 +29,5 @@ BEGIN
     END IF;
   END LOOP;
   RETURN v_total;
-END $function$;
+END $function$
+

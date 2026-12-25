@@ -62,4 +62,5 @@ BEGIN
   WHERE questions_id = p_questions_id;
   RETURN jsonb_build_object('status', 'Note.saved', 'explanation', v_expl, 'source', v_src, 'locked', v_approved);
 END;
-$function$;
+$function$
+

@@ -167,4 +167,5 @@ BEGIN
         'safe_balance',     LEAST(v_wallet_balance, p_fw_balance)
     );
 END;
-$function$;
+$function$
+

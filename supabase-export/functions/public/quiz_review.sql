@@ -69,4 +69,5 @@ BEGIN
         WHERE pqt.pools_id = p_pool_id
       ) x), '[]'::jsonb));
 END;
-$function$;
+$function$
+

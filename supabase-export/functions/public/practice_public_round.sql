@@ -33,4 +33,5 @@ BEGIN
         ORDER BY q.ord)
       FROM unnest(v_ids) WITH ORDINALITY AS q(id, ord)));
 END;
-$function$;
+$function$
+

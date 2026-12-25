@@ -30,4 +30,5 @@ BEGIN
                             'topics_id', v_q.topics_id,
                             'editable', NOT (v_approved AND v_expl IS NOT NULL AND v_src IS NOT NULL));
 END;
-$function$;
+$function$
+

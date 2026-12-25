@@ -17,4 +17,5 @@ BEGIN
   IF r->>'status' <> 'Treasury.ok' THEN RETURN jsonb_build_object('status', 'Hunt.failed'); END IF;
   UPDATE hunt_table SET budget = budget + p_amount, updated_at = now() WHERE hunt_id = p_hunt;
   RETURN jsonb_build_object('status', 'Hunt.funded', 'left', (SELECT budget - spent FROM hunt_table WHERE hunt_id = p_hunt));
-END $function$;
+END $function$
+

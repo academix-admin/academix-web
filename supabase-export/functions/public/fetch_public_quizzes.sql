@@ -256,4 +256,5 @@ BEGIN
     )
     FROM with_tracker wt;
 END;
-$function$;
+$function$
+

@@ -19,4 +19,5 @@ BEGIN
       'found', (SELECT count(*) FROM hunt_find_table f JOIN hunt_code_table k ON k.hunt_code_id = f.hunt_code_id WHERE k.hunt_id = h.hunt_id AND f.users_id = v_user),
       'total', (SELECT count(*) FROM hunt_code_table k WHERE k.hunt_id = h.hunt_id)) ORDER BY h.ends_at NULLS LAST, h.created_at DESC)
     FROM hunt_table h WHERE h.status = 'live' AND h.starts_at <= now() AND (h.ends_at IS NULL OR h.ends_at > now())), '[]'::jsonb));
-END $function$;
+END $function$
+

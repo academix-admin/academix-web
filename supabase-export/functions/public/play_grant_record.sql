@@ -11,4 +11,5 @@ AS $function$
   UPDATE play_grant_table
   SET games = games + 1, spent = spent + COALESCE((SELECT ct.challenge_price FROM challenge_table ct WHERE ct.challenge_id = p_challenge), 0)
   WHERE session_id = p_session AND users_id = p_user
-$function$;
+$function$
+

@@ -19,4 +19,5 @@ BEGIN
         'claims', g.claims, 'min_age', g.min_age, 'my_country', g.country_id IS NOT NULL, 'expires_at', g.expires_at,
         'status', CASE WHEN g.status = 'live' AND g.expires_at <= now() THEN 'ended' ELSE g.status END, 'returned', g.returned, 'created_at', g.created_at) ORDER BY g.created_at DESC)
       FROM gift_code_table g WHERE g.sponsor_id = v_user), '[]'::jsonb));
-END $function$;
+END $function$
+

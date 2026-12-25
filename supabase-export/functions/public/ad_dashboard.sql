@@ -28,4 +28,5 @@ BEGIN
       FROM advert_campaign_table c WHERE c.owner_id = v_user), '[]'::jsonb),
     'record', coalesce((SELECT jsonb_agg(jsonb_build_object('created_at', l.created_at, 'kind', l.kind, 'amount', l.amount, 'note', l.note, 'balance_after', l.balance_after) ORDER BY l.created_at DESC)
       FROM (SELECT * FROM ad_account_ledger_table WHERE users_id = v_user ORDER BY created_at DESC LIMIT 30) l), '[]'::jsonb));
-END $function$;
+END $function$
+

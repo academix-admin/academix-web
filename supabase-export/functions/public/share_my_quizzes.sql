@@ -26,4 +26,5 @@ BEGIN
       FROM public.share_quiz_table q
      WHERE q.share_quiz_owner = v_uid AND q.share_quiz_status <> 'hidden'), '[]'::jsonb);
 END;
-$function$;
+$function$
+

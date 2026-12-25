@@ -56,4 +56,5 @@ BEGIN
 
   RETURN jsonb_build_object('moved', v_moved, 'made', v_made, 'groups', v_groups);
 END;
-$function$;
+$function$
+

@@ -19,4 +19,5 @@ BEGIN
   DELETE FROM public.share_group_member_table WHERE share_group_id = p_group_id AND users_id = v_uid;
   RETURN jsonb_build_object('status', CASE WHEN FOUND THEN 'Group.left' ELSE 'Group.not_member' END);
 END;
-$function$;
+$function$
+

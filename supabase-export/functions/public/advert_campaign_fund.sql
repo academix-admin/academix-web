@@ -18,4 +18,5 @@ BEGIN
   UPDATE advert_campaign_table SET paid_total = paid_total + p_amount, viewer_budget = viewer_budget + round(p_amount * (1 - v_cut), 2), updated_at = now()
    WHERE campaign_id = p_campaign;
   RETURN jsonb_build_object('status', 'Advert.funded', 'viewer_budget', (SELECT viewer_budget - viewer_spent FROM advert_campaign_table WHERE campaign_id = p_campaign));
-END $function$;
+END $function$
+

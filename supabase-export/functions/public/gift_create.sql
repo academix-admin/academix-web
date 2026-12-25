@@ -38,4 +38,5 @@ BEGIN
           now() + make_interval(days => v_days), v_tx)
   RETURNING gift_id INTO v_id;
   RETURN jsonb_build_object('status', 'Gift.created', 'gift_id', v_id, 'code', v_code, 'total', v_total);
-END $function$;
+END $function$
+

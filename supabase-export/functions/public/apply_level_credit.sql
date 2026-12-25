@@ -31,4 +31,5 @@ BEGIN
   END LOOP;
   RETURN v_n;
 END;
-$function$;
+$function$
+

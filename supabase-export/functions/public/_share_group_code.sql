@@ -16,4 +16,5 @@ BEGIN
   END LOOP;
   RETURN v_code;
 END;
-$function$;
+$function$
+

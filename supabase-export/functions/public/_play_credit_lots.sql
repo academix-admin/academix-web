@@ -34,4 +34,5 @@ AS $function$
     AND c.redeem_code_source IS DISTINCT FROM 'ENTRY'
     AND c.redeem_code_rule_id IS NULL
     AND NOT EXISTS (SELECT 1 FROM redeemable_table r WHERE r.redeem_code_id = c.redeem_code_id)
-$function$;
+$function$
+

@@ -7,4 +7,5 @@ CREATE OR REPLACE FUNCTION public._play_grant_rules()
  LANGUAGE sql
  IMMUTABLE
  SET search_path TO ''
-AS $function$ SELECT '{"minutes": 30, "games": 5, "coins": 5000}'::jsonb $function$;
+AS $function$ SELECT '{"minutes": 30, "games": 5, "coins": 5000}'::jsonb $function$
+

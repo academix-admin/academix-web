@@ -13,4 +13,5 @@ BEGIN
     RETURN jsonb_build_object('status', 'Gift.not_found');
   END IF;
   RETURN jsonb_build_object('status', 'Gift.ended_by_you', 'returned', public._gift_close(p_gift));
-END $function$;
+END $function$
+

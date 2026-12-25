@@ -25,4 +25,5 @@ BEGIN
     WHERE share_quiz_id = p_quiz AND users_id = p_user;
   END IF;
 END;
-$function$;
+$function$
+

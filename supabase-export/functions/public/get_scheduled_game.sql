@@ -29,4 +29,5 @@ BEGIN
     'players', (SELECT count(*) FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date),
     'games', (SELECT count(*) FROM scheduled_game_pool_table sp WHERE sp.game_date = g.game_date),
     'joined', EXISTS (SELECT 1 FROM pools_members_table m JOIN scheduled_game_pool_table sp ON sp.pools_id = m.pools_id WHERE sp.game_date = g.game_date AND m.users_id = auth.uid()));
-END $function$;
+END $function$
+

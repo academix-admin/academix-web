@@ -19,4 +19,5 @@ BEGIN
       'paid_views', (SELECT count(*) FROM advert_view_table v WHERE v.campaign_id = c.campaign_id AND v.reward > 0),
       'viewers', (SELECT count(DISTINCT users_id) FROM advert_view_table v WHERE v.campaign_id = c.campaign_id)) ORDER BY c.created_at DESC)
     FROM advert_campaign_table c), '[]'::jsonb));
-END $function$;
+END $function$
+

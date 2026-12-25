@@ -20,4 +20,5 @@ BEGIN
      WHERE campaign_id = v_campaign AND review_status = 'approved';
   END IF;
   RETURN jsonb_build_object('status', 'Advert.reported');
-END $function$;
+END $function$
+

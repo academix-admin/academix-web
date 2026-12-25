@@ -22,4 +22,5 @@ BEGIN
   v_tx := (tx->'transaction_details'->>'transaction_id')::uuid;
   UPDATE transaction_table SET transaction_service = 'advert' WHERE transaction_id = v_tx;
   RETURN jsonb_build_object('status', 'Ads.returned', 'amount', v_amt, 'balance', public._ad_account_post(v_user, 'return', v_amt, NULL, v_tx, 'to wallet'));
-END $function$;
+END $function$
+

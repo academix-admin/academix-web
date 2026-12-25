@@ -17,4 +17,5 @@ BEGIN
    WHERE m.redeemable_id = NEW.redeemable_id LIMIT 1;
   PERFORM _treasury_post('spend', LEAST(v_amount, coalesce(v_price, v_amount)), v_backing, NEW.redeem_code_id, v_pool, NEW.users_id);
   RETURN NULL;
-END $function$;
+END $function$
+

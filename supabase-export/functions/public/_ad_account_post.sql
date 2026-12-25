@@ -21,4 +21,5 @@ BEGIN
   INSERT INTO ad_account_ledger_table (users_id, kind, amount, campaign_id, transaction_id, note, balance_after)
   VALUES (p_user, p_kind, p_amount, p_campaign, p_tx, p_note, v_bal);
   RETURN v_bal;
-END $function$;
+END $function$
+

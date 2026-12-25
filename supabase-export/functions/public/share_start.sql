@@ -74,4 +74,5 @@ BEGIN
     'served_at', v_attempt.share_attempt_served,
     'question', public._share_question_json(v_attempt));
 END;
-$function$;
+$function$
+

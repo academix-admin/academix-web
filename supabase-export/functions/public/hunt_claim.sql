@@ -33,4 +33,5 @@ BEGIN
   UPDATE hunt_code_table SET finds = finds + 1 WHERE hunt_code_id = k.hunt_code_id;
   UPDATE hunt_table SET spent = spent + k.reward, updated_at = now() WHERE hunt_id = h.hunt_id;
   RETURN jsonb_build_object('status', 'Hunt.found', 'reward', k.reward, 'hunt', h.title, 'hint', k.hint);
-END $function$;
+END $function$
+

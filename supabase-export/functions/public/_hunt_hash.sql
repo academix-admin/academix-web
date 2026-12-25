@@ -8,4 +8,5 @@ CREATE OR REPLACE FUNCTION public._hunt_hash(p_code text)
  IMMUTABLE
 AS $function$
   SELECT md5('academix-hunt:' || upper(regexp_replace(coalesce(p_code, ''), '\s', '', 'g')))
-$function$;
+$function$
+

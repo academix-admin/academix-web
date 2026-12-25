@@ -34,4 +34,5 @@ BEGIN
                                                    'marked', o.options_id = t.marked_option_id) ORDER BY o.options_created_at, o.options_id)
                 FROM options_table o WHERE o.questions_id = t.questions_id),
     'standing', v_st);
-END $function$;
+END $function$
+

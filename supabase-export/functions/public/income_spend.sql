@@ -15,4 +15,5 @@ BEGIN
     RETURN jsonb_build_object('status', 'Income.bad_request');
   END IF;
   RETURN jsonb_build_object('status', 'Income.ok', 'balance', _income_post('spend', p_envelope, p_amount, 'spend', NULL, auth.uid(), trim(p_note)));
-END $function$;
+END $function$
+

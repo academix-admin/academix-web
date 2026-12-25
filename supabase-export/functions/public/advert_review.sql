@@ -17,4 +17,5 @@ BEGIN
   IF NOT FOUND THEN RETURN jsonb_build_object('status', 'Advert.not_found'); END IF;
   IF p_decision = 'approved' THEN DELETE FROM advert_report_table WHERE campaign_id = p_campaign; END IF;
   RETURN jsonb_build_object('status', 'Advert.reviewed');
-END $function$;
+END $function$
+

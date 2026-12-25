@@ -32,4 +32,5 @@ BEGIN
   END IF;
   INSERT INTO credit_treasury_ledger_table (kind, source, amount, redeem_code_id, pools_id, users_id, note, available_after, outstanding_after, pot)
   VALUES (p_kind, p_source, p_amount, p_code, p_pool, p_user, p_note, t.available, GREATEST(t.outstanding, 0), p_pot);
-END $function$;
+END $function$
+

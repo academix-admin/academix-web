@@ -10,4 +10,5 @@ AS $function$
   SELECT coalesce(array_agg(DISTINCT w ORDER BY w), '{}')
     FROM unnest(regexp_split_to_array(upper(coalesce(p_name, '')), '[^A-Z]+')) AS w
    WHERE length(w) >= 2
-$function$;
+$function$
+

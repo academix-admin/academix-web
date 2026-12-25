@@ -21,4 +21,5 @@ BEGIN
     'closed', r.status = 'closed', 'refunded', CASE WHEN q.share_quiz_owner = v_uid THEN r.refunded END,
     'you', CASE WHEN w.users_id IS NULL THEN NULL ELSE jsonb_build_object('place', w.place, 'status', w.status, 'paid_as', w.paid_as) END);
 END;
-$function$;
+$function$
+

@@ -38,4 +38,5 @@ BEGIN
                       GROUP BY a.share_attempt_player) r
                 WHERE r.rnk <= 50 OR r.player = v_uid), '[]'::jsonb));
 END;
-$function$;
+$function$
+

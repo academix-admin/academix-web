@@ -54,4 +54,5 @@ BEGIN
     'correct_count', v_round.correct,
     'total', cardinality(v_round.questions));
 END;
-$function$;
+$function$
+

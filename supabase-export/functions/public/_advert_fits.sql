@@ -21,4 +21,5 @@ BEGIN
     IF c.languages IS NOT NULL AND (v_lang IS NULL OR NOT v_lang = ANY (c.languages)) THEN RETURN false; END IF;
   END IF;
   RETURN true;
-END $function$;
+END $function$
+

@@ -25,4 +25,5 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('quiz_id', p_quiz_id, 'status', 'closed');
 END;
-$function$;
+$function$
+

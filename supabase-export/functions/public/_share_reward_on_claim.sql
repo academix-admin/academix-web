@@ -15,4 +15,5 @@ BEGIN
   IF FOUND THEN PERFORM _share_reward_pay(NEW.share_quiz_id, NEW.share_attempt_player); END IF;
   RETURN NEW;
 END;
-$function$;
+$function$
+

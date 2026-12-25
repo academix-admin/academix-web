@@ -508,4 +508,5 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
     RAISE EXCEPTION '%', SQLERRM;
 END;
-$function$;
+$function$
+

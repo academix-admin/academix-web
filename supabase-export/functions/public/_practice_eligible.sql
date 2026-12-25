@@ -32,4 +32,5 @@ AS $function$
                 AND t.question_tracker_question_status = 'Question.completed'
                 AND pt.pools_completed_at IS NOT NULL)))
     )
-$function$;
+$function$
+

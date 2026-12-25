@@ -44,4 +44,5 @@ BEGIN
         'coins_left', GREATEST(0, (v_rules->>'coins')::numeric - v_grant.spent),
         'ends_at', v_grant.expires_at) END);
 END;
-$function$;
+$function$
+

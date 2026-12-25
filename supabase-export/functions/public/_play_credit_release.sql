@@ -15,4 +15,5 @@ BEGIN
   UPDATE redeem_code_table SET redeem_code_active = FALSE WHERE redeem_code_id = OLD.redeem_code_id AND redeem_code_source = 'ENTRY';
   RETURN OLD;
 END;
-$function$;
+$function$
+

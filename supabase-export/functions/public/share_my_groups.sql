@@ -26,4 +26,5 @@ BEGIN
         AND (g.share_group_owner = v_uid OR EXISTS (SELECT 1 FROM public.share_group_member_table m WHERE m.share_group_id = g.share_group_id AND m.users_id = v_uid))
     ) x), '[]'::jsonb));
 END;
-$function$;
+$function$
+

@@ -17,4 +17,5 @@ BEGIN
   ON CONFLICT (pools_id, users_id) DO NOTHING;
   RETURN public._seat_shared(p_pool, p_user);
 END;
-$function$;
+$function$
+

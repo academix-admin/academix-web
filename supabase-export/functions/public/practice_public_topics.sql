@@ -22,4 +22,5 @@ AS $function$
     ORDER BY count(*) DESC
     LIMIT 30
   ) x
-$function$;
+$function$
+

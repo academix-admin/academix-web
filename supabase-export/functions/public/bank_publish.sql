@@ -83,4 +83,5 @@ BEGIN
     END LOOP;
   END LOOP;
   RETURN jsonb_build_object('status', 'Bank.ok', 'topics', v_topics, 'questions', v_questions);
-END $function$;
+END $function$
+

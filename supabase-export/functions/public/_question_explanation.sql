@@ -11,4 +11,5 @@ AS $function$
   -- _trust_01: the explanation in the player's language, else English, else none.
   SELECT NULLIF(btrim(COALESCE(qt.questions_explanation->>p_locale, qt.questions_explanation->>'en', '')), '')
   FROM questions_table qt WHERE qt.questions_id = p_question
-$function$;
+$function$
+

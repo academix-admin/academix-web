@@ -23,4 +23,5 @@ BEGIN
   END IF;
   UPDATE gift_code_table SET status = 'ended', ended_at = now(), returned = v_left, return_tx = v_tx WHERE gift_id = p_gift;
   RETURN v_left;
-END $function$;
+END $function$
+

@@ -26,4 +26,5 @@ BEGIN
   END IF;
   SELECT c.link_url INTO v_link FROM advert_campaign_table c JOIN advert_view_table v ON v.campaign_id = c.campaign_id WHERE v.view_id = p_view;
   RETURN jsonb_build_object('status', 'Advert.ok', 'link_url', v_link);
-END $function$;
+END $function$
+

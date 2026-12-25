@@ -10,4 +10,5 @@ CREATE OR REPLACE FUNCTION public.guest_allowed_path(p_path text)
 AS $function$
   -- _consent_01: a guardian may approve from a browser that holds a guest session.
   SELECT coalesce(p_path, '') ~ '^/rpc/(share|practice)_[a-z0-9_]+$' OR coalesce(p_path, '') ~ '^/rpc/guardian_consent_(view|decide)$';
-$function$;
+$function$
+

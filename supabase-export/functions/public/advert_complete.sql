@@ -62,4 +62,5 @@ BEGIN
   UPDATE advert_campaign_table SET viewer_spent = viewer_spent + c.reward_per_view, updated_at = now() WHERE campaign_id = c.campaign_id;
   RETURN jsonb_build_object('status', 'Advert.paid', 'reward', c.reward_per_view,
     'paid_today', (SELECT count(*) FROM advert_view_table WHERE users_id = v_user AND completed_at >= v_day AND reward > 0), 'cap', v_cap);
-END $function$;
+END $function$
+

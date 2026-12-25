@@ -33,4 +33,5 @@ BEGIN
   UPDATE gift_code_table SET claims = claims + 1 WHERE gift_id = g.gift_id;
   RETURN jsonb_build_object('status', 'Gift.claimed', 'amount', g.unit, 'message', g.message,
                             'from', (SELECT users_username FROM users_table WHERE users_id = g.sponsor_id));
-END $function$;
+END $function$
+

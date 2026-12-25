@@ -15,4 +15,5 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN RAISE WARNING '_gift_expire %: %', g, SQLERRM; END;
   END LOOP;
   RETURN n;
-END $function$;
+END $function$
+

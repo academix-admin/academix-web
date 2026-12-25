@@ -43,4 +43,5 @@ BEGIN
 EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range OR data_exception THEN
   RETURN false;
 END;
-$function$;
+$function$
+

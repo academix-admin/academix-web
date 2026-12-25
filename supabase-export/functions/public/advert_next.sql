@@ -40,4 +40,5 @@ BEGIN
     'reward', CASE WHEN p_placement <> 'rewarded' THEN 0 WHEN c.owner_id IS NULL THEN c.reward_per_view ELSE round(c.bid * 0.6, 2) END,
     'campaign_id', c.campaign_id, 'category', c.category, 'own', false,
     'paid_today', coalesce(v_paid_today, 0), 'cap', v_cap, 'can_earn', public._can_earn(v_user));
-END $function$;
+END $function$
+

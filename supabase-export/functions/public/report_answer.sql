@@ -59,4 +59,5 @@ BEGIN
   END IF;
   RETURN jsonb_build_object('status', 'Report.sent', 'paused', v_paused);
 END;
-$function$;
+$function$
+

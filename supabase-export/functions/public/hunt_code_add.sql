@@ -17,4 +17,5 @@ BEGIN
   INSERT INTO hunt_code_table (hunt_id, code_hash, hint, reward, max_finds) VALUES (p_hunt, public._hunt_hash(p_code), trim(p_hint), p_reward, p_max_finds);
   RETURN jsonb_build_object('status', 'Hunt.code_added');
 EXCEPTION WHEN unique_violation THEN RETURN jsonb_build_object('status', 'Hunt.code_taken');
-END $function$;
+END $function$
+

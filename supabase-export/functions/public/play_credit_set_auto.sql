@@ -18,4 +18,5 @@ BEGIN
   ON CONFLICT (users_id) DO UPDATE SET auto_use = EXCLUDED.auto_use, updated_at = now();
   RETURN jsonb_build_object('status', 'Credit.saved', 'auto_use', COALESCE(p_on, TRUE));
 END;
-$function$;
+$function$
+

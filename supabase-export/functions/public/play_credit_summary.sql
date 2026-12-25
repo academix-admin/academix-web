@@ -37,4 +37,5 @@ BEGIN
                 FROM l WHERE NOT live AND NOT EXISTS (SELECT 1 FROM redeem_code_table c WHERE c.redeem_code_id = l.code_id AND c.redeem_code_backing = 'waiting')
                 ORDER BY created_at DESC LIMIT 30) x), '[]'::jsonb)));
 END;
-$function$;
+$function$
+

@@ -18,4 +18,5 @@ BEGIN
   IF v_tx IS NULL THEN RETURN jsonb_build_object('status', 'Ads.payment_failed'); END IF;
   UPDATE transaction_table SET transaction_service = 'advert' WHERE transaction_id = v_tx;
   RETURN jsonb_build_object('status', 'Ads.funded', 'balance', public._ad_account_post(v_user, 'fund', round(p_amount, 2), NULL, v_tx, 'from wallet'));
-END $function$;
+END $function$
+

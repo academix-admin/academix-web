@@ -31,4 +31,5 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   RETURN n;
 END;
-$function$;
+$function$
+

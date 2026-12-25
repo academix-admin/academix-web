@@ -52,4 +52,5 @@ BEGIN
         UNION ALL SELECT 'Badge.group_host' WHERE v_groups >= 1
         UNION ALL SELECT 'Badge.trusted' WHERE v_approved >= 10 AND v_upheld = 0) s));
 END;
-$function$;
+$function$
+

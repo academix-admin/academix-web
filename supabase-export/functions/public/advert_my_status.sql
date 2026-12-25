@@ -13,4 +13,5 @@ BEGIN
   UPDATE advert_campaign_table SET status = p_status, updated_at = now() WHERE campaign_id = p_campaign AND owner_id = auth.uid() AND status <> 'ended';
   IF NOT FOUND THEN RETURN jsonb_build_object('status', 'Ads.not_found'); END IF;
   RETURN jsonb_build_object('status', 'Ads.saved');
-END $function$;
+END $function$
+

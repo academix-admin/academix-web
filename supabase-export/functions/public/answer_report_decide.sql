@@ -104,4 +104,5 @@ BEGIN
   WHERE correction_id = v_cid;
   RETURN jsonb_build_object('status', 'Report.upheld', 'games', v_games, 'players_paid', v_paid, 'total', v_total, 'credits', v_credits);
 END;
-$function$;
+$function$
+

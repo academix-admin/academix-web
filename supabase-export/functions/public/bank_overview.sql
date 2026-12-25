@@ -22,4 +22,5 @@ BEGIN
       'rejected', (SELECT count(*) FROM question_bank_draft_table d WHERE d.bank_topic_id = t.bank_topic_id AND d.bank_draft_review = 'rejected'))
       ORDER BY t.bank_topic_group, t.bank_topic_name)
     FROM question_bank_topic_table t), '[]'::jsonb));
-END $function$;
+END $function$
+

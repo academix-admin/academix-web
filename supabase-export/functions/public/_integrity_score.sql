@@ -39,4 +39,5 @@ AS $function$
     'fast', COUNT(*) FILTER (WHERE fast),
     'blur', COUNT(*) FILTER (WHERE blur))
   FROM pen
-$function$;
+$function$
+

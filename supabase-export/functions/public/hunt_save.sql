@@ -23,4 +23,5 @@ BEGIN
     IF NOT FOUND THEN RETURN jsonb_build_object('status', 'Hunt.not_found'); END IF;
   END IF;
   RETURN jsonb_build_object('status', 'Hunt.saved', 'hunt_id', v_id);
-END $function$;
+END $function$
+

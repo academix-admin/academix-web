@@ -18,4 +18,5 @@ BEGIN
   INSERT INTO public.share_group_member_table (share_group_id, users_id) VALUES (v_g.share_group_id, v_uid) ON CONFLICT DO NOTHING;
   RETURN jsonb_build_object('status', CASE WHEN FOUND THEN 'Group.joined' ELSE 'Group.already' END, 'group_id', v_g.share_group_id);
 END;
-$function$;
+$function$
+

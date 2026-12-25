@@ -21,4 +21,5 @@ BEGIN
   INSERT INTO income_ledger_table (kind, envelope, amount, source, pools_id, users_id, note, balance_after)
   VALUES (p_kind, p_envelope, p_amount, p_source, p_pool, p_user, p_note, v_bal);
   RETURN v_bal;
-END $function$;
+END $function$
+

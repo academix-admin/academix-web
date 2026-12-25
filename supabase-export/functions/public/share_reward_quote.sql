@@ -16,4 +16,5 @@ BEGIN
   RETURN jsonb_build_object('status', 'Reward.quote', 'total', v_total, 'fee', CASE WHEN v_first THEN 0 ELSE round(v_total * 0.10) END,
     'first_free', v_first, 'balance', COALESCE((SELECT users_balance_amount FROM personal.users_balance_table WHERE users_id = v_uid), 0));
 END;
-$function$;
+$function$
+

@@ -11,4 +11,5 @@ AS $function$
     WHEN 'STREAK' THEN 'streak' WHEN 'MISSION' THEN 'mission' WHEN 'ACHIEVEMENT' THEN 'achievement'
     WHEN 'LEVEL' THEN 'level' WHEN 'REFERRAL' THEN 'invite' WHEN 'REPORT' THEN 'report'
     WHEN 'ADVERT' THEN 'advert' WHEN 'HUNT' THEN 'hunt' WHEN 'LABEL' THEN 'labelling' ELSE 'promo' END
-$function$;
+$function$
+

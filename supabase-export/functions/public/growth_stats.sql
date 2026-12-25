@@ -36,4 +36,5 @@ BEGIN
         WHERE u.users_referred_id IS NOT NULL AND u.users_created_at ~ '^\d{4}-' AND u.users_created_at::timestamptz >= v_since
         GROUP BY u.users_referred_id ORDER BY count(*) DESC LIMIT 20) x), '[]'::jsonb));
 END;
-$function$;
+$function$
+

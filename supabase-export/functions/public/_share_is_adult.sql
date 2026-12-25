@@ -12,4 +12,5 @@ AS $function$
   SELECT COALESCE((SELECT CASE WHEN u.users_dob ~ '^\d{4}-\d{2}-\d{2}'
                                THEN substr(u.users_dob, 1, 10)::date <= (current_date - interval '18 years')::date END
                    FROM users_table u WHERE u.users_id = p_user), false)
-$function$;
+$function$
+

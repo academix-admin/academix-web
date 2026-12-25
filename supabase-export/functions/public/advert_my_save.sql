@@ -47,4 +47,5 @@ BEGIN
      WHERE campaign_id = v_id;
   END IF;
   RETURN jsonb_build_object('status', 'Ads.saved', 'campaign_id', v_id, 'review_status', (SELECT review_status FROM advert_campaign_table WHERE campaign_id = v_id));
-END $function$;
+END $function$
+

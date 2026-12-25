@@ -14,4 +14,5 @@ AS $function$
       AND g.games < (public._play_grant_rules()->>'games')::int
       AND g.spent + COALESCE((SELECT ct.challenge_price FROM challenge_table ct WHERE ct.challenge_id = p_challenge), 0)
           <= (public._play_grant_rules()->>'coins')::numeric)
-$function$;
+$function$
+

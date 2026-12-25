@@ -17,4 +17,5 @@ AS $function$
     'pending', coalesce(w.pending, 0), 'paid_total', coalesce(w.paid_total, 0),
     'reward', public._label_cfg('label_reward', 2), 'payout_at', public._label_cfg('label_payout_at', 20))
   FROM (SELECT 1) x LEFT JOIN label_worker_table w ON w.users_id = p_user
-$function$;
+$function$
+

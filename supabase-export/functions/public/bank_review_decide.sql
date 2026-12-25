@@ -37,4 +37,5 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM question_bank_draft_table d WHERE d.bank_topic_id = v_topic AND d.bank_draft_sample AND d.bank_draft_review = 'waiting')
      AND EXISTS (SELECT 1 FROM question_bank_draft_table d WHERE d.bank_topic_id = v_topic AND d.bank_draft_sample);
   RETURN jsonb_build_object('status', 'Bank.ok', 'topic_review', (SELECT bank_topic_review FROM question_bank_topic_table WHERE bank_topic_id = v_topic));
-END $function$;
+END $function$
+

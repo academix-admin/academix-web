@@ -13,4 +13,5 @@ BEGIN
   SELECT users_dob INTO v FROM users_table WHERE users_id = p_user;
   RETURN date_part('year', age(now()::date, v::date))::int;
 EXCEPTION WHEN OTHERS THEN RETURN NULL;
-END $function$;
+END $function$
+

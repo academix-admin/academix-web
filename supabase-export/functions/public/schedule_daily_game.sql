@@ -47,4 +47,5 @@ BEGIN
   UPDATE scheduled_game_table SET pools_id = v_pool WHERE game_date = v_date;
   INSERT INTO scheduled_game_pool_table (game_date, pools_id) VALUES (v_date, v_pool) ON CONFLICT DO NOTHING;
   RETURN jsonb_build_object('status', 'Games.ok', 'pools_id', v_pool, 'topics_id', v_topic, 'starts_at', v_start);
-END $function$;
+END $function$
+

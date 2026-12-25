@@ -25,4 +25,5 @@ BEGIN
       detail = json_build_object('status', 403, 'headers', json_build_object())::text;
   END IF;
 END;
-$function$;
+$function$
+

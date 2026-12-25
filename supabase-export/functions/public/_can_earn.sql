@@ -9,4 +9,5 @@ CREATE OR REPLACE FUNCTION public._can_earn(p_user uuid)
  SET search_path TO 'public'
 AS $function$
   SELECT EXISTS (SELECT 1 FROM users_table WHERE users_id = p_user AND coalesce(trim(users_phone), '') <> '')
-$function$;
+$function$
+

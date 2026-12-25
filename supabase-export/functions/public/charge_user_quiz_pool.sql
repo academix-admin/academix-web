@@ -218,4 +218,5 @@ EXCEPTION
         END IF;
         RETURN result;
 END;
-$function$;
+$function$
+

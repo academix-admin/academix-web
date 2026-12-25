@@ -14,4 +14,5 @@ AS $function$
   WHERE pqt.questions_id = p_question
     AND pt.pools_rewarded_at IS NOT NULL
     AND COALESCE(pt.pools_total_amount, 0) > 0
-$function$;
+$function$
+

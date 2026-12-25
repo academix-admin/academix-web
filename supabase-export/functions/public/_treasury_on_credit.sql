@@ -30,4 +30,5 @@ BEGIN
   PERFORM _treasury_post('mint', NEW.redeem_code_amount, coalesce(NEW.redeem_code_source, 'VOUCHER'), NEW.redeem_code_id, NULL, NEW.users_id, NULL, v_pot);
   NEW.redeem_code_backing := 'backed';
   RETURN NEW;
-END $function$;
+END $function$
+

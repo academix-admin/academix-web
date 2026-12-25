@@ -22,4 +22,5 @@ BEGIN
   WHERE share_quiz_id = NEW.share_quiz_id;
   RETURN NEW;
 END;
-$function$;
+$function$
+

@@ -28,4 +28,5 @@ BEGIN
     END LOOP;
   END IF;
   RETURN jsonb_build_object('status', 'Treasury.ok', 'pots', (SELECT jsonb_object_agg(pot, balance) FROM credit_pot_table));
-END $function$;
+END $function$
+

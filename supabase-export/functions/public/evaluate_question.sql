@@ -72,4 +72,5 @@ EXCEPTION
     WHEN OTHERS THEN
         RETURN jsonb_build_object('status', NULL, 'code', 'approval_error', 'message', SQLERRM);
 END;
-$function$;
+$function$
+

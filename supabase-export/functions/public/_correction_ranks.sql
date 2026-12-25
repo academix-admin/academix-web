@@ -30,4 +30,5 @@ AS $function$
   )
   SELECT r.users_id, r.old_rank, r.new_rank, r.old_price, COALESCE(p.pools_members_price, 0)
   FROM r LEFT JOIN pools_members_table p ON p.pools_id = p_pool AND p.pools_members_rank = r.new_rank
-$function$;
+$function$
+

@@ -15,4 +15,5 @@ AS $function$
       AND me.ip IS NOT NULL AND me.ip = other.ip
       AND me.user_agent IS NOT NULL AND me.user_agent = other.user_agent
       AND (me.device_name IS NULL OR other.device_name IS NULL OR me.device_name = other.device_name))
-$function$;
+$function$
+

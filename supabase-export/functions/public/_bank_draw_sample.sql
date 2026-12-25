@@ -9,4 +9,5 @@ AS $function$
 BEGIN
   IF TG_OP = 'INSERT' THEN NEW.bank_draft_sample := NEW.bank_draft_passed AND random() < 0.1; END IF;
   RETURN NEW;
-END $function$;
+END $function$
+

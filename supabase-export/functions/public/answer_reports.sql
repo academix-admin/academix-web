@@ -45,4 +45,5 @@ BEGIN
       GROUP BY qt.questions_id, qtt.question_type_local_identity, tt.topics_identity
     ) x), '[]'::jsonb));
 END;
-$function$;
+$function$
+

@@ -16,4 +16,5 @@ BEGIN
       'reports', c.reports, 'review_note', c.review_note, 'created_at', c.created_at,
       'reasons', (SELECT coalesce(jsonb_agg(r.reason ORDER BY r.created_at DESC), '[]'::jsonb) FROM advert_report_table r WHERE r.campaign_id = c.campaign_id)) ORDER BY c.updated_at)
     FROM advert_campaign_table c WHERE c.review_status = 'waiting'), '[]'::jsonb));
-END $function$;
+END $function$
+

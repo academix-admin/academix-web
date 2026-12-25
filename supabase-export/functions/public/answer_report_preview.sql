@@ -34,4 +34,5 @@ BEGIN
           'player', get_user_fields(users_id, ARRAY['users_id', 'users_names', 'users_username', 'users_image'])) ORDER BY diff DESC)
         FROM rows WHERE diff > 0), '[]'::jsonb)));
 END;
-$function$;
+$function$
+

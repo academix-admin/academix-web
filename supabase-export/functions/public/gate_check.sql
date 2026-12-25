@@ -50,4 +50,5 @@ BEGIN
   END IF;
 
   RETURN QUERY SELECT v_uid, v_country, v_gender, v_age, v_status;
-END $function$;
+END $function$
+

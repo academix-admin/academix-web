@@ -33,4 +33,5 @@ BEGIN
       ) ORDER BY pf.window_end DESC, pf.games DESC)
       FROM pairing_flag_table pf WHERE pf.window_end > CURRENT_DATE - 14), '[]'::jsonb));
 END;
-$function$;
+$function$
+

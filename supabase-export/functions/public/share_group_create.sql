@@ -25,4 +25,5 @@ BEGIN
   RETURNING share_group_id INTO v_id;
   RETURN jsonb_build_object('status', 'Group.created', 'group_id', v_id, 'code', v_code);
 END;
-$function$;
+$function$
+

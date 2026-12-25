@@ -23,4 +23,5 @@ BEGIN
                          GROUP BY 1, 2, 3 ORDER BY 1, 4 DESC) x), '[]'::jsonb),
     'recent', coalesce((SELECT jsonb_agg(y) FROM (SELECT created_at, kind, pot, source, amount, note
                           FROM credit_treasury_ledger_table ORDER BY created_at DESC LIMIT 50) y), '[]'::jsonb));
-END $function$;
+END $function$
+

@@ -22,4 +22,5 @@ BEGIN
   UPDATE transaction_table SET transaction_receiver_status = 'TransactionStatus.success' WHERE transaction_id = tid;
   RETURN tid;
 END;
-$function$;
+$function$
+

@@ -28,4 +28,5 @@ BEGIN
     END;
   END LOOP;
 END;
-$function$;
+$function$
+

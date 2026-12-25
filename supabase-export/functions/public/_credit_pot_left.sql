@@ -9,4 +9,5 @@ CREATE OR REPLACE FUNCTION public._credit_pot_left(p_pot text)
  SET search_path TO 'public'
 AS $function$
   SELECT coalesce((SELECT balance FROM credit_pot_table WHERE pot = p_pot), 0)
-$function$;
+$function$
+

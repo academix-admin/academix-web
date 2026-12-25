@@ -23,4 +23,5 @@ BEGIN
   END IF;
   SELECT users_names INTO v_names FROM users_table WHERE users_id = p_user_id;
   RETURN jsonb_build_object('on', true, 'ok', public._withdraw_name_ok(v_names, p_account_name));
-END $function$;
+END $function$
+

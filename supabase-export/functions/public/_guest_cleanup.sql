@@ -36,4 +36,5 @@ BEGIN
   DELETE FROM share_group_table WHERE share_group_id = ANY (v_groups);
   RETURN jsonb_build_object('quizzes', cardinality(v_quizzes), 'groups', cardinality(v_groups));
 END;
-$function$;
+$function$
+

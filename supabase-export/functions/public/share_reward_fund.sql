@@ -38,4 +38,5 @@ BEGIN
   VALUES (p_quiz_id, v_uid, p_kind, round(p_amount_each), p_winners, p_pass_pct, v_fee, v_tx, v_fee_tx);
   RETURN jsonb_build_object('status', 'Reward.funded', 'total', v_total, 'fee', v_fee, 'first_free', v_first);
 END;
-$function$;
+$function$
+

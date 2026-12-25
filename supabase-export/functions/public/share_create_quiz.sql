@@ -83,4 +83,5 @@ BEGIN
 
   RETURN jsonb_build_object('quiz_id', v_quiz, 'code', v_code);
 END;
-$function$;
+$function$
+

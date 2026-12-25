@@ -19,4 +19,5 @@ BEGIN
   IF tx->>'status' <> 'Payment.success' THEN RETURN NULL; END IF;
   RETURN (tx->'transaction_details'->>'transaction_id')::uuid;
 END;
-$function$;
+$function$
+

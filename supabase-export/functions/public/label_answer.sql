@@ -47,4 +47,5 @@ BEGIN
   UPDATE label_worker_table SET answered = w.answered, gold_seen = w.gold_seen, gold_right = w.gold_right, pending = w.pending,
          paid_total = w.paid_total, updated_at = now() WHERE users_id = v_user;
   RETURN jsonb_build_object('status', v_status, 'paid', v_paid, 'standing', public._label_standing(v_user));
-END $function$;
+END $function$
+
