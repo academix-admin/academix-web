@@ -88,6 +88,14 @@ export async function mirrorDb({ verbose = false } = {}) {
     left = next;
   }
   const missing = left.filter((s) => !/already exists|duplicate key/.test(why.get(s)));
+  // Links between tables that an applied migration moved to another table.
+  for (const f of readdirSync(join(ROOT, 'schema')).sort()) {
+    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|reset)/.test(f)) continue;
+    for (const s of statements(strip(readFileSync(join(ROOT, 'schema', f), 'utf8')))) {
+      const m = /^ALTER TABLE (?:ONLY )?([\w.]+)\s+ADD CONSTRAINT (\w+)\s+FOREIGN KEY/i.exec(bare(s));
+      if (m) try { await db.exec(`BEGIN; ALTER TABLE ${m[1]} DROP CONSTRAINT IF EXISTS ${m[2]}; ${bare(s)}${bare(s).trim().endsWith(';') ? '' : ';'} COMMIT;`); if (verbose) console.log('  link moved:', m[2]); } catch { await db.exec('ROLLBACK'); }
+    }
+  }
   if (verbose) for (const s of missing) console.log('  not loaded:', s.replace(/--[^\n]*/g, '').trim().slice(0, 110).replace(/\s+/g, ' '), '=>', why.get(s));
   return { db, missing: missing.length };
 }

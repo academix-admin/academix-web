@@ -48,7 +48,8 @@ END $f$;
 
 CREATE OR REPLACE FUNCTION public.reminder_get()
  RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
-  SELECT jsonb_build_object('status', 'Reminder.ok', 'on', coalesce((SELECT tonight FROM reminder_table WHERE users_id = auth.uid()), false))
+  SELECT jsonb_build_object('status', 'Reminder.ok', 'on', coalesce((SELECT tonight FROM reminder_table WHERE users_id = auth.uid()), false),
+    'app', coalesce((SELECT config_value = 'on' FROM platform_config_table WHERE config_key = 'push_app'), false))
 $f$;
 
 -- Signing out on a shared phone: this device stops getting this account's notices.
@@ -105,7 +106,8 @@ REVOKE ALL ON FUNCTION public.reminder_set(boolean, text, text, jsonb, text), pu
 GRANT EXECUTE ON FUNCTION public.reminder_set(boolean, text, text, jsonb, text), public.reminder_get(), public.push_device_forget(text) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.send_tonight_reminders(), public.push_devices_gone(text[]) TO service_role;
 
-INSERT INTO public.platform_config_table (config_key, config_value, config_note) VALUES ('push_sender_url', '', 'The push-sender function (academix-platform). Empty: no pushes.') ON CONFLICT (config_key) DO NOTHING;
+INSERT INTO public.platform_config_table (config_key, config_value, config_note) VALUES ('push_sender_url', '', 'The push-sender function (academix-platform). Empty: no pushes.'),
+  ('push_app', 'off', 'on: the app offers the 8pm reminder. Only after the sender holds the Firebase key and a push reached a real phone.') ON CONFLICT (config_key) DO NOTHING;
 -- Every five minutes, one indexed look at one small table: the game's hour can change without touching this.
 SELECT cron.schedule('tonight-reminders', '*/5 * * * *', 'SELECT public.send_tonight_reminders()');
 COMMIT;
