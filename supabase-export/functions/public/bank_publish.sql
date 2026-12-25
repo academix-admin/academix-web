@@ -59,7 +59,7 @@ BEGIN
     -- Its questions not yet published.
     FOR d IN SELECT * FROM question_bank_draft_table
               WHERE bank_topic_id = t.bank_topic_id AND bank_draft_published_question_id IS NULL
-                AND bank_draft_passed
+                AND bank_draft_feed IS NULL AND bank_draft_passed
                 AND (CASE WHEN p_skip_review OR t.bank_topic_review = 'approved' THEN bank_draft_review IN ('waiting', 'approved', 'fixed')
                           ELSE bank_draft_review IN ('approved', 'fixed') END)
               ORDER BY bank_draft_created_at LOOP

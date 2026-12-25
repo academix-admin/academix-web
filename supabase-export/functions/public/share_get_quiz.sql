@@ -44,7 +44,7 @@ BEGIN
     'questions', (SELECT count(*) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id),
     'plays', v_quiz.share_quiz_plays,
     'created_at', v_quiz.share_quiz_created_at,
-    'owner', (SELECT jsonb_build_object('username', u.users_username, 'names', u.users_names, 'image', u.users_image)
+    'owner', (SELECT jsonb_build_object('username', u.users_username, 'names', u.users_names, 'image', u.users_image, 'seal', public._seal(u.users_id))
                 FROM public.users_table u WHERE u.users_id = v_quiz.share_quiz_owner),
     'me', v_me);
 END;

@@ -11,6 +11,7 @@ AS $function$
 DECLARE
     sortID    TEXT;
     direction TEXT;
+    mine      uuid[];
 BEGIN
 
   -- [security] server-authoritative identity: ignore any client-supplied id when a JWT user exists, and
@@ -22,6 +23,8 @@ BEGIN
 
     sortID    := (p_after_transactions->>'sort_id')::TEXT;
     direction := (p_after_transactions->>'direction')::TEXT;
+    -- The caller's own payment profiles first, so the two profile indexes find their transactions.
+    mine := ARRAY(SELECT payment_profile_id FROM payment_profile_table WHERE users_id = p_user_id);
  
     RETURN QUERY
     WITH filtered_transactions AS (
@@ -42,11 +45,8 @@ BEGIN
             tt.payment_profile_sender_id,
             tt.payment_profile_receiver_id
         FROM transaction_table tt
-        -- Join payment profiles once here to find the user's transactions
-        JOIN payment_profile_table sppt ON sppt.payment_profile_id = tt.payment_profile_sender_id
-        JOIN payment_profile_table rppt ON rppt.payment_profile_id = tt.payment_profile_receiver_id
         WHERE
-            (sppt.users_id = p_user_id OR rppt.users_id = p_user_id)
+            (tt.payment_profile_sender_id = ANY (mine) OR tt.payment_profile_receiver_id = ANY (mine))
             AND (p_search_key IS NULL OR p_search_key = '' OR
                  tt.transaction_type ILIKE '%' || p_search_key || '%' OR
                  tt.transaction_sender_reference ILIKE '%' || p_search_key || '%' OR

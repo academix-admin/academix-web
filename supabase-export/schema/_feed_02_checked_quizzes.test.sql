@@ -7,8 +7,15 @@ INSERT INTO question_bank_topic_table (bank_topic_id, bank_topic_name, bank_topi
 INSERT INTO question_bank_draft_table (bank_draft_id, bank_topic_id, bank_draft_question, bank_draft_options, bank_draft_explanation, bank_draft_passed, bank_draft_sample, bank_draft_published_question_id)
 SELECT ('00000000-0000-0000-0000-0000000001' || lpad(i::text, 2, '0'))::uuid, '00000000-0000-0000-0000-0000000000fe', 'Draft ' || i, '[{"text":"A","correct":true},{"text":"B","correct":false}]', 'Why', true, false,
        CASE WHEN i <= 8 THEN ('00000000-0000-0000-0000-0000000002' || lpad(i::text, 2, '0'))::uuid END FROM generate_series(1, 10) i;
+DO $$ DECLARE c text; BEGIN   -- only the two columns that matter here
+  FOR c IN SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'questions_table' AND is_nullable = 'NO' AND column_default IS NULL AND column_name <> 'questions_id' LOOP
+    EXECUTE format('ALTER TABLE questions_table ALTER COLUMN %I DROP NOT NULL', c);
+  END LOOP;
+END $$;
 INSERT INTO questions_table (questions_id, questions_bank, questions_pulled_at)
 SELECT ('00000000-0000-0000-0000-0000000002' || lpad(i::text, 2, '0'))::uuid, CASE WHEN i <= 5 THEN 'practice' ELSE 'paid' END, CASE WHEN i = 5 THEN now() END FROM generate_series(1, 8) i;
+INSERT INTO feed_topic_table (feed_topic, names, position) VALUES ('football', '{"en":"Football"}', 1), ('music', '{"en":"Music"}', 2) ON CONFLICT DO NOTHING;   -- the mirror has no rows
+INSERT INTO feed_setting_table (official) VALUES (NULL) ON CONFLICT DO NOTHING;
 SET session_replication_role = origin;
 DO $t$
 DECLARE r jsonb; v_q jsonb := (SELECT jsonb_agg(jsonb_build_object('body', 'Q' || i || '?', 'note', 'Because', 'options', '[{"body":"Yes","correct":true},{"body":"No","correct":false}]'::jsonb)) FROM generate_series(1, 5) i);

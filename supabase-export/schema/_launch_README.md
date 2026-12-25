@@ -1,7 +1,7 @@
 # _launch: the launch polish migrations (ACADEMIX_PLAN Part X)
 
-**Not applied yet: they wait for the owner's word.** Prepared 25 Dec 2026. Until then the apps carry on without
-them: a game is found in the open list, the notifications page and the reminder switch say nothing is there yet.
+**Applied live 25 Dec 2026** (`_launch_01` to `_07`, on the owner's word). **`_first_game_on` is not**: it spends money and waits for its own
+word. Pushes also wait: `push_sender_url` is not set.
 
 | Order | File | What people get | Touches |
 |---|---|---|---|
@@ -17,7 +17,6 @@ Each has a `.test.sql` and a `.rollback.sql`. **Check them again:**
 `node supabase-export/dryrun/run.mjs _launch_01_open_game _launch_02_notifications _launch_03_reminders _launch_04_client_errors _launch_05_tonight_link _launch_06_fast_transactions _launch_07_first_game _first_game_on`
 (loads this mirror into Postgres in memory; connects to nothing; about 10 seconds; needs PGlite, see `mirror-db.mjs`).
 
-**Before applying:** refresh the mirror, run the check, then apply in order. **After:** refresh the mirror again.
 Rolling back goes 7 to 1 (3 needs 2's table).
 
 ## Turning on the first game

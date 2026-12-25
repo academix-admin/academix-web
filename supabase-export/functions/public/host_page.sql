@@ -28,7 +28,7 @@ BEGIN
   RETURN jsonb_build_object(
     'status', 'Host.ok',
     'host', get_user_fields(p_host_id, ARRAY['users_id', 'users_names', 'users_username', 'users_image']),
-    'you', p_host_id = v_uid,
+    'you', p_host_id = v_uid, 'seal', _seal(p_host_id),
     'followers', v_followers,
     'you_follow', EXISTS (SELECT 1 FROM users_followers_table WHERE users_creator_id = p_host_id AND users_id = v_uid),
     'approved_questions', v_approved,

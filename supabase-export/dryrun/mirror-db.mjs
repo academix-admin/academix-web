@@ -64,14 +64,14 @@ export async function mirrorDb({ verbose = false } = {}) {
   // Tables, columns and triggers of applied migrations that the schema file has not been re-exported with yet.
   const bare = (s) => s.replace(/^\s*(--[^\n]*\n\s*)*/, '');
   for (const f of readdirSync(join(ROOT, 'schema')).sort()) {
-    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|reset|engine_03)/.test(f)) continue;
+    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|marks|reset|engine_03)/.test(f)) continue;
     for (const s of statements(strip(readFileSync(join(ROOT, 'schema', f), 'utf8')))) if (/^(CREATE TABLE|ALTER TABLE [^;]*ADD COLUMN|CREATE (OR REPLACE )?TRIGGER|INSERT INTO public\.platform_config_table)/i.test(bare(s))) left.push(s);
   }
   // Helper functions a migration made that have no file here (the export leaves some private ones out): the newest wins.
   const have = new Set(readdirSync(join(ROOT, 'functions/public')).map((f) => f.replace(/(__\d+)?\.sql$/, '')));
   const extra = new Map();
   for (const f of readdirSync(join(ROOT, 'schema')).sort()) {
-    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|reset)/.test(f)) continue;
+    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|marks|reset)/.test(f)) continue;
     for (const s of statements(strip(readFileSync(join(ROOT, 'schema', f), 'utf8')))) {
       const m = /^CREATE (?:OR REPLACE )?FUNCTION (?:public\.)?(\w+)\s*\(/i.exec(bare(s));
       if (m && !have.has(m[1])) extra.set(m[1], bare(s).replace(/^CREATE FUNCTION/i, 'CREATE OR REPLACE FUNCTION'));
@@ -90,7 +90,7 @@ export async function mirrorDb({ verbose = false } = {}) {
   const missing = left.filter((s) => !/already exists|duplicate key/.test(why.get(s)));
   // Links between tables that an applied migration moved to another table.
   for (const f of readdirSync(join(ROOT, 'schema')).sort()) {
-    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|reset)/.test(f)) continue;
+    if (!/^_.*\.sql$/.test(f) || /\.(test|rollback|precheck)\.sql$/.test(f) || /^_(launch|feed|marks|reset)/.test(f)) continue;
     for (const s of statements(strip(readFileSync(join(ROOT, 'schema', f), 'utf8')))) {
       const m = /^ALTER TABLE (?:ONLY )?([\w.]+)\s+ADD CONSTRAINT (\w+)\s+FOREIGN KEY/i.exec(bare(s));
       if (m) try { await db.exec(`BEGIN; ALTER TABLE ${m[1]} DROP CONSTRAINT IF EXISTS ${m[2]}; ${bare(s)}${bare(s).trim().endsWith(';') ? '' : ';'} COMMIT;`); if (verbose) console.log('  link moved:', m[2]); } catch { await db.exec('ROLLBACK'); }

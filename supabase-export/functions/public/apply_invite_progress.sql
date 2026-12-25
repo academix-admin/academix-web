@@ -17,6 +17,7 @@ DECLARE
   v_amount numeric;
   v_total  numeric := 0;
   v_each   numeric := (public._invite_rules()->>'first_quiz_each')::numeric;
+  v_friend numeric := coalesce((public._invite_rules()->>'first_quiz_friend')::numeric, (public._invite_rules()->>'first_quiz_each')::numeric);
   v_exp    timestamptz := now() + (public._invite_rules()->>'credit_days')::int * INTERVAL '1 day';
   r        record;
   s_prof   jsonb;
@@ -67,10 +68,14 @@ BEGIN
     -- 2. The friend's first paid quiz: play credit to both. _invite_03: only a game the inviter wasn't
     --    in, so a free account can't earn it by playing its own inviter.
     IF v_each > 0 AND NOT EXISTS (SELECT 1 FROM invite_bonus_table WHERE friend = r.friend AND kind = 'first_quiz')
-       AND NOT EXISTS (SELECT 1 FROM pools_members_table x WHERE x.pools_id = p_pool_id AND x.users_id = r.inviter) THEN
-      code := public._invite_credit(r.friend, v_each, 'WELCOME', v_exp);
-      INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
-      VALUES (r.friend, 'first_quiz', r.friend, v_each, (code->>'redeem_code_id')::uuid);
+       AND NOT EXISTS (SELECT 1 FROM pools_members_table x WHERE x.pools_id = p_pool_id AND x.users_id = r.inviter)
+       -- _launch_07: with the first game free, the first quiz that counts is one the friend put their own coins into.
+       AND (NOT public._first_game_on() OR EXISTS (SELECT 1 FROM pools_members_table o WHERE o.pools_id = p_pool_id AND o.users_id = r.friend AND o.transaction_id IS NOT NULL)) THEN
+      IF v_friend > 0 THEN
+        code := public._invite_credit(r.friend, v_friend, 'WELCOME', v_exp);
+        INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
+        VALUES (r.friend, 'first_quiz', r.friend, v_friend, (code->>'redeem_code_id')::uuid);
+      END IF;
       code := public._invite_credit(r.inviter, v_each, 'INVITE', v_exp);
       INSERT INTO invite_bonus_table (friend, kind, beneficiary, amount, redeem_code_id)
       VALUES (r.friend, 'first_quiz', r.inviter, v_each, (code->>'redeem_code_id')::uuid);
