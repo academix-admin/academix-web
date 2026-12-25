@@ -80,9 +80,11 @@ const attr = (a, n) => new RegExp(`(?:^|\\s)${n}="([^"]*)"`).exec(a)?.[1];
 const still = (n) => `<${n.tag}${n.attrs.replace(/ class="[^"]*"/, '').replace(/ style="[^"]*"/, '')}${n.kids.length ? `>${n.kids.map(still).join('')}</${n.tag}>` : '/>'}`;
 const moves = (n) => { const c = (attr(n.attrs, 'class') ?? '').split(' ').filter((x) => MOVES.test(x) && !['beam', 'grow'].includes(x)); return c.length ? c : null; };
 const anyMove = (n) => Boolean(moves(n)) || n.kids.some(anyMove);
-function layers(nodes) {
+// `look`: the colours and line style a taken-apart parent gave its children.
+function layers(nodes, look = '') {
   const out = []; let run = '';
-  const flush = () => { if (run) out.push({ svg: run }); run = ''; };
+  const dress = (svg) => (look ? `<g${look}>${svg}</g>` : svg);
+  const flush = () => { if (run) out.push({ svg: dress(run) }); run = ''; };
   for (const n of nodes) {
     if (!anyMove(n)) { run += still(n); continue; }
     const c = moves(n), style = attr(n.attrs, 'style') ?? '';
@@ -91,7 +93,7 @@ function layers(nodes) {
     flush();
     const o = /transform-origin:\s*(-?[\d.]+)(?:px)? (-?[\d.]+)px/.exec(style), d = /animation-delay:(-?[\d.]+)s/.exec(style);
     const bare = { ...n, attrs: n.attrs.replace(/ class="[^"]*"/, '').replace(/ style="[^"]*"/, '') };
-    const inner = n.kids.some(anyMove) ? { layers: layers(n.kids) } : { svg: still(bare) };
+    const inner = n.kids.some(anyMove) ? { layers: layers(n.kids, look + (n.attrs.match(/ (?:fill|stroke|opacity)[a-z-]*="[^"]*"/g) ?? []).join('')) } : { svg: dress(still(bare)) };
     out.push(c ? { move: c[0], ...(c[1] ? { mod: c[1] } : {}), ...(o ? { x: +o[1], y: +o[2] } : {}), ...(d ? { delay: +d[1] } : {}), ...inner } : { move: 'none', ...inner });
   }
   flush();
