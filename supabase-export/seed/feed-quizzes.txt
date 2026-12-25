@@ -1,0 +1,395 @@
+# The quizzes Academix opens the feed with (25 Dec 2026). Written for the feed and checked before posting.
+# "## topic | title | pattern" (pattern optional: a line that is not a question goes where {} is), then five lines: question = right answer | wrong | wrong | wrong // why
+# Sent by feed-quizzes.mjs; a title already posted is skipped. Send again after the launch reset.
+
+## football | Super Eagles legends
+Who was the first Nigerian to win African Footballer of the Year? = Rashidi Yekini | Jay-Jay Okocha | Nwankwo Kanu | Daniel Amokachi // Yekini won it in 1993.
+Who scored Nigeria's first ever World Cup goal? = Rashidi Yekini | Daniel Amokachi | Emmanuel Amunike | Finidi George // Against Bulgaria in 1994. He held the net and shouted his own name.
+Which Nigerian won African Footballer of the Year in 2023? = Victor Osimhen | Ademola Lookman | Wilfred Ndidi | Alex Iwobi // He had just won the Italian league with Napoli as its top scorer.
+Who won African Footballer of the Year in both 1996 and 1999? = Nwankwo Kanu | Jay-Jay Okocha | Sunday Oliseh | Victor Ikpeba // Kanu led Nigeria to Olympic gold in 1996.
+Which goalkeeper played over 100 times for Nigeria? = Vincent Enyeama | Peter Rufai | Ike Shorunmu | Carl Ikeme // Enyeama also won Afcon in 2013.
+
+## football | How well do you know Afcon?
+Where did Nigeria win its first Afcon, in 1980? = Lagos | Accra | Cairo | Tunis // Nigeria beat Algeria 3-0 in the final at the National Stadium.
+Who scored Nigeria's winning goal in the 2013 final? = Sunday Mba | Emmanuel Emenike | Victor Moses | Ahmed Musa // Nigeria beat Burkina Faso 1-0.
+Who won Afcon for Nigeria both as a player and as a coach? = Stephen Keshi | Clemens Westerhof | Samson Siasia | Augustine Eguavoen // Captain of the 1994 squad, coach in 2013.
+Which country has won Afcon the most times? = Egypt | Cameroon | Nigeria | Ghana // Egypt has seven titles.
+Which country did Nigeria beat in the 1994 Afcon final? = Zambia | Ivory Coast | Senegal | Morocco // 2-1, with both goals from Emmanuel Amunike.
+
+## football | World Cup classics
+Which country won the very first World Cup, in 1930? = Uruguay | Brazil | Italy | Argentina // Uruguay also hosted it.
+Which is the only country to play in every men's World Cup? = Brazil | Germany | Italy | Argentina // Brazil has also won it five times.
+Which was the first African country to host the World Cup? = South Africa | Egypt | Nigeria | Morocco // In 2010, with the sound of the vuvuzela.
+Who scored a hat-trick in the 2022 final and still lost? = Kylian Mbappé | Lionel Messi | Olivier Giroud | Ángel Di María // Argentina beat France on penalties.
+Which was the first African team to reach a World Cup semi-final? = Morocco | Senegal | Ghana | Cameroon // Morocco did it in Qatar in 2022.
+
+## football | Super Falcons, stand up
+Which country has won the Women's Afcon the most times? = Nigeria | South Africa | Cameroon | Ghana // The Super Falcons have won most of the tournaments ever played.
+Who saved Christine Sinclair's penalty at the 2023 Women's World Cup? = Chiamaka Nnadozie | Tochukwu Oluehi | Precious Dede | Ann Chiejine // It kept Nigeria level with Canada, 0-0.
+Which host team did Nigeria beat 3-2 at the 2023 Women's World Cup? = Australia | New Zealand | Canada | France // Oshoala came on and scored the third.
+With which club did Asisat Oshoala win the Women's Champions League? = Barcelona | Arsenal | Chelsea | Lyon // She was the first African woman to win it.
+Who is the Super Falcons' record goalscorer? = Perpetua Nkwocha | Mercy Akide | Desire Oparanozie | Francisca Ordega // She was also African Women's Footballer of the Year four times.
+
+## football | You be the referee
+How far is the penalty spot from the goal line? = 12 yards | 10 yards | 15 yards | 18 yards // That's 11 metres. 18 yards is the edge of the box.
+Can you be offside straight from a throw-in? = No, never | Yes, always | Only in the box | Only in extra time // Nor from a goal kick or a corner.
+A team drops below how many players before a match must stop? = 7 | 8 | 9 | 10 // With fewer than seven, the match can't go on.
+You throw the ball straight into their goal. What happens? = Goal kick | Goal | Corner kick | Retake the throw // A throw-in can't score by itself.
+How long is half-time allowed to be, at most? = 15 minutes | 10 minutes | 20 minutes | 25 minutes // The laws of the game say no more than 15.
+
+## music | Afrobeats, name the star
+What is Davido's real name? = David Adeleke | David Balogun | Dare Adeleke | Damini Ogulu // His family is from Ede, in Osun State.
+Who features on Wizkid's "Essence"? = Tems | Tiwa Savage | Ayra Starr | Simi // It became a hit around the world in 2021.
+Which album won Burna Boy his first Grammy? = Twice as Tall | African Giant | Love, Damini | Outside // Best Global Music Album, in 2021.
+Which star joined Rema on the "Calm Down" remix? = Selena Gomez | Rihanna | Beyoncé | Dua Lipa // It was one of the biggest Afrobeats songs ever on the US chart.
+Who sang "Johnny" and is called Mama Africa? = Yemi Alade | Tiwa Savage | Omawumi | Niniola // "Johnny" came out in 2013.
+
+## music | The Fela round
+In which city was Fela Kuti born? = Abeokuta | Lagos | Ibadan | Benin City // In 1938.
+What was Fela's famous club in Lagos called? = Afrika Shrine | Kalakuta Club | Egypt Palace | Zombie House // His children carry it on today as the New Afrika Shrine.
+Which Fela song mocked soldiers who follow orders without thinking? = Zombie | Lady | Water No Get Enemy | Gentleman // Soldiers attacked his home soon after, in 1977.
+Which drummer helped Fela create Afrobeat? = Tony Allen | Femi Kuti | Lagbaja | Babatunde Olatunji // Fela said there would be no Afrobeat without him.
+Fela's mother, Funmilayo Ransome-Kuti, was famous as what? = A women's rights leader | A singer | A judge | A film star // She led the Abeokuta women's protests against unfair tax.
+
+## music | Old school, sweet sound
+Who sang "Sweet Mother"? = Prince Nico Mbarga | Fela Kuti | Osita Osadebe | Rex Lawson // Released in 1976, still played at parties across Africa.
+King Sunny Adé is a star of which music? = Juju | Fuji | Apala | Reggae // His band was the African Beats.
+Which music did Sikiru Ayinde Barrister make famous? = Fuji | Highlife | Juju | Afrobeat // It grew out of the songs that woke people during Ramadan.
+In which country did highlife begin? = Ghana | Nigeria | Cameroon | Senegal // It then spread to Nigeria and grew its own flavour.
+Who sang "Osondi Owendi"? = Osita Osadebe | Oliver De Coque | Flavour | Bright Chimezie // The title means what one person loves, another hates.
+
+## music | What makes that sound?
+What is the body of a shekere made from? = A dried gourd | Clay | Goat horn | Steel // The beads around it make the rattle.
+What is an udu drum made from? = Clay | Cow skin | Bamboo | Iron // It began as an Igbo water pot.
+How many keys does a full piano have? = 88 | 66 | 76 | 100 // 52 white and 36 black.
+What can a talking drum copy? = The tones of speech | Bird song only | A guitar | Rain // Squeezing the strings changes its pitch, as Yoruba does.
+How many strings does a standard guitar have? = 6 | 4 | 5 | 8 // A standard bass guitar has four.
+
+## music | Which country gave us this? | Which country gave us {}?
+reggae = Jamaica | Cuba | Brazil | Ghana // Bob Marley took it to the world.
+amapiano = South Africa | Nigeria | Kenya | Angola // Its name comes from the word for pianos.
+samba = Brazil | Spain | Mexico | Portugal // It is the heartbeat of Rio's carnival.
+flamenco = Spain | Italy | Argentina | Greece // It comes from Andalusia, in the south.
+K-pop = South Korea | Japan | China | Thailand // The K is for Korea.
+
+## food | Can you name what's in it?
+What are egusi seeds from? = A type of melon | Pumpkin leaves | Groundnuts | Palm fruit // The flesh is bitter, so we eat the seeds.
+What is garri made from? = Cassava | Yam | Maize | Plantain // It is grated, pressed, sieved and fried.
+What is moi moi made from? = Beans | Rice | Corn | Potatoes // Peeled, blended and steamed.
+Which nut goes into suya spice? = Groundnut | Cashew | Walnut | Coconut // Pressed groundnut cake is ground into the yaji.
+What is ogbono soup made from? = Bush mango seeds | Okra seeds | Melon seeds | Locust beans // Ground up, they make it draw.
+
+## food | Street food champion
+What is boli? = Roasted plantain | Fried yam | Boiled corn | Smoked fish // Best with groundnuts or pepper sauce.
+What is akara made from? = Beans | Flour | Cassava | Rice // The same batter, steamed, becomes moi moi.
+What makes puff-puff rise? = Yeast | Salt | Sugar | Palm oil // Yeast makes gas bubbles in the dough.
+What is masa, sold hot across the North, made from? = Rice | Beans | Yam | Plantain // It is also called waina.
+What is kuli-kuli made from? = Groundnuts | Tiger nuts | Maize | Sesame // Oil is pressed out first, then it is fried crisp.
+
+## food | Fruit or trick?
+Which fruit wears its seeds on the outside? = Strawberry | Raspberry | Kiwi | Fig // About 200 of them.
+To a scientist, a tomato is a what? = Fruit | Root | Leaf | Stem // It grows from a flower and holds seeds.
+Raisins are dried what? = Grapes | Dates | Plums | Figs // Dried plums are prunes.
+What is zobo made from? = Hibiscus | Beetroot | Red grapes | Tamarind // The dark red parts of the flower, steeped in hot water.
+What makes pepper feel hot? = Capsaicin | Caffeine | Vitamin C | Salt // It tricks the nerves that feel heat. Milk helps more than water.
+
+## food | Africa on a plate
+Injera, the soft sour flatbread, is from where? = Ethiopia | Ghana | Morocco | Zambia // It is made from a tiny grain called teff.
+Jollof takes its name from which people? = Wolof | Yoruba | Ashanti | Zulu // They live mostly in Senegal and The Gambia.
+Which country serves bunny chow? = South Africa | Kenya | Egypt | Uganda // Curry in a hollow loaf. No rabbit in it.
+What is ugali made from? = Maize flour | Rice | Potatoes | Beans // It is the everyday meal of Kenya and Tanzania.
+What is couscous made from? = Wheat | Rice | Maize | Barley only // Tiny steamed grains of rolled wheat.
+
+## food | Kitchen science
+Why do onions make you cry? = Cutting frees a gas | They are spicy | They are cold | Their juice sprays up // The gas meets your tears and stings.
+At sea level, water boils at what temperature? = 100°C | 90°C | 110°C | 120°C // Up a mountain it boils cooler, so food cooks slower.
+How does salt keep fish from going bad? = It draws out water | It cools the fish | It adds oxygen | It cooks it // Germs need water to grow.
+Bees make honey from what? = Nectar | Pollen | Sap | Dew // They fan it with their wings until it thickens.
+The mould on old bread is a kind of what? = Fungus | Bacteria | Plant | Insect // Its threads go deeper than you see, so bin the loaf.
+
+## nigeria | Nigeria 101
+In what year did Nigeria become independent? = 1960 | 1957 | 1963 | 1966 // On 1 October. It became a republic in 1963.
+How many states does Nigeria have? = 36 | 30 | 35 | 37 // Plus the Federal Capital Territory.
+Who designed the Nigerian flag? = Taiwo Akinkunmi | Nnamdi Azikiwe | Benedict Odiase | Flora Shaw // He was a student in London when he won the contest.
+When did the capital move from Lagos to Abuja? = 1991 | 1976 | 1985 | 1999 // The decision was made in 1976. The move took 15 years.
+Who suggested the name Nigeria? = Flora Shaw | Mary Slessor | Lord Lugard | Mungo Park // A British journalist, in 1897. She later married Lugard.
+
+## nigeria | State capitals, no guessing | What is the capital of {}?
+Rivers State = Port Harcourt | Calabar | Yenagoa | Warri // Yenagoa is the capital of Bayelsa.
+Kwara State = Ilorin | Lokoja | Minna | Offa // Lokoja is the capital of Kogi.
+Plateau State = Jos | Lafia | Bauchi | Makurdi // Known for its cool weather.
+Cross River State = Calabar | Uyo | Ogoja | Ikom // People often call it Nigeria's first capital.
+Ebonyi State = Abakaliki | Umuahia | Awka | Owerri // Umuahia is Abia, Awka is Anambra, Owerri is Imo.
+
+## nigeria | Whose number plate is it? | Which state is called "{}"?
+Centre of Excellence = Lagos | Abuja | Rivers | Oyo // Eko o ni baje.
+Centre of Commerce = Kano | Lagos | Anambra | Abia // Kano's markets have traded across the Sahara for centuries.
+Light of the Nation = Anambra | Enugu | Imo | Edo // Home of Achebe and Azikiwe.
+Home of Peace and Tourism = Plateau | Bauchi | Cross River | Ekiti // Jos sits up on the plateau.
+Heartbeat of the Nation = Edo | Delta | Kogi | Benue // Delta next door is The Big Heart.
+
+## nigeria | Who was first?
+Nigeria's first president? = Nnamdi Azikiwe | Tafawa Balewa | Obafemi Awolowo | Shehu Shagari // Zik took office when Nigeria became a republic in 1963.
+Nigeria's only prime minister? = Tafawa Balewa | Ahmadu Bello | Nnamdi Azikiwe | Herbert Macaulay // He was known as the Golden Voice of Africa.
+First African to win the Nobel Prize in Literature? = Wole Soyinka | Chinua Achebe | Ben Okri | Ngugi wa Thiong'o // In 1986.
+Nigeria's first university? = University of Ibadan | University of Lagos | UNN, Nsukka | ABU, Zaria // Founded in 1948 as a college of the University of London.
+First Nigerian to win an individual Olympic gold medal? = Chioma Ajunwa | Mary Onyali | Blessing Okagbare | Falilat Ogunkoya // Long jump, Atlanta 1996.
+
+## nigeria | Whose face is on the note? | Whose face is on the {} note?
+₦500 = Nnamdi Azikiwe | Obafemi Awolowo | Ahmadu Bello | Alvan Ikoku // Zik of Africa.
+₦200 = Ahmadu Bello | Tafawa Balewa | Murtala Muhammed | Nnamdi Azikiwe // The Sardauna of Sokoto.
+₦100 = Obafemi Awolowo | Nnamdi Azikiwe | Herbert Macaulay | Ahmadu Bello // Leader of the old Western Region.
+₦20 = Murtala Muhammed | Tafawa Balewa | Alvan Ikoku | Aminu Kano // Head of state from 1975 to 1976.
+₦5 = Tafawa Balewa | Alvan Ikoku | Murtala Muhammed | Obafemi Awolowo // Nigeria's prime minister at independence.
+
+## nigeria | Pack a bag: where is it? | Where in Nigeria is {}?
+Yankari Game Reserve = Bauchi | Plateau | Kebbi | Borno // Elephants, and the warm Wikki spring.
+Olumo Rock = Abeokuta | Ibadan | Akure | Ilorin // Abeokuta means "under the rock".
+Obudu Mountain Resort = Cross River | Enugu | Taraba | Benue // Its cable car is one of the longest in Africa.
+Zuma Rock = Niger State | Kaduna | Kogi | Nasarawa // You pass it on the road from Abuja to Kaduna.
+the Argungu Fishing Festival = Kebbi | Sokoto | Niger State | Lagos // Thousands jump into the river to catch the biggest fish.
+
+## science | Look up: space
+Which planet is closest to the Sun? = Mercury | Venus | Mars | Earth // It goes round the Sun in just 88 days.
+Which is the hottest planet? = Venus | Mercury | Mars | Jupiter // Its thick air traps heat, so it beats Mercury.
+How long does sunlight take to reach us? = About 8 minutes | About 8 seconds | About 1 hour | No time at all // You always see the Sun as it was 8 minutes ago.
+In what year did people first walk on the Moon? = 1969 | 1959 | 1972 | 1981 // Neil Armstrong stepped out first.
+Which is the biggest planet? = Jupiter | Saturn | Neptune | Earth // More than 1,000 Earths would fit inside.
+
+## science | Your amazing body
+How many bones does an adult have? = 206 | 150 | 300 | 402 // Babies have more; some join as they grow.
+What is your body's largest organ? = Skin | Liver | Lungs | Brain // The liver is the largest one inside.
+Where is the smallest bone in your body? = In the ear | In the toe | In the nose | In the wrist // The stirrup bone is about 3 mm long.
+Which organ makes insulin? = Pancreas | Liver | Kidney | Heart // Insulin moves sugar from the blood into the cells.
+Which blood cells fight germs? = White blood cells | Red blood cells | Platelets | Plasma // Red cells carry oxygen. Platelets stop bleeding.
+
+## science | True or just a myth?
+Do we use only 10% of our brains? = No, we use nearly all | Yes, everyone | Only when asleep | Only children do // Brain scans show activity all over, even at rest.
+What colour is the blood inside your veins? = Dark red | Blue | Purple | Clear // Veins look blue because of how light passes through skin.
+Can lightning strike the same place twice? = Yes, it often does | No, never | Only at sea | Only at night // Tall buildings are hit many times a year.
+How long can a goldfish remember things? = For months | 3 seconds | 1 minute | 1 hour // Tests show they can learn feeding times.
+Which sense is a snake using when it flicks its tongue? = Smell | Sight | Hearing | Balance // It collects tiny bits of scent from the air.
+
+## science | Why does that happen?
+Why does ice float? = It's less dense than water | It's colder | It's harder | It has salt in it // Water spreads out as it freezes.
+Why do we see lightning before we hear thunder? = Light travels faster | Thunder comes later | Ears are slow | Clouds block sound // Count the gap: three seconds is about one kilometre.
+What splits sunlight into a rainbow? = Drops of water | Clouds | Wind | Dust // Each colour bends by a slightly different amount.
+Where can sound not travel at all? = In empty space | Under water | Through walls | Through steel // Sound needs something to shake. Space has almost nothing.
+Why does the Moon seem to change shape? = We see different lit parts | It shrinks | Clouds cover it | It spins faster // The Sun always lights half of it.
+
+## science | Chemistry in your kitchen
+What is H₂O? = Water | Salt | Oxygen | Sugar // Two parts hydrogen, one part oxygen.
+What is table salt's chemical name? = Sodium chloride | Calcium carbonate | Iron oxide | Carbon dioxide // Sodium and chlorine, both dangerous alone.
+Lemon juice is a what? = Acid | Base | Metal | Gas // It has a pH of about 2.
+What is rust? = Iron that met oxygen | Old paint | Dried mud | A fungus // Water speeds it up, so keep tools dry.
+What is the chemical symbol for gold? = Au | Go | Gd | Ag // From its Latin name, aurum. Ag is silver.
+
+## skills | Rules of the road
+Which side of the road do we drive on in Nigeria? = Right | Left | Either | It depends on the state // Nigeria changed from left to right in 1972.
+A road sign shaped like a red triangle means what? = Warning | Stop | No entry | Parking // Something ahead needs care.
+An ambulance with its siren on is behind you. What do you do? = Pull over and let it pass | Speed up | Follow it closely | Switch on hazard lights // Never drive behind it to beat traffic.
+What is a safe gap behind the car in front on a dry road? = 2 seconds | Half a second | 1 metre | 10 seconds // Double it in the rain.
+What does FRSC stand for? = Federal Road Safety Corps | Federal Road Service Company | Free Road Safety Course | Federal Road Speed Control // Founded in 1988.
+
+## skills | Could you save a life?
+You burn your hand on a pot. What first? = Cool running water | Toothpaste | Butter | Ice // For about 20 minutes. Ice can harm the skin more.
+Someone has a nosebleed. Which way should they lean? = Forward | Backward | To the left | Lie flat // Leaning back sends blood down the throat.
+What is the emergency number across Nigeria? = 112 | 911 | 999 | 100 // It is free from any phone.
+An adult is choking and can't speak or cough. What first? = Firm blows on the back | Give water | Lay them down | Wait a minute // Up to five, between the shoulder blades. Then call for help.
+A deep cut is bleeding a lot. What first? = Press on it firmly | Wash off the blood | Pour spirit on it | Leave it open // Keep pressing with a clean cloth and get help.
+
+## skills | Is your home safe?
+You smell cooking gas. What do you do first? = Open windows, touch no switch | Switch on a light | Light a match | Turn on the fan // One spark from a switch can set it off.
+The oil in your pan catches fire. What do you do? = Turn off heat, cover it | Pour water on it | Carry it outside | Blow on it // Water makes burning oil explode upward.
+Where should a generator run? = Outside, away from windows | In the kitchen | In the corridor | On a closed balcony // Its fumes can kill people in their sleep.
+Which gas from a generator kills without any smell? = Carbon monoxide | Oxygen | Nitrogen | Helium // You feel sleepy, then pass out.
+What must you never mix with bleach? = Acid toilet cleaner | Cold water | More bleach | Nothing, all is safe // Together they give off a poisonous gas.
+
+## skills | Don't let them scam you
+"Your bank" calls and asks for your OTP. What do you do? = Refuse and hang up | Read it out | Send it by text | Give them half // No real bank ever asks for it.
+Which password is the strongest? = mango-River-92-lamp | password123 | your birthday | qwerty // Long and unusual beats short and clever.
+Your SIM is stolen. What should you do first? = Have your network block it | Buy a new phone | Wait a day | Post about it // It can open your bank account. Call your bank too.
+You get "You won ₦2m! Pay ₦5,000 to claim". It is what? = A scam | A real prize | A bank bonus | A tax refund // Real prizes never ask you to pay first.
+What does 2-step verification add? = A second check at sign-in | A second phone | A louder alarm | More storage // Even with your password, a thief is stuck.
+
+## skills | Fix-it basics
+Which bulb uses the least power? = LED | Filament | Halogen | They are all equal // It can use as little as a tenth of an old bulb's power.
+What does a fuse do? = Cuts power when it's too much | Stores power | Makes power | Cleans power // It melts on purpose to save your things.
+What does your electricity meter count in? = Kilowatt-hours | Volts | Litres | Amps // One unit runs a 1,000 watt iron for an hour.
+How long should water boil to make it safe? = 1 minute | 5 seconds | 1 hour | 10 seconds // One full minute of big bubbles, then let it cool covered.
+What should you do before changing a bulb? = Switch off the power | Wet your hands | Open the tap | Stand in water // And let the old one cool.
+
+## nature | Animal record breakers
+Which is the fastest animal on land? = Cheetah | Lion | Antelope | Ostrich // It can pass 100 km/h, but only for seconds.
+Which is the largest animal that has ever lived? = Blue whale | African elephant | T. rex | Whale shark // One can weigh as much as 25 elephants.
+Which bird is the largest alive? = Ostrich | Eagle | Emu | Vulture // It also lays the largest egg.
+Which bird dives faster than any animal moves? = Peregrine falcon | Hawk | Owl | Swallow // It passes 300 km/h in a dive.
+Which is the tallest animal? = Giraffe | Elephant | Camel | Ostrich // Up to about 5.5 metres, yet it has seven neck bones, as you do.
+
+## nature | Nature is strange
+How many hearts does an octopus have? = 3 | 1 | 2 | 8 // And its blood is blue.
+Which father carries the babies until they are born? = Seahorse | Lion | Penguin | Crocodile // The mother puts her eggs in his pouch.
+A bat is a what? = Mammal | Bird | Insect | Reptile // It is the only mammal that truly flies.
+How many legs does a spider have? = 8 | 6 | 10 | 12 // Insects have six, so a spider isn't one.
+Which animal can regrow a lost tail? = Lizard | Dog | Cow | Snake // It drops the tail to escape.
+
+## nature | Wild Africa
+What is a family of lions called? = A pride | A pack | A herd | A flock // The lionesses do most of the hunting.
+How long is an elephant pregnant for? = About 22 months | About 9 months | About 6 months | About 3 years // The longest of any land animal.
+Which big cat drags its food up a tree? = Leopard | Lion | Cheetah | Tiger // To keep it from lions and hyenas.
+No two zebras have the same what? = Stripes | Teeth | Hooves | Ears // They are like your fingerprints.
+Which African bird is famous for copying speech? = Grey parrot | Weaver bird | Guinea fowl | Hornbill // It can learn hundreds of words.
+
+## nature | From seed to plate
+How do green plants make their food? = Photosynthesis | Digestion | Hunting | Fermentation // With sunlight, water and carbon dioxide.
+Which insect's work gives us most fruits? = Bees | Ants | Mosquitoes | Termites // They carry pollen from flower to flower.
+Which part of the cassava plant do we eat most? = The root | The flower | The seed | The bark // It must be processed well to remove poison.
+Chocolate comes from the seeds of which tree? = Cocoa | Kola | Oil palm | Cashew // Nigeria is one of the world's big growers.
+What do baobab trees store in their thick trunks? = Water | Honey | Oil | Air // That's how they survive long dry seasons.
+
+## money | Are you good with money?
+You buy at ₦800 and sell at ₦1,000. What's your profit? = ₦200 | ₦800 | ₦1,000 | ₦1,800 // Profit is what's left after costs.
+Prices keep going up across the country. What is it called? = Inflation | Interest | Profit | Tax // The same ₦1,000 buys less than before.
+What is a budget? = A plan for your money | A loan | A type of bank | A tax // Write down what comes in, then decide what goes out.
+You save ₦500 every day for 30 days. How much is that? = ₦15,000 | ₦5,000 | ₦10,000 | ₦50,000 // Small and steady adds up.
+What is interest on a loan? = The extra you pay back | The bank's name | A free gift | The first payment // Borrow ₦10,000 at 10% and you pay back ₦11,000.
+
+## money | Naira and kobo
+When did the naira replace the pound? = 1973 | 1960 | 1965 | 1984 // On 1 January 1973.
+How many kobo make one naira? = 100 | 10 | 50 | 1,000 // Though you rarely see a kobo now.
+Who issues Nigeria's money? = Central Bank of Nigeria | First Bank | The Senate | NNPC // The CBN opened in 1959.
+In what year was the eNaira launched? = 2021 | 2015 | 2018 | 2024 // One of the world's first digital currencies from a central bank.
+Which country uses the cedi? = Ghana | Kenya | Benin | South Africa // Kenya uses the shilling, South Africa the rand.
+
+## money | Talk like a boss
+What does CAC do? = Registers businesses | Prints money | Collects tolls | Sets exam dates // The Corporate Affairs Commission.
+What does it mean to sell wholesale? = In bulk, usually to traders | One by one | Only online | At a loss // The trader then sells it retail.
+Money you use to start a business is called what? = Capital | Revenue | Dividend | Salary // Your time and tools count too.
+A share of profit paid to a company's owners is a what? = Dividend | Refund | Discount | Salary // Not every company pays one.
+Something a business owns that has value is a what? = Asset | Debt | Expense | Receipt // A van is one. The loan that bought it is a liability.
+
+## money | Who built it?
+Who founded Glo? = Mike Adenuga | Aliko Dangote | Tony Elumelu | Jim Ovia // In 2003.
+Aliko Dangote is from which state? = Kano | Kaduna | Lagos | Katsina // He began trading with a loan from his uncle.
+Which Nigerian start-up did Stripe buy in 2020? = Paystack | Flutterwave | Opay | Interswitch // For more than $200 million.
+Who founded Innoson Vehicles in Nnewi? = Innocent Chukwuma | Cosmas Maduka | Allen Onyema | Ifeanyi Ubah // He began by selling motorcycle parts.
+Who co-founded Microsoft with Paul Allen? = Bill Gates | Steve Jobs | Elon Musk | Jeff Bezos // In 1975, when Gates was 19.
+
+## maths | Beat the clock sums
+What is 15% of 200? = 30 | 15 | 20 | 35 // 10% is 20, and half of that is 10.
+What is 7 × 8? = 56 | 54 | 48 | 63 // Remember 5, 6, 7, 8: 56 = 7 × 8.
+What is 1,000 − 367? = 633 | 643 | 733 | 623 // Take 367 from 999, then add 1.
+What is 12 squared? = 144 | 124 | 122 | 148 // 12 × 12.
+What is half of ¾? = ⅜ | ½ | ¼ | ⅔ // Double the bottom number.
+
+## maths | Think twice
+A bat and ball cost ₦110. The bat costs ₦100 more. How much is the ball? = ₦5 | ₦10 | ₦15 | ₦1 // ₦5 and ₦105 make ₦110, and they are ₦100 apart.
+How many months have 28 days? = All 12 | 1 | 2 | 6 // Every month has at least 28.
+5 machines make 5 cups in 5 minutes. 100 machines make 100 cups in? = 5 minutes | 100 minutes | 20 minutes | 1 minute // Each machine makes one cup in 5 minutes.
+A pond plant doubles daily and fills the pond on day 48. When was it half full? = Day 47 | Day 24 | Day 12 | Day 40 // One doubling before full.
+You pass the runner in second place. Where are you now? = Second | First | Third | Last // You took their place, not the leader's.
+
+## maths | Shape up
+How many sides does a hexagon have? = 6 | 5 | 7 | 8 // Bees build with them.
+What do the angles of a triangle add up to? = 180° | 90° | 270° | 360° // Tear off the corners and they make a straight line.
+How many faces does a cube have? = 6 | 4 | 8 | 12 // Like a Ludo die. It has 12 edges.
+The distance around a circle is called what? = Circumference | Radius | Diameter | Area // It is about 3.14 times the diameter.
+A room is 4 m by 5 m. What is its area? = 20 m² | 9 m² | 18 m² | 40 m² // Length times width. 18 m is the distance around it.
+
+## maths | Number secrets
+Which is the only even prime number? = 2 | 4 | 6 | 1 // Every other even number divides by 2.
+How many zeros are in one billion? = 9 | 6 | 8 | 12 // A thousand million.
+What is L in Roman numerals? = 50 | 100 | 500 | 10 // C is 100 and D is 500.
+What comes next: 1, 1, 2, 3, 5, 8, …? = 13 | 11 | 12 | 16 // Add the last two each time. It's the Fibonacci sequence.
+What is any number (but zero) to the power of 0? = 1 | 0 | Itself | 10 // 5⁰ = 1, 1,000⁰ = 1.
+
+## words | Nigerian books, big names
+Who wrote "Things Fall Apart"? = Chinua Achebe | Wole Soyinka | Cyprian Ekwensi | Ben Okri // Published in 1958 and read in more than 50 languages.
+Who is the main character in "Things Fall Apart"? = Okonkwo | Obi | Ezeulu | Kambili // A famous wrestler from Umuofia.
+Who wrote "Half of a Yellow Sun"? = Chimamanda Adichie | Buchi Emecheta | Sefi Atta | Flora Nwapa // The title comes from the Biafran flag.
+Who wrote "The Joys of Motherhood"? = Buchi Emecheta | Flora Nwapa | Chimamanda Adichie | Zaynab Alkali // Published in 1979.
+Who wrote "Death and the King's Horseman"? = Wole Soyinka | Ola Rotimi | Femi Osofisan | J.P. Clark // Based on real events in Oyo in 1946.
+
+## words | Finish the proverb
+A stitch in time saves… = nine | time | money | lives // Fix a small problem before it grows.
+Don't count your chickens before they… = hatch | fly | cook | sleep // Don't celebrate too early.
+The early bird catches the… = worm | bus | sun | fish // Start early, win early.
+Rome wasn't built in a… = day | year | week | hurry // Good things take time.
+Actions speak louder than… = words | music | money | drums // Show it, don't just say it.
+
+## words | English, sharp sharp
+Which spelling is correct? = Accommodation | Acommodation | Accomodation | Acomodation // Double c, double m.
+"They left ___ bags at the park." = their | there | they're | them // Their shows it belongs to them.
+What is the opposite of "scarce"? = Plentiful | Rare | Scary | Empty // Water is scarce in a desert.
+Which word means the same as "brave"? = Courageous | Careful | Quiet | Proud // A brave person still feels fear, but acts.
+What is the plural of "ox"? = Oxen | Oxes | Oxs | Ox // It follows an old English pattern, like children.
+
+## words | Say it in our languages
+"Na gode" means "thank you" in which language? = Hausa | Igbo | Yoruba | Tiv // Answer with "madalla".
+"Daalụ" means "thank you" in which language? = Igbo | Hausa | Yoruba | Edo // Some say "imela" too.
+What does the Yoruba greeting "Ẹ káàárọ̀" mean? = Good morning | Good night | Welcome | Goodbye // The ẹ shows respect.
+What does "Nnọọ" mean in Igbo? = Welcome | Sorry | Goodbye | Please // You hear it at the door.
+"Sannu" is a greeting in which language? = Hausa | Igbo | Yoruba | Ijaw // It works at any time of day.
+
+## tech | Do you speak tech?
+What is the "brain" of a computer called? = CPU | USB | GPS | PDF // The central processing unit.
+How many bits are in one byte? = 8 | 4 | 10 | 16 // One letter takes about one byte.
+What is lost when a computer loses power? = What's in RAM | What's on the disk | The screen | The keyboard // So save your work.
+What does "www" stand for? = World Wide Web | World Web Wide | Wide World Web | Web World Wide // It isn't the same as the internet; it runs on it.
+What does GPS help you find? = Your location | Your files | Your password | Your friends' chats // It listens to satellites.
+
+## tech | Who's behind the app?
+Who started Facebook in his university room? = Mark Zuckerberg | Bill Gates | Jack Dorsey | Elon Musk // At Harvard, in 2004.
+Which company owns WhatsApp? = Meta | Google | Apple | Microsoft // Facebook, now Meta, bought it in 2014.
+Which company makes Android? = Google | Samsung | Apple | Nokia // Samsung makes phones that run it.
+Which company makes ChatGPT? = OpenAI | Google | Amazon | Apple // It came out in November 2022.
+Larry Page and Sergey Brin founded which company? = Google | Yahoo | Amazon | Netflix // They met at Stanford University.
+
+## tech | Who invented it?
+Who invented the World Wide Web? = Tim Berners-Lee | Bill Gates | Steve Jobs | Alan Turing // In 1989, and he gave it away free.
+Who made the first powered flight, in 1903? = The Wright brothers | Henry Ford | Thomas Edison | Charles Lindbergh // It lasted 12 seconds.
+Who received the first patent for the telephone? = Alexander Graham Bell | Thomas Edison | Nikola Tesla | Guglielmo Marconi // In 1876.
+Which car did Nigeria's Jelani Aliyu design for General Motors? = Chevrolet Volt | Tesla Model S | Ford Focus | Toyota Prius // He is from Sokoto State.
+Who brought the movable-type printing press to Europe? = Johannes Gutenberg | Isaac Newton | Leonardo da Vinci | Galileo // Around 1450. Books were copied by hand before.
+
+## tech | Online: safe or sorry?
+What does the "s" in https tell you? = The connection is encrypted | The site is honest | The site is fast | The site is free // Scam sites can have it too, so check the name.
+A link says "Your account will close today!" What is it likely to be? = Phishing | A reminder | An update | An advert // Rushing you is the trick. Open the real app instead.
+Who can still see what you do in an incognito tab? = Your network and the sites | No one | Only your friends | Only the police // It only hides history on your own phone.
+Why should you install updates? = They fix security holes | They add adverts | They slow thieves' phones | They charge the battery // Attackers use the old holes.
+What is the safest way to keep your photos? = Copies in two places | On one phone only | On a memory card only | In a chat // Phones get lost. Copies don't all go at once.
+
+## world | Capital cities, no mercy | What is the capital of {}?
+Australia = Canberra | Sydney | Melbourne | Perth // It was built as a compromise between Sydney and Melbourne.
+Canada = Ottawa | Toronto | Montreal | Vancouver // Toronto is only the largest city.
+Brazil = Brasília | Rio de Janeiro | São Paulo | Salvador // It was built from nothing and opened in 1960.
+Kenya = Nairobi | Mombasa | Kampala | Kisumu // Kampala is Uganda's.
+Turkey = Ankara | Istanbul | Izmir | Antalya // Istanbul is bigger, but not the capital.
+
+## world | How well do you know Africa?
+Which is Africa's largest country by land? = Algeria | Sudan | Nigeria | DR Congo // Most of it is the Sahara.
+Which African country has the most people? = Nigeria | Ethiopia | Egypt | South Africa // More than 200 million.
+Which is Africa's newest country? = South Sudan | Eritrea | Namibia | Lesotho // Independent since 2011.
+Which is Africa's highest mountain? = Kilimanjaro | Mount Kenya | Mount Cameroon | Atlas // In Tanzania, 5,895 metres high.
+Which country is completely surrounded by South Africa? = Lesotho | Eswatini | Botswana | Zimbabwe // Eswatini also touches Mozambique.
+
+## world | The biggest of everything
+Which is the largest ocean? = Pacific | Atlantic | Indian | Arctic // Bigger than all the land on Earth put together.
+Which is the largest country by land? = Russia | Canada | China | USA // It has 11 time zones.
+Which is the smallest country? = Vatican City | Monaco | Malta | San Marino // You can walk across it in under an hour.
+Which is the largest hot desert? = Sahara | Kalahari | Gobi | Arabian // About the size of the USA.
+Which is the highest mountain above sea level? = Everest | K2 | Kilimanjaro | Mont Blanc // 8,849 metres.
+
+## world | Know your flags | Which country's flag has {}?
+a red maple leaf = Canada | Japan | Switzerland | Denmark // On the flag since 1965.
+a plain red circle on white = Japan | China | South Korea | Bangladesh // The circle is the sun.
+a green cedar tree = Lebanon | Cyprus | Jordan | Kenya // Cedars can live for more than a thousand years.
+Which country's flag isn't a rectangle or a square? = Nepal | Bhutan | Qatar | Vatican City // Two triangles, one on the other.
+What do the green stripes on Nigeria's flag stand for? = Natural wealth | War | The sea | Royalty // White stands for peace.
+
+## world | At the movies
+What is Simba's father called? = Mufasa | Scar | Rafiki | Pumbaa // Scar is his uncle.
+Black Panther is king of which country? = Wakanda | Zamunda | Genovia | Asgard // Zamunda is from "Coming to America".
+Who directed and starred in "Lionheart"? = Genevieve Nnaji | Funke Akindele | Omotola Jalade | Kemi Adetiba // Netflix's first original film from Nigeria.
+Which 1992 film is said to have started the Nollywood boom? = Living in Bondage | The Wedding Party | Osuofia in London | King of Boys // It was sold straight to video.
+"The Wedding Party" (2016) is set in which city? = Lagos | Abuja | Port Harcourt | Enugu // It broke box office records at home.
