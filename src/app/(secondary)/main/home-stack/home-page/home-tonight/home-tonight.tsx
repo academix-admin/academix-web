@@ -10,6 +10,7 @@ import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './home-tonight.module.css';
 import { useReminder } from '@/lib/stacks/reminder-stack';
+import { useFirstGame } from '@/lib/stacks/first-game-stack';
 import { shareLink } from '@/app/(public)/practise/share';
 import { useToast } from '@academix-admin/toast';
 import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
@@ -43,6 +44,7 @@ export default function HomeTonight() {
   const now = useNow(30000);
   const { reminder, load: loadReminder, toggle: toggleReminder, saving } = useReminder(lang);
   const toast = useToast();
+  const { offer, load: loadOffer, claim, claiming } = useFirstGame(lang);
 
   const load = useCallback(() => {
     demand(async ({ set }) => {
@@ -51,7 +53,7 @@ export default function HomeTonight() {
     });
   }, [demand, lang]);
   const reload = useCallback(() => { StateStack.core.resetDemand('secondary_flow', KEY); load(); }, [load]);
-  useEffect(() => { if (userData) { load(); loadReminder(); } }, [userData, load, loadReminder]);
+  useEffect(() => { if (userData) { load(); loadReminder(); loadOffer(); } }, [userData, load, loadReminder, loadOffer]);
   usePageLifecycle(nav, { onResume: () => { if (userData) reload(); } }, [userData, reload]);
   // Joining happens over this page now: read again when it is back on top.
   const isTop = useIsTop();
@@ -71,7 +73,11 @@ export default function HomeTonight() {
   const time = start.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
 
   const mine = game.joined && activeQuiz?.topicsId === game.topics_id ? activeQuiz.quizPool?.poolsId : undefined;
-  const join = () => {
+  // A new player's first game, free or half (_launch_07): one tap takes the credit and opens the game, where it pays.
+  const first = !game.joined && offer?.status === 'First.ok' ? offer : null;
+  const toPay = first ? Math.max(0, game.price - first.amount) : game.price;
+  const join = async () => {
+    if (first) await claim();
     if (game.open_pools_id) void nav.push('quiz_commitment', { poolsId: game.open_pools_id, action: 'public' });
     else void nav.push('quiz_challenge', { topicsId: game.topics_id, pType: 'public', challengeId: game.challenge_id });
   };
@@ -96,7 +102,9 @@ export default function HomeTonight() {
       </p>
       {game.joined && <p className={styles.joined}>{t('tn_joined')}</p>}
       {mine && <button type="button" className={styles.join} onClick={() => void nav.push('quiz_commitment', { poolsId: mine, action: 'active' })}>{t('tn_open')}</button>}
-      {!game.joined && <button type="button" className={styles.join} onClick={join}>{t('tn_join')}</button>}
+      {first && <p className={styles.first}>{t(toPay === 0 ? 'fg_free' : 'fg_half', { amount: first.amount.toLocaleString(lang), days: String(first.days) })}</p>}
+      {!game.joined && offer?.status === 'First.phone_needed' && <button type="button" className={styles.quiet} onClick={() => void nav.goToGroupId('profile-stack').then((p) => p.push('edit_profile'))}>{t('fg_phone')}</button>}
+      {!game.joined && <button type="button" className={styles.join} disabled={claiming} onClick={() => void join()}>{first ? t(toPay === 0 ? 'fg_play_free' : 'fg_play_for', { amount: toPay.toLocaleString(lang) }) : t('tn_join')}</button>}
       <div className={styles.more}>
         {(reminder === 'off' || reminder === 'on') && <button type="button" className={styles.quiet} aria-pressed={reminder === 'on'} disabled={saving} onClick={() => void toggleReminder()}>{t(reminder === 'on' ? 'tn_reminded' : 'tn_remind')}</button>}
         <button type="button" className={styles.quiet} onClick={() => void invite()}>{t('tn_invite')}</button>

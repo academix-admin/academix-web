@@ -44,6 +44,7 @@ export function creditSource(c: Pick<PlayCredit, 'source' | 'description'>, t: (
   const s = (c.source ?? '').toUpperCase();
   const d = (c.description ?? '').toUpperCase().trim();
   if (s === 'LEVEL' || d === 'LEVEL') return t('pcr_src_level');
+  if (s === 'FIRST') return t('pcr_src_first');
   if (s === 'REPORT' || d === 'REPORT') return t('pcr_src_report');
   if (s === 'REFERRAL' || d === 'INVITE') return t('pcr_src_invite');
   if (d === 'USER CODE') return t('pcr_src_change');
