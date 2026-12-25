@@ -12,20 +12,21 @@ export const SHARE_SECONDS = [10, 20, 30] as const;
 export const SHARE_CODE = /^[a-hj-km-np-z2-9]{8}$/;
 
 export type DraftOption = { body: string; correct: boolean };
-export type DraftQuestion = { body: string; options: DraftOption[] };
+/** `note`: why the answer is right (the quiz feed shows it once answered). Optional. */
+export type DraftQuestion = { body: string; options: DraftOption[]; note?: string };
 /**
  * The question being typed in the maker's one box (store-manager's "one box" rule: no page of fields).
  * The box asks for the question, then each choice; the right one is a tap on its chip. `at` is the
  * list position when an added question was taken back into the box to edit.
  */
-export type Building = { body: string; options: string[]; right: number | null; at: number | null };
+export type Building = { body: string; options: string[]; right: number | null; at: number | null; note?: string };
 export type DraftQuiz = { title: string; seconds: number; questions: DraftQuestion[]; building?: Building | null };
 
 /** Why a draft can't be sent yet: the first problem only, as an i18n key, or null when it can. */
-export function draftProblem(d: DraftQuiz): string | null {
+export function draftProblem(d: DraftQuiz, min = SHARE_MIN_QUESTIONS): string | null {
   const title = d.title.trim();
   if (title.length < 3 || title.length > 80) return 'share_problem_title';
-  if (d.questions.length < SHARE_MIN_QUESTIONS || d.questions.length > SHARE_MAX_QUESTIONS) return 'share_problem_count';
+  if (d.questions.length < min || d.questions.length > SHARE_MAX_QUESTIONS) return 'share_problem_count';
   for (const q of d.questions) {
     const body = q.body.trim();
     if (body.length < 1 || body.length > 160) return 'share_problem_question';
@@ -53,12 +54,12 @@ export function buildingProblem(b: Building): string | null {
 }
 
 export function toQuestion(b: Building): DraftQuestion {
-  return { body: b.body.trim(), options: b.options.map((o, i) => ({ body: o.trim(), correct: i === b.right })) };
+  return { body: b.body.trim(), options: b.options.map((o, i) => ({ body: o.trim(), correct: i === b.right })), ...(b.note?.trim() ? { note: b.note.trim() } : {}) };
 }
 
 export function fromQuestion(q: DraftQuestion, at: number): Building {
   const right = q.options.findIndex((o) => o.correct);
-  return { body: q.body, options: q.options.map((o) => o.body), right: right < 0 ? null : right, at };
+  return { body: q.body, options: q.options.map((o) => o.body), right: right < 0 ? null : right, at, ...(q.note ? { note: q.note } : {}) };
 }
 
 /** The payload share_create_quiz takes. */
@@ -69,6 +70,7 @@ export function draftPayload(d: DraftQuiz) {
     p_questions: d.questions.map((q) => ({
       body: q.body.trim(),
       options: q.options.map((o) => ({ body: o.body.trim(), correct: o.correct })),
+      ...(q.note ? { note: q.note } : {}),
     })),
   };
 }

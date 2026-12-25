@@ -19,6 +19,11 @@ import SecurityVerification from '../profile-stack/security-verification/securit
 import SecurityOtp from '../profile-stack/security-otp/security-otp';
 import ViewTransactionPage from './view-transaction-page/view-transaction-page';
 import QuizResultPage from './quiz-result-page/quiz-result-page';
+import HostPage from '../quiz-stack/host-page/host-page';
+import FeedPlay from '../quiz-stack/feed-play/feed-play';
+import FeedSearch from '../quiz-stack/feed-search/feed-search';
+import FeedSaved from '../quiz-stack/feed-saved/feed-saved';
+import FeedMake from '../home-stack/share-maker/feed-make';
 import PinManagement from '../profile-stack/pin-management/pin-management';
 
 export const SHARED_PAGES = {
@@ -43,4 +48,10 @@ export const SHARED_PAGES = {
   // What a notification opens, over the notifications page.
   view_transaction: ViewTransactionPage,
   quiz_result_page: QuizResultPage,
+  // The quiz feed (Part XI): a quiz, search and making one open over whatever you were doing.
+  feed_play: FeedPlay,
+  feed_search: FeedSearch,
+  feed_make: FeedMake,
+  host_page: HostPage,
+  feed_saved: FeedSaved,
 };

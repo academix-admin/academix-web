@@ -1,0 +1,17 @@
+.page { display: grid; gap: 20px; width: 100%; max-width: 1000px; margin: 0 auto; padding: 8px 16px 16px; box-sizing: border-box; color: var(--ink); }
+.topics { display: flex; gap: 8px; overflow-x: auto; margin-inline: -16px; padding: 2px 16px; }
+.topics button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 5px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.topics i { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; }
+.found { display: grid; gap: 24px; }
+.found h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+.person { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.who span { min-width: 0; }
+.who b, .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { font-size: 14px; color: var(--muted); }
+.follow { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.follow[aria-pressed='true'] { background: var(--sunken); color: var(--ink); }
+.none { display: grid; gap: 10px; padding: 20px; border-radius: 18px; background: var(--surface); }
+.none p { margin: 0; color: var(--muted); }
+.page button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container page (min-width: 900px) { .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; } .topics { flex-wrap: wrap; overflow: visible; } }

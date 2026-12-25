@@ -6,14 +6,19 @@ import { useLanguage } from '@/context/LanguageContext';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useNav } from "@academix-admin/navigation-stack";
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useFeedTopics } from '@/lib/stacks/feed-stack';
+import { BookmarkIcon } from '@/components/Icons/Icons';
 
 export default function ProfileAccounts({ onStateChange }: ComponentStateProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
     const nav = useNav();
     const isTop = nav.isTop();
   const { userData } = useUserData();
   // 5.4f (owner, 22 Dec): administrators decide held prizes; the server checks the role again.
   const isAdministrator = userData?.usersRole?.rolesType === 'Roles.administrator';
+
+  // Part XI: rows for the quiz feed, once this database has it.
+  const feedOn = useFeedTopics(userData?.usersId, lang).topics.state === 'ready';
 
   useEffect(() => {
     onStateChange?.('data');
@@ -73,6 +78,12 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             case 13:
               nav.push('gift_codes');
               break;
+            case 14:
+              nav.push('feed_saved');
+              break;
+            case 15:
+              nav.push('feed_check');
+              break;
             default:
               break;
           }
@@ -118,6 +129,8 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             <path d="M4 3h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7v3h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-3H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v7h14V5H5Z" fill="currentColor" />
           </svg>
         );
+      case 'saved':
+        return <BookmarkIcon size={20} />;
       case 'checks':
         return (
           <svg fill="none" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -132,7 +145,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
   return (
     <ProfileMenu
       title={t('accounts_text')}
-      items={[...accountItems, ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }, { id: 12, label: t('ar2_title'), icon: 'checks' }] : [])]
+      items={[...accountItems, ...(feedOn ? [{ id: 14, label: t('fd_saved_title'), icon: 'saved' }] : []), ...(isAdministrator && feedOn ? [{ id: 15, label: t('fd_check_title'), icon: 'checks' }] : []), ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }, { id: 12, label: t('ar2_title'), icon: 'checks' }] : [])]
         .map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
       onSelect={handleItemClick}
     />

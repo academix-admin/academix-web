@@ -8,9 +8,13 @@ import {
   boxStep, buildingProblem, draftProblem, emptyBuilding, errorKey, fromQuestion, starterDraft, toQuestion,
   SHARE_MAX_QUESTIONS, type Building, type DraftQuiz,
 } from '@/lib/share/share-rules';
+import { feedService } from '@/lib/feed/feed-service';
+import { dressProblem, feedErrorKey, feedTitle, type FeedDress } from '@/lib/feed/feed-rules';
+import { useDemandState } from '@academix-admin/state-stack';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
-export type BoxMode = 'build' | 'title';
+export type BoxMode = 'build' | 'title' | 'note';
+const UNDRESSED: FeedDress = { topic: null, scene: null, beat: null };
 
 /**
  * Making a quiz about yourself (share loop S3; the server is share_create_quiz), through ONE box
@@ -18,12 +22,16 @@ export type BoxMode = 'build' | 'title';
  * after each; the right answer is a tap on its chip; Done adds the question to the list above. An
  * added question goes back into the box to edit. "Change title" turns the same box into the title.
  * The draft, the question in the box included, is kept on this device until published.
+ *
+ * `feed`: for the quiz feed instead (Part XI): one question is enough, its title is optional, and it needs a subject, a picture and
+ * a beat (`dress`) before it can go out.
  */
-export function useShareMakerModel(titleFor: (firstName: string) => string, groupId: string | null = null) {
+export function useShareMakerModel(titleFor: (firstName: string) => string, groupId: string | null = null, feed = false, lang = 'en') {
   const { userData } = useUserData();
   const usersId = userData?.usersId ?? null;
   const firstName = userData ? capitalize(getLastNameOrSingle(userData.usersNames)) : '';
-  const { draft, setDraft } = useShareDraft(usersId, starterDraft(titleFor(firstName)));
+  const { draft, setDraft } = useShareDraft(usersId, starterDraft(feed ? '' : titleFor(firstName)), feed ? 'feed' : 'share');
+  const [dress, , setDress] = useDemandState<FeedDress>(UNDRESSED, { key: `feed-dress:${usersId ?? 'none'}`, scope: 'secondary_flow', deps: [usersId] });
   const { mine, reload: reloadMine } = useMyShareQuizzes(usersId);
   const [text, setText] = useState('');
   const [mode, setMode] = useState<BoxMode>('build');
@@ -52,6 +60,11 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
       else setError('share_problem_title');
       return;
     }
+    if (mode === 'note') {
+      edit((d) => { if (d.building) d.building.note = value; });
+      setMode('build'); setText('');
+      return;
+    }
     if (!value) return;
     if (step === 'question') {
       if (value.length > 160) { setError('share_problem_question'); return; }
@@ -74,24 +87,32 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
       d.building = null;
     });
     setText('');
+    setMode('build');
   }, [building, edit]);
 
+  const problem = feed ? draftProblem({ ...draft, title: feedTitle(draft) }, 1) ?? dressProblem(dress) : draftProblem(draft);
   const publish = useCallback(async (): Promise<boolean> => {
-    const problem = draftProblem(draft);
     if (problem || busy) { setError(problem); return false; }
     setBusy(true);
-    const r = await shareService.create(draft, groupId);
+    const r = feed ? await feedService.make(draft, dress, lang) : await shareService.create(draft, groupId);
     setBusy(false);
-    if (!r.ok) { setError(errorKey(r.error)); return false; }
-    setMade({ code: r.data.code, title: draft.title.trim(), quizId: r.data.quiz_id });
-    setDraft(starterDraft(titleFor(firstName)));
+    if (!r.ok) { setError(feed ? feedErrorKey(r.error) : errorKey(r.error)); return false; }
+    setMade({ code: r.data.code, title: feed ? feedTitle(draft) : draft.title.trim(), quizId: r.data.quiz_id });
+    setDraft(starterDraft(feed ? '' : titleFor(firstName)));
+    if (feed) setDress(UNDRESSED);
     reloadMine();
     return true;
-  }, [draft, busy, setDraft, titleFor, firstName, reloadMine, groupId]);
+  }, [draft, problem, busy, setDraft, titleFor, firstName, reloadMine, groupId, feed, dress, lang, setDress]);
 
   return {
     draft, building, step, mode, text, busy, error, made, mine, reloadMine, editingAt,
-    problem: draftProblem(draft),
+    problem,
+    dress,
+    /** A subject brings its own picture and beat; either can be changed after. */
+    setTopic: (key: string) => { setDress((d) => ({ topic: key, scene: !d.scene || d.scene === d.topic ? key : d.scene, beat: !d.beat || d.beat === d.topic ? key : d.beat })); setError(null); },
+    setScene: (key: string) => { setDress((d) => ({ ...d, scene: key })); setError(null); },
+    setBeat: (key: string) => { setDress((d) => ({ ...d, beat: key })); setError(null); },
+    startNote: () => { setMode('note'); setText(building.note ?? ''); },
     buildingReady: buildingProblem(building) === null,
     canAdd: draft.questions.length < SHARE_MAX_QUESTIONS || editingAt !== null,
     setText: (v: string) => { setText(v); setError(null); },

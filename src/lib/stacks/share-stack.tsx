@@ -111,11 +111,11 @@ export function useMyShareQuizzes(usersId: string | null | undefined) {
  * The quiz being made, kept on this device until it is published (persisted, in the signed-in flow's
  * scope, so sign-out clears it). The maker edits it; the preview plays it.
  */
-export function useShareDraft(usersId: string | null | undefined, initial: DraftQuiz) {
+export function useShareDraft(usersId: string | null | undefined, initial: DraftQuiz, kind: 'share' | 'feed' = 'share') {
   const [draft, , setDraft] = useDemandState<DraftQuiz>(initial, {
-    key: `share-draft:${usersId ?? 'none'}`,
+    key: `${kind}-draft:${usersId ?? 'none'}`,
     scope: 'secondary_flow',
-    deps: [usersId],
+    deps: [usersId, kind],
   });
   return { draft, setDraft };
 }

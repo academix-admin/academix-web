@@ -1,0 +1,48 @@
+/* The scenes' motion: transforms and opacity only, and only on the card being looked at. */
+.scene { display: block; width: 100%; height: 100%; }
+.zoom { transform-origin: 200px 300px; }
+.live .zoom { animation: zoom 14s ease-out both; }
+
+.live :global(.m-spin) { animation: spin 7s linear infinite; }
+.live :global(.m-slow) { animation-duration: 5s; }
+.live :global(.m-bounce) { animation: bounce 1.07s ease-in-out infinite; }
+.live :global(.m-shade) { animation: shade 1.07s ease-in-out infinite; transform-origin: 200px 452px; }
+.live :global(.m-eq) { animation: eq 0.53s ease-in-out infinite; }
+.live :global(.m-steam) { animation: steam 2.7s linear infinite; }
+.live :global(.m-stir), .live :global(.m-arm), .live :global(.m-sway) { animation: sway 2s ease-in-out infinite; }
+.live :global(.m-rise) { animation: rise 3s ease-out both; }
+.live :global(.m-drift) { animation: drift 14s linear infinite; }
+.live :global(.m-twinkle) { animation: twinkle 1.4s infinite; }
+.live :global(.m-slide) { animation: slide 5s linear infinite; }
+.live :global(.m-orbit) { animation: orbit 6s ease-in-out infinite; }
+.live :global(.m-road) { animation: road 0.42s linear infinite; }
+.live :global(.m-hum) { animation: hum 0.6s infinite; }
+.live :global(.m-breathe) { animation: breathe 2.3s ease-in-out infinite; }
+.live :global(.m-blink) { animation: blink 4s infinite; }
+.live :global(.m-fall) { animation: fall 4s linear infinite; }
+.live :global(.m-flag) { animation: flag 1.4s ease-in-out infinite; }
+.live :global(.m-bead) { animation: bead 2.1s ease-in-out infinite; }
+.live :global(.m-late) { animation-delay: -0.9s; }
+.live :global(.m-later) { animation-delay: -1.8s; }
+
+@keyframes zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes bounce { 50% { transform: translateY(-34px); } }
+@keyframes shade { 50% { transform: scaleX(0.72); } }
+@keyframes eq { 50% { transform: scaleY(0.42); } }
+@keyframes steam { from { transform: translateY(24px); opacity: 0; } 40% { opacity: 0.9; } to { transform: translateY(-44px); opacity: 0; } }
+@keyframes sway { 50% { transform: rotate(3.5deg); } }
+@keyframes rise { from { transform: translateY(50px); } }
+@keyframes drift { to { transform: translateX(230px); } }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+@keyframes slide { to { transform: translateX(-130px); } }
+@keyframes orbit { from { transform: rotate(-18deg); } 50% { transform: rotate(12deg) translate(-330px, 60px); } to { transform: rotate(-18deg); } }
+@keyframes road { to { transform: translateY(62px); } }
+@keyframes hum { 50% { transform: translateY(-3px); } }
+@keyframes breathe { 50% { transform: scale(1.03); } }
+@keyframes blink { 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes fall { from { transform: translateY(-40px); } to { transform: translateY(560px); } }
+@keyframes flag { 50% { transform: skewY(4deg) scaleX(0.96); } }
+@keyframes bead { 50% { transform: translateX(34px); } }
+
+@media (prefers-reduced-motion: reduce) { .live *, .live { animation: none !important; } }

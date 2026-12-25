@@ -1,0 +1,49 @@
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { draftPayload, type DraftQuiz } from '@/lib/share/share-rules';
+import { feedTitle, type FeedAnswer, type FeedCard, type FeedDress, type FeedEvent, type FeedMode, type FeedQuiz, type FeedTopic } from './feed-rules';
+
+/** The feed's server calls (`feed_*`, supabase-export/schema/_feed_01_quiz_feed.sql). Accounts only. */
+export type FeedPerson = { id: string; username: string; name: string; image: string | null; quizzes: number; following: boolean };
+export type FeedFound = { rising: boolean; state?: string | null; quizzes: FeedQuiz[]; people: FeedPerson[] };
+export type FeedCheckItem = { id: string; topic: string; subject: string; question: string; options: { text: string; correct: boolean }[]; note: string | null };
+export type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
+
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<Result<T>> {
+  const { data, error } = await supabaseBrowser.rpc(fn, args);
+  if (error) return { ok: false, error: error.message, code: error.code };
+  if (data?.status !== 'Feed.ok') return { ok: false, error: String(data?.status ?? 'none') };
+  return { ok: true, data: data as T };
+}
+
+export const feedService = {
+  topics: (lang: string) => call<{ chosen: boolean; topics: FeedTopic[] }>('feed_topics', { p_locale: lang }),
+  pick: (topics: string[]) => call('feed_pick', { p_topics: topics }),
+  next: (lang: string, mode: FeedMode, have: string[], events: FeedEvent[], first: string | null) =>
+    call<{ cards: FeedCard[]; following: boolean }>('feed_next', { p_locale: lang, p_mode: mode, p_have: have, p_events: events, p_first: first, p_limit: 6 }),
+  sync: (events: FeedEvent[]) => call('feed_sync', { p_events: events }),
+  open: (quizId: string, lang: string) => call<{ quiz: FeedQuiz; answers: FeedAnswer[] }>('feed_open', { p_quiz: quizId, p_locale: lang }),
+  mark: (quizId: string, kind: 'like' | 'save' | 'share' | 'play' | 'hide' | 'report', on = true, note: string | null = null) =>
+    call('feed_mark', { p_quiz: quizId, p_kind: kind, p_on: on, p_note: note }),
+  make: (d: DraftQuiz, dress: FeedDress, lang: string) =>
+    call<{ quiz_id: string; code: string }>('feed_make', { ...draftPayload({ ...d, title: feedTitle(d) }), p_topic: dress.topic, p_scene: dress.scene, p_beat: dress.beat, p_locale: lang }),
+  takeDown: (quizId: string) => call('feed_take_down', { p_quiz: quizId }),
+  search: (lang: string, text: string) => call<FeedFound>('feed_search', { p_locale: lang, p_text: text }),
+  list: (lang: string, kind: 'saved' | 'mine' | 'maker', maker: string | null = null, before: string | null = null) =>
+    call<{ quizzes: FeedQuiz[]; before: string | null }>('feed_list', { p_locale: lang, p_kind: kind, p_maker: maker, p_before: before }),
+  checkQueue: () => call<{ ready: boolean; live: Record<string, number>; items: FeedCheckItem[] }>('feed_check_queue', { p_topic: null, p_limit: 20 }),
+  checkDecide: (draftId: string, good: boolean) => call<{ good: number; posted: boolean }>('feed_check_decide', { p_draft: draftId, p_good: good }),
+  /** The existing follow (creators), on or off. Returns what it is now, or null when it could not be asked. */
+  async follow(makerId: string): Promise<boolean | null> {
+    const { data, error } = await supabaseBrowser.rpc('change_creator_follow_status', { p_creator_id: makerId });
+    return error || !data?.status ? null : data.status === 'FollowStatus.followed';
+  },
+};
+
+/** What the server has not heard yet, kept on this device so a closed tab or a dead network loses nothing. */
+const key = (usersId: string) => `ax:feed-events:${usersId}`;
+export const feedDevice = {
+  read(usersId: string): FeedEvent[] {
+    try { const v = JSON.parse(localStorage.getItem(key(usersId)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+  },
+  write(usersId: string, events: FeedEvent[]) { try { localStorage.setItem(key(usersId), JSON.stringify(events)); } catch { /* storage off */ } },
+};

@@ -113,3 +113,4 @@
 .more { justify-self: center; min-height: 40px; padding: 0 14px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .closed { display: grid; gap: 8px; }
 .closed > summary { cursor: pointer; padding: 8px 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+.row1 { display: grid; }

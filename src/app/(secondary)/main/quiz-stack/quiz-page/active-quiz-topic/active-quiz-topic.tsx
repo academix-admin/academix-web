@@ -38,7 +38,8 @@ function poolIsOver(pool?: QuizPool | null): boolean {
  * `onResume`, which also covers the browser tab returning) and when Realtime reconnects. The old
  * version re-fetched every 10 seconds; it is in _unused/academix-web/active-quiz-v1.
  */
-export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) {
+/** `compact`: one line, over the quiz feed. */
+export default function ActiveQuizTopic({ onStateChange, compact = false }: ComponentStateProps & { compact?: boolean }) {
   const { t, lang } = useLanguage();
   const nav = useNav();
   const pageOnTop = useIsTop();
@@ -159,8 +160,9 @@ export default function ActiveQuizTopic({ onStateChange }: ComponentStateProps) 
     <>
       <ToastComponent />
       {activeQuiz && (
-        <div className={styles.container}>
+        <div className={compact ? undefined : styles.container}>
           <CurrentQuizCard
+            compact={compact}
             topic={activeQuiz}
             onOpen={() => nav.push('quiz_commitment', { poolsId: activeQuiz.quizPool?.poolsId, action: 'active' })}
             onLeave={handleLeave}
@@ -177,6 +179,7 @@ interface CurrentQuizCardProps {
   onOpen: () => void;
   onLeave: () => Promise<void>;
   onCopied: (ok: boolean) => void;
+  compact: boolean;
 }
 
 /**
@@ -184,7 +187,7 @@ interface CurrentQuizCardProps {
  * how full, how far you have answered once it has started, then the code (share sheet) and Leave
  * (before it starts, with a confirm) or Continue (once you can play). The top opens the quiz's page.
  */
-function CurrentQuizCard({ topic, onOpen, onLeave, onCopied }: CurrentQuizCardProps) {
+function CurrentQuizCard({ topic, onOpen, onLeave, onCopied, compact }: CurrentQuizCardProps) {
   const { t } = useLanguage();
   const nav = useNav();
   const { userData } = useUserData();
@@ -293,7 +296,20 @@ function CurrentQuizCard({ topic, onOpen, onLeave, onCopied }: CurrentQuizCardPr
   const initials = topic.topicsIdentity.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
   return (
-    <div className={styles.card}>
+    <div className={compact ? styles.strip : styles.card}>
+      {compact ? (
+        <>
+          <button type="button" className={styles.stripMain} onClick={onOpen}>
+            <span className={styles.title}>{topic.topicsIdentity}</span>
+            <span className={styles.stripStatus} aria-live="polite">{status}</span>
+          </button>
+          {!open && (
+            <button type="button" className={styles.play} onClick={play} disabled={!canPlay || opening}>
+              {opening ? <span className={styles.spinner} aria-label={t('loading')} /> : t('continue')}
+            </button>
+          )}
+        </>
+      ) : (<>
       <button type="button" className={styles.main} onClick={onOpen}>
         <span className={styles.yours}>{t('aq_yours')}</span>
         <span className={styles.head}>
@@ -333,6 +349,7 @@ function CurrentQuizCard({ topic, onOpen, onLeave, onCopied }: CurrentQuizCardPr
           </button>
         )}
       </div>
+      </>)}
 
       <leaveDialog.DialogViewer
         historyRoute="active-quiz-leave"

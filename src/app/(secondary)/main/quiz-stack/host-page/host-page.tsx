@@ -11,6 +11,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
+import { useFeedList } from '@/lib/stacks/feed-stack';
 import styles from './host-page.module.css';
 
 /**
@@ -36,6 +38,8 @@ export default function HostPage({ hostId }: { hostId: string }) {
   const key = `host-page:${hostId}`;
   const [host, demand, setHost] = useDemandState<Host | 'failed' | null>(null, { key, scope: SCOPE, deps: [lang] });
   const [busy, setBusy] = useState(false);
+  // Their quizzes in the feed (Part XI); nothing shows where there is no feed yet.
+  const { list: quizzes, more } = useFeedList(lang, 'maker', hostId, Boolean(userData));
   const h = host && host !== 'failed' ? host : null;
   nav.title(h?.host?.users_username ?? t('hp_title'));
 
@@ -103,6 +107,14 @@ export default function HostPage({ hostId }: { hostId: string }) {
                       </li>
                     ))}
                   </ul>
+                </section>
+              )}
+
+              {(quizzes.data?.quizzes.length ?? 0) > 0 && (
+                <section className={styles.section} aria-labelledby="hp-quizzes">
+                  <h2 id="hp-quizzes" className={styles.h2}>{t('fd_quizzes')}</h2>
+                  <div>{quizzes.data!.quizzes.map((q) => <FeedQuizRow key={q.id} quiz={q} onOpen={() => nav.push('feed_play', { quizId: q.id })} />)}</div>
+                  {quizzes.data!.before && <button type="button" className={styles.quiet} onClick={() => void more()}>{t('share_comments_more')}</button>}
                 </section>
               )}
 
