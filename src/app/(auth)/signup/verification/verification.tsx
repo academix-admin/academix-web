@@ -30,9 +30,9 @@ export default function Verification() {
   useEffect(() => {
     if (!isTop) return;
     if (model.needsStep1) nav.go('step1');
-    else if (model.needsStep7) nav.popUntil((entry) => entry.key === 'step7');
+    else if (model.needsStep5) nav.popUntil((entry) => entry.key === 'step5');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [model.needsStep1, model.needsStep7, isTop]);
+  }, [model.needsStep1, model.needsStep5, isTop]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

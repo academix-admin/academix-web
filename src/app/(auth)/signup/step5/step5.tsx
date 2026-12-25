@@ -1,29 +1,47 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useNav } from '@academix-admin/navigation-stack';
-import { RadioGroup } from '@academix-admin/forms';
+import { TextInput } from '@academix-admin/forms';
 import { useLanguage } from '@/context/LanguageContext';
-import AuthShell, { AuthChoiceLabel, AuthHeading, AuthStepProgress, authChoiceClasses, authStyles } from '@/components/AuthShell/AuthShell';
-import { RoleLadderPanel } from '@/components/IntroPanels/IntroPanels';
-import { SchoolIcon } from '@/components/Icons/Icons';
-import actions from '@/styles/actions.module.css';
-import { displayRoleName } from '@/utils/roleLadder';
+import { useErrorDialog } from '@/hooks/useErrorDialog';
+import { useSignup } from '@/lib/stacks/signup-stack';
+import AuthShell, {
+  AuthHeading,
+  AuthPasswordChecklist,
+  AuthPinField,
+  AuthStepProgress,
+  authFieldClasses,
+  authStyles,
+} from '@/components/AuthShell/AuthShell';
+import { NEW_PASSWORD_MIN_LENGTH } from '@/utils/password-rules';
+import type { PinState } from '@/utils/pin-rules';
 import { SIGNUP_STEPS } from '../signup-rules';
 import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep5Model } from './useSignupStep5Model';
-import styles from './step5.module.css';
+
+const PIN_HELP: Record<PinState, string> = {
+  empty: 'signup_pin_help',
+  incomplete: 'signup_pin_help',
+  invalid: 'signup_pin_digits',
+  weak: 'signup_pin_weak',
+  ok: 'signup_pin_ok',
+};
 
 /**
- * Sign-up step 5 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepFiveScreen): where you start.
- * The ladder (the landing's and the intro's) shows roles are earned; the offered role (today only
- * Student) is chosen for the person. The view draws `useSignupStep5Model`.
+ * Sign-up step 5 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepFiveScreen): a password with
+ * its rules filling in, and a 6-digit PIN that refuses guessable ones. A Google sign-up has no
+ * password; its account is created here and the person lands on /main.
  */
 export default function SignUpStep5() {
   const { t, lang } = useLanguage();
   const nav = useNav();
+  const router = useRouter();
   const isTop = nav.isTop();
-  const model = useSignupStep5Model();
+  const { signup } = useSignup();
+  const { showError, close: closeError, errorDialogNode } = useErrorDialog();
+  const model = useSignupStep5Model(lang);
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
@@ -35,50 +53,74 @@ export default function SignUpStep5() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model.needsStep1, isTop]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!model.canContinue) return;
-    model.advance();
-    nav.push('step6');
+    closeError();
+    const result = await model.submit();
+    if (!result) return;
+    if (result.kind === 'verify') nav.push('verification');
+    else if (result.kind === 'home') {
+      nav.dispose();
+      router.replace('/main');
+    } else showError(result.message || t('unable_to_create_account'));
   };
 
+  const pinStatus = model.pin === 'ok' ? 'valid' : model.pin === 'weak' || model.pin === 'invalid' ? 'error' : 'default';
+
   return (
-    <AuthShell showBack={canGoBack} onBack={() => nav.pop()}>
+    <AuthShell showBack={canGoBack} onBack={() => nav.pop()} busy={model.busy}>
       <AuthStepProgress step={5} total={SIGNUP_STEPS} />
-      <AuthHeading title={t('signup_role_title')} subtitle={t('roles_earned_note')} />
+      <AuthHeading
+        title={t(model.isOAuth ? 'signup_pin_title' : 'signup_secure_title')}
+        subtitle={t(model.isOAuth ? 'signup_pin_subtitle' : 'signup_secure_subtitle')}
+      />
 
       <form className={authStyles.form} onSubmit={handleSubmit}>
-        <RoleLadderPanel className={styles.ladder} />
-
-        <p className={styles.groupLabel}>{t('signup_role_label')}</p>
-        {model.state === 'data' ? (
-          <RadioGroup
-            name="role"
-            value={model.role?.roles_id}
-            onChange={(id) => {
-              const role = model.roles.find((r) => r.roles_id === id);
-              if (role) model.chooseRole(role);
-            }}
-            options={model.roles.map((role) => ({
-              value: role.roles_id,
-              label: <AuthChoiceLabel icon={<SchoolIcon />} title={displayRoleName(role.roles_identity, lang)} />,
-            }))}
-            classNames={authChoiceClasses}
-          />
-        ) : model.state === 'loading' ? (
-          <p className={styles.status} role="status">{t('loading')}</p>
-        ) : (
-          <div className={styles.status} role="alert">
-            <p>{t('picker_failed')}</p>
-            <button type="button" className={actions.secondary} onClick={model.retry}>{t('try_again')}</button>
-          </div>
+        {!model.isOAuth && (
+          <>
+            {/* For password managers: which account this new password belongs to. */}
+            <input type="text" name="username" autoComplete="username" value={signup.email} hidden readOnly aria-hidden="true" />
+            <TextInput
+              id="password"
+              name="password"
+              label={t('signup_password_label')}
+              hint={t('new_password_hint')}
+              value={model.password}
+              onChange={(_, e) => { closeError(); model.setPassword(e.target.value); }}
+              secureToggle
+              disabled={model.busy}
+              autoComplete="new-password"
+              autoFocus
+              required
+              inputProps={{ 'aria-invalid': model.password.length > 0 && !model.rules.valid, 'aria-describedby': 'password-rules' }}
+              classNames={authFieldClasses()}
+            />
+            <div id="password-rules">
+              <AuthPasswordChecklist password={model.password} minLength={NEW_PASSWORD_MIN_LENGTH} />
+            </div>
+          </>
         )}
 
-        <button type="submit" className={authStyles.primary} disabled={!model.canContinue}>
-          {t('continue')}
+        <AuthPinField
+          id="pin"
+          label={t('signup_pin_label')}
+          value={model.pinValue}
+          onChange={(value) => { closeError(); model.setPin(value); }}
+          status={pinStatus}
+          helperText={t(PIN_HELP[model.pin])}
+          disabled={model.busy}
+          autoFocus={model.isOAuth}
+        />
+
+        {errorDialogNode}
+
+        <button type="submit" className={authStyles.primary} disabled={!model.canSubmit || model.busy}>
+          {model.busy
+            ? <span className={authStyles.spinner} aria-label={t('loading')} />
+            : t(model.isOAuth ? 'signup_create_account' : 'continue')}
         </button>
       </form>
-      <SocialSignOut />
+      <SocialSignOut disabled={model.busy} />
     </AuthShell>
   );
 }

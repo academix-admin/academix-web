@@ -1,11 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDemandState } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSignup, type Country, type Language } from '@/lib/stacks/signup-stack';
 import { capitalize, getLastNameOrSingle } from '@/utils/textUtils';
-import { filterByText } from '../signup-rules';
+import { filterByText, likelyCountry, likelyLanguage } from '../signup-rules';
 import { browserSignupDeps, fetchCountries, fetchLanguages, type ListResult, type SignupDeps } from '../signup-service';
 
 export type PickerState = 'initial' | 'loading' | 'empty' | 'error' | 'data';
@@ -57,6 +57,24 @@ export function useSignupStep2Model(deps: SignupDeps = browserSignupDeps) {
       setLanguageLoad(stateOf(result));
     });
   }, [lang, deps, demandLanguages]);
+
+  // Filled in from the phone, so most people only confirm. What they chose themselves is never replaced.
+  const ready = __meta.isHydrated;
+  useEffect(() => {
+    if (!ready) return;
+    loadCountries();
+    loadLanguages();
+  }, [ready, loadCountries, loadLanguages]);
+  useEffect(() => {
+    if (!ready || signup.country || countries.length === 0) return;
+    const likely = likelyCountry(countries, Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.languages ?? []);
+    if (likely) signup$.setField({ field: 'country', value: likely });
+  }, [ready, countries, signup.country, signup$]);
+  useEffect(() => {
+    if (!ready || signup.language || languages.length === 0) return;
+    const likely = likelyLanguage(languages, lang);
+    if (likely) signup$.setField({ field: 'language', value: likely });
+  }, [ready, languages, signup.language, signup$, lang]);
 
   const shownCountries = filterByText(countries, countryQuery, (c) => [c.country_identity, c.country_phone_code, c.country_two_iso_code]);
   const shownLanguages = filterByText(languages, languageQuery, (l) => [l.language_identity, l.language_code]);

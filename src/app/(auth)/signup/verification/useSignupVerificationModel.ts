@@ -17,7 +17,7 @@ export type SentTo = { loginType: 'UserLoginType.email' | 'UserLoginType.phone';
  * Verification's view model (the app's UserSignUpViewModel chooseCodeMethod/signUpWithVerification):
  * email or text message for the code (email to begin with, so one tap sends it), then the account is
  * created and the code sent. The password and PIN come from the memory-only secrets stack; without
- * them (a reload) the page sends the person back to step 7.
+ * them (a reload) the page sends the person back to step 5.
  */
 export function useSignupVerificationModel(deps: AccountDeps = browserAccountDeps) {
   const { signup, signup$, __meta } = useSignup();
@@ -62,6 +62,6 @@ export function useSignupVerificationModel(deps: AccountDeps = browserAccountDep
     /** After moving to the code screen: the answers, password and PIN are done with. */
     finish: () => StateStack.core.clearScope('signup_flow'),
     needsStep1: __meta.isHydrated && !signup.fullName,
-    needsStep7: __meta.isHydrated && !!signup.fullName && (!secrets.password || !secrets.pin),
+    needsStep5: __meta.isHydrated && !!signup.fullName && (!secrets.password || !secrets.pin),
   };
 }

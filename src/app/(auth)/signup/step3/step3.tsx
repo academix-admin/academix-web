@@ -9,6 +9,8 @@ import { useErrorDialog } from '@/hooks/useErrorDialog';
 import { SIGNUP_STEPS } from '../signup-rules';
 import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep3Model, type UsernameState } from './useSignupStep3Model';
+import Inviter from './Inviter';
+import { useInviterModel } from './useInviterModel';
 
 const USERNAME_HELP: Record<UsernameState, string | undefined> = {
   initial: undefined,
@@ -29,6 +31,7 @@ export default function SignUpStep3() {
   const isTop = nav.isTop();
   const { showError, close: closeError } = useErrorDialog();
   const model = useSignupStep3Model();
+  const inviter = useInviterModel();
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export default function SignUpStep3() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     closeError();
-    if (model.submit()) nav.push('step4');
+    if (inviter.canContinue && model.submit()) nav.push('step4');
   };
 
   const phoneStatus = model.phone === 'valid' ? 'valid' : model.phone === 'invalid' ? 'error' : 'default';
@@ -95,7 +98,9 @@ export default function SignUpStep3() {
           classNames={authFieldClasses(usernameStatus)}
         />
 
-        <button type="submit" className={authStyles.primary} disabled={!model.canContinue}>
+        <Inviter model={inviter} />
+
+        <button type="submit" className={authStyles.primary} disabled={!model.canContinue || !inviter.canContinue}>
           {t('continue')}
         </button>
       </form>

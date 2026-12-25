@@ -11,23 +11,23 @@ export type InviterState = 'initial' | 'invalid' | 'self' | 'checking' | 'found'
 const LOOK_UP_AFTER_MS = 500;
 
 /**
- * Step 6's view model (who invited you; the app's UserSignUpViewModel typeInviter). Optional. The
- * friend is looked up half a second after the last key, and only the latest answer counts (as the
- * username in step 3).
+ * Who invited you, on step 3 (the app's UserSignUpViewModel typeInviter). Optional, so the field stays
+ * closed until asked for. The friend is looked up half a second after the last key, and only the latest
+ * answer counts (as the username above it).
  */
-export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
-  const { signup, signup$, __meta } = useSignup();
+export function useInviterModel(deps: SignupDeps = browserSignupDeps) {
+  const { signup, signup$ } = useSignup();
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState(() => signup.referral?.users_username.replace('@', '') ?? '');
   const [state, setState] = useState<InviterState>(() => (signup.referral ? 'found' : 'initial'));
   const latest = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { invite, setInvite } = useShareInvite();
 
-  // Came from a friend's shared quiz: start with that friend, looked up like a typed name. Once.
+  // Came from a friend's link or shared quiz: start with that friend, looked up like a typed name. Once.
   const tried = useRef(false);
   useEffect(() => {
-    if (tried.current || !invite || invite.dismissed || signup.referral || !signup.username) return;
-    if (invite.username.toLowerCase() === signup.username.replace('@', '').toLowerCase()) return;
+    if (tried.current || !invite || invite.dismissed || signup.referral) return;
     tried.current = true;
     const ask = ++latest.current;
     setText(invite.username);
@@ -42,7 +42,7 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
         setState('initial');
       }
     });
-  }, [invite, signup.referral, signup.username, signup$, deps]);
+  }, [invite, signup.referral, signup$, deps]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -72,6 +72,7 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
 
   const remove = () => {
     latest.current += 1;
+    setOpen(false);
     setText('');
     setState('initial');
     if (invite && signup.referral && invite.username.toLowerCase() === signup.referral.users_username.replace('@', '').toLowerCase()) {
@@ -81,16 +82,17 @@ export function useSignupStep6Model(deps: SignupDeps = browserSignupDeps) {
   };
 
   return {
-    needsStep1: !signup.fullName && __meta.isHydrated,
+    /** The field shows once asked for. */
+    open,
+    show: () => setOpen(true),
     text,
     state,
     referral: signup.referral,
-    /** The shared quiz this friend came from, when step 6 filled them in from it. */
+    /** The shared quiz this friend came from, when they were filled in from it. */
     fromQuiz: invite && signup.referral && invite.username.toLowerCase() === signup.referral.users_username.replace('@', '').toLowerCase() ? invite.title : null,
     type,
     remove,
     /** Optional: an empty field skips; anything typed must be found first. */
     canContinue: state === 'initial' || state === 'found',
-    advance: () => signup$.setStep(7),
   };
 }

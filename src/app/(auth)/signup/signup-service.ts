@@ -83,12 +83,12 @@ export const fetchCountries = (locale: string, deps: SignupDeps = browserSignupD
 export const fetchLanguages = (locale: string, deps: SignupDeps = browserSignupDeps) =>
   list<Language>(() => deps.languages(locale));
 
-/** Step 5: the roles a person can start with (roles are earned, not bought: Part VIII §3). */
+/** The roles a person can start with (roles are earned, not bought: Part VIII §3). */
 export const fetchRoles = (locale: string, deps: SignupDeps = browserSignupDeps) => list<Role>(() => deps.roles(locale));
 
 export type ReferralResult = { kind: 'found'; referral: Referral } | { kind: 'notFound' } | { kind: 'failed'; error?: unknown };
 
-/** Step 6: the friend who invited you, by username (pass it without the @). */
+/** Step 3: the friend who invited you, by username (pass it without the @). */
 export async function findReferral(username: string, deps: SignupDeps = browserSignupDeps): Promise<ReferralResult> {
   try {
     const { data, error } = await deps.referral(`@${username}`);
@@ -100,7 +100,7 @@ export async function findReferral(username: string, deps: SignupDeps = browserS
   }
 }
 
-/** Creating the account: the calls step 7 (Google) and verification (email) make. */
+/** Creating the account: the calls step 5 (Google) and verification (email) make. */
 export interface AccountDeps {
   /** The signed-in session's access token, refreshed when needed, or null. */
   sessionToken(): Promise<string | null>;
@@ -136,7 +136,7 @@ export const browserAccountDeps: AccountDeps = {
 export type AccountResult = { kind: 'created'; user: UserData } | { kind: 'failed'; message?: string; error?: unknown };
 
 /**
- * Step 7 for a Google sign-up: the auth user exists already (Google verified the email), so the
+ * Step 5 for a Google sign-up: the auth user exists already (Google verified the email), so the
  * profile is created straight away, with no password and no code. A retry after a profile was made
  * (`PROFILE_EXISTS`) counts as created.
  */

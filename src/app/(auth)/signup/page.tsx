@@ -10,8 +10,6 @@ import SignUpStep2 from './step2/step2';
 import SignUpStep3 from './step3/step3';
 import SignUpStep4 from './step4/step4';
 import SignUpStep5 from './step5/step5';
-import SignUpStep6 from './step6/step6';
-import SignUpStep7 from './step7/step7';
 import Verification from './verification/verification';
 import Otp from '../shared/otp/otp';
 import { useShareInvite } from '@/lib/stacks/share-stack';
@@ -23,8 +21,6 @@ export default function SignUp() {
     step3: SignUpStep3,
     step4: SignUpStep4,
     step5: SignUpStep5,
-    step6: SignUpStep6,
-    step7: SignUpStep7,
     verification: Verification,
     otp: Otp
   };
@@ -73,7 +69,7 @@ export default function SignUp() {
   const router = useRouter();
 
   /*
-   * An invite link (/signup?invite=<username>, from a friend's Friends section) starts step 6 with that
+   * An invite link (/signup?invite=<username>, from a friend's Friends section) starts step 3 with that
    * friend filled in, removable, the same way a friend's shared quiz does.
    */
   const { invite, setInvite } = useShareInvite();

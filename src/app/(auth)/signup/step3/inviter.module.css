@@ -49,3 +49,6 @@
 
 /* Filled in from a friend's shared quiz: say where they came from, under their card. */
 .fromQuiz { margin: -4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+/* "Did a friend invite you?", closed. */
+.ask { align-self: flex-start; margin: -8px 0 12px; }

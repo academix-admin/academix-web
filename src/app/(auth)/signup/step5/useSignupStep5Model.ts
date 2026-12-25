@@ -1,57 +1,89 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useDemandState } from '@academix-admin/state-stack';
-import { useLanguage } from '@/context/LanguageContext';
-import { useSignup, type Role } from '@/lib/stacks/signup-stack';
-import { keptRole } from '../signup-rules';
-import { browserSignupDeps, fetchRoles, type SignupDeps } from '../signup-service';
+import { useRef, useState } from 'react';
+import { StateStack } from '@academix-admin/state-stack';
+import { useSignup } from '@/lib/stacks/signup-stack';
+import { useSignupSecrets } from '@/lib/stacks/signup-secrets-stack';
+import { useUserData } from '@/lib/stacks/user-stack';
+import { NEW_PASSWORD_MIN_LENGTH, passwordRules } from '@/utils/password-rules';
+import { pinState } from '@/utils/pin-rules';
+import { profilePayload, startingRole } from '../signup-rules';
+import { browserAccountDeps, browserSignupDeps, createOAuthAccount, fetchRoles, type AccountDeps, type SignupDeps } from '../signup-service';
 
-export type RolesState = 'loading' | 'data' | 'empty' | 'error';
+/** What submitting step 5 leads to: the code step (email sign-up), home (Google), or a message. */
+export type Step5Result = { kind: 'verify' } | { kind: 'home' } | { kind: 'failed'; message?: string };
 
 /**
- * Step 5's view model (the starting role; the app's UserSignUpViewModel roles). Roles are earned,
- * not bought (Part VIII §3): fetch_roles returns only the roles a person can start with.
+ * Step 5's view model (the app's UserSignUpViewModel choosePassword/choosePin): a password and a
+ * 6-digit PIN. Both live in `signup-secrets-stack`, in memory only, never in the persisted answers.
+ * A Google sign-up has no password: its account is created here, with no code to enter.
  */
-export function useSignupStep5Model(deps: SignupDeps = browserSignupDeps) {
-  const { lang } = useLanguage();
+export function useSignupStep5Model(locale: string, deps: AccountDeps = browserAccountDeps, lists: SignupDeps = browserSignupDeps) {
   const { signup, signup$, __meta } = useSignup();
-  // 'roles_v2': the list under 'roles' was cached with every role and its buy-in.
-  const [roles, demandRoles] = useDemandState<Role[]>([], {
-    key: 'roles_v2', scope: 'signup_flow', persist: true, ttl: 3600, deps: [lang],
-  });
-  const [load, setLoad] = useState<RolesState>('loading');
+  const { signupSecrets: secrets, signupSecrets$: secrets$ } = useSignupSecrets();
+  const { userData$ } = useUserData();
+  const [busy, setBusy] = useState(false);
+  /*
+   * Set once a Google account exists. The answers are cleared right after (so Back cannot reuse them),
+   * which re-rendered this step with no provider and no name before /main had loaded: a flash of
+   * "Create a password", then the needs-step-1 guard sent the person to step 1 (owner, 23 Dec). From
+   * here the step holds still, busy, until the page is gone.
+   */
+  const doneRef = useRef(false);
+  const [done, setDone] = useState(false);
+  const finished = done || doneRef.current;
 
-  const loadRoles = useCallback(() => {
-    demandRoles(async ({ set, get }) => {
-      if (get().length === 0) setLoad('loading');
-      const result = await fetchRoles(lang, deps);
-      if (result.kind === 'data') set(result.items);
-      else if (result.kind === 'failed' && result.error) console.error('roles', result.error);
-      setLoad(result.kind === 'data' ? 'data' : result.kind === 'empty' ? 'empty' : 'error');
-    });
-  }, [lang, deps, demandRoles]);
+  const isOAuth = finished || signup.provider != null;
+  const rules = passwordRules(secrets.password, NEW_PASSWORD_MIN_LENGTH);
+  const pin = pinState(secrets.pin);
+  const canSubmit = !finished && pin === 'ok' && (isOAuth || rules.valid);
 
-  useEffect(() => {
-    loadRoles();
-  }, [loadRoles]);
-
-  // Keep the saved role only while it is offered; a single role is chosen for the person.
-  useEffect(() => {
-    if (!__meta.isHydrated || roles.length === 0) return;
-    const kept = keptRole(signup.role, roles);
-    if (kept?.roles_id !== signup.role?.roles_id) signup$.setField({ field: 'role', value: kept });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roles, signup.role, __meta.isHydrated]);
+  const submit = async (): Promise<Step5Result | null> => {
+    if (!canSubmit || busy) return null;
+    setBusy(true);
+    // The starting role is the server's to say and nobody's to choose, so it is asked for here, once.
+    let role = signup.role;
+    if (!role) {
+      const roles = await fetchRoles(locale, lists);
+      role = roles.kind === 'data' ? startingRole(roles.items) : null;
+      if (role) signup$.setField({ field: 'role', value: role });
+      else if (roles.kind === 'failed' && roles.error) console.error('roles', roles.error);
+    }
+    const payload = role && profilePayload({ ...signup, role }, secrets.pin);
+    if (!payload || (isOAuth && !signup.authUserId)) {
+      setBusy(false);
+      return { kind: 'failed' };
+    }
+    if (!isOAuth || !signup.authUserId) {
+      setBusy(false);
+      return { kind: 'verify' };
+    }
+    const result = await createOAuthAccount(payload, signup.authUserId, locale, deps);
+    if (result.kind === 'failed') {
+      if (result.error) console.error('OAuth profile', result.error);
+      setBusy(false);
+      return { kind: 'failed', message: result.message };
+    }
+    doneRef.current = true;
+    setDone(true);
+    await StateStack.core.clearScope('secondary_flow');
+    await userData$.set(result.user);
+    __meta.clear();
+    await StateStack.core.clearScope('signup_flow');
+    return { kind: 'home' };
+  };
 
   return {
-    needsStep1: !signup.fullName && __meta.isHydrated,
-    roles,
-    state: roles.length > 0 ? ('data' as const) : load,
-    role: signup.role,
-    chooseRole: (role: Role) => signup$.setField({ field: 'role', value: role }),
-    retry: loadRoles,
-    canContinue: Boolean(signup.role && roles.some((r) => r.roles_id === signup.role!.roles_id)),
-    advance: () => signup$.setStep(6),
+    needsStep1: !finished && !signup.fullName && __meta.isHydrated,
+    isOAuth,
+    password: secrets.password,
+    pinValue: secrets.pin,
+    rules,
+    pin,
+    busy: busy || finished,
+    canSubmit,
+    setPassword: (value: string) => secrets$.setPassword(value),
+    setPin: (value: string) => secrets$.setPin(value.replace(/\D/g, '')),
+    submit,
   };
 }

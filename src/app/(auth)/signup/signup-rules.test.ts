@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADULT_AGE, ageOn, profilePayload, birthdayPickerStart, birthdayState, inviterFormat, keptRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
+import { ADULT_AGE, ageOn, profilePayload, birthdayPickerStart, birthdayState, inviterFormat, likelyCountry, likelyLanguage, startingRole, emailState, filterByText, isSignupEmail, latestSignupBirthday, MIN_SIGNUP_AGE, nameState, phoneState, SIGNUP_STEPS, usernameFormat, USERNAME_MAX } from './signup-rules';
 
 describe('step 1', () => {
   it('a full name needs 4 or more letters once trimmed', () => {
@@ -21,8 +21,8 @@ describe('step 1', () => {
     expect(emailState('ada@example.com')).toBe('valid');
   });
 
-  it('sign-up has seven steps', () => {
-    expect(SIGNUP_STEPS).toBe(7);
+  it('sign-up has five steps', () => {
+    expect(SIGNUP_STEPS).toBe(5);
   });
 });
 
@@ -88,23 +88,27 @@ describe('step 4 (D15: from 5; under 18 needs consent)', () => {
   });
 });
 
-describe('step 5 (roles are earned, not bought)', () => {
-  const student = { roles_id: 'student' };
-  const creator = { roles_id: 'creator' };
-  it('a single offered role is chosen for the person', () => {
-    expect(keptRole(null, [student])).toBe(student);
+describe('what is filled in, not asked', () => {
+  const ng = { country_two_iso_code: 'NG' }, bj = { country_two_iso_code: 'BJ' };
+  it('the starting role is the lowest offered', () => {
+    const student = { roles_level: 1 }, creator = { roles_level: 2 };
+    expect(startingRole([creator, student])).toBe(student);
+    expect(startingRole([])).toBeNull();
   });
-  it('a saved role stays only while it is offered', () => {
-    expect(keptRole(student, [student, creator])).toBe(student);
-    expect(keptRole(creator, [student])).toBe(student);
-    expect(keptRole(creator, [student, { roles_id: 'other' }])).toBeNull();
+  it('the country comes from the time zone, then the language setting, and only if offered', () => {
+    expect(likelyCountry([bj, ng], 'Africa/Lagos', ['en-US'])).toBe(ng);
+    expect(likelyCountry([bj, ng], 'Europe/Paris', ['fr', 'fr-BJ'])).toBe(bj);
+    expect(likelyCountry([bj, ng], 'Europe/London', ['en-GB'])).toBeNull();
+    expect(likelyCountry([bj], 'Africa/Lagos', [])).toBe(bj);
   });
-  it('nothing offered, nothing kept', () => {
-    expect(keptRole(student, [])).toBeNull();
+  it('the language is the one they are reading in', () => {
+    const fr = { language_code: 'FR' };
+    expect(likelyLanguage([{ language_code: 'EN' }, fr], 'fr')).toBe(fr);
+    expect(likelyLanguage([fr], 'en')).toBeNull();
   });
 });
 
-describe('step 6', () => {
+describe('step 3, who invited you', () => {
   it('an inviter is a valid username that is not your own', () => {
     expect(inviterFormat('', '@me')).toBe('initial');
     expect(inviterFormat('Ada', '@me')).toBe('invalid');

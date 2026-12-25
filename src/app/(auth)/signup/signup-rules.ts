@@ -6,7 +6,8 @@
 import type { SignupState } from '@/lib/stacks/signup-stack';
 import { formatDateToDBString, treatSpaces } from '@/utils/textUtils';
 
-export const SIGNUP_STEPS = 7;
+/** Five pages (Part X, row 8): the starting role is not a question, and who invited you is asked on step 3. */
+export const SIGNUP_STEPS = 5;
 
 /** A full name is 4 or more characters once trimmed (surname first, then other names). */
 export function nameState(name: string): 'initial' | 'short' | 'valid' {
@@ -85,16 +86,33 @@ export function birthdayPickerStart(today: Date): Date {
   return d;
 }
 
-/**
- * Step 5: which offered role to keep. A role saved earlier in this sign-up stays only if it is still
- * offered (the server refuses it at the end otherwise); with a single role, that one is chosen.
- */
-export function keptRole<T extends { roles_id: string }>(saved: T | null, offered: T[]): T | null {
-  if (saved && offered.some((r) => r.roles_id === saved.roles_id)) return saved;
+/** Everyone starts at the first rung (roles are earned: Part VIII §3), so nobody is asked: the lowest role offered. */
+export function startingRole<T extends { roles_level: number }>(offered: T[]): T | null {
+  return offered.reduce<T | null>((low, r) => (low === null || r.roles_level < low.roles_level ? r : low), null);
+}
+
+/** Time zones of the countries sign-up offers. Lagos also covers Benin in some browsers; the page shows the guess. */
+const ZONES: Record<string, string> = {
+  'Africa/Lagos': 'NG', 'Africa/Porto-Novo': 'BJ', 'Africa/Douala': 'CM', 'Africa/Niamey': 'NE', 'Africa/Abidjan': 'CI',
+  'Africa/Dakar': 'SN', 'Africa/Bamako': 'ML', 'Africa/Lome': 'TG', 'Africa/Ouagadougou': 'BF', 'Africa/Bissau': 'GW', 'Africa/Kigali': 'RW',
+};
+
+/** Step 2 starts filled in: the country of the phone's time zone, else of its language setting ("en-NG"), if offered. */
+export function likelyCountry<T extends { country_two_iso_code: string }>(offered: T[], timeZone: string, locales: readonly string[]): T | null {
+  const codes = [ZONES[timeZone], ...locales.map((l) => l.split('-').pop()?.toUpperCase())];
+  for (const code of codes) {
+    const found = code && offered.find((c) => c.country_two_iso_code === code);
+    if (found) return found;
+  }
   return offered.length === 1 ? offered[0] : null;
 }
 
-/** Step 6: an inviter's username, checked like step 3's, and never your own. */
+/** Step 2: the language they are reading the page in. */
+export function likelyLanguage<T extends { language_code: string }>(offered: T[], lang: string): T | null {
+  return offered.find((l) => l.language_code.toLowerCase() === lang.toLowerCase()) ?? null;
+}
+
+/** Step 3, optional: an inviter's username, checked like your own, and never your own. */
 export function inviterFormat(value: string, ownUsername: string): 'initial' | 'invalid' | 'self' | 'ok' {
   const format = usernameFormat(value);
   if (format !== 'ok') return format;
@@ -116,7 +134,7 @@ export type ProfilePayload = {
 };
 
 /**
- * Step 7: the answers and the PIN as the profile to create, or null while any answer is missing (a
+ * Step 5: the answers and the PIN as the profile to create, or null while any answer is missing (a
  * reload forgets the PIN; the flow then asks again). The PIN stays a string: "048291" keeps its 0.
  */
 export function profilePayload(signup: SignupState, pin: string): ProfilePayload | null {
