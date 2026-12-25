@@ -1,13 +1,14 @@
 import type { DraftQuiz } from '@/lib/share/share-rules';
+import type { SealKind } from '@/components/Seal/Seal';
 
 /**
  * The quiz feed's rules (ACADEMIX_PLAN Part XI): what a card is, which cards stay on the phone, and what the phone tells the
  * server about them. The app's feed_rules.dart is the same list.
  */
 export type FeedMode = 'you' | 'following';
-export type FeedMaker = { id: string; username: string; name: string; image: string | null; official: boolean; me: boolean; following: boolean };
+export type FeedMaker = { id: string; username: string; name: string; image: string | null; official: boolean; seal?: SealKind; me: boolean; following: boolean };
 export type FeedQuiz = {
-  id: string; code: string; title: string; topic: string; topic_name: string; scene: string; beat: string; checked: boolean;
+  id: string; code: string; title: string; topic: string; topic_name: string; scene: string; beat: string; checked: boolean; asked?: 'waiting' | 'no' | null;
   questions: number; likes: number; plays: number; finish: number | null; comments: number; maker: FeedMaker; liked: boolean; saved: boolean; played: boolean;
 };
 export type FeedQuestion = { id: string; body: string; note: string | null; percent: number | null; correct: string; options: { id: string; body: string }[] };

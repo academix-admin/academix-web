@@ -84,6 +84,12 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             case 15:
               nav.push('feed_check');
               break;
+            case 16:
+              nav.push('get_verified');
+              break;
+            case 17:
+              nav.push('verify_checks');
+              break;
             default:
               break;
           }
@@ -129,6 +135,10 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
             <path d="M4 3h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7v3h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-3H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v7h14V5H5Z" fill="currentColor" />
           </svg>
         );
+      case 'seal':
+        return (
+          <svg height="20" viewBox="0 0 24 24" width="20" fill="currentColor" aria-hidden="true"><path d="M23 12l-2.44-2.78.34-3.68-3.61-.82-1.89-3.18L12 3 8.6 1.54 6.71 4.72l-3.61.81.34 3.68L1 12l2.44 2.78-.34 3.69 3.61.82 1.89 3.18L12 21l3.4 1.46 1.89-3.18 3.61-.82-.34-3.68L23 12zm-13 5l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" /></svg>
+        );
       case 'saved':
         return <BookmarkIcon size={20} />;
       case 'checks':
@@ -145,7 +155,7 @@ export default function ProfileAccounts({ onStateChange }: ComponentStateProps) 
   return (
     <ProfileMenu
       title={t('accounts_text')}
-      items={[...accountItems, ...(feedOn ? [{ id: 14, label: t('fd_saved_title'), icon: 'saved' }] : []), ...(isAdministrator && feedOn ? [{ id: 15, label: t('fd_check_title'), icon: 'checks' }] : []), ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }, { id: 12, label: t('ar2_title'), icon: 'checks' }] : [])]
+      items={[...accountItems, ...(feedOn ? [{ id: 14, label: t('fd_saved_title'), icon: 'saved' }, { id: 16, label: t('vf_title'), icon: 'seal' }] : []), ...(isAdministrator && feedOn ? [{ id: 15, label: t('fd_check_title'), icon: 'checks' }, { id: 17, label: t('vc_title'), icon: 'checks' }] : []), ...(isAdministrator ? [{ id: 6, label: t('pc_title'), icon: 'checks' }, { id: 7, label: t('ar_title'), icon: 'checks' }, { id: 8, label: t('gr_title'), icon: 'checks' }, { id: 9, label: t('bk_title'), icon: 'checks' }, { id: 10, label: t('mr_title'), icon: 'checks' }, { id: 12, label: t('ar2_title'), icon: 'checks' }] : [])]
         .map((item) => ({ id: item.id, label: item.label, icon: getIcon(item.icon) }))}
       onSelect={handleItemClick}
     />

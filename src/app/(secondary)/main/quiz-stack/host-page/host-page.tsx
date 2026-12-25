@@ -11,6 +11,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import Seal, { type SealKind } from '@/components/Seal/Seal';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import { useFeedList } from '@/lib/stacks/feed-stack';
 import styles from './host-page.module.css';
@@ -23,7 +24,7 @@ import styles from './host-page.module.css';
 
 type Topic = { topics_id: string; topics_identity: string; topics_image: string | null; questions: number; practice: number };
 type Host = {
-  status: string; you: boolean; followers: number; you_follow: boolean; approved_questions: number; plays: number;
+  status: string; you: boolean; seal?: SealKind; followers: number; you_follow: boolean; approved_questions: number; plays: number;
   host: { users_id: string; users_names?: string; users_username?: string; users_image?: string | null } | null;
   topics: Topic[]; badges: string[];
 };
@@ -82,14 +83,15 @@ export default function HostPage({ hostId }: { hostId: string }) {
               <section className={styles.head}>
                 <Avatar src={h!.host?.users_image} name={name} size={72} alt="" />
                 <div className={styles.headWords}>
-                  <h1 className={styles.name}>{name}</h1>
+                  <h1 className={styles.name}>{name} <Seal kind={h!.seal} size={22} /></h1>
                   {h!.host?.users_username && <span className={styles.meta}>{h!.host.users_username}</span>}
                   <span className={styles.meta}>
-                    {[h!.followers === 1 ? t('hp_followers_one') : t('hp_followers', { n: String(h!.followers) }),
-                      t('hp_questions', { n: String(h!.approved_questions) })].join(' · ')}
+                    {[h!.followers === 1 ? t('hp_followers_one') : t('hp_followers', { n: h!.followers.toLocaleString(lang) }),
+                      t('hp_questions', { n: h!.approved_questions.toLocaleString(lang) })].join(' · ')}
                   </span>
                 </div>
               </section>
+              {h!.seal && <p className={styles.sealed}>{t(h!.seal === 'person' ? 'vf_person_body' : 'vf_business_body')}</p>}
               {!h!.you && (
                 <button type="button" className={h!.you_follow ? styles.following : styles.follow} onClick={() => void follow()} disabled={busy} aria-pressed={h!.you_follow}>
                   {h!.you_follow ? t('qd_following') : t('hp_follow')}

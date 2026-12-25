@@ -1,11 +1,13 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
+import type { SealKind } from '@/components/Seal/Seal';
 import { draftPayload, type DraftQuiz } from '@/lib/share/share-rules';
 import { feedTitle, type FeedAnswer, type FeedCard, type FeedDress, type FeedEvent, type FeedMode, type FeedQuiz, type FeedTopic } from './feed-rules';
 
 /** The feed's server calls (`feed_*`, supabase-export/schema/_feed_01_quiz_feed.sql). Accounts only. */
-export type FeedPerson = { id: string; username: string; name: string; image: string | null; quizzes: number; following: boolean };
+export type FeedPerson = { id: string; username: string; name: string; image: string | null; quizzes: number; seal?: SealKind; following: boolean };
 export type FeedFound = { rising: boolean; state?: string | null; quizzes: FeedQuiz[]; people: FeedPerson[] };
 export type FeedCheckItem = { id: string; topic: string; subject: string; question: string; options: { text: string; correct: boolean }[]; note: string | null };
+export type FeedAskedItem = { id: string; title: string; topic: string; scene: string; username: string; seal: SealKind; questions: { body: string; note: string | null; options: { text: string; correct: boolean }[] }[] };
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<Result<T>> {
@@ -32,6 +34,10 @@ export const feedService = {
     call<{ quizzes: FeedQuiz[]; before: string | null }>('feed_list', { p_locale: lang, p_kind: kind, p_maker: maker, p_before: before }),
   checkQueue: () => call<{ ready: boolean; live: Record<string, number>; items: FeedCheckItem[] }>('feed_check_queue', { p_topic: null, p_limit: 20 }),
   checkDecide: (draftId: string, good: boolean) => call<{ good: number; posted: boolean }>('feed_check_decide', { p_draft: draftId, p_good: good }),
+  /** The shield, asked for by a quiz's maker (_marks_01). */
+  ask: (quizId: string) => call('feed_ask_check', { p_quiz: quizId }),
+  askQueue: () => call<{ items: FeedAskedItem[] }>('feed_ask_queue', { p_limit: 10 }),
+  askDecide: (quizId: string, good: boolean) => call('feed_ask_decide', { p_quiz: quizId, p_ok: good }),
   /** The existing follow (creators), on or off. Returns what it is now, or null when it could not be asked. */
   async follow(makerId: string): Promise<boolean | null> {
     const { data, error } = await supabaseBrowser.rpc('change_creator_follow_status', { p_creator_id: makerId });

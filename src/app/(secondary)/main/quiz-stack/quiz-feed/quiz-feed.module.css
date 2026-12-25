@@ -74,7 +74,7 @@
 .end h2 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.15; }
 .end p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; color: #dbe6df; }
 .end > div { display: grid; gap: 10px; }
-.quiet { min-height: 50px; border: 0; border-radius: 12px; background: #ffffff24; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.quiet { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 12px; background: #ffffff24; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 
 /* Short phones: the picture gives way, the words stay. */
 @media (max-height: 720px) {

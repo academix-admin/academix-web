@@ -7,6 +7,7 @@
 .headWords { display: grid; gap: 2px; min-width: 0; }
 .name { margin: 0; font-size: 22px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
 .meta { font-size: 13px; color: var(--muted); }
+.sealed { margin: 0; font-size: 14px; color: var(--muted); }
 .follow, .following { min-height: 44px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .follow { border: 0; background: var(--accent-fill); color: var(--on-accent); }
 .following { border: 1px solid var(--line); background: var(--bg); color: var(--ink); }

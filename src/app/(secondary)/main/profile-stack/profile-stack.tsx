@@ -6,6 +6,7 @@ import GrowthStats from "./growth-stats/growth-stats";
 import QuestionBank from "./question-bank/question-bank";
 import QuestionBankReview from "./question-bank/question-bank-review";
 import FeedCheck from './feed-check/feed-check';
+import VerifyChecks from './verify-checks/verify-checks';
 import MoneyRewards from './money-rewards/money-rewards';
 import AdvertReview from './advert-review/advert-review';
 import styles from './profile-stack.module.css';
@@ -67,6 +68,7 @@ const profileStackNavLink = {
   money_rewards: MoneyRewards,
   advert_review: AdvertReview,
   feed_check: FeedCheck,
+  verify_checks: VerifyChecks,
 };
 
 export const ProfileStack = () => (

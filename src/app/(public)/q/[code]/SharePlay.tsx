@@ -1,5 +1,6 @@
 'use client';
 
+import Seal from '@/components/Seal/Seal';
 import { ShareRewardLine } from '@/lib/share/share-reward';
 import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import Link from 'next/link';
@@ -66,7 +67,7 @@ export default function SharePlay({ code }: { code: string }) {
               <div className={styles.owner}>
                 <Avatar name={owner?.names ?? '?'} image={owner?.image ?? null} size={44} />
                 <div>
-                  <p className={styles.ownerName}>{owner?.names}</p>
+                  <p className={styles.ownerName}>{owner?.names} <Seal kind={owner?.seal} /></p>
                   <p className={styles.muted}>@{(owner?.username ?? '').replace(/^@/, '')}</p>
                 </div>
               </div>

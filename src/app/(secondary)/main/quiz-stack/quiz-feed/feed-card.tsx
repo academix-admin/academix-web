@@ -2,6 +2,7 @@
 
 import { memo, useRef, useState, type MouseEvent } from 'react';
 import { Avatar } from '@academix-admin/avatar';
+import Seal from '@/components/Seal/Seal';
 import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { BookmarkIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, ShieldIcon } from '@/components/Icons/Icons';
@@ -63,6 +64,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onFo
             <button type="button" className={styles.maker} onClick={() => onMaker(c)}>
               <Avatar src={c.maker.image} name={c.maker.name} size={34} alt="" ring />
               <span>{c.maker.official ? 'Academix' : c.maker.username}</span>
+              <Seal kind={c.maker.seal} size={20} />
             </button>
             {!c.maker.me && !c.maker.official && (
               <button type="button" className={styles.follow} aria-pressed={c.maker.following} onClick={() => onFollow(c)}>{t(c.maker.following ? 'qd_following' : 'hp_follow')}</button>

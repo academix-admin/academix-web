@@ -1,3 +1,4 @@
+import type { SealKind } from '@/components/Seal/Seal';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { draftPayload, type DraftQuiz } from './share-rules';
 
@@ -7,7 +8,7 @@ import { draftPayload, type DraftQuiz } from './share-rules';
  * server's error code (share-rules `errorKey` turns it into words).
  */
 
-export type ShareOwner = { username: string; names: string; image: string | null };
+export type ShareOwner = { username: string; names: string; image: string | null; seal?: SealKind };
 export type ShareMine = { is_owner: boolean; attempt: null | { attempt_id: string; done: boolean; correct: number; ms: number; rank: number | null } };
 export type ShareQuiz = {
   quiz_id: string; code: string; title: string; cover: string | null; seconds: number;

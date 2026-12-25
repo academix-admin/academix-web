@@ -35,6 +35,7 @@
 .letter { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); font-size: 12px; font-weight: 800; color: var(--muted); }
 .rightTag { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--accent); }
 .expl { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.expl a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .editOpt { display: flex; align-items: center; gap: 10px; }
 .editOpt > :last-child { flex: 1; min-width: 0; }
 .radio, .radioOn { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); cursor: pointer; }

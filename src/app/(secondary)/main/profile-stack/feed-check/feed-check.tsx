@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Scaffold, useNav, useNavTitle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
+import { ChoiceChips } from '@academix-admin/forms';
+import FeedAsked from './feed-asked';
+import ads from '../../shared/ads/ads.module.css';
 import { useToast } from '@academix-admin/toast';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
@@ -28,6 +31,7 @@ export default function FeedCheck() {
   const [state, demand, set] = useDemandState<State>({ items: [], live: 0, ready: true, status: 'loading' }, { key: KEY, scope: SCOPE, persist: false });
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'drafts' | 'asked'>('drafts');
   const load = useCallback(() => {
     StateStack.core.resetDemand(SCOPE, KEY);
     demand(async ({ get, set: put }) => {
@@ -56,7 +60,9 @@ export default function FeedCheck() {
   return (
     <Scaffold appBar={<Header title={t('fd_check_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
-        {state.status === 'loading' ? <PageLoading card onRetry={load} />
+        <ChoiceChips<'drafts' | 'asked'> aria-label={t('fd_check_title')} options={[{ value: 'drafts', label: t('fd_check_drafts') }, { value: 'asked', label: t('fd_check_asked') }]} value={tab} onChange={setTab}
+          classNames={{ root: ads.chipsRoot, group: ads.chips, chip: ads.chip, chipSelected: ads.chipOn }} />
+        {tab === 'asked' ? <FeedAsked /> : state.status === 'loading' ? <PageLoading card onRetry={load} />
           : state.status === 'denied' ? <p className={styles.state}>{t('pc_denied')}</p>
           : state.status === 'failed' ? <div className={styles.state}><p>{t('cf_load_failed')}</p><button type="button" className={styles.quiet} onClick={load}>{t('try_again')}</button></div>
           : (

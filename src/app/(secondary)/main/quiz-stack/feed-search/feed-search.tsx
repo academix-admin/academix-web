@@ -6,6 +6,7 @@ import { Header } from '@academix-admin/header';
 import { TextInput } from '@academix-admin/forms';
 import { Avatar } from '@academix-admin/avatar';
 import { useToast } from '@academix-admin/toast';
+import Seal from '@/components/Seal/Seal';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
@@ -71,7 +72,7 @@ export default function FeedSearch() {
                       <div key={p.id} className={styles.person}>
                         <button type="button" className={styles.who} onClick={() => nav.push('host_page', { hostId: p.id })}>
                           <Avatar src={p.image} name={p.name} size={48} alt="" />
-                          <span><b>{p.username}</b><small>{t(p.quizzes === 1 ? 'fd_quiz' : 'fd_n_quizzes', { n: String(p.quizzes) })}</small></span>
+                          <span><b>{p.username} <Seal kind={p.seal} /></b><small>{t(p.quizzes === 1 ? 'fd_quiz' : 'fd_n_quizzes', { n: String(p.quizzes) })}</small></span>
                         </button>
                         <button type="button" className={styles.follow} aria-pressed={p.following} onClick={() => void follow(p)}>{t(p.following ? 'qd_following' : 'hp_follow')}</button>
                       </div>

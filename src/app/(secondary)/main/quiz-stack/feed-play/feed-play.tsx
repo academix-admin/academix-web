@@ -8,7 +8,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { useSharePlayModel } from '@/app/(public)/q/[code]/useSharePlayModel';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import PageLoading from '@/components/Skeleton/PageLoading';
-import { CheckIcon, CloseIcon } from '@/components/Icons/Icons';
+import { CheckIcon, CloseIcon, ShieldIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import { feedService } from '@/lib/feed/feed-service';
 import { feedSound } from '@/lib/feed/feed-sound';
@@ -37,15 +37,21 @@ export default function FeedPlay({ quizId }: { quizId: string }) {
       </div></div></div>
     );
   }
-  return <Playing quiz={opened.data.quiz} answers={opened.data.answers} />;
+  return <Playing quiz={opened.data.quiz} answers={opened.data.answers} onAsked={reload} />;
 }
 
-function Playing({ quiz, answers }: { quiz: FeedQuiz; answers: FeedAnswer[] }) {
+function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnswer[]; onAsked: () => void }) {
   const { t } = useLanguage();
   const nav = useNav();
   const toast = useToast();
   const { userData } = useUserData();
   const m = useSharePlayModel(quiz.code);
+  // The shield, asked for by the maker; what it says next is the server's own answer.
+  const [asking, setAsking] = useState(false);
+  const ask = async () => {
+    setAsking(true); const r = await feedService.ask(quiz.id); setAsking(false);
+    if (r.ok) onAsked(); else toast.show({ id: 'fd-ask', tone: 'error', message: t(r.error === 'Feed.ask_later' ? 'fd_ask_later' : 'fd_not_saved') });
+  };
   const onTop = useIsTop(), onStack = useIsActiveStack();
   const visible = onTop && onStack;
   const hot = hotOf(quiz.scene);
@@ -169,6 +175,8 @@ function Playing({ quiz, answers }: { quiz: FeedQuiz; answers: FeedAnswer[] }) {
                   <h2>{t('fd_yours')}</h2>
                   <p>{t('fd_yours_body')}</p>
                   <button type="button" className={actions.primary} onClick={() => void send(t('fd_share_words', { title: quiz.title }))}>{t('fd_share')}</button>
+                  {quiz.checked ? <p>{t('fd_checked')}</p> : quiz.asked ? <p>{t(quiz.asked === 'no' ? 'fd_ask_no' : 'fd_ask_waiting')}</p>
+                    : <button type="button" className={styles.quiet} disabled={asking} onClick={() => void ask()}><ShieldIcon size={20} />{t('fd_ask')}</button>}
                 </>
               )}
               <button type="button" className={styles.quiet} onClick={() => nav.pop()}>{t('fd_back')}</button>
