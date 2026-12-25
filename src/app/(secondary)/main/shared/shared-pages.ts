@@ -17,6 +17,8 @@ import QuizChallenge from '../quiz-stack/quiz-challenge/quiz-challenge';
 import PoolMembers from '../quiz-stack/pool-members/pool-members';
 import SecurityVerification from '../profile-stack/security-verification/security-verification';
 import SecurityOtp from '../profile-stack/security-otp/security-otp';
+import ViewTransactionPage from './view-transaction-page/view-transaction-page';
+import QuizResultPage from './quiz-result-page/quiz-result-page';
 import PinManagement from '../profile-stack/pin-management/pin-management';
 
 export const SHARED_PAGES = {
@@ -38,4 +40,7 @@ export const SHARED_PAGES = {
   security_verification: SecurityVerification,
   security_otp: SecurityOtp,
   pin_mangement: PinManagement,
+  // What a notification opens, over the notifications page.
+  view_transaction: ViewTransactionPage,
+  quiz_result_page: QuizResultPage,
 };

@@ -213,6 +213,7 @@ import { fetchUserData, hardLocalSignOut } from '@/utils/checkers';
 const SHARE_ROUTE = /^\/q\/[a-z0-9]{8}$/i;
 import { useSignup } from '@/lib/stacks/signup-stack';
 import { capitalizeWords } from '@/utils/textUtils';
+import { dropReminderDevice } from '@/lib/notices/reminder';
 
 export type RoutePattern = string | RegExp;
 
@@ -306,7 +307,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const resolveRef = useRef(false);
 
   // /practise: free practice for anyone (5.4g item 8).
-  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE, '/practise', /^\/practise\/[a-f0-9-]+$/, '/try/group', '/try/quiz', /^\/consent\/[A-Za-z0-9]+$/];
+  const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE, '/practise', /^\/practise\/[a-f0-9-]+$/, '/try/group', '/try/quiz', '/tonight', /^\/consent\/[A-Za-z0-9]+$/];
   // /auth/callback is where OAuth lands — treat it like an internal route so a signed-in
   // user with a profile is forwarded to /main once resolved.
   const internalRoutes:  RoutePattern[] = ['/', '/login', '/signup', '/welcome', '/auth/callback'];
@@ -339,7 +340,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
           // Only wipe cached scopes on a REAL sign-out — a transient/expired blip must not
           // clear userData (which would bounce a still-valid user to the landing page).
-          if (event === 'SIGNED_OUT') await clearAllScopes();
+          if (event === 'SIGNED_OUT') { void dropReminderDevice(); await clearAllScopes(); }
         } else {
           setSession(newSession);
           setUser(newSession.user ?? null);

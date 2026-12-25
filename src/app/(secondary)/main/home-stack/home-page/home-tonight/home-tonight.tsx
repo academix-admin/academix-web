@@ -9,6 +9,9 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './home-tonight.module.css';
+import { useReminder } from '@/lib/stacks/reminder-stack';
+import { shareLink } from '@/app/(public)/practise/share';
+import { useToast } from '@academix-admin/toast';
 import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 /**
@@ -38,6 +41,8 @@ export default function HomeTonight() {
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow', deps: [lang] });
   const [activeQuiz] = useActiveQuiz(lang);
   const now = useNow(30000);
+  const { reminder, load: loadReminder, toggle: toggleReminder, saving } = useReminder(lang);
+  const toast = useToast();
 
   const load = useCallback(() => {
     demand(async ({ set }) => {
@@ -46,7 +51,7 @@ export default function HomeTonight() {
     });
   }, [demand, lang]);
   const reload = useCallback(() => { StateStack.core.resetDemand('secondary_flow', KEY); load(); }, [load]);
-  useEffect(() => { if (userData) load(); }, [userData, load]);
+  useEffect(() => { if (userData) { load(); loadReminder(); } }, [userData, load, loadReminder]);
   usePageLifecycle(nav, { onResume: () => { if (userData) reload(); } }, [userData, reload]);
   // Joining happens over this page now: read again when it is back on top.
   const isTop = useIsTop();
@@ -71,6 +76,12 @@ export default function HomeTonight() {
     else void nav.push('quiz_challenge', { topicsId: game.topics_id, pType: 'public', challengeId: game.challenge_id });
   };
 
+  // "Join me at 8pm" (Part X, row 7): opens signed out, and carries who sent it.
+  const invite = async () => {
+    const how = await shareLink('/tonight', t('tn_invite_text', { topic: game.topic, time }), userData?.usersUsername);
+    if (how === 'copied') toast.show({ message: t('tn_copied'), tone: 'success' });
+  };
+
   return (
     <section className={styles.card} aria-label={t('tn_label')}>
       <div className={styles.head}>
@@ -86,6 +97,10 @@ export default function HomeTonight() {
       {game.joined && <p className={styles.joined}>{t('tn_joined')}</p>}
       {mine && <button type="button" className={styles.join} onClick={() => void nav.push('quiz_commitment', { poolsId: mine, action: 'active' })}>{t('tn_open')}</button>}
       {!game.joined && <button type="button" className={styles.join} onClick={join}>{t('tn_join')}</button>}
+      <div className={styles.more}>
+        {(reminder === 'off' || reminder === 'on') && <button type="button" className={styles.quiet} aria-pressed={reminder === 'on'} disabled={saving} onClick={() => void toggleReminder()}>{t(reminder === 'on' ? 'tn_reminded' : 'tn_remind')}</button>}
+        <button type="button" className={styles.quiet} onClick={() => void invite()}>{t('tn_invite')}</button>
+      </div>
       <p className={styles.small}>{t('tn_rule', { min: String(game.min_players) })}</p>
       <SponsoredCard placement="tonight_sponsor" variant="line" />
     </section>

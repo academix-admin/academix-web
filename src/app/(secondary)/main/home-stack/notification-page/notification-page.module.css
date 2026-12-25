@@ -1,65 +1,30 @@
-.container {  display: flex;  flex-direction: column;  align-items: center;  justify-content: center;  position: relative;  box-sizing: border-box;
-}
-
-.header {  position: fixed;  top: 0;  left: var(--sidebar-width);  right: 0;  z-index: 10;  display: flex;  backdrop-filter: blur(8px);  box-sizing: border-box;
-}
-
-.header_light {  background-color: rgba(255, 255, 255, 0.8);  border-bottom: 1px solid var(--line);
-}
-
-.header_dark {  background-color: rgba(18, 18, 18, 0.8);  border-bottom: 1px solid var(--line);
-}
-
-.headerContent {  display: flex;  align-items: center;  justify-content: space-between;  width: 100%;  gap: 1rem;  box-sizing: border-box;  min-width: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;
-}
-
-.innerBody {  display: flex;  max-width: 700px;  flex-direction: column;  align-items: center;  padding-top: 6rem;  width: 100%;  box-sizing: border-box;
-}  .backButton {  min-width: 44px;  min-height: 44px;  background: none;  border: none;  cursor: pointer;  color: var(--text-color);  border-radius: 50%;  display: flex;  align-items: center;  padding: 12px;  justify-content: center;  margin-left: -8px;
-}
-
-.backButton:hover {  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.backIcon {  width: 20px;  height: 20px;
-}
-
-.title {  font-size: 1.5rem;  font-weight: 600;  margin: 0;  flex-grow: 1;  text-align: start;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;  box-sizing: border-box;
-}
-
-.logoContainer {  display: flex;  align-items: center;  justify-content: flex-end;  box-sizing: border-box;
-}
-
-.logo {  width: 35px;  height: 35px;
-}
-
-.container_light .input {  background-color: var(--bg);  color: var(--ink);
-}
-
-.container_dark .input {  background-color: var(--surface);  color: var(--ink);  border-color: var(--line);
-}
-
-.errorText,
-.validText {  font-size: 0.75rem;  margin: 0px;  margin-top: 0.15rem;  text-align: left;  font-weight: 500;  line-height: 1.25;  word-break: break-word;  /* break long words */  white-space: normal;  /* allow wrapping */
-}
-
-.spinner {  border: 3px solid rgba(255, 255, 255, 0.3);  border-top: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
-}
-
-@keyframes spin {  to {  transform: rotate(360deg);  }
-}
-
-.loadingOverlay {  position: fixed;  inset: 0;  z-index: 9999;
-}  .errorSection {  display: flex;  align-items: center;  justify-content: center;  width: 100%;  margin-top: 0.25rem;  margin-bottom: 0.25rem;
-}  .moreSpinnerContainer {  display: flex;  justify-content: center;  margin-top: 16px;
-}
-
-.moreSpinner {  border: 3px solid var(--accent-deep);  border-top: 3px solid white;  border-radius: 50%;  width: 10px;  height: 10px;  animation: spin 1s linear infinite;  display: inline-block;
-}
-
-@keyframes spin {  to {  transform: rotate(360deg);  }
-}  /* Tablet */
-@media screen and (min-width: 500px) and (max-width: 800px) {  .header {  left: 0;  }  .headerContent {  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;  }  .logo {  width: 35px;  height: 35px;  }  .innerBody {  padding-top: 6rem;  max-width: 800px;  }
-}
-
-/* Mobile */
-@media screen and (max-width: 500px) {  .header {  left: 0;  }  .headerContent {  margin: 0;  padding-left: 16px;  padding-right: 16px;  padding-top: 8px;  padding-bottom: 8px;  }  .innerBody {  padding-top: 5rem;  max-width: 500px;  }  .backIcon {  width: 16px;  height: 16px;  }  .title {  font-size: 1.2rem;  }  .logo {  width: 28px;  height: 28px;  }  }
+/* Notifications (ACADEMIX_PLAN Part X, row 4). Tokens only. */
+.page { display: grid; align-content: start; gap: 16px; padding: 8px 16px 32px; max-width: 760px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.remind { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; }
+.section { display: grid; gap: 4px; }
+.day { margin: 0; padding: 4px 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list > li + li { border-top: 1px solid var(--line); }
+.row { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border: none; background: none; color: inherit; font: inherit; text-align: start; }
+button.row { cursor: pointer; }
+button.row:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.icon[data-tone='warn'] { background: var(--danger-soft); color: var(--danger); }
+.words { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.title { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.body { font-size: 14px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.end { flex: none; display: grid; justify-items: end; gap: 8px; }
+.time { font-size: 12px; line-height: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.more { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ghost { display: grid; gap: 8px; padding: 16px 0; }
+.ghost span { height: 14px; width: 62%; border-radius: 7px; background: var(--sunken); animation: ghost 1.2s ease-in-out infinite alternate; }
+.ghost span + span { width: 40%; }
+@keyframes ghost { to { opacity: 0.45; } }
+.switch { appearance: none; flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--faint); position: relative; cursor: pointer; transition: background 0.15s; margin: 0; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--on-accent); transition: transform 0.15s; }
+.switch:checked { background: var(--accent-fill); }
+.switch:checked::after { transform: translateX(18px); }
+.switch:disabled { opacity: 0.55; cursor: default; }
+.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ghost span { animation: none; } .switch, .switch::after { transition: none; } }

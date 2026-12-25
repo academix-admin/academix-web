@@ -3,7 +3,8 @@
 import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { BellIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useCallback, useEffect } from 'react';
-import { usePageLifecycle } from '@academix-admin/navigation-stack';
+import { useUnread } from '@/lib/stacks/notices-stack';
+import { useIsTop, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useUserBalance } from '@/lib/stacks/user-balance-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { UserBalanceModel } from '@/models/user-balance';
@@ -36,7 +37,11 @@ export default function HomeTitle({ onStateChange }: ComponentStateProps) {
     const { data, error } = await supabaseBrowser.rpc('get_user_balance', { p_locale: lang });
     if (!error && data && !data.error) setBalance(new UserBalanceModel(data));
   }, [lang, setBalance]);
-  usePageLifecycle(nav, { onResume: () => { if (userData) void reread(); } }, [reread, userData]);
+  // The bell's count: read when Home shows, and again whenever it is back in front.
+  const { count: unread, reload: rereadUnread } = useUnread();
+  const isTop = useIsTop();
+  useEffect(() => { if (userData && isTop) void rereadUnread(); }, [userData, isTop, rereadUnread]);
+  usePageLifecycle(nav, { onResume: () => { if (userData) { void reread(); void rereadUnread(); } } }, [reread, rereadUnread, userData]);
 
 // ✅ After
 useEffect(() => {
@@ -70,7 +75,8 @@ useEffect(() => {
         {
           icon: <BellIcon />,
           onClick: handleNotification,
-          ariaLabel: t('hq_notifications'),
+          ariaLabel: unread ? t('nt_bell', { n: String(unread) }) : t('hq_notifications'),
+          badge: unread ? (unread > 9 ? '9+' : String(unread)) : undefined,
         },
       ]}
       rightContent={

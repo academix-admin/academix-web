@@ -1,0 +1,68 @@
+/**
+ * What a notification says and where it goes (ACADEMIX_PLAN Part X, row 4; _launch_02). The server sends a kind
+ * and its facts, never a sentence; the words are here. The app's notice_rules.dart is the same list.
+ * A kind this version does not know is left out, so the server can add one before the apps do.
+ */
+export type Notice = { id: string; kind: string; at: string; read: boolean; facts: Record<string, unknown> };
+export type NoticePage = { items: Notice[]; next: { at: string; id: string } | null };
+export type NoticeIcon = 'cup' | 'game' | 'back' | 'in' | 'out' | 'warn' | 'credit' | 'person' | 'clock';
+export type NoticeView = {
+  title: string; titleArgs: Record<string, string>;
+  body: string | null; bodyArgs: Record<string, string>;
+  icon: NoticeIcon;
+  /** The page it opens, pushed onto the stack the person is in; 'friends' is a section of the Reward tab; null: nothing to open. */
+  to: { page: string; params: Record<string, string> } | 'friends' | null;
+};
+
+const text = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+
+export function noticeView(n: Notice, lang: string): NoticeView | null {
+  const f = n.facts ?? {};
+  const topic = text(f.topic);
+  const coins = (v: unknown) => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(Number(v ?? 0) || 0);
+  const view = (title: string, icon: NoticeIcon, to: NoticeView['to'], titleArgs = {}, body: string | null = null, bodyArgs = {}): NoticeView =>
+    ({ title, titleArgs, body, bodyArgs, icon, to });
+  switch (n.kind) {
+    case 'game_result': {
+      const to = { page: 'quiz_result_page', params: { poolsId: text(f.pools_id) } };
+      return Number(f.won ?? 0) > 0
+        ? view('nt_won', 'cup', to, { amount: coins(f.won) }, Number(f.rank ?? 0) > 0 ? 'nt_won_body' : 'nt_topic', { topic, rank: text(f.rank) })
+        : view('nt_result', 'game', to, {}, Number(f.rank ?? 0) > 0 ? 'nt_result_body' : 'nt_topic', { topic, rank: text(f.rank) });
+    }
+    case 'game_cancelled':
+      return view('nt_cancelled', 'back', { page: 'quiz_challenge', params: { topicsId: text(f.topics_id), pType: 'public' } }, {}, 'nt_cancelled_body', { topic });
+    case 'top_up':
+    case 'withdraw': {
+      const to = { page: 'view_transaction', params: { transactionId: text(f.transaction_id) } };
+      const key = n.kind === 'top_up' ? 'nt_top_up' : 'nt_withdraw';
+      return f.ok ? view(key, n.kind === 'top_up' ? 'in' : 'out', to, { amount: coins(f.amount) }) : view(`${key}_failed`, 'warn', to, { amount: coins(f.amount) }, `${key}_failed_body`);
+    }
+    case 'play_credit':
+      return view('nt_credit', 'credit', { page: 'play_credit', params: {} }, { amount: coins(f.amount) }, f.source === 'REPORT' ? 'nt_credit_report' : 'nt_credit_invite');
+    case 'friend_request':
+      return view('nt_friend_request', 'person', 'friends', { name: text(f.name) });
+    case 'friend_accepted':
+      return view('nt_friend_accepted', 'person', 'friends', { name: text(f.name) });
+    case 'friend_joined':
+      return view('nt_friend_joined', 'person', 'friends', { name: text(f.name) }, 'nt_friend_joined_body');
+    case 'tonight':
+      return view(f.joined ? 'nt_tonight_in' : 'nt_tonight', 'clock', null, {}, 'nt_topic', { topic });
+    default:
+      return null;
+  }
+}
+
+/** The list under day headings, newest first: today, yesterday, then the date. */
+export function noticeDays(items: Notice[], lang: string, words: { today: string; yesterday: string }, now = new Date()): { day: string; items: Notice[] }[] {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const out: { day: string; items: Notice[] }[] = [];
+  for (const n of items) {
+    const at = new Date(n.at);
+    const ago = Math.round((start(now) - start(at)) / 86_400_000);
+    const day = ago <= 0 ? words.today : ago === 1 ? words.yesterday
+      : at.toLocaleDateString(lang, { day: 'numeric', month: 'long', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+    const last = out[out.length - 1];
+    if (last?.day === day) last.items.push(n); else out.push({ day, items: [n] });
+  }
+  return out;
+}

@@ -7,6 +7,7 @@ import { AuthProvider } from '@/providers/AuthProvider'
 import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
 import GuardianGate from '@/components/GuardianGate/GuardianGate'
+import ErrorWatcher from '@/components/ErrorWatcher';
 import AppToasts from '@/providers/AppToasts'
 import { NavigationDevtools } from "@academix-admin/navigation-stack/devtools";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={almarai.variable}>
       <body>
+        <ErrorWatcher />
         <ThemeProvider>
           <LanguageProvider>
             <AppToasts>

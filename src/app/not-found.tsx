@@ -1,19 +1,5 @@
-import Link from 'next/link'
- 
+import ProblemPage from '@/components/ProblemPage/ProblemPage';
+
 export default function NotFound() {
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      textAlign: 'center',
-      padding: '20px'
-    }}>
-      <h2>Not Found</h2>
-      <p>Could not find requested resource</p>
-      <Link href="/">Return Home</Link>
-    </div>
-  )
+  return <ProblemPage kind="missing" />;
 }

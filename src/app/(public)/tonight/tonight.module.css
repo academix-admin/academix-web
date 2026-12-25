@@ -1,0 +1,18 @@
+/* "Join me at 8pm" (ACADEMIX_PLAN Part X, row 7). Tokens only. */
+.page { min-height: 100dvh; padding-top: 56px; background: var(--bg); color: var(--ink); }
+.logo { display: inline-flex; }
+.inner { max-width: 560px; margin: 0 auto; padding: 24px 16px 120px; display: grid; gap: 16px; }
+.from { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.topic { margin: 0; font-size: clamp(30px, 8vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.when { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.when strong { color: var(--accent); margin-inline-end: 8px; }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.facts div { display: grid; gap: 4px; padding: 14px; }
+.facts div + div { border-inline-start: 1px solid var(--line); }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; display: inline-flex; align-items: center; gap: 3px; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.primary, .second { display: grid; place-items: center; min-height: 50px; border-radius: 12px; font-size: 16px; font-weight: 700; text-decoration: none; }
+.primary { background: var(--accent-fill); color: var(--on-accent); }
+.second { color: var(--accent); }
+.primary:focus-visible, .second:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
