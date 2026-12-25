@@ -28,12 +28,6 @@
   background: var(--accent-soft);
 }
 
-.image {
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 .words {
   display: flex;
   flex: 1;

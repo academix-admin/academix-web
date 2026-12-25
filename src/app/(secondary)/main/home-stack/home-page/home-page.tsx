@@ -20,10 +20,9 @@ import HomeStatistics from "./home-statistics/home-statistics";
 import HomeQuizHistory from "./home-quiz-history/home-quiz-history";
 import HomeQuick from "./home-quick/home-quick";
 import HomeTonight from "./home-tonight/home-tonight";
-import LoadingView from '@/components/LoadingView/LoadingView'
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
+import HomeSkeleton from './home-skeleton';
 import ErrorView from '@/components/ErrorView/ErrorView';
-import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal } from '@/hooks/use-component-state';
+import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal, useWaitedTooLong } from '@/hooks/use-component-state';
 import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
 
@@ -43,17 +42,23 @@ export default function HomePage() {
 
   // we have an error but not all loaded yet
   // Page-level error ONLY on total failure (nothing loaded) — never stack an error over loaded content.
-  const error = loadedCount === 0 && errorCount > 0;
+  // The title is not counted: it always has something to show, which hid a page where all the rest failed.
+  const waiting = loadedCount === 0;
+  const tooLong = useWaitedTooLong(waiting, retryToken);
+  const error = waiting && ((errorCount > 0 && loadingCount === 0) || tooLong);
 
   // Reveal the body sections TOGETHER once their loads settle, instead of painting them in
   // one-by-one. On a cold start (e.g. right after Google sign-in — a full-page reload) each
   // section fetches its own data at a different time, which looked like an empty body filling
   // piece by piece. The sections stay MOUNTED while hidden (display:none still runs their
   // effects/fetches), so nothing is delayed; we just hold the reveal until things settle.
-  const revealed = useSettledReveal(loadedCount);
+  const settled = useSettledReveal(loadedCount);
+  // Nothing yet: the page's shape stays (it gave way to a blank body after 4 seconds). Once it has failed,
+  // Play, Make and Invite still show above the message.
+  const revealed = (settled && !waiting) || error;
 
   return (
-    <TabScaffold frameClassName={applyTheme(styles, 'mainContainer')} title={<HomeTitle onStateChange={(state) => handleStateChange('homeTitle', state)} />}>
+    <TabScaffold frameClassName={applyTheme(styles, 'mainContainer')} title={<HomeTitle />}>
       {/* An account with no PIN is asked to set one (E6). */}
       <SetPinPrompt />
 
@@ -73,16 +78,17 @@ export default function HomePage() {
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
           </div>
-          <div className={cols.rest}>
+          {/* When the whole page failed it says so once, below: not here as well. */}
+          <div className={cols.rest} style={error ? { display: 'none' } : undefined}>
             <HomeQuizHistory onStateChange={(state) => handleStateChange('homeQuizHistory', state)} />
           </div>
         </div>
       </div>
 
       <div>
-        {!revealed && <LoadingView />}
-        {revealed && error && (
-          <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />
+        {!revealed && <HomeSkeleton label={t('loading')} />}
+        {error && (
+          <ErrorView text={t(tooLong ? 'taking_long' : 'error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />
         )}
       </div>
     </TabScaffold>

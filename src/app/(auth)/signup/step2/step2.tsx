@@ -11,6 +11,7 @@ import { ChevronDownIcon } from '@/components/Icons/Icons';
 import { SIGNUP_STEPS } from '../signup-rules';
 import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep2Model } from './useSignupStep2Model';
+import { Chosen, CountryFlag, LanguageMark } from '@/components/ChoiceMark/ChoiceMark';
 
 /**
  * Sign-up step 2 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepTwoScreen): country and
@@ -50,7 +51,7 @@ export default function SignUpStep2() {
         <SelectField
           id="country"
           label={t('signup_country_label')}
-          value={model.country?.country_identity}
+          value={model.country && <Chosen mark={<CountryFlag iso={model.country.country_two_iso_code} size={26} />}>{model.country.country_identity}</Chosen>}
           placeholder={t('choose')}
           trailing={<ChevronDownIcon />}
           onOpen={() => {
@@ -62,7 +63,7 @@ export default function SignUpStep2() {
         <SelectField
           id="language"
           label={t('signup_language_label')}
-          value={model.language?.language_identity}
+          value={model.language && <Chosen mark={<LanguageMark code={model.language.language_code} size={26} />}>{model.language.language_identity}</Chosen>}
           placeholder={t('choose')}
           trailing={<ChevronDownIcon />}
           onOpen={() => {
@@ -94,7 +95,7 @@ export default function SignUpStep2() {
             key={country.country_id}
             title={country.country_identity}
             detail={`${country.country_two_iso_code} · ${country.country_phone_code}`}
-            image={country.country_image}
+            mark={<CountryFlag iso={country.country_two_iso_code} size={32} />}
             selected={country.country_id === model.country?.country_id}
             onClick={() => {
               model.chooseCountry(country);
@@ -119,6 +120,7 @@ export default function SignUpStep2() {
           <PickerRow
             key={language.language_id}
             title={language.language_identity}
+            mark={<LanguageMark code={language.language_code} size={32} />}
             detail={language.language_code}
             selected={language.language_id === model.language?.language_id}
             onClick={() => {

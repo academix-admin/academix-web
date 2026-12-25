@@ -28,6 +28,21 @@ export function useSettledReveal(
   return revealed;
 }
 
+/**
+ * True once `waiting` has lasted `ms`: a page with nothing to show says so and offers Try again, instead of
+ * loading for ever on a dead connection. Late data still replaces the message. `again` restarts the clock.
+ */
+export function useWaitedTooLong(waiting: boolean, again: unknown = null, ms = 12000): boolean {
+  const [tooLong, setTooLong] = useState(false);
+  useEffect(() => {
+    setTooLong(false);
+    if (!waiting) return;
+    const timer = window.setTimeout(() => setTooLong(true), ms);
+    return () => window.clearTimeout(timer);
+  }, [waiting, again, ms]);
+  return tooLong && waiting;
+}
+
 export type ComponentState = 'data' | 'loading' | 'error' | 'none'; // we can have more
 export interface ComponentStateProps {
   onStateChange?: (state: ComponentState) => void;

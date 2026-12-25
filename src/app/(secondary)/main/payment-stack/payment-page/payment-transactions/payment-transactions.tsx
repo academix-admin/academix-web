@@ -5,6 +5,7 @@ import React from 'react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './payment-transactions.module.css';
+import { Skeleton, SkeletonList } from '@/components/Skeleton/Skeleton';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -447,7 +448,9 @@ export default function PaymentTransactions({ onStateChange }: ComponentStatePro
   );
 
 
-  if (!firstLoaded && transactionModels.length <= 0) return null;
+  if (!firstLoaded && transactionModels.length <= 0) {
+    return <Skeleton label={t('loading')} className={styles.historyContainer}><SkeletonList rows={5} /></Skeleton>;
+  }
 
   return (
     <div className={styles.historyContainer}>

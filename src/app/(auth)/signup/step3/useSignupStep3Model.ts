@@ -77,6 +77,7 @@ export function useSignupStep3Model(deps: SignupDeps = browserSignupDeps) {
     firstName: capitalize(getLastNameOrSingle(signup.fullName || '')),
     needsStep1: !signup.fullName && __meta.isHydrated,
     code,
+    iso: signup.country?.country_two_iso_code ?? '',
     length,
     digits,
     phone,

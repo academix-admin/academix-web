@@ -4,6 +4,7 @@ import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './home-quiz-history.module.css';
+import { Skeleton, SkeletonList } from '@/components/Skeleton/Skeleton';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -250,7 +251,9 @@ const viewState = useViewState({
     [userData, lang],
   );
 
-  if(!firstLoaded && quizHistoryData.length <= 0)return null;
+  if (!firstLoaded && quizHistoryData.length <= 0) {
+    return <Skeleton label={t('loading')} className={styles.historyContainer}><SkeletonList rows={5} /></Skeleton>;
+  }
 
   const handleQuizClick = (quiz: QuizHistory) => {
     searchOps.close(); // drop the search sheet when a result is opened (no-op if search isn't open)

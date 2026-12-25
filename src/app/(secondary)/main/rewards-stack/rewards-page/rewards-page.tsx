@@ -18,10 +18,10 @@ import RewardsStreaks from "./rewards-streaks/rewards-streaks";
 import MilestoneView from "./milestone-view/milestone-view";
 import RewardsFriends from "./rewards-friends/rewards-friends";
 import EarnMore from "./earn-more/earn-more";
-import LoadingView from '@/components/LoadingView/LoadingView'
+import { PageSkeleton } from '@/components/Skeleton/Skeleton';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
-import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal } from '@/hooks/use-component-state';
+import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal, useWaitedTooLong } from '@/hooks/use-component-state';
 
 export default function RewardsPage() {
   const nav = useNav();
@@ -40,14 +40,18 @@ export default function RewardsPage() {
     // Page-level error ONLY on total failure (nothing loaded). If any section has data, show the
     // content — individual empty/errored sections render their own state, so we never stack a
     // page error on top of loaded content.
-    const error = loadedCount === 0 && errorCount > 0;
+    // The title and Earn more always have something, so they are not counted: they hid a page where the rest failed.
+    const waiting = loadedCount === 0;
+    const tooLong = useWaitedTooLong(waiting, retryToken);
+    const error = waiting && ((errorCount > 0 && loadingCount === 0) || tooLong);
 
     // Reveal the body sections together once loads settle (see useSettledReveal). The title
     // shows early; the rest stay mounted (fetching) but hidden behind one LoadingView.
-    const revealed = useSettledReveal(loadedCount);
+    const settled = useSettledReveal(loadedCount);
+    const revealed = settled && !waiting;
 
   return (
-    <TabScaffold frameClassName={styles.mainContainer} title={<RewardsTitle onStateChange={(state) => handleStateChange('rewardsTitle', state)}/>}>
+    <TabScaffold frameClassName={styles.mainContainer} title={<RewardsTitle />}>
 
       <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
         {/* On a laptop: ratio, streaks and milestones on the left, friends beside them. */}
@@ -56,7 +60,7 @@ export default function RewardsPage() {
             <AcademixRatio onStateChange={(state) => handleStateChange('academixRatio', state)}/>
             <RewardsStreaks onStateChange={(state) => handleStateChange('rewardsStreaks', state)}/>
             <MilestoneView onStateChange={(state) => handleStateChange('milestoneView', state)}/>
-            <EarnMore onStateChange={(state) => handleStateChange('earnMore', state)}/>
+            <EarnMore />
           </div>
           <div className={cols.rest}>
             <RewardsFriends onStateChange={(state) => handleStateChange('rewardsFriends', state)}/>
@@ -65,8 +69,8 @@ export default function RewardsPage() {
       </div>
 
       <div>
-        {!revealed && <LoadingView />}
-        {revealed && error && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
+        {!revealed && !error && <PageSkeleton label={t('loading')} rows={4} />}
+        {error && (<ErrorView text={t(tooLong ? 'taking_long' : 'error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
       </div>
 
     </TabScaffold>

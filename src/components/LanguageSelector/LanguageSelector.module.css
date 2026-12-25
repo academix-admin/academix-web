@@ -37,11 +37,6 @@
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.flag {
-  font-size: 18px;
-  line-height: 1;
-}
-
 .langCode {
   font-size: 13px;
   font-weight: 600;
@@ -122,11 +117,6 @@
 
 .optionActive {
   font-weight: 600;
-}
-
-.optionFlag {
-  font-size: 20px;
-  line-height: 1;
 }
 
 .optionName {

@@ -19,7 +19,7 @@ import ProfileAccounts from './profile-accounts/profile-accounts'
 import ProfileContacts from './profile-contacts/profile-contacts'
 import ProfileLegal from './profile-legal/profile-legal'
 import ProfileLinks from './profile-links/profile-links'
-import LoadingView from '@/components/LoadingView/LoadingView'
+import { PageSkeleton } from '@/components/Skeleton/Skeleton';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 
@@ -69,7 +69,7 @@ export default function ProfilePage() {
 
                  <div>
                  {revealed && error && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
-                       {!revealed && (<LoadingView />)}
+                       {!revealed && <PageSkeleton label={t('loading')} rows={4} />}
                  </div>
 
     </TabScaffold>

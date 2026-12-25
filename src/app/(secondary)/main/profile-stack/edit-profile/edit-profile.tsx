@@ -19,6 +19,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
+import { CountryFlag, LanguageMark } from '@/components/ChoiceMark/ChoiceMark';
 
 interface ViewProps {
   onEditing: (id: string | null) => void;
@@ -304,9 +305,7 @@ const LanguageView = () => {
     <div className={styles.profileField}>
       <div className={styles.fieldContent}>
         <div className={styles.fieldIcon}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12.87 15.07L10.33 12.56L10.36 12.53C12.1 10.59 13.34 8.36 14.07 6H17V4H10V2H8V4H1V6H12.17C11.5 7.92 10.44 9.75 9 11.35C8.07 10.32 7.3 9.19 6.69 8H4.69C5.42 9.63 6.42 11.17 7.67 12.56L2.58 17.58L4 19L9 14L12.11 17.11L12.87 15.07ZM18.5 10H16.5L12 22H14L15.12 19H19.87L21 22H23L18.5 10ZM15.88 17L17.5 12.67L19.12 17H15.88Z" fill="currentColor"/>
-          </svg>
+          <LanguageMark code={userData.languageTable.languageCode} size={36} />
         </div>
         <div className={styles.fieldInfo}>
           <span className={styles.fieldLabel}>{t('language_label') || 'Language'}</span>
@@ -328,19 +327,7 @@ const CountryView = () => {
     <div className={styles.profileField}>
       <div className={styles.fieldContent}>
         <div className={styles.fieldIcon}>
-          {userData.countryTable.countryImage ? (
-            <Image
-              src={userData.countryTable.countryImage}
-              alt={userData.countryTable.countryIdentity ?? userData.countryTable.countryTwoIsoCode}
-              width={24}
-              height={24}
-              style={{ borderRadius: '4px', objectFit: 'cover' }}
-            />
-          ) : (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z" fill="currentColor"/>
-            </svg>
-          )}
+          <CountryFlag iso={userData.countryTable.countryTwoIsoCode} size={36} />
         </div>
         <div className={styles.fieldInfo}>
           <span className={styles.fieldLabel}>{t('country_label') || 'Country'}</span>

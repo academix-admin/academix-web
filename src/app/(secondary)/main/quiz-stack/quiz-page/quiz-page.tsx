@@ -13,7 +13,7 @@ import { useComponentState, ComponentStateProps, getComponentStatus } from '@/ho
 import { useEffect, useState, Fragment } from 'react';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import { Skeleton, SkeletonList } from '@/components/Skeleton/Skeleton';
 import QuizPageTitle from "./quiz-page-title/quiz-page-title";
 import AvailableQuizTopics from "./available-quiz-topics/available-quiz-topics";
 import PublicQuizTopics from "./public-quiz-topics/public-quiz-topics";
@@ -80,7 +80,9 @@ export default function QuizPage() {
           Fragment so a retry does not remount it. */}
 
       {initialLoading && (
-        <div className={styles.aggregateState}><LoadingView /></div>
+        <Skeleton label={t('loading')} className={styles.skeleton}>
+          <span className={styles.sections}><SkeletonList rows={3} /><SkeletonList rows={3} /></span>
+        </Skeleton>
       )}
 
       {nothing && (

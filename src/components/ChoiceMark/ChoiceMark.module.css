@@ -1,0 +1,13 @@
+.mark { display: block; flex: none; border-radius: 50%; }
+
+/* The four grounds are dark enough for white letters in light and dark (5:1 or better). */
+.letters { display: grid; place-items: center; color: #fff; font-weight: 800; line-height: 1; background: #1d6b1f; }
+.letters[data-tone='1'] { background: #1f5fa8; }
+.letters[data-tone='2'] { background: #8a4b12; }
+.letters[data-tone='3'] { background: #6b3fa0; }
+
+.chosen { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* An icon as the mark (a calendar) takes the accent. */
+.chosen > svg { flex: none; width: 20px; height: 20px; color: var(--accent); }

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { SelectionViewer } from '@academix-admin/selection-viewer';
 import { useLanguage } from '@/context/LanguageContext';
 import DialogCancel from '@/components/DialogCancel';
@@ -87,23 +86,23 @@ export default function PickerSheet({
   );
 }
 
-/** One choice in a PickerSheet: an optional picture, a title, a line under it, a check when chosen. */
+/** One choice in a PickerSheet: its picture (`ChoiceMark`: never words alone), a title, a line under it, a check when chosen. */
 export function PickerRow({
   title,
   detail,
-  image,
+  mark,
   selected = false,
   onClick,
 }: {
   title: string;
   detail?: string;
-  image?: string | null;
+  mark: React.ReactNode;
   selected?: boolean;
   onClick: () => void;
 }) {
   return (
     <button type="button" className={styles.row} aria-pressed={selected} onClick={onClick}>
-      {image && <Image src={image} alt="" width={28} height={28} className={styles.image} />}
+      {mark}
       <span className={styles.words}>
         <span className={styles.title}>{title}</span>
         {detail && <span className={styles.detail}>{detail}</span>}

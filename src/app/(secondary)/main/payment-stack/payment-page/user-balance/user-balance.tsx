@@ -3,6 +3,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './user-balance.module.css';
+import { Bone, Skeleton } from '@/components/Skeleton/Skeleton';
+import ErrorView from '@/components/ErrorView/ErrorView';
+import { useWaitedTooLong } from '@/hooks/use-component-state';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
@@ -60,6 +63,10 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
     };
   }, [handleBalanceChange]);
 
+  // The first read failed, or is taking very long: said here, with Try again (the card used to be missing).
+  const [failed, setFailed] = useState(false);
+  const tooLong = useWaitedTooLong(!userBalance, failed);
+
   useEffect(() => {
     if (!userData) return;
     demandUserBalance(async ({ get, set }) => {
@@ -78,7 +85,9 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
         }
         userBalanceSubscriptionManager.updateSubscription(userData.usersId);
       } catch (err) {
-        console.error("[HomeExperience] demand error:", err);
+        console.error("[UserBalance] demand error:", err);
+        setFailed(true);
+        onStateChange?.('error');
       }
     });
   }, [lang, userData, demandUserBalance]);
@@ -89,6 +98,7 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
     if (!userData) return;
     const { data, error } = await supabaseBrowser.rpc('get_user_balance', { p_locale: lang });
     if (!error && data && !data.error) setUserBalance(new UserBalanceModel(data));
+    else setFailed(true);
     userBalanceSubscriptionManager.updateSubscription(userData.usersId);
   }, [userData, lang, setUserBalance]);
   usePageLifecycle(nav, { onResume: () => { void reread(); reloadCredit(); } }, [reread, reloadCredit]);
@@ -114,7 +124,15 @@ export default function UserBalance({ onStateChange }: ComponentStateProps) {
     }).format(amount);
   };
 
-  if (!userBalance || !userData) return null;
+  if (!userBalance || !userData) {
+    return (
+      <div className={styles.experienceContainer}>
+        {failed || tooLong
+          ? <ErrorView text={t(failed ? 'error_occurred' : 'taking_long')} buttonText={t('try_again')} onButtonClick={() => { setFailed(false); void reread(); }} />
+          : <Skeleton label={t('loading')}><Bone w={150} h={20} /><Bone h={150} r={16} /></Skeleton>}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.experienceContainer}>

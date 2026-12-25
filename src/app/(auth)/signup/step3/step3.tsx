@@ -11,6 +11,7 @@ import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep3Model, type UsernameState } from './useSignupStep3Model';
 import Inviter from './Inviter';
 import { useInviterModel } from './useInviterModel';
+import { Chosen, CountryFlag } from '@/components/ChoiceMark/ChoiceMark';
 
 const USERNAME_HELP: Record<UsernameState, string | undefined> = {
   initial: undefined,
@@ -73,7 +74,7 @@ export default function SignUpStep3() {
           hint={t('signup_phone_hint')}
           value={model.digits}
           onChange={(_, e) => model.setPhone(e.target.value)}
-          prefix={model.code}
+          prefix={<Chosen mark={<CountryFlag iso={model.iso} size={22} />}>{model.code}</Chosen>}
           keyboardType="numeric"
           inputProps={{ inputMode: 'numeric', autoComplete: 'tel-national' }}
           required

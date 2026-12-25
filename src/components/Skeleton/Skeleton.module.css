@@ -1,0 +1,10 @@
+.group { display: flex; flex-direction: column; gap: 24px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.lines { display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0; }
+.bone { display: block; flex: 0 1 auto; max-width: 100%; background: var(--sunken); animation: ax-bone 1.4s ease-in-out infinite; }
+@keyframes ax-bone { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+.page { padding: 0 16px; }
+.columns { display: grid; gap: 28px 40px; }
+@container page (min-width: 900px) { .page { padding: 0 28px; } .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

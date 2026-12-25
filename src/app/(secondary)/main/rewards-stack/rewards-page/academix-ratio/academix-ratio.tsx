@@ -41,6 +41,7 @@ export default function AcademixRatio({ onStateChange }: ComponentStateProps) {
         }
       } catch (err) {
         console.error("[Academix Ratio] demand error:", err);
+        onStateChange?.('error');
       }
     });
   }, [lang, userData, demandAcademixRatio]);

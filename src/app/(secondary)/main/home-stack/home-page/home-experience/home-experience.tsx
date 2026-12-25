@@ -50,6 +50,7 @@ export default function HomeExperience({ onStateChange }: ComponentStateProps) {
         }
       } catch (err) {
         console.error("[HomeExperience] demand error:", err);
+        onStateChange?.('error');
       }
     });
   }, [lang, userData, demandUserEngagement]);

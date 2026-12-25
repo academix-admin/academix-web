@@ -42,3 +42,8 @@
     padding-right: 0;
   }
 }
+
+/* The page's shape while it loads, on the same edge as the sections. */
+.skeleton { padding: 0 16px; }
+.skeletonCols > span { gap: 24px; }
+@container page (min-width: 900px) { .skeleton { padding: 0 28px; } }

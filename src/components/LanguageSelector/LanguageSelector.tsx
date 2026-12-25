@@ -4,11 +4,7 @@ import { useLanguage, SUPPORTED_LANGUAGES, LANGUAGE_NAMES, SupportedLang } from 
 import { useTheme } from '@/context/ThemeContext';
 import { useState, useRef, useEffect } from 'react';
 import styles from './LanguageSelector.module.css';
-
-const LANGUAGE_FLAGS: Record<SupportedLang, string> = {
-  en: '🇺🇸',
-  fr: '🇫🇷'
-};
+import { LanguageMark } from '@/components/ChoiceMark/ChoiceMark';
 
 export default function LanguageSelector() {
   const { lang, setLang } = useLanguage();
@@ -45,7 +41,7 @@ export default function LanguageSelector() {
         aria-label="Select language"
         aria-expanded={isOpen}
       >
-        <span className={styles.flag}>{LANGUAGE_FLAGS[lang]}</span>
+        <LanguageMark code={lang} size={22} />
         <span className={styles.langCode}>{lang.toUpperCase()}</span>
         <svg
           className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}
@@ -75,7 +71,7 @@ export default function LanguageSelector() {
               }`}
               onClick={() => handleSelect(langOption)}
             >
-              <span className={styles.optionFlag}>{LANGUAGE_FLAGS[langOption]}</span>
+              <LanguageMark code={langOption} size={28} />
               <span className={styles.optionName}>{LANGUAGE_NAMES[langOption]}</span>
               {lang === langOption && (
                 <svg

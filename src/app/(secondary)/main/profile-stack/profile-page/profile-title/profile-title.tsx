@@ -13,25 +13,13 @@ import { SelectionViewer, useSelectionController } from "@academix-admin/selecti
 import DialogCancel from '@/components/DialogCancel';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
+import { PickerRow } from '@/components/PickerSheet/PickerSheet';
+import { LanguageMark } from '@/components/ChoiceMark/ChoiceMark';
 
 interface LanguageOption {
   code: SupportedLang;
   name: string;
 }
-
-const LanguageItem = ({ onClick, text }: { onClick: () => void; text: string }) => {
-  const { theme } = useTheme();
-  return (
-    <div
-      className={styles.languageItem}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-    >
-      {text}
-    </div>
-  );
-};
 
 export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
   const { theme, storedTheme, cycleTheme } = useTheme();
@@ -197,10 +185,11 @@ export default function ProfileTitle({ onStateChange }: ComponentStateProps) {
         zIndex={1000}
       >
         {languages.map((language) => (
-          <LanguageItem
+          <PickerRow
             key={language.code}
+            title={language.name}
+            mark={<LanguageMark code={language.code} size={32} />}
             onClick={() => handleLanguageSelect(language)}
-            text={language.name}
           />
         ))}
       </SelectionViewer>

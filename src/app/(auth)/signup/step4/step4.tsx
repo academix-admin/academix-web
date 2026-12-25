@@ -8,11 +8,12 @@ import CustomScrollDatePicker from '@academix-admin/scroll-date-picker';
 import { useLanguage } from '@/context/LanguageContext';
 import AuthShell, { AuthChoiceLabel, AuthHeading, AuthStepProgress, authChoiceClasses, authSelectClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import DialogCancel from '@/components/DialogCancel';
-import { ChevronDownIcon, PersonIcon } from '@/components/Icons/Icons';
+import { CalendarIcon, ChevronDownIcon } from '@/components/Icons/Icons';
 import { SIGNUP_STEPS } from '../signup-rules';
 import SocialSignOut from '../shared/SocialSignOut';
 import { useSignupStep4Model, type Gender } from './useSignupStep4Model';
 import styles from './step4.module.css';
+import { Chosen, GenderFigure } from '@/components/ChoiceMark/ChoiceMark';
 
 /**
  * Sign-up step 4 (ACADEMIX_PLAN 5.4 pair E5, the app's UserSignUpStepFourScreen): date of birth from
@@ -59,7 +60,7 @@ export default function SignUpStep4() {
         <SelectField
           id="birthday"
           label={t('signup_birthday_label')}
-          value={shown}
+          value={shown && <Chosen mark={<CalendarIcon />}>{shown}</Chosen>}
           placeholder={t('choose')}
           trailing={<ChevronDownIcon />}
           onOpen={sheet.open}
@@ -75,7 +76,7 @@ export default function SignUpStep4() {
           onChange={(value) => model.chooseGender(value as Gender)}
           options={(['Male', 'Female'] as Gender[]).map((g) => ({
             value: g,
-            label: <AuthChoiceLabel icon={<PersonIcon />} title={t(g === 'Male' ? 'gender_male' : 'gender_female')} />,
+            label: <AuthChoiceLabel icon={<GenderFigure gender={g} />} title={t(g === 'Male' ? 'gender_male' : 'gender_female')} />,
           }))}
           classNames={authChoiceClasses}
         />

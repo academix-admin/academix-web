@@ -184,17 +184,6 @@
 
 }
 
-.languageItem {
-  padding: 16px;
-  cursor: pointer;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  transition: background-color 0.2s ease;
-}
-
-.languageItem:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
 .languageItem:last-child {
   border-bottom: none;
 }

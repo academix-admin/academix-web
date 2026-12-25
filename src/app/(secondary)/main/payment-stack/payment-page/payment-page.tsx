@@ -16,10 +16,8 @@ import PaymentTitle from './payment-title/payment-title'
 import UserBalance from './user-balance/user-balance'
 import PaymentAction from './payment-action/payment-action'
 import PaymentTransactions from './payment-transactions/payment-transactions'
-import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal } from '@/hooks/use-component-state';
-import LoadingView from '@/components/LoadingView/LoadingView'
+import { useComponentState } from '@/hooks/use-component-state';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
-import ErrorView from '@/components/ErrorView/ErrorView';
 
 export default function PaymentPage() {
   const nav = useNav();
@@ -28,21 +26,9 @@ export default function PaymentPage() {
   // Names the browser tab, the back/forward entry, and the slug in a path URL.
   nav.title(t('page_title_payment'));
 
-    const { compState, handleStateChange, getComponentState, resetComponentState, retryToken, retry } = useComponentState();
+    const { handleStateChange } = useComponentState();
 
-    const { loadedCount, errorCount, noneCount, loadingCount } = useMemo(
-      () => getComponentStatus(compState),
-      [compState]
-    );
-
-    // we have an error but not all loaded yet
-    // Page-level error ONLY on total failure (nothing loaded) — never stack an error over loaded content.
-    const error = loadedCount === 0 && errorCount > 0;
-
-    // Title/balance/action show immediately; the transactions list stays mounted (fetching)
-    // but hidden until loads settle, then reveals — no empty-then-fill on a cold start.
-    const revealed = useSettledReveal(loadedCount);
-
+    // Each section shows its own shape while it loads, and its own message if it fails.
   return (
     <TabScaffold frameClassName={styles.mainContainer} title={<PaymentTitle onStateChange={(state) => handleStateChange('paymentTitle', state)}/>}>
 
@@ -53,16 +39,10 @@ export default function PaymentPage() {
          <PaymentAction onStateChange={(state) => handleStateChange('paymentAction', state)}/>
        </div>
        <div className={cols.rest}>
-         <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-           <PaymentTransactions onStateChange={(state) => handleStateChange('paymentTransactions', state)}/>
-         </div>
+         <PaymentTransactions onStateChange={(state) => handleStateChange('paymentTransactions', state)}/>
        </div>
      </div>
 
-           <div>
-           {revealed && error && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
-                 {!revealed && (<LoadingView />)}
-           </div>
 
     </TabScaffold>
   );
