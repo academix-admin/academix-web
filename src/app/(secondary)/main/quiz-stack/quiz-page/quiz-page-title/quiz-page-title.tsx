@@ -25,7 +25,7 @@ import { usePublicQuiz } from '@/lib/stacks/public-quiz-stack';
 import { useAvailableQuiz } from '@/lib/stacks/available-quiz-stack';
 import { OpenQuizCard } from '../public-quiz-topics/public-quiz-topics';
 import { TopicCard } from '../available-quiz-topics/available-quiz-topics';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 
@@ -284,7 +284,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
           background: theme === 'light' ? '#f5f5f5' : '#272727',
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
         }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{

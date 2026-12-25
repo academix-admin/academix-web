@@ -17,7 +17,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { SelectionViewer, useSelectionController } from '@academix-admin/selection-viewer';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import DialogCancel from '@/components/DialogCancel';
 import { usePaymentProfileModel } from '@/lib/stacks/payment-profile-stack';
@@ -142,7 +142,7 @@ export default function PaymentProfile({ profileType, methodId, methodType, onPr
         onClose={sheet.close}
         titleProp={{ text: title, textColor: theme === 'light' ? '#000' : '#fff' }}
         cancelButton={{ position: 'right', onClick: sheet.close, view: <DialogCancel /> }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <AddRow text={addText} onClick={add} /> }}
         errorProp={{ view: <ErrorView text={t('payx_load_failed')} buttonText={t('try_again')} onButtonClick={load} /> }}
         layoutProp={{

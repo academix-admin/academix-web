@@ -14,7 +14,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { BackendPaymentMethodModel, PaymentMethodModel } from '@/models/payment-method-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { SelectionViewer, useSelectionController } from '@academix-admin/selection-viewer';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import DialogCancel from '@/components/DialogCancel';
@@ -135,7 +135,7 @@ export default function PaymentMethod({ profileType, walletId, onMethodSelect, p
             autoFocus: false,
           },
         } : {})}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('payx_no_methods')} buttonText={t('try_again')} onButtonClick={load} /> }}
         errorProp={{ view: <ErrorView text={t('payx_load_failed')} buttonText={t('try_again')} onButtonClick={load} /> }}
         layoutProp={{

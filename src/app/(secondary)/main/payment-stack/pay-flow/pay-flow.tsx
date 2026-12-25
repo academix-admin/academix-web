@@ -35,6 +35,7 @@ import { TransactionModel } from '@/models/transaction-model';
 import { PaymentCompletionData } from '@/models/completion-data';
 import { PinData } from '@/models/pin-data';
 import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import DialogCancel from '@/components/DialogCancel';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
@@ -366,7 +367,7 @@ export default function PayFlow({ kind }: { kind: Kind }) {
           retryToken={retryToken}
         />
 
-        {pageLoading && <LoadingView />}
+        {pageLoading && <PageLoading rows={3} onRetry={retry} />}
         {pageError && <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />}
 
         {wallet && !showMethods && !pageLoading && (

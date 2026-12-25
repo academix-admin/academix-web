@@ -16,7 +16,7 @@ import { BackendSellPaymentWalletModel } from '@/models/payment-wallet-model';
 import { PaymentWalletModel } from '@/models/payment-wallet-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { SelectionViewer, useSelectionController } from "@academix-admin/selection-viewer";
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import type { ComponentStateProps } from '@/hooks/use-component-state';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -559,7 +559,7 @@ export default function PaymentWallet({ profileType, onWalletData, onWalletAmoun
           autoFocus: false,
         }}
         loadingProp={{
-          view: <LoadingView text={t('loading')}/>,
+          view: <PageLoading />,
         }}
         noResultProp={{
           view: <NoResultsView text="No results found." buttonText="Try Again" onButtonClick={loadWallets} />,

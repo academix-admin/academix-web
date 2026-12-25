@@ -1,7 +1,7 @@
 'use client';
 
 import { RefreshIcon } from '@/components/HeaderIcons/HeaderIcons';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { ensureSession } from '@/utils/checkers';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -17,7 +17,8 @@ import { PaymentDetails } from '@/models/payment-details';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useUserData } from '@/lib/stacks/user-stack';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
+import ErrorView from '@/components/ErrorView/ErrorView';
 import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { copyToClipboard } from '@/utils/clipboard';
@@ -41,7 +42,8 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
   const { userData } = useUserData();
   const [currentTransaction, setCurrentTransaction] = useState<TransactionModel | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const reading = useRef(false);
+  const [failed, setFailed] = useState(false);
   const successDialog = useDialog();
   const accountDialog = useDialog();
   const { showToast, ToastComponent } = useTopViewer();
@@ -53,12 +55,11 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
 
   // Fetch transaction from database as fallback
   const fetchTransactionFromDB = useCallback(async () => {
-    if (!userData || isLoading) return;
-    
+    if (!userData || reading.current) return;
+
     try {
-      setIsLoading(true);
-
-
+      reading.current = true;
+      setFailed(false);
       const { data, error } = await supabaseBrowser.rpc('fetch_user_transaction_by_id', {
         p_locale: lang,
         p_transaction_id: transactionId
@@ -66,7 +67,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
 
       if (error) {
         console.error('[ViewTransaction] fetch error:', error);
-        setIsLoading(false);
+        setFailed(true);
         return;
       }
 
@@ -90,13 +91,16 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
             transactionSubscriptionManager.updateSubscription();
           }
         }
+      } else {
+        setFailed(true);
       }
-      setIsLoading(false);
     } catch (err) {
       console.error('[ViewTransaction] fetch error:', err);
-      setIsLoading(false);
+      setFailed(true);
+    } finally {
+      reading.current = false;
     }
-  }, [userData, lang, transactionId, isLoading]);
+  }, [userData, lang, transactionId]);
 
   // Handle pool changes - if pool is removed, pop the page
   const handlePoolChange = useCallback((event: PoolChangeEvent) => {
@@ -536,7 +540,9 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
     return (
       <Scaffold bodyClassName={styles.body} appBar={<Header title={t('transaction_text')} theme={theme} onBack={goBack} position="static" />}>
         <div className={styles.innerBody}>
-          {isLoading ? <LoadingView /> : <div className={styles.loading}>{t('loading_text')}</div>}
+          {failed
+            ? <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={() => void fetchTransactionFromDB()} />
+            : <PageLoading card rows={3} onRetry={() => { reading.current = false; void fetchTransactionFromDB(); }} />}
         </div>
       </Scaffold>
     );

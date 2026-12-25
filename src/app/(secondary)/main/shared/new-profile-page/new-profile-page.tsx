@@ -31,7 +31,7 @@ import { PaymentMethodModel, PaymentNetworkModel } from '@/models/payment-method
 import { BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { ProfileModel } from '@/models/profile-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import DialogCancel from '@/components/DialogCancel';
@@ -118,7 +118,7 @@ function BankField({ methodId, bank, onBank }: { methodId: string; bank: BankMod
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
           autoFocus: false,
         }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('payx_no_bank_match')} buttonText={t('try_again')} onButtonClick={load} /> }}
         errorProp={{ view: <ErrorView text={t('payx_load_failed')} buttonText={t('try_again')} onButtonClick={load} /> }}
         layoutProp={{ gapBetweenHandleAndTitle: '16px', gapBetweenTitleAndSearch: '8px', gapBetweenSearchAndContent: '12px', backgroundColor: 'var(--bg)', handleColor: '#888', handleWidth: '48px', maxWidth: '640px' }}

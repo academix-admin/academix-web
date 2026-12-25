@@ -8,7 +8,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { BackendPoolMemberModel, PoolMemberModel } from '@/models/pool-member';
 import { PaginateModel } from '@/models/paginate-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
 import styles from './quiz-result-page.module.css';
@@ -103,7 +103,7 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
     rank === 1 ? t('rank_1st', { rank }) : rank === 2 ? t('rank_2nd', { rank }) : rank === 3 ? t('rank_3rd', { rank }) : t('rank_other', { rank });
 
   const r = state.data;
-  if (!r && !state.error) return <LoadingView />;
+  if (!r && !state.error) return <PageLoading card onRetry={retry} />;
   if (!r) return <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />;
   return (
         <div className={styles.page}>

@@ -13,7 +13,7 @@ import { friendErrorKey, friendsService, type Friend, type FriendTab } from '@/l
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import type { ComponentStateProps } from '@/hooks/use-component-state';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
@@ -243,7 +243,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
           background: theme === 'light' ? '#f5f5f5' : '#272727',
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
         }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('no_friends_found')} /> }}
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{ gapBetweenSearchAndContent: '16px', searchBackground: 'var(--bg)', maxWidth: '800px' }}

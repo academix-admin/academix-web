@@ -11,7 +11,7 @@ import { useNav, useInfiniteScrollObserver, usePageLifecycle } from "@academix-a
 import { useUserData } from '@/lib/stacks/user-stack';
 import { UserData } from '@/models/user-data';
 import { BackendGiveBackModel, GiveBackModel } from '@/models/redeem-code-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useViewState } from '@/hooks/use-view-state';
@@ -552,7 +552,7 @@ export default function GiveBackPage() {
 
       <div className={styles.content}>
         {/* Exactly one status view at a time (data > loading > error > empty). */}
-        {viewState === 'loading' && <LoadingView />}
+        {viewState === 'loading' && <PageLoading onRetry={refreshData} />}
         {viewState === 'error' && (
           <ErrorView text={error || t('error_occurred')} buttonText={t('try_again')} onButtonClick={refreshData} />
         )}
@@ -619,7 +619,7 @@ export default function GiveBackPage() {
           background: theme === 'light' ? '#f5f5f5' : '#272727',
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
         }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{

@@ -12,7 +12,7 @@ import { useDialog } from '@academix-admin/dialog-viewer';
 import { Header } from '@academix-admin/header';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { UserData } from '@/models/user-data';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { ensureSession } from '@/utils/checkers';
 import { displayRoleName } from '@/utils/roleLadder';
@@ -63,7 +63,7 @@ export default function RolesPage() {
       appBar={<div className={cols.appBar}><Header title={t('page_title_roles')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
     >
       <div className={styles.content}>
-        {!__meta.isHydrated || !userData ? <LoadingView /> : <LadderBody />}
+        {!__meta.isHydrated || !userData ? <PageLoading /> : <LadderBody />}
       </div>
     </Scaffold>
   );
@@ -113,7 +113,7 @@ function LadderBody() {
     if (ladder) setStatus('data');
   }, [ladder]);
 
-  if (status === 'loading' && !ladder) return <LoadingView />;
+  if (status === 'loading' && !ladder) return <PageLoading onRetry={() => load(true)} />;
   if (status === 'error' && !ladder)
     return <ErrorView text={t('error_occurred')} buttonText={t('reload_text')} onButtonClick={() => load(true)} />;
   if (!ladder) return null;

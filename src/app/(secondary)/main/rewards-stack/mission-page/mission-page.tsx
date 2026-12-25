@@ -19,7 +19,7 @@ import { RewardClaimModel } from '@/models/mission-model';
 import { MissionProgressDetails } from '@/models/mission-model';
 import { PaginateModel } from '@/models/paginate-model';
 
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useMissionData } from '@/lib/stacks/milestone-stack';
@@ -234,7 +234,7 @@ const MissionContainer: React.FC<MissionContainerProps> = ({
       ))}
 
       {viewState === 'data' && missionModel.length > 10 && <div ref={loaderRef} className={styles.loadMoreSentinel}></div>}
-      {viewState === 'loading' && <LoadingView />}
+      {viewState === 'loading' && <PageLoading onRetry={onRefresh} />}
       {viewState === 'error' && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={onRefresh} />)}
       {viewState === 'empty' && (<NoResultsView text={t('no_result_text')} buttonText={t('try_again')} onButtonClick={onRefresh} />)}
     </div>

@@ -15,7 +15,7 @@ import type { SearchResult } from '@academix-admin/search-viewer';
 import { Header } from '@academix-admin/header';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import { PaginateModel } from '@/models/paginate-model';
@@ -352,7 +352,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
             background: theme === 'light' ? '#f5f5f5' : '#272727',
             padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
           }}
-          loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+          loadingProp={{ view: <PageLoading /> }}
           noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
           errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
           layoutProp={{
@@ -382,7 +382,7 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
             background: theme === 'light' ? '#f5f5f5' : '#272727',
             padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
           }}
-          loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+          loadingProp={{ view: <PageLoading /> }}
           noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
           errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
           layoutProp={{
@@ -618,7 +618,7 @@ function CategoryList({
   // observer is created once + guarded by hasMore/loading, so it never loops when unchanged/exhausted).
   const sentinelRef = useInfiniteScrollObserver({ onLoadMore: loadMore, hasMore, loading: paginating, rootMargin: '320px' });
 
-  if (viewState === 'loading') return <LoadingView />;
+  if (viewState === 'loading') return <PageLoading onRetry={retry} />;
   if (viewState === 'error') return <ErrorView text={t('error_occurred')} buttonText={t('reload_text')} onButtonClick={retry} />;
   if (viewState === 'empty') return standalone ? <NoResultsView text={t('contribute_first')} /> : <p className={styles.emptyInline}>{t('contribute_first')}</p>;
 

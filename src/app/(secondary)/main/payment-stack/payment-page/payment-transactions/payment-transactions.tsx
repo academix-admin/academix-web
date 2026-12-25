@@ -24,7 +24,7 @@ import { useTransactionModel } from '@/lib/stacks/transactions-stack';
 import { useNav, usePageLifecycle, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
 import { SearchViewer, useSearchController } from '@academix-admin/search-viewer';
 import type { SearchResult } from '@academix-admin/search-viewer';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { transactionSubscriptionManager } from '@/lib/managers/TransactionSubscriptionManager';
@@ -558,7 +558,7 @@ export default function PaymentTransactions({ onStateChange }: ComponentStatePro
           background: theme === 'light' ? '#f5f5f5' : '#272727',
           padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
         }}
-        loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+        loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
         errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
         layoutProp={{

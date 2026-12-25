@@ -12,7 +12,7 @@ import { TextInput } from '@academix-admin/forms';
 import { capitalizeWords } from '@/utils/textUtils';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { UserData } from '@/models/user-data';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useDialog } from '@academix-admin/dialog-viewer';
@@ -1238,7 +1238,7 @@ export default function EditProfile() {
       }
     >
       <div className={styles.content}>
-        {fetchLoading && <LoadingView />}
+        {fetchLoading && <PageLoading card rows={6} onRetry={fetchUserData} />}
 
         {!fetchLoading && error && (
           <ErrorView

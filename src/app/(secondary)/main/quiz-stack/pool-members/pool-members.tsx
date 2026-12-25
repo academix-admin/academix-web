@@ -11,7 +11,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { BackendPoolMemberModel, PoolMemberModel } from '@/models/pool-member';
 import { PaginateModel } from '@/models/paginate-model';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import styles from './pool-members.module.css';
 
@@ -107,7 +107,7 @@ export default function PoolMembers({ poolsId }: PoolMembersProps) {
     <Scaffold appBar={<Header title={t('pm_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
         {!state.loaded ? (
-          <LoadingView />
+          <PageLoading rows={7} onRetry={reload} />
         ) : state.error && state.items.length === 0 ? (
           <ErrorView text={t('qc_load_failed')} buttonText={t('try_again')} onButtonClick={reload} />
         ) : (

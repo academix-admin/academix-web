@@ -3,7 +3,7 @@
 import { SelectionViewer } from '@academix-admin/selection-viewer';
 import { useLanguage } from '@/context/LanguageContext';
 import DialogCancel from '@/components/DialogCancel';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { CheckIcon } from '@/components/Icons/Icons';
@@ -60,7 +60,7 @@ export default function PickerSheet({
             }
           : undefined
       }
-      loadingProp={{ view: <LoadingView text={t('loading')} /> }}
+      loadingProp={{ view: <PageLoading onRetry={onRetry} /> }}
       noResultProp={{ view: <NoResultsView text={t('picker_empty')} buttonText={t('try_again')} onButtonClick={onRetry} /> }}
       errorProp={{ view: <ErrorView text={t('picker_failed')} buttonText={t('try_again')} onButtonClick={onRetry} /> }}
       layoutProp={{

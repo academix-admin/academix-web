@@ -10,7 +10,7 @@ import { useNav, Scaffold } from '@academix-admin/navigation-stack';
 import { useDemandState } from '@academix-admin/state-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { Header } from '@academix-admin/header';
-import LoadingView from '@/components/LoadingView/LoadingView';
+import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { EarningsPanel, WorkPanel } from './earnings-work';
 
@@ -53,7 +53,7 @@ export default function ContributionDashboardPage() {
       appBar={<div className={cols.appBar}><Header title={t('contribute_text')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
     >
       <div className={styles.content}>
-        {!__meta.isHydrated || !userData ? <LoadingView /> : <DashboardBody />}
+        {!__meta.isHydrated || !userData ? <PageLoading card /> : <DashboardBody />}
       </div>
     </Scaffold>
   );
@@ -97,7 +97,7 @@ function DashboardBody() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dash]);
 
-  if (status === 'loading' && !dash) return <LoadingView />;
+  if (status === 'loading' && !dash) return <PageLoading card onRetry={() => load(true)} />;
   if (status === 'error' && !dash)
     return <ErrorView text={t('error_occurred')} buttonText={t('reload_text')} onButtonClick={() => load(true)} />;
   if (!dash) return null;
