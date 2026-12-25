@@ -117,9 +117,9 @@ function useRead<T>(key: string, enabled: boolean, read: () => Promise<{ ok: tru
   return { state, reload, set };
 }
 
-export function useFeedSearch(lang: string, text: string) {
+export function useFeedSearch(lang: string, text: string, enabled = true) {
   const read = useCallback(() => feedService.search(lang, text), [lang, text]);
-  const { state, reload, set } = useRead<FeedFound>(`feed-search:${lang}:${text.toLowerCase()}`, true, read);
+  const { state, reload, set } = useRead<FeedFound>(`feed-search:${lang}:${text.toLowerCase()}`, enabled, read);
   const setFollowing = useCallback((id: string, on: boolean) => {
     const turn = (p: FeedPerson) => (p.id === id ? { ...p, following: on } : p);
     set((s) => (s.data ? { ...s, data: { ...s.data, people: s.data.people.map(turn) } } : s));

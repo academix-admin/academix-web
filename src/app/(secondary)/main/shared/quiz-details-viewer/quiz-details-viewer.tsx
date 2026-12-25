@@ -1,5 +1,6 @@
 'use client';
 
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './quiz-details-viewer.module.css';
@@ -120,11 +121,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
     <section className={styles.topic}>
       <ToastComponent />
       <div className={styles.head}>
-        <span className={styles.tile} aria-hidden="true">
-          {topicsModel.topicsImageUrl ? (
-            <Image src={topicsModel.topicsImageUrl} alt="" width={56} height={56} className={styles.tileImg} />
-          ) : getInitials(topicsModel.topicsIdentity)}
-        </span>
+        <TopicPicture topic={topicsModel.topicsIdentity} image={topicsModel.topicsImageUrl} size={64} />
         <span className={styles.words}>
           <h2 className={styles.title}>{topicsModel.topicsIdentity}</h2>
           {maker && (

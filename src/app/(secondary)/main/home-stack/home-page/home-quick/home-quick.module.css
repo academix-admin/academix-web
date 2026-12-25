@@ -1,6 +1,11 @@
-/* 5.4g: Home's three buttons, at the sections' edges (16px). Colour tokens only. */
-.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 16px 24px; }
-.tile { all: unset; box-sizing: border-box; min-width: 0; display: grid; gap: 8px; justify-items: center; padding: 14px 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; text-align: center; }
+/* Home's three buttons (5.4g; bold since the quiz feed, 25 Dec 2026), at the sections' edges. The same colours in light and dark, white on each at 5:1 or more. */
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 16px 6px; }
+.tile { all: unset; box-sizing: border-box; min-width: 0; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; border-radius: 18px; background: var(--tile); color: #fff; cursor: pointer; transition: transform 0.15s; }
+.tile:nth-child(1) { --tile: #1c6b1e; }
+.tile:nth-child(2) { --tile: #8a1c50; }
+.tile:nth-child(3) { --tile: #1d4f9c; }
+.tile:active { transform: scale(0.97); }
 .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
-.tileLabel { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.tileLabel { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+@container page (min-width: 801px) { .quick { margin: 0 28px 6px; } }

@@ -1,5 +1,6 @@
 'use client';
 
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './available-quiz-topics.module.css';
@@ -13,7 +14,6 @@ import { UserData } from '@/models/user-data';
 import { BackendUserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import { UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import { PaginateModel } from '@/models/paginate-model';
-import Image from 'next/image';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { usePinnedState } from '@/hooks/pinned-state-hook';
 import { useNav, useProvideObject, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
@@ -243,14 +243,6 @@ export default function AvailableQuizTopics({ onStateChange, pType }: AvailableQ
     }
   };
 
-  const getInitials = (text: string): string => {
-    if (!text) return '?';
-    return text.split(' ')
-      .map(word => word.charAt(0).toUpperCase())
-      .slice(0, 2)
-      .join('');
-  };
-
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = {
@@ -325,7 +317,6 @@ export default function AvailableQuizTopics({ onStateChange, pType }: AvailableQ
                       key={topic.topicsId}
                       topic={topic}
                       theme={theme}
-                      getInitials={getInitials}
                       formatDate={formatDate}
                       onClick={() => handleTopicClick(topic)}
                     />
@@ -355,7 +346,6 @@ export default function AvailableQuizTopics({ onStateChange, pType }: AvailableQ
 export interface TopicCardProps {
   topic: UserDisplayQuizTopicModel;
   theme: string;
-  getInitials: (text: string) => string;
   formatDate: (dateString: string) => string;
   onClick: () => void;
 }
@@ -366,9 +356,8 @@ export interface TopicCardProps {
  * questions, and how full an open pool is. The maker shows only when known. Tapping opens the topic's
  * challenges.
  */
-export function TopicCard({ topic, getInitials, onClick }: TopicCardProps) {
+export function TopicCard({ topic, onClick }: TopicCardProps) {
   const { t } = useLanguage();
-  const [imageError, setImageError] = useState(false);
   const pool = topic.quizPool;
   const challenge = pool?.challengeModel;
   const oneOnOne = challenge?.gameModeModel?.gameModeChecker === 'GameMode.1v1';
@@ -385,13 +374,7 @@ export function TopicCard({ topic, getInitials, onClick }: TopicCardProps) {
 
   return (
     <button type="button" className={styles.topicRow} onClick={onClick}>
-      <span className={styles.tile} aria-hidden="true">
-        {topic.topicsImageUrl && !imageError ? (
-          <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.tileImg} onError={() => setImageError(true)} />
-        ) : (
-          getInitials(topic.topicsIdentity)
-        )}
-      </span>
+      <TopicPicture topic={topic.topicsIdentity} image={topic.topicsImageUrl} size={56} />
       <span className={styles.words}>
         <span className={styles.name}>{capitalize(topic.topicsIdentity)}</span>
         <span className={styles.facts}>{facts.length ? facts.join(' · ') : (topic.topicsDescription?.trim() || t('qz_pick_challenge'))}</span>

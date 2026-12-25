@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import Image from 'next/image';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import styles from './active-quiz-topic.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
@@ -198,7 +198,6 @@ function CurrentQuizCard({ topic, onOpen, onLeave, onCopied, compact }: CurrentQ
   const [starterId, starterController, starterIsOpen] = useBottomController();
   const leaveDialog = useDialog();
   const [remaining, setRemaining] = useState(0);
-  const [imageError, setImageError] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [opening, setOpening] = useState(false);
 
@@ -293,7 +292,6 @@ function CurrentQuizCard({ topic, onOpen, onLeave, onCopied, compact }: CurrentQ
   const joined = challenge && challenge.challengeMaxParticipant > 0
     ? t('qz_joined', { n: String(pool?.poolsMembersCount ?? 0), max: String(challenge.challengeMaxParticipant) })
     : null;
-  const initials = topic.topicsIdentity.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
   return (
     <div className={compact ? styles.strip : styles.card}>
@@ -313,11 +311,7 @@ function CurrentQuizCard({ topic, onOpen, onLeave, onCopied, compact }: CurrentQ
       <button type="button" className={styles.main} onClick={onOpen}>
         <span className={styles.yours}>{t('aq_yours')}</span>
         <span className={styles.head}>
-          <span className={styles.tile} aria-hidden="true">
-            {topic.topicsImageUrl && !imageError ? (
-              <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.tileImg} onError={() => setImageError(true)} />
-            ) : initials}
-          </span>
+          <TopicPicture topic={topic.topicsIdentity} image={topic.topicsImageUrl} size={52} />
           <span className={styles.words}>
             <span className={styles.title}>{topic.topicsIdentity}</span>
             <span className={styles.facts}>{gameFacts(t, challenge)}</span>

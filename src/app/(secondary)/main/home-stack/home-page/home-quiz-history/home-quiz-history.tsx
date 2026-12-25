@@ -15,7 +15,7 @@ import { UserData } from '@/models/user-data';
 import { BackendQuizHistory } from '@/models/quiz-history';
 import { QuizHistory } from '@/models/quiz-history';
 import { PaginateModel } from '@/models/paginate-model';
-import Image from 'next/image';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useViewState } from '@/hooks/use-view-state';
 import { usePinnedState } from '@/hooks/pinned-state-hook';
@@ -40,11 +40,6 @@ function formatDate(dateString: string, lang: string): string {
 }
 
 
-function getInitials(text: string): string {
-  const words = text.trim().split(' ');
-  if (words.length === 1) return words[0][0].toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
 
 function formatAmount(amount: number): string {
   return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",").replace('-', '');
@@ -84,11 +79,7 @@ function QuizHistoryRow({ quiz, onClick, style }: { quiz: QuizHistory; onClick: 
   ];
   return (
     <button type="button" className={styles.row} onClick={onClick} style={style}>
-      {quiz.topicsImage ? (
-        <Image className={styles.rowImage} src={quiz.topicsImage} alt="" width={40} height={40} />
-      ) : (
-        <span className={styles.rowInitials} aria-hidden="true">{getInitials(quiz.topicsIdentity)}</span>
-      )}
+      <TopicPicture topic={quiz.topicsIdentity} image={quiz.topicsImage} size={52} />
       <span className={styles.rowText}>
         <span className={styles.rowTopic}>{quiz.topicsIdentity}</span>
         <span className={styles.rowFacts}>{facts.join(' · ')}</span>

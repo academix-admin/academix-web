@@ -29,11 +29,6 @@ import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 
-function getInitials(text: string): string {
-  if (!text) return '?';
-  return text.split(' ').map((w) => w.charAt(0).toUpperCase()).slice(0, 2).join('');
-}
-
 function formatQuizDate(dateString: string): string {
   const date = new Date(dateString);
   const dateOptions: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
@@ -308,7 +303,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                     key={topic.topicsId}
                     topic={topic}
                     length={results.length}
-                    getInitials={getInitials}
                     onClick={() => handlePublicResultClick(topic, 'creator')}
                   />
                 ))}
@@ -328,7 +322,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                     key={topic.topicsId}
                     topic={topic}
                     length={results.length}
-                    getInitials={getInitials}
                     onClick={() => handlePublicResultClick(topic, 'personalized')}
                   />
                 ))}
@@ -348,7 +341,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                     key={topic.topicsId}
                     topic={topic}
                     length={results.length}
-                    getInitials={getInitials}
                     onClick={() => handlePublicResultClick(topic, 'public')}
                   />
                 ))}
@@ -370,7 +362,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                         key={topic.topicsId}
                         topic={topic}
                         theme={theme}
-                        getInitials={getInitials}
                         formatDate={formatQuizDate}
                         onClick={() => handleAvailableResultClick(topic, 'creator')}
                       />
@@ -395,7 +386,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                         key={topic.topicsId}
                         topic={topic}
                         theme={theme}
-                        getInitials={getInitials}
                         formatDate={formatQuizDate}
                         onClick={() => handleAvailableResultClick(topic, 'personalized')}
                       />
@@ -420,7 +410,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
                         key={topic.topicsId}
                         topic={topic}
                         theme={theme}
-                        getInitials={getInitials}
                         formatDate={formatQuizDate}
                         onClick={() => handleAvailableResultClick(topic, 'public')}
                       />

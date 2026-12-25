@@ -1,5 +1,6 @@
 'use client';
 
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './public-quiz-topics.module.css';
@@ -14,7 +15,6 @@ import { BackendUserDisplayQuizTopicModel } from '@/models/user-display-quiz-top
 import { UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import { QuizPool } from '@/models/user-display-quiz-topic-model';
 import { PaginateModel } from '@/models/paginate-model';
-import Image from 'next/image';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { usePinnedState } from '@/hooks/pinned-state-hook';
 import { useNav, useProvideObject, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
@@ -371,14 +371,6 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
     }
   };
 
-  const getInitials = (text: string): string => {
-    if (!text) return '?';
-    return text.split(' ')
-      .map(word => word.charAt(0).toUpperCase())
-      .slice(0, 2)
-      .join('');
-  };
-
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = {
@@ -437,7 +429,6 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
                   key={topic.topicsId}
                   topic={topic}
                   length={filteredQuizModels.length}
-                  getInitials={getInitials}
                   onClick={() => handleTopicClick(topic)}
                 />
               ))}
@@ -465,15 +456,13 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
 export interface OpenQuizCardProps {
   topic: UserDisplayQuizTopicModel;
   length: number;
-  getInitials: (text: string) => string;
   onClick: () => void;
 }
 
-export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCardProps) {
+export function OpenQuizCard({ topic, length, onClick }: OpenQuizCardProps) {
   const { theme, applyTheme } = useTheme();
   const { t } = useLanguage();
   const [remainingTime, setRemainingTime] = useState<number>(0);
-  const [imageError, setImageError] = useState(false);
   const timelapseManager = useTimelapseManager();
   const [codeBottomViewerId, codeBottomController, codeBottomIsOpen] = useBottomController();
   const { showToast, ToastComponent } = useTopViewer();
@@ -549,13 +538,7 @@ export function OpenQuizCard({ topic, length, getInitials, onClick }: OpenQuizCa
     <div className={length > 1 ? styles.oqCard : `${styles.oqCard} ${styles.oqWide}`}>
       <ToastComponent />
       <div className={styles.oqHead}>
-        <span className={styles.oqTile} aria-hidden="true">
-          {topic.topicsImageUrl && !imageError ? (
-            <Image src={topic.topicsImageUrl} alt="" width={52} height={52} className={styles.oqTileImg} onError={() => setImageError(true)} />
-          ) : (
-            getInitials(topic.topicsIdentity)
-          )}
-        </span>
+        <TopicPicture topic={topic.topicsIdentity} image={topic.topicsImageUrl} size={56} />
         <span className={styles.oqWords}>
           <span className={styles.oqTitle}>{topic.topicsIdentity}</span>
           <span className={styles.oqFacts}>{facts}</span>

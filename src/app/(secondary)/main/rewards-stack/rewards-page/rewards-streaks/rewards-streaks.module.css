@@ -11,7 +11,7 @@
 .infoIcon svg { width: 100%; height: 100%; }
 
 .dailyStreaksSection {
-  border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); overflow: hidden;
+  border-radius: 22px; overflow: hidden;
 }
 .daysRow { display: flex; justify-content: space-between; }
 .dayItem {
@@ -85,9 +85,9 @@
 .infoButton:focus-visible, .toggleButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .progress { display: grid; gap: 8px; padding: 16px 16px 14px; border-bottom: 1px solid var(--line); }
 .progressTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
-.progressDay { font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.progressDay { font-size: 28px; line-height: 1.15; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 .progressReward { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 800; }
-.progressBar { height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.progressBar { height: 12px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
 .progressBar i { display: block; height: 100%; border-radius: inherit; background: var(--accent-fill); }
 .progressNote { font-size: 13px; color: var(--muted); }
 .toggleButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }

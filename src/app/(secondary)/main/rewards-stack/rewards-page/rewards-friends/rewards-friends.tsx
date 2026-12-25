@@ -18,6 +18,7 @@ import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
+import bright from '@/styles/bright.module.css';
 import styles from './rewards-friends.module.css';
 
 const TABS: FriendTab[] = ['friends', 'requests', 'suggested'];
@@ -127,7 +128,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
       </div>
 
       {/* The invite: the one thing on this section that grows the app. */}
-      <div className={styles.invite}>
+      <div className={`${styles.invite} ${bright.blue}`}>
         <p className={styles.inviteTitle}>{t('fr_invite_title')}</p>
         <p className={styles.inviteBody}>{t('fr_invite_body')}</p>
         {counts && typeof counts.earned_total === 'number' && (

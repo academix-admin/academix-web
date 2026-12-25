@@ -4,6 +4,7 @@ import { InfoIcon } from '@/components/HeaderIcons/HeaderIcons';
 import React from 'react';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
+import bright from '@/styles/bright.module.css';
 import styles from './rewards-streaks.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
@@ -471,7 +472,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
         </button>
       </div>
 
-      <div className={styles.dailyStreaksSection}>
+      <div className={`${styles.dailyStreaksSection} ${bright.green}`}>
         {/* Owner, 22 Dec: where you are in the streak and what it pays, at a glance. */}
         <div className={styles.progress}>
           <div className={styles.progressTop}>

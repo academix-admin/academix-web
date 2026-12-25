@@ -7,6 +7,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
+import FeedScene from '@/components/FeedScene/FeedScene';
+import { topicScene } from '@/lib/feed/topic-scene';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './home-tonight.module.css';
 import { useReminder } from '@/lib/stacks/reminder-stack';
@@ -90,6 +92,7 @@ export default function HomeTonight() {
 
   return (
     <section className={styles.card} aria-label={t('tn_label')}>
+      <FeedScene scene={topicScene(game.topic)} live={isTop} />
       <div className={styles.head}>
         <span className={styles.when}>{t(today ? 'tn_today' : 'tn_tomorrow', { time })}</span>
         <span className={styles.left} role="timer">{left > 0 ? t('tn_starts_in', { h: String(h), m: String(m) }) : t('tn_starting')}</span>

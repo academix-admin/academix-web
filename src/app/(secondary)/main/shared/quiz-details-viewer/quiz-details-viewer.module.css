@@ -1,9 +1,7 @@
 /* 5.4c: a topic as one header (the challenge and commitment screens). Colour tokens only. The old
    styles are in _unused/academix-web/quiz-challenge-v1. */
 .topic { display: grid; gap: 12px; }
-.head { display: grid; grid-template-columns: 56px minmax(0, 1fr) 40px; gap: 12px; align-items: center; }
-.tile { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 18px; }
-.tileImg { width: 56px; height: 56px; object-fit: cover; }
+.head { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: 12px; align-items: center; }
 .words { min-width: 0; display: grid; gap: 4px; }
 .title { margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .by { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); min-width: 0; }

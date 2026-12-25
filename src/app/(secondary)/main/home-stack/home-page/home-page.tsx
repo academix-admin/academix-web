@@ -20,6 +20,7 @@ import HomeStatistics from "./home-statistics/home-statistics";
 import HomeQuizHistory from "./home-quiz-history/home-quiz-history";
 import HomeQuick from "./home-quick/home-quick";
 import HomeTonight from "./home-tonight/home-tonight";
+import HomeQuizzes from "./home-quizzes/home-quizzes";
 import HomeSkeleton from './home-skeleton';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal, useWaitedTooLong } from '@/hooks/use-component-state';
@@ -74,6 +75,7 @@ export default function HomePage() {
             <HomeExperience onStateChange={(state) => handleStateChange('homeExperience', state)} />
             <HomeTonight />
             <HomeQuick />
+            <HomeQuizzes />
             <SponsoredCard placement="home_banner" />
             <HomePerformance onStateChange={(state) => handleStateChange('homePerformance', state)} />
             <HomeStatistics onStateChange={(state) => handleStateChange('homeStatistics', state)} />
