@@ -1,7 +1,7 @@
 # _feed: the quiz feed (ACADEMIX_PLAN Part XI)
 
 **Applied live 25 Dec 2026**, on the owner's word: `_feed_01`, `_feed_02`, `_marks_01`. The feed holds 56 quizzes (280 questions) by Academix,
-posted as `@irek`, the only administrator. **`_hosts_04_fast_page` is prepared, not applied.**
+posted as `@irek`, the only administrator. `_hosts_04_fast_page` followed on 26 Dec.
 
 | File | What people get | Touches |
 |---|---|---|
