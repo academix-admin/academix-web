@@ -1,7 +1,7 @@
 'use client';
 
 import { withRef } from '@/lib/share/share-link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { Avatar } from '@academix-admin/avatar';
@@ -13,7 +13,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import Seal, { type SealKind } from '@/components/Seal/Seal';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
-import { useFeedList } from '@/lib/stacks/feed-stack';
+import { useFeedList, useFollow } from '@/lib/stacks/feed-stack';
 import styles from './host-page.module.css';
 
 /**
@@ -37,11 +37,11 @@ export default function HostPage({ hostId }: { hostId: string }) {
   const nav = useNav();
   const toast = useToast();
   const key = `host-page:${hostId}`;
-  const [host, demand, setHost] = useDemandState<Host | 'failed' | null>(null, { key, scope: SCOPE, deps: [lang] });
-  const [busy, setBusy] = useState(false);
+  const [host, demand] = useDemandState<Host | 'failed' | null>(null, { key, scope: SCOPE, deps: [lang] });
   // Their quizzes in the feed (Part XI); nothing shows where there is no feed yet.
   const { list: quizzes, more } = useFeedList(lang, 'maker', hostId, Boolean(userData));
   const h = host && host !== 'failed' ? host : null;
+  const [following, follow] = useFollow(hostId, h?.you_follow ?? false);
   nav.title(h?.host?.users_username ?? t('hp_title'));
 
   const load = useCallback(() => {
@@ -54,14 +54,7 @@ export default function HostPage({ hostId }: { hostId: string }) {
   useEffect(() => { if (userData) load(); }, [userData, load]);
   usePageLifecycle(nav, { onResume: () => { if (userData) reload(); } }, [userData, reload]);
 
-  const follow = async () => {
-    if (!h || busy) return;
-    setBusy(true);
-    const { data } = await supabaseBrowser.rpc('change_creator_follow_status', { p_creator_id: hostId });
-    setBusy(false);
-    const on = data?.status === 'FollowStatus.followed';
-    if (data?.status) setHost((p) => (p && p !== 'failed' ? { ...p, you_follow: on, followers: Math.max(0, p.followers + (on ? 1 : -1)) } : p));
-  };
+  const followers = h ? Math.max(0, h.followers + (following === h.you_follow ? 0 : following ? 1 : -1)) : 0;
 
   const share = async (topic: Topic) => {
     const url = withRef(`${window.location.origin}/practise/${topic.topics_id}`, h?.host?.users_username);
@@ -86,15 +79,15 @@ export default function HostPage({ hostId }: { hostId: string }) {
                   <h1 className={styles.name}>{name} <Seal kind={h!.seal} size={22} /></h1>
                   {h!.host?.users_username && <span className={styles.meta}>{h!.host.users_username}</span>}
                   <span className={styles.meta}>
-                    {[h!.followers === 1 ? t('hp_followers_one') : t('hp_followers', { n: h!.followers.toLocaleString(lang) }),
+                    {[followers === 1 ? t('hp_followers_one') : t('hp_followers', { n: followers.toLocaleString(lang) }),
                       t('hp_questions', { n: h!.approved_questions.toLocaleString(lang) })].join(' · ')}
                   </span>
                 </div>
               </section>
               {h!.seal && <p className={styles.sealed}>{t(h!.seal === 'person' ? 'vf_person_body' : 'vf_business_body')}</p>}
               {!h!.you && (
-                <button type="button" className={h!.you_follow ? styles.following : styles.follow} onClick={() => void follow()} disabled={busy} aria-pressed={h!.you_follow}>
-                  {h!.you_follow ? t('qd_following') : t('hp_follow')}
+                <button type="button" className={following ? styles.following : styles.follow} onClick={() => void follow()} aria-pressed={following}>
+                  {following ? t('qd_following') : t('hp_follow')}
                 </button>
               )}
 

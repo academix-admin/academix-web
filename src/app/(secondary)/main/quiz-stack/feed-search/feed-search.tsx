@@ -5,7 +5,6 @@ import { Scaffold, useNav, useNavTitle } from '@academix-admin/navigation-stack'
 import { Header } from '@academix-admin/header';
 import { TextInput } from '@academix-admin/forms';
 import { Avatar } from '@academix-admin/avatar';
-import { useToast } from '@academix-admin/toast';
 import Seal from '@/components/Seal/Seal';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -16,8 +15,8 @@ import PageLoading from '@/components/Skeleton/PageLoading';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import FeedScene from '@/components/FeedScene/FeedScene';
 import actions from '@/styles/actions.module.css';
-import { feedService, type FeedPerson } from '@/lib/feed/feed-service';
-import { useFeedSearch, useFeedTopics } from '@/lib/stacks/feed-stack';
+import type { FeedPerson } from '@/lib/feed/feed-service';
+import { useFeedSearch, useFeedTopics, useFollow } from '@/lib/stacks/feed-stack';
 import styles from './feed-search.module.css';
 
 /** Find a quiz, a person or a question (Part XI). Nothing typed: the subjects, and what is rising near you. */
@@ -25,22 +24,14 @@ export default function FeedSearch() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
-  const toast = useToast();
   useNavTitle(t('fd_search'));
   const { userData } = useUserData();
   const { topics } = useFeedTopics(userData?.usersId, lang);
   const [text, setText] = useState('');
   const [asked, setAsked] = useState('');
   useEffect(() => { const w = window.setTimeout(() => setAsked(text.trim()), 300); return () => window.clearTimeout(w); }, [text]);
-  const { found, reload, setFollowing } = useFeedSearch(lang, asked);
+  const { found, reload } = useFeedSearch(lang, asked);
   const d = found.data;
-
-  const follow = async (p: FeedPerson) => {
-    setFollowing(p.id, !p.following);
-    const now = await feedService.follow(p.id);
-    setFollowing(p.id, now ?? p.following);
-    if (now === null) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
-  };
 
   return (
     <Scaffold appBar={<Header title={t('fd_search')} theme={theme} onBack={() => nav.pop()} position="static" />}>
@@ -74,7 +65,7 @@ export default function FeedSearch() {
                           <Avatar src={p.image} name={p.name} size={48} alt="" />
                           <span><b>{p.username} <Seal kind={p.seal} /></b><small>{t(p.quizzes === 1 ? 'fd_quiz' : 'fd_n_quizzes', { n: String(p.quizzes) })}</small></span>
                         </button>
-                        <button type="button" className={styles.follow} aria-pressed={p.following} onClick={() => void follow(p)}>{t(p.following ? 'qd_following' : 'hp_follow')}</button>
+                        <Follow person={p} />
                       </div>
                     ))}
                   </section>
@@ -91,4 +82,10 @@ export default function FeedSearch() {
       </div>
     </Scaffold>
   );
+}
+
+function Follow({ person }: { person: FeedPerson }) {
+  const { t } = useLanguage();
+  const [on, turn] = useFollow(person.id, person.following);
+  return <button type="button" className={styles.follow} aria-pressed={on} onClick={() => void turn()}>{t(on ? 'qd_following' : 'hp_follow')}</button>;
 }

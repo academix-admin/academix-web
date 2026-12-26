@@ -57,13 +57,15 @@ export default function ShareComments({
   const { t, lang } = useLanguage();
   const toast = useToast();
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
+  // On the page the moment it is sent; the server's copy replaces it when the list comes back.
+  const [sending, setSending] = useState<{ body: string; root: string | null } | null>(null);
+  const [gone, setGone] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const boxRef = useRef<HTMLFormElement>(null);
   const data = comments.data;
-  const rows = data?.rows ?? [];
+  const rows = (data?.rows ?? []).filter((c) => !gone.has(c.id));
   // Threads exist once the server sends reply counts (_share_05 applied); until then, flat comments.
   const threaded = rows.some((c) => typeof c.replies === 'number');
 
@@ -88,26 +90,33 @@ export default function ShareComments({
 
   const post = async () => {
     const body = text.trim();
-    if (!body || busy) return;
-    setBusy(true);
+    if (!body || sending) return;
+    const target = replyTo;
     setError(null);
-    const r = await shareService.postComment(code, body, replyTo?.id ?? null);
-    setBusy(false);
-    if (!r.ok) { setError(ERRORS[r.error] ?? 'share_err_generic'); return; }
     setText('');
-    if (replyTo) toggle(replyTo.root, true);
     setReplyTo(null);
-    onChanged();
+    if (target) toggle(target.root, true);
+    setSending({ body, root: target?.root ?? null });
+    const r = await shareService.postComment(code, body, target?.id ?? null);
+    if (r.ok) { onChanged(); return; }
+    // Not sent: their words go back in the box, where they were writing.
+    setSending(null);
+    setText(body);
+    setReplyTo(target);
+    setError(ERRORS[r.error] ?? 'share_err_generic');
   };
+  useEffect(() => { setSending(null); }, [data]);
 
   const report = async (c: ShareComment) => {
-    const r = await shareService.reportComment(c.id);
-    if (r.ok) toast.show({ id: 'share-reported', tone: 'success', message: t('share_comment_reported') });
+    toast.show({ id: 'share-reported', tone: 'success', message: t('share_comment_reported') });
+    if (!(await shareService.reportComment(c.id)).ok) toast.show({ id: 'share-reported', tone: 'error', message: t('fd_not_saved') });
     onChanged();
   };
 
   const hide = async (c: ShareComment) => {
-    await shareService.hideComment(c.id);
+    setGone((s) => new Set(s).add(c.id));
+    const r = await shareService.hideComment(c.id);
+    if (!r.ok) { setGone((s) => { const n = new Set(s); n.delete(c.id); return n; }); toast.show({ id: 'share-hidden', tone: 'error', message: t('fd_not_saved') }); }
     onChanged();
   };
 
@@ -129,7 +138,7 @@ export default function ShareComments({
         maxLength={280}
         inputProps={{ enterKeyHint: 'send' }}
         suffix={
-          <button type="submit" className={authStyles.fieldAction} disabled={!text.trim() || busy}>{t('share_comment_post')}</button>
+          <button type="submit" className={authStyles.fieldAction} disabled={!text.trim() || sending !== null}>{t('share_comment_post')}</button>
         }
         classNames={{ ...authFieldClasses('default'), label: styles.srOnly }}
       />
@@ -151,8 +160,9 @@ export default function ShareComments({
         </p>
       ) : null}
 
+      {sending && !sending.root && <Sending body={sending.body} />}
       {rows.length === 0 ? (
-        <p className={styles.muted}>{comments.loading && !data ? t('share_loading') : t('share_comments_empty')}</p>
+        !sending && <p className={styles.muted}>{comments.loading && !data ? t('share_loading') : t('share_comments_empty')}</p>
       ) : (
         <ul className={styles.commentList}>
           {rows.map((c) => (
@@ -166,6 +176,7 @@ export default function ShareComments({
                   tools={tools}
                 />
               )}
+              {sending?.root === c.id && <Sending body={sending.body} small />}
               {replyTo?.root === c.id && box}
             </li>
           ))}
@@ -175,6 +186,16 @@ export default function ShareComments({
         <button type="button" className={authStyles.linkButton} onClick={onMore}>{t('share_comments_more')}</button>
       )}
     </section>
+  );
+}
+
+/** Your words, on their way. */
+function Sending({ body, small }: { body: string; small?: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <div className={small ? `${styles.comment} ${styles.reply}` : styles.comment} style={{ opacity: 0.6 }} role="status">
+      <div className={styles.commentMain}><p className={styles.commentHead}><span className={styles.commentTime}>{t('share_comment_sending')}</span></p><p className={styles.commentBody}>{body}</p></div>
+    </div>
   );
 }
 

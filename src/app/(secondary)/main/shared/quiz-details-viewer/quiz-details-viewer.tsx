@@ -12,11 +12,11 @@ import QuizShareSheet from '../../quiz-stack/quiz-page/quiz-share-sheet/quiz-sha
 import Image from 'next/image';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { useDialog } from '@academix-admin/dialog-viewer';
 import { useNav } from '@academix-admin/navigation-stack';
 import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
-import { dialogLayout } from '@/styles/dialog-layout';
+import { settle } from '@/lib/settle';
+import { useFollow } from '@/lib/stacks/feed-stack';
 
 interface QuizDetailsViewerProps {
   topicsModel: UserDisplayQuizTopicModel;
@@ -29,11 +29,8 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
   const { userData } = useUserData();
   const [codeBottomViewerId, codeBottomController, codeBottomIsOpen] = useBottomController();
   const [userImageError, setUserImageError] = useState(false);
-  const [isFollowed, setIsFollowed] = useState(topicsModel.creatorIsFollowed);
-  const [isFollowLoading, setIsFollowLoading] = useState(false);
+  const [isFollowed, follow] = useFollow(topicsModel.creatorId ?? '', Boolean(topicsModel.creatorIsFollowed));
   const [isPersonalised, setIsPersonalised] = useState(topicsModel.topicIsPersonalised);
-  const [isPersonalisedLoading, setIsPersonalisedLoading] = useState(false);
-  const errorDialog = useDialog();
   const { showToast, ToastComponent } = useTopViewer();
 
   const handleCopyCode = async () => {
@@ -49,57 +46,14 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
     }
   };
 
-  const handleFollowToggle = async () => {
-    if (!userData?.usersId || isFollowLoading) return;
-
-    setIsFollowLoading(true);
-    try {
-      // No p_user_id: the RPC derives the acting user from auth.uid() server-side, so identity
-      // cannot be expressed (or spoofed) by the client at all. See §2.5 server-authoritative identity.
-      const { data, error } = await supabaseBrowser.rpc('change_creator_follow_status', {
-        p_creator_id: topicsModel.creatorId
-      });
-      
-      if (error || data?.error) throw data?.error ?? error;
-
-      const status = data?.status;
-      if (status === 'FollowStatus.followed') {
-        setIsFollowed(true);
-      } else if (status === 'FollowStatus.unfollowed') {
-        setIsFollowed(false);
-      }
-    } catch (err) {
-      console.error('Failed to toggle follow status:', err);
-      errorDialog.open();
-    } finally {
-      setIsFollowLoading(false);
-    }
-  };
-
+  // It turns in the tap and is saved after (lib/settle.ts). No user id is sent: the server reads it from the session.
   const handlePersonalisedToggle = async () => {
-    if (!userData?.usersId || isPersonalisedLoading) return;
-
-    setIsPersonalisedLoading(true);
-    try {
-      // No p_user_id — identity comes from auth.uid() server-side (see the follow handler above).
-      const { data, error } = await supabaseBrowser.rpc('change_topic_personalised_status', {
-        p_topic_id: topicsModel.topicsId
-      });
-      
-      if (error || data?.error) throw data?.error ?? error;
-
-      const status = data?.status;
-      if (status === 'PersonalisedStatus.added') {
-        setIsPersonalised(true);
-      } else if (status === 'PersonalisedStatus.removed') {
-        setIsPersonalised(false);
-      }
-    } catch (err) {
-      console.error('Failed to toggle personalised status:', err);
-      errorDialog.open();
-    } finally {
-      setIsPersonalisedLoading(false);
-    }
+    if (!userData?.usersId) return;
+    const held = await settle(`topic:${topicsModel.topicsId}`, isPersonalised, !isPersonalised, setIsPersonalised, async () => {
+      const { data, error } = await supabaseBrowser.rpc('change_topic_personalised_status', { p_topic_id: topicsModel.topicsId });
+      return error || !/added|removed/.test(data?.status ?? '') ? null : data.status === 'PersonalisedStatus.added';
+    });
+    if (!held) showToast(t('fd_not_saved'), 'error');
   };
 
   const getInitials = (text: string): string => {
@@ -139,7 +93,6 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
           type="button"
           className={isPersonalised ? `${styles.save} ${styles.saveOn}` : styles.save}
           onClick={handlePersonalisedToggle}
-          disabled={isPersonalisedLoading}
           aria-pressed={isPersonalised}
           aria-label={isPersonalised ? t('qd_saved') : t('qd_save')}
         >
@@ -153,8 +106,8 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
         <div className={styles.actions}>
           {!isMe && (
             <button type="button" className={isFollowed ? `${styles.chip} ${styles.chipOn}` : styles.chip}
-              onClick={handleFollowToggle} disabled={isFollowLoading} aria-pressed={isFollowed}>
-              {isFollowLoading ? <span className={styles.spinner} aria-label={t('loading')} /> : (isFollowed ? t('qd_following') : t('qd_follow', { name: maker ?? '' }))}
+              onClick={() => void follow()} aria-pressed={isFollowed}>
+              {isFollowed ? t('qd_following') : t('qd_follow', { name: maker ?? '' })}
             </button>
           )}
           {/* 5.4j: the host's page (their topics and badges). */}
@@ -174,15 +127,6 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
           onClose={codeBottomController.close} code={code} onCopy={handleCopyCode} />
       )}
 
-      <errorDialog.DialogViewer
-        historyRoute="quiz-details-error"
-        title={t('error_text')}
-        message={t('error_occurred')}
-        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
-        showCancel={false}
-        closeOnBackdrop
-        layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
-      />
     </section>
   );
 }

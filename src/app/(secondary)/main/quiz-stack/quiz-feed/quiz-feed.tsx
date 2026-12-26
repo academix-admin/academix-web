@@ -14,6 +14,7 @@ import { hotOf } from '@/components/FeedScene/FeedScene';
 import { AddIcon, ChevronDownIcon, ChevronUpIcon, FindIcon, SoundOffIcon, SoundOnIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import { feedService } from '@/lib/feed/feed-service';
+import { settle as holdTap } from '@/lib/settle';
 import { feedSound } from '@/lib/feed/feed-sound';
 import { SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-rules';
 import { useFeed, useFeedIntent, useFeedSearch, type QuizTab } from '@/lib/stacks/feed-stack';
@@ -156,19 +157,10 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const same = (id: string) => (c: Card) => c.id === id;
   const toggle = useCallback(async (c: Card, what: 'like' | 'save') => {
     const field = what === 'like' ? 'liked' : 'saved', on = !c[field];
-    const turn = (x: Card, to: boolean): Card => ({ ...x, [field]: to, ...(what === 'like' ? { likes: Math.max(0, x.likes + (to ? 1 : -1)) } : {}) });
-    patch(same(c.id), (x) => turn(x, on));
-    if (on && what === 'like') feedSound.like();
-    const r = await feedService.mark(c.id, what, on);
-    if (!r.ok) { patch(same(c.id), (x) => turn(x, !on)); toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') }); }
-    else if (on && what === 'save') toast.show({ id: 'fd-saved', tone: 'success', message: t('fd_saved') });
-  }, [patch, toast, t]);
-  const follow = useCallback(async (c: Card) => {
-    const to = !c.maker.following;
-    const set = (v: boolean) => patch((x) => x.maker.id === c.maker.id, (x) => ({ ...x, maker: { ...x.maker, following: v } }));
-    set(to);
-    const now = await feedService.follow(c.maker.id);
-    if (now === null) { set(!to); toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') }); } else set(now);
+    const turn = (x: Card, to: boolean): Card => (x[field] === to ? x : { ...x, [field]: to, ...(what === 'like' ? { likes: Math.max(0, x.likes + (to ? 1 : -1)) } : {}) });
+    if (on) { if (what === 'like') feedSound.like(); else toast.show({ id: 'fd-saved', tone: 'success', message: t('fd_saved') }); }
+    const held = await holdTap(`${what}:${c.id}`, !on, on, (v) => patch(same(c.id), (x) => turn(x, v)), async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null));
+    if (!held) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
   }, [patch, toast, t]);
   const share = useCallback(async (c: Card) => {
     const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername });
@@ -178,16 +170,15 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const open = useCallback((what: typeof kind) => { setKind(what); sheet.open(); }, [sheet]);
   const leave = useCallback(async (c: Card, why: 'hide' | 'report', words: string | null = null) => {
     sheet.close();
-    const r = await feedService.mark(c.id, why, true, words);
-    if (!r.ok) { toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') }); return; }
     drop(c.id);
-    toast.show({ id: 'fd-less', tone: 'success', message: t(why === 'hide' ? 'fd_less_done' : 'fd_report_done') });
     step(1);
+    toast.show({ id: 'fd-less', tone: 'success', message: t(why === 'hide' ? 'fd_less_done' : 'fd_report_done') });
+    if (!(await feedService.mark(c.id, why, true, words)).ok) toast.show({ id: 'fd-less', tone: 'error', message: t('fd_not_saved') });
   }, [sheet, toast, t, drop, step]);
 
   const play = useCallback((quizId: string) => nav.push('feed_play', { quizId }), [nav]);
   const maker = useCallback((c: Card) => nav.push('host_page', { hostId: c.maker.id }), [nav]);
-  const handlers = { onAnswer, onToggle: toggle, onFollow: follow, onShare: share, onOpen: open, onPlay: play, onMaker: maker };
+  const handlers = { onAnswer, onToggle: toggle, onShare: share, onOpen: open, onPlay: play, onMaker: maker };
 
   // ---- the screen after the last card
   let last: ReactNode = null;

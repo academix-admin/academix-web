@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { StateStack, useAtom, useDemandState } from '@academix-admin/state-stack';
-import { feedDevice, feedService, type FeedFound, type FeedPerson } from '@/lib/feed/feed-service';
+import { useToast } from '@academix-admin/toast';
+import { useLanguage } from '@/context/LanguageContext';
+import { settle } from '@/lib/settle';
+import { useUserData } from './user-stack';
+import { feedDevice, feedService, type FeedFound } from '@/lib/feed/feed-service';
 import { addEvent, afterSend, feedMissing, mergeCards, needsMore, type FeedAnswer, type FeedCard, type FeedEvent, type FeedMode, type FeedQuiz, type FeedTopic } from '@/lib/feed/feed-rules';
 
 const SCOPE = 'secondary_flow';
@@ -10,6 +14,22 @@ export type QuizTab = FeedMode | 'games';
 export function useQuizTab() {
   const [tab, , setTab] = useDemandState<QuizTab>('you', { key: 'quiz-tab', scope: SCOPE });
   return [tab, setTab] as const;
+}
+/**
+ * Follow, on every screen that offers it: it turns in the tap, every other place showing this person turns with it, and it is
+ * saved after (`settle`). `was` is what the server last said.
+ */
+export function useFollow(id: string, was: boolean) {
+  const { t } = useLanguage();
+  const toast = useToast();
+  const { userData } = useUserData();
+  const key = `follow:${userData?.usersId ?? 'none'}:${id}`;
+  const [mine, setMine] = useAtom<boolean | null>(key, null);
+  const on = mine ?? was;
+  const turn = useCallback(async () => {
+    if (!(await settle(key, on, !on, setMine, () => feedService.follow(id)))) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
+  }, [key, id, on, setMine, toast, t]);
+  return [on, turn] as const;
 }
 /** Open the feed on this quiz, once (after posting one; from Home). */
 export const useFeedIntent = () => useAtom<string | null>('quiz-feed-first', null);
@@ -119,12 +139,8 @@ function useRead<T>(key: string, enabled: boolean, read: () => Promise<{ ok: tru
 
 export function useFeedSearch(lang: string, text: string, enabled = true) {
   const read = useCallback(() => feedService.search(lang, text), [lang, text]);
-  const { state, reload, set } = useRead<FeedFound>(`feed-search:${lang}:${text.toLowerCase()}`, enabled, read);
-  const setFollowing = useCallback((id: string, on: boolean) => {
-    const turn = (p: FeedPerson) => (p.id === id ? { ...p, following: on } : p);
-    set((s) => (s.data ? { ...s, data: { ...s.data, people: s.data.people.map(turn) } } : s));
-  }, [set]);
-  return { found: state, reload, setFollowing };
+  const { state, reload } = useRead<FeedFound>(`feed-search:${lang}:${text.toLowerCase()}`, enabled, read);
+  return { found: state, reload };
 }
 export function useFeedQuiz(quizId: string, lang: string) {
   const read = useCallback(() => feedService.open(quizId, lang), [quizId, lang]);

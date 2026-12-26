@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { BookmarkIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, ShieldIcon } from '@/components/Icons/Icons';
 import { short, verdict, type FeedCard as Card } from '@/lib/feed/feed-rules';
+import { useFollow } from '@/lib/stacks/feed-stack';
 import Burst from './burst';
 import styles from './quiz-feed.module.css';
 
@@ -14,7 +15,6 @@ type Props = {
   card: Card; live: boolean; picked: string | null; combo: number; hint: boolean;
   onAnswer: (c: Card, option: string) => void;
   onToggle: (c: Card, what: 'like' | 'save') => void;
-  onFollow: (c: Card) => void;
   onShare: (c: Card) => void;
   onOpen: (what: 'why' | 'checked' | 'comments') => void;
   onPlay: (quizId: string) => void;
@@ -22,10 +22,11 @@ type Props = {
 };
 
 /** One question, filling the screen. The room for its explanation is kept from the start, so the answers never move under a thumb. */
-function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onFollow, onShare, onOpen, onPlay, onMaker }: Props) {
+function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onShare, onOpen, onPlay, onMaker }: Props) {
   const { t, lang } = useLanguage();
   const q = c.question;
   const hot = hotOf(c.scene);
+  const [following, follow] = useFollow(c.maker.id, c.maker.following);
   const [heart, setHeart] = useState<{ x: number; y: number; n: number } | null>(null);
   const [justRight, setJustRight] = useState(false);
   const tapAt = useRef(0);
@@ -67,7 +68,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onFo
               <Seal kind={c.maker.seal} size={20} />
             </button>
             {!c.maker.me && !c.maker.official && (
-              <button type="button" className={styles.follow} aria-pressed={c.maker.following} onClick={() => onFollow(c)}>{t(c.maker.following ? 'qd_following' : 'hp_follow')}</button>
+              <button type="button" className={styles.follow} aria-pressed={following} onClick={() => void follow()}>{t(following ? 'qd_following' : 'hp_follow')}</button>
             )}
           </div>
           <div className={styles.meta}>
