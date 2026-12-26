@@ -2673,6 +2673,8 @@ CREATE INDEX question_bank_draft_queue ON public.question_bank_draft_table USING
 
 CREATE INDEX question_draft_log_user_idx ON public.question_draft_log_table USING btree (users_id, created_at DESC);
 
+CREATE INDEX questions_created_by_gin ON public.questions_table USING gin (questions_created_by);
+
 CREATE INDEX questions_table_question_type_id_idx ON public.questions_table USING btree (question_type_id);
 
 CREATE INDEX questions_table_topic_category_id_idx ON public.questions_table USING btree (topic_category_id);
