@@ -9,7 +9,7 @@ posted as `@irek`, the only administrator. `_hosts_04_fast_page` followed on 26 
 
 | `_feed_02_checked_quizzes` | Quizzes written and checked for the feed; Feed check offers drafts from the practice share only | `feed_post_official` (service role only), the subject map, the check queue |
 | `_marks_01_verified` | The round seal (blue person, gold business) and asking for the shield | 2 tables, `ask_at`/`ask_no_at` on `feed_quiz_table`, `verify_*`, `feed_ask_*`, `seal_on_rename`; `seal` in the feed, search, host page and shared quiz |
-| `_hosts_04_fast_page` | A maker's page opens at once (it took 1 to 7 seconds) | `host_page` rewritten, one index; same answer for every maker, compared in English and French by its test |
+| `_hosts_04_fast_page` | A maker's page opens in about 0.4 s when used recently (measured signed in, 26 Dec; network included). **The first open after a quiet spell still took 5 s**, for Academix's own 25,000 questions read from disk. Next step: keep the counts ready instead of counting on each open | `host_page` rewritten, one index; same answer for every maker, compared in English and French by its test |
 
 A question in the feed can never carry a prize or become a paid one (triggers `feed_no_reward`, `feed_not_paid`).
 
