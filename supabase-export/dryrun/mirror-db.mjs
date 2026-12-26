@@ -27,6 +27,9 @@ CREATE TABLE cron.job (jobid bigserial, jobname text UNIQUE, schedule text, comm
 CREATE FUNCTION cron.schedule(job_name text, sched text, cmd text) RETURNS bigint LANGUAGE sql AS
   $$ INSERT INTO cron.job(jobname, schedule, command) VALUES (job_name, sched, cmd) ON CONFLICT (jobname) DO UPDATE SET schedule = excluded.schedule, command = excluded.command RETURNING jobid $$;
 CREATE FUNCTION cron.unschedule(job_name text) RETURNS boolean LANGUAGE sql AS $$ WITH d AS (DELETE FROM cron.job j WHERE j.jobname = job_name RETURNING 1) SELECT EXISTS (SELECT 1 FROM d) $$;
+CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+CREATE TABLE storage.objects (id uuid DEFAULT gen_random_uuid(), bucket_id text, name text, owner_id text, created_at timestamptz DEFAULT now(), UNIQUE (bucket_id, name));
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; GRANT USAGE ON SCHEMA storage TO anon, authenticated; GRANT ALL ON storage.objects TO anon, authenticated;
 SET check_function_bodies = off;
 `;
 

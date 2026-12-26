@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav, useLocation, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { TextInput } from '@academix-admin/forms';
 import { useTheme } from '@/context/ThemeContext';
@@ -21,6 +21,7 @@ export default function MyAdverts() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
+  const location = useLocation();
   nav.title(t('ads_mine_title'));
   const { state, data, reload } = useAdDashboard();
   usePageLifecycle(nav, { onResume: reload }, [reload]);
@@ -28,7 +29,8 @@ export default function MyAdverts() {
   const [adding, setAdding] = useState(false);
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; good: boolean } | null>(
+    () => (location?.params?.sent ? { text: t(location.params.sent === 'yes' ? 'ads_sent' : 'ads_saved_not_funded'), good: location.params.sent === 'yes' } : null));
 
   const value = Number(amount) || 0;
   const wallet = data?.wallet ?? 0;

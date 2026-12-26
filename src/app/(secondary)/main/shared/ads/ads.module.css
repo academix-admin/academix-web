@@ -40,7 +40,7 @@
 /* the advert as players will see it */
 .preview { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .previewTag { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
-.media { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; background: var(--sunken); display: grid; place-items: center; color: var(--faint); font-size: 13px; }
+.media { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; background: var(--sunken); display: grid; place-items: center; overflow: hidden; color: var(--faint); font-size: 13px; }
 .previewTitle { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
 .previewBody { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
 .previewCta { justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--accent-fill); color: var(--on-accent); font-weight: 700; display: inline-flex; align-items: center; }
@@ -60,6 +60,12 @@
 .primary:focus-visible, .quietBtn:focus-visible, .inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .good { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .problem { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger, var(--ink)); font-weight: 600; }
+
+/* how far the money goes */
+.reach { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 10px; padding: 18px; border-radius: 20px; background: radial-gradient(120% 120% at 100% 0, #1c6b1e, transparent 65%), #0c2414; color: #fff; }
+.reach b { font-size: 34px; font-weight: 800; color: #c8ff4d; font-variant-numeric: tabular-nums; }
+.reach span { font-size: 16px; font-weight: 700; }
+.reach small { grid-column: 1 / -1; color: #ffffffd9; font-size: 14px; }
 
 /* My adverts */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

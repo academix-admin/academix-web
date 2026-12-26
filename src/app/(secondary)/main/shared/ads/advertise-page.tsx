@@ -1,32 +1,44 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Scaffold, useNav, useLocation, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { TextInput, ChoiceChips } from '@academix-admin/forms';
+import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
-import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
-import { useAdDashboard, naira, amount, type AdCategory } from './use-ad-dashboard';
+import FeedScene from '@/components/FeedScene/FeedScene';
+import PicturePicker from '@/components/PicturePicker/PicturePicker';
+import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
+import { useAdDashboard, naira, type AdCategory } from './use-ad-dashboard';
 import styles from './ads.module.css';
 
 /**
- * Advertise (_ads_01; owner 24 Dec 2026: "even student could or any user could advert"). One page: what it is, the
- * advert itself (with the preview players will see), who sees it (age limits, my country), how to pay (per completed
- * view or per tap, own bid), and the money. Short on money? "Top up" opens the top up INSIDE this stack with the amount
- * needed, and coming back re-reads the wallet: no switching tabs (owner: "someone should not want to pay... too much step").
- * Params: { id } to change an advert (loaded from the dashboard, the database copy).
+ * Advertise (_ads_01, _media_01), one question a screen (owner, 26 Dec 2026): what it is, its picture, its words, who sees it,
+ * what you pay for, how much to spend, then one last look. What was typed is kept until it is sent. Short on money? The top up
+ * opens inside this stack with the amount needed, and coming back re-reads the wallet.
+ * Params: { id } to change an advert (loaded from the dashboard, the database copy): it opens on the last look.
  */
 
-// A tap on a button just below a focused field loses its click on phones: the field's blur changes the page between
-// press and release (navigation-stack's keyboard handling; USAGE_PATTERN Gaps). Keeping focus keeps the page still.
+// A tap on a button just below a focused field loses its click on phones (navigation-stack's keyboard handling; USAGE_PATTERN Gaps).
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
-const CATEGORIES: AdCategory[] = ['game', 'app', 'website', 'socials', 'product', 'event'];
+const CATEGORIES: { value: AdCategory; scene: string }[] = [
+  { value: 'game', scene: 'football' }, { value: 'app', scene: 'tech' }, { value: 'website', scene: 'world' },
+  { value: 'socials', scene: 'music' }, { value: 'product', scene: 'food' }, { value: 'event', scene: 'nigeria' },
+];
 const AGES = [0, 13, 16, 18] as const;
+const SPEND = [500, 1000, 2500, 5000];
+const LAST = 6;
+
+type Draft = { at: number; category: AdCategory | null; title: string; body: string; link: string; cta: string; image: string; minAge: number; myCountry: boolean; pricing: 'view' | 'tap'; bid: string; fund: string };
+const EMPTY: Draft = { at: 0, category: null, title: '', body: '', link: '', cta: '', image: '', minAge: 0, myCountry: false, pricing: 'view', bid: '', fund: '' };
+/** People paste "myshop.com": it goes out as a safe link. */
+const asLink = (v: string) => { const s = v.trim(); return !s || /^https?:\/\//i.test(s) ? s.replace(/^http:/i, 'https:') : `https://${s}`; };
+const linkFine = (v: string) => { if (!v.trim()) return true; try { return new URL(asLink(v)).hostname.includes('.'); } catch { return false; } };
 
 export default function AdvertisePage() {
   const { theme } = useTheme();
@@ -35,162 +47,130 @@ export default function AdvertisePage() {
   const nav = useNav();
   const location = useLocation();
   const editId = (location?.params?.id as string | undefined) ?? null;
-  nav.title(t(editId ? 'ads_edit_title' : 'ads_new_title'));
+  const title = t(editId ? 'ads_edit_title' : 'ads_new_title');
+  nav.title(title);
   const { data, reload } = useAdDashboard();
   usePageLifecycle(nav, { onResume: reload }, [reload]);   // back from a top up: the wallet is read again
 
-  const [category, setCategory] = useState<AdCategory | null>(null);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [link, setLink] = useState('');
-  const [cta, setCta] = useState('');
-  const [image, setImage] = useState('');
-  const [minAge, setMinAge] = useState<number>(0);
-  const [myCountry, setMyCountry] = useState(false);
-  const [pricing, setPricing] = useState<'view' | 'tap'>('view');
-  const [bid, setBid] = useState('');
-  const [fund, setFund] = useState('');
+  const usersId = userData?.usersId ?? 'none';
+  const [d, , setD] = useDemandState<Draft>(EMPTY, { key: `ad-draft:${usersId}:${editId ?? 'new'}`, scope: 'secondary_flow', deps: [usersId, editId] });
+  const put = useCallback((patch: Partial<Draft>) => { setD((prev) => ({ ...prev, ...patch })); setProblem(null); }, [setD]);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
+  const [picBusy, setPicBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
-  // An edit opens from the dashboard's copy, once.
+  // An edit opens from the dashboard's copy, once, on the last look.
   const filled = useRef(false);
   const editing = useMemo(() => (editId && data ? data.adverts.find((a) => a.campaign_id === editId) ?? null : null), [editId, data]);
   useEffect(() => {
     if (!editing || filled.current) return;
     filled.current = true;
-    setCategory(editing.category); setTitle(editing.title); setBody(editing.body ?? ''); setLink(editing.link_url ?? '');
-    setCta(editing.cta ?? ''); setImage(editing.image_url ?? ''); setMinAge(editing.min_age); setMyCountry(!!editing.countries?.length);
-    setPricing(editing.pricing); setBid(String(editing.bid));
-  }, [editing]);
+    setD({ at: LAST, category: editing.category, title: editing.title, body: editing.body ?? '', link: editing.link_url ?? '', cta: editing.cta ?? '', image: editing.image_url ?? '',
+      minAge: editing.min_age, myCountry: !!editing.countries?.length, pricing: editing.pricing, bid: String(editing.bid), fund: '' });
+  }, [editing, setD]);
 
-  const minBid = pricing === 'view' ? data?.min_bid_view ?? 10 : data?.min_bid_tap ?? 20;
-  const bidNum = Number(bid) || 0;
-  const fundNum = Number(fund) || 0;
-  const wallet = data?.wallet ?? 0;
-  const adBalance = Number(data?.account.balance ?? 0);
-  const shortBy = Math.max(0, Math.ceil(fundNum - wallet));
-  const results = bidNum > 0 ? Math.floor((adBalance + fundNum) / bidNum) : 0;
-  const linkOk = !link || /^https:\/\//i.test(link.trim());
-  const ready = !!category && title.trim().length > 0 && bidNum >= minBid && linkOk && !busy && shortBy === 0
-    && (fundNum === 0 || fundNum >= (data?.min_fund ?? 500));
+  const minBid = d.pricing === 'view' ? data?.min_bid_view ?? 10 : data?.min_bid_tap ?? 20;
+  const minFund = data?.min_fund ?? 500;
+  const bid = Number(d.bid) || 0, fund = Number(d.fund) || 0;
+  const wallet = data?.wallet ?? 0, balance = Number(data?.account.balance ?? 0);
+  const shortBy = Math.max(0, Math.ceil(fund - wallet));
+  const reach = bid > 0 ? Math.floor((balance + fund) / bid) : 0;
+  const image = d.image || null;
 
   const save = async () => {
-    if (!ready) return;
-    setBusy(true); setMessage(null);
-    const countries = myCountry && userData?.countryId ? [userData.countryId] : null;
+    if (busy) return;
+    setBusy(true); setProblem(null);
     const { data: res, error } = await supabaseBrowser.rpc('advert_my_save', { p: {
-      campaign_id: editId, title: title.trim(), body: body.trim() || null, link_url: link.trim() || null, cta: cta.trim() || null,
-      image_url: image.trim() || null, category, pricing, bid: bidNum, min_age: minAge, countries,
-      placement: pricing === 'tap' ? 'home_banner' : 'rewarded',
+      campaign_id: editId, title: d.title.trim(), body: d.body.trim() || null, link_url: asLink(d.link) || null, cta: d.cta.trim() || null,
+      image_url: image, category: d.category, pricing: d.pricing, bid, min_age: d.minAge, countries: d.myCountry && userData?.countryId ? [userData.countryId] : null,
+      placement: d.pricing === 'tap' ? 'home_banner' : 'rewarded',
     } });
     if (error || res?.status !== 'Ads.saved') {
       setBusy(false);
-      setMessage({ text: t(res?.status === 'Ads.bid_too_low' ? 'ads_bid_low' : 'ads_save_failed', { min: naira(minBid, lang) }), good: false });
+      setProblem(t(res?.status === 'Ads.bid_too_low' ? 'ads_bid_low' : res?.status === 'Ads.bad_picture' ? 'ads_bad_picture' : 'ads_save_failed', { min: naira(minBid, lang) }));
       return;
     }
-    if (fundNum > 0) {
-      const { data: f } = await supabaseBrowser.rpc('ad_account_fund', { p_amount: fundNum });
-      if (f?.status !== 'Ads.funded') {
-        setBusy(false); reload();
-        setMessage({ text: t('ads_saved_not_funded'), good: false });
-        return;
-      }
-    }
-    setBusy(false); setFund(''); reload();
-    setMessage({ text: t(res.review_status === 'waiting' ? 'ads_sent' : 'ads_saved'), good: true });
-    if (!editId) void nav.replace('my_adverts', {});
+    let funded = true;
+    if (fund > 0) funded = (await supabaseBrowser.rpc('ad_account_fund', { p_amount: fund })).data?.status === 'Ads.funded';
+    setBusy(false); reload();
+    // Saved either way: from here on it is one of their adverts, so the money is finished there and never sent twice.
+    if (!funded && editId) { put({ fund: '' }); setProblem(t('ads_saved_not_funded')); return; }
+    setD(EMPTY);
+    if (editId) void nav.pop(); else void nav.replace('my_adverts', { sent: funded ? 'yes' : 'unfunded' });
   };
 
   const chip = { root: styles.chipsRoot, group: styles.chips, chip: styles.chip, chipSelected: styles.chipOn };
+  const scene = CATEGORIES.find((c) => c.value === d.category)?.scene ?? 'world';
+  const preview = (
+    <div className={styles.preview}>
+      <p className={styles.previewTag}>{t('ads_preview_tag', { name: userData?.usersUsername ?? '' })}</p>
+      {image ? <img className={styles.media} src={image} alt="" /> : <div className={styles.media}><FeedScene scene={scene} still /></div>}
+      <p className={styles.previewTitle}>{d.title.trim() || t('ads_preview_title')}</p>
+      {d.body.trim() && <p className={styles.previewBody}>{d.body.trim()}</p>}
+      {d.link.trim() && <span className={styles.previewCta}>{d.cta.trim() || t('earn_ad_visit')}</span>}
+    </div>
+  );
 
-  return (
-    <Scaffold appBar={<Header title={t(editId ? 'ads_edit_title' : 'ads_new_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
-      <div className={styles.page}>
-        <div className={styles.split}>
-          <div className={styles.form}>
-            <section className={styles.section}>
-              <ChoiceChips<AdCategory> label={t('ads_what')} options={CATEGORIES.map((c) => ({ value: c, label: t(`ads_cat_${c}`) }))}
-                value={category} onChange={setCategory} classNames={chip} />
-            </section>
-
-            <section className={styles.section} aria-labelledby="ads-advert">
-              <h2 id="ads-advert" className={styles.h2}>{t('ads_advert')}</h2>
-              <TextInput id="ads-title" name="ads-title" label={t('ads_title_label')} value={title} onChange={setTitle} maxLength={80} classNames={authFieldClasses('default')} />
-              <TextInput id="ads-body" name="ads-body" label={t('ads_body_label')} hint={t('ads_body_hint')} value={body} onChange={setBody} maxLength={300} classNames={authFieldClasses('default')} />
-              <TextInput id="ads-link" name="ads-link" label={t('ads_link_label')} hint={linkOk ? t('ads_link_hint') : t('ads_link_bad')} value={link}
-                onChange={setLink} maxLength={300} inputMode="url" classNames={authFieldClasses(linkOk ? 'default' : 'error')} />
-              <TextInput id="ads-cta" name="ads-cta" label={t('ads_cta_label')} hint={t('ads_cta_hint')} value={cta} onChange={setCta} maxLength={24} classNames={authFieldClasses('default')} />
-              <TextInput id="ads-image" name="ads-image" label={t('ads_image_label')} hint={t('ads_image_hint')} value={image} onChange={setImage} maxLength={500} inputMode="url" classNames={authFieldClasses('default')} />
-            </section>
-
-            <section className={styles.section} aria-labelledby="ads-who">
-              <h2 id="ads-who" className={styles.h2}>{t('ads_who')}</h2>
-              <ChoiceChips<number> label={t('ads_age')} options={AGES.map((a) => ({ value: a, label: a === 0 ? t('ads_age_all') : `${a}+` }))}
-                value={minAge} onChange={setMinAge} helperText={minAge >= 18 ? t('ads_age_18') : undefined} classNames={chip} />
-              <label className={styles.switchRow}>
-                <span className={styles.switchWords}><b>{t('ads_my_country')}</b><span className={styles.sub}>{t('ads_my_country_note')}</span></span>
-                <input type="checkbox" role="switch" className={styles.switch} checked={myCountry} onChange={(e) => setMyCountry(e.target.checked)} />
-              </label>
-            </section>
-
-            <section className={styles.section} aria-labelledby="ads-pay">
-              <h2 id="ads-pay" className={styles.h2}>{t('ads_pay')}</h2>
-              <div className={styles.choices} role="radiogroup" aria-labelledby="ads-pay">
-                {(['view', 'tap'] as const).map((p) => (
-                  <button key={p} type="button" role="radio" aria-checked={pricing === p} className={`${styles.choice} ${pricing === p ? styles.choiceOn : ''}`}
-                    onClick={() => setPricing(p)}>
-                    <span className={styles.dot} aria-hidden="true" />
-                    <span className={styles.choiceWords}>
-                      <span className={styles.choiceTitle}>{t(`ads_pay_${p}`)}</span>
-                      <span className={styles.choiceNote}>{t(`ads_pay_${p}_note`, { min: naira(p === 'view' ? data?.min_bid_view ?? 10 : data?.min_bid_tap ?? 20, lang) })}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <TextInput id="ads-bid" name="ads-bid" label={t(pricing === 'view' ? 'ads_bid_view' : 'ads_bid_tap')} hint={t('ads_bid_hint', { min: naira(minBid, lang) })}
-                value={bid} onChange={(v) => setBid(v.replace(/[^0-9.]/g, ''))} inputMode="decimal" maxLength={8}
-                classNames={authFieldClasses(bid && bidNum < minBid ? 'error' : 'default')} />
-            </section>
-
-            <section className={styles.section} aria-labelledby="ads-money">
-              <h2 id="ads-money" className={styles.h2}>{t('ads_money')}</h2>
-              <div className={styles.money}>
-                <p className={styles.moneyBig}><CurrencySymbol size={26} /> {amount(adBalance, lang)}</p>
-                <p className={styles.moneyLine}>{t('ads_money_line', { wallet: naira(wallet, lang) })}</p>
-              </div>
-              <TextInput id="ads-fund" name="ads-fund" label={t('ads_fund_label')} hint={t('ads_fund_hint', { min: naira(data?.min_fund ?? 500, lang) })}
-                value={fund} onChange={(v) => setFund(v.replace(/[^0-9.]/g, ''))} inputMode="decimal" maxLength={9} classNames={authFieldClasses('default')} />
-              {shortBy > 0 && (
-                <div className={styles.short}>
-                  <p>{t('ads_short', { amount: naira(shortBy, lang) })}</p>
-                  <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>
-                    {t('ads_top_up', { amount: naira(shortBy, lang) })}
-                  </button>
-                </div>
-              )}
-              {bidNum >= minBid && (adBalance + fundNum) > 0 && <p className={styles.sub}>{t(pricing === 'view' ? 'ads_reach_view' : 'ads_reach_tap', { n: results.toLocaleString(lang) })}</p>}
-            </section>
-
-            {message && <p className={message.good ? styles.good : styles.problem} role="status">{message.text}</p>}
-            <button type="button" className={styles.primary} disabled={!ready} onMouseDown={keepFocus} onClick={() => void save()}>
-              {busy ? t('ads_saving') : editId ? t('ads_save') : t('ads_send')}
-            </button>
-            <p className={styles.sub}>{t('ads_rules')}</p>
-          </div>
-
-          <aside className={styles.aside} aria-label={t('ads_preview')}>
-            <div className={styles.preview}>
-              <p className={styles.previewTag}>{t('ads_preview_tag', { name: userData?.usersUsername ?? '' })}</p>
-              {image.trim() ? <img className={styles.media} src={image.trim()} alt="" /> : <div className={styles.media}>{t('ads_no_image')}</div>}
-              <p className={styles.previewTitle}>{title.trim() || t('ads_preview_title')}</p>
-              {body.trim() && <p className={styles.previewBody}>{body.trim()}</p>}
-              {link.trim() && <span className={styles.previewCta}>{cta.trim() || t('earn_ad_visit')}</span>}
-            </div>
-            <p className={styles.sub}>{pricing === 'view' ? t('ads_preview_view', { earn: naira(bidNum * 0.6, lang) }) : t('ads_preview_tap')}</p>
-          </aside>
+  const bids = [...new Set([minBid, Math.round(minBid * 1.5), minBid * 2, minBid * 3])];
+  const money = (v: string) => v.replace(/[^0-9.]/g, '');
+  const steps: Step[] = [
+    { id: 'what', name: t('ads_s_what'), title: t('ads_what'), ready: !!d.category, problem: t('ads_p_what'), summary: d.category ? t(`ads_cat_${d.category}`) : '',
+      body: <ChoiceTiles<AdCategory> label={t('ads_what')} value={d.category} onPick={(c) => put({ category: c, at: d.category ? d.at : 1 })}
+        options={CATEGORIES.map((c) => ({ value: c.value, label: t(`ads_cat_${c.value}`), picture: <FeedScene scene={c.scene} still /> }))} /> },
+    { id: 'picture', name: t('ads_s_picture'), title: t('ads_q_picture'), note: t('ads_n_picture'), ready: !picBusy, problem: t('pic_saving'), summary: t(image ? 'ads_picture_added' : 'ads_no_image'),
+      body: <PicturePicker value={image} onChange={(url) => put({ image: url ?? '' })} onBusy={setPicBusy} label={t('pic_add')} note={t('pic_add_note')} /> },
+    { id: 'words', name: t('ads_s_words'), title: t('ads_q_words'), ready: d.title.trim().length > 0 && linkFine(d.link), problem: t(d.title.trim() ? 'ads_link_bad' : 'ads_p_title'), summary: d.title.trim(),
+      body: <div className={styles.section}>
+        <TextInput id="ads-title" name="ads-title" label={t('ads_title_label')} hint={t('ads_title_hint')} value={d.title} onChange={(v) => put({ title: v })} maxLength={80} classNames={authFieldClasses('default')} />
+        <TextInput id="ads-body" name="ads-body" label={t('ads_body_label')} hint={t('ads_body_hint')} value={d.body} onChange={(v) => put({ body: v })} maxLength={300} classNames={authFieldClasses('default')} />
+        <TextInput id="ads-link" name="ads-link" label={t('ads_link_label')} hint={t('ads_link_hint')} value={d.link} onChange={(v) => put({ link: v })} maxLength={300} inputMode="url"
+          classNames={authFieldClasses(linkFine(d.link) ? 'default' : 'error')} />
+        {d.link.trim() && <TextInput id="ads-cta" name="ads-cta" label={t('ads_cta_label')} hint={t('ads_cta_hint')} value={d.cta} onChange={(v) => put({ cta: v })} maxLength={24} classNames={authFieldClasses('default')} />}
+      </div> },
+    { id: 'who', name: t('ads_s_who'), title: t('ads_q_who'), ready: true, summary: `${d.minAge ? `${d.minAge}+` : t('ads_age_all')}${d.myCountry ? `, ${t('ads_my_country').toLowerCase()}` : ''}`,
+      body: <div className={styles.section}>
+        <ChoiceChips<number> label={t('ads_age')} options={AGES.map((a) => ({ value: a, label: a === 0 ? t('ads_age_all') : `${a}+` }))} value={d.minAge} onChange={(v) => put({ minAge: v })} helperText={d.minAge >= 18 ? t('ads_age_18') : undefined} classNames={chip} />
+        <label className={styles.switchRow}>
+          <span className={styles.switchWords}><b>{t('ads_my_country')}</b><span className={styles.sub}>{t('ads_my_country_note')}</span></span>
+          <input type="checkbox" role="switch" className={styles.switch} checked={d.myCountry} onChange={(e) => put({ myCountry: e.target.checked })} />
+        </label>
+      </div> },
+    { id: 'pay', name: t('ads_s_pay'), title: t('ads_q_pay'), ready: bid >= minBid, problem: t('ads_bid_low', { min: naira(minBid, lang) }), summary: bid ? `${naira(bid, lang)} ${t(d.pricing === 'view' ? 'ads_each_view' : 'ads_each_tap')}` : '',
+      body: <div className={styles.section}>
+        <ChoiceTiles<'view' | 'tap'> label={t('ads_q_pay')} value={d.pricing} onPick={(p) => put({ pricing: p, bid: '' })}
+          options={(['view', 'tap'] as const).map((p) => ({ value: p, label: t(`ads_pay_${p}`), note: t(`ads_pay_${p}_short`), picture: <FeedScene scene={p === 'view' ? 'tech' : 'world'} still /> }))} />
+        <ChoiceChips<number> label={t(d.pricing === 'view' ? 'ads_bid_view' : 'ads_bid_tap')} options={bids.map((b) => ({ value: b, label: naira(b, lang) }))} value={bids.includes(bid) ? bid : null} onChange={(v) => put({ bid: String(v) })} classNames={chip} />
+        <TextInput id="ads-bid" name="ads-bid" label={t('ads_own_amount')} hint={t('ads_bid_hint', { min: naira(minBid, lang) })} value={d.bid} onChange={(v) => put({ bid: money(v) })} inputMode="decimal" maxLength={8}
+          classNames={authFieldClasses(d.bid && bid < minBid ? 'error' : 'default')} />
+      </div> },
+    { id: 'money', name: t('ads_s_money'), title: t('ads_q_money'), note: t('ads_n_money'), ready: shortBy === 0 && (fund === 0 || fund >= minFund),
+      problem: shortBy > 0 ? t('ads_short', { amount: naira(shortBy, lang) }) : t('ads_too_small', { min: naira(minFund, lang) }), summary: fund ? naira(fund, lang) : balance > 0 ? t('ads_from_balance', { amount: naira(balance, lang) }) : t('ads_later'),
+      body: <div className={styles.section}>
+        <ChoiceChips<number> label={t('ads_fund_label')} options={SPEND.filter((s) => s >= minFund).map((s) => ({ value: s, label: naira(s, lang) }))} value={SPEND.includes(fund) ? fund : null} onChange={(v) => put({ fund: String(v) })} classNames={chip} />
+        <TextInput id="ads-fund" name="ads-fund" label={t('ads_own_amount')} hint={t('ads_fund_hint', { min: naira(minFund, lang) })} value={d.fund} onChange={(v) => put({ fund: money(v) })} inputMode="decimal" maxLength={9} classNames={authFieldClasses('default')} />
+        <div className={styles.reach}>
+          <small>{t('ads_reach_about')}</small>
+          <b>{reach.toLocaleString(lang)}</b><span>{t(d.pricing === 'view' ? 'ads_reach_views' : 'ads_reach_taps')}</span>
+          <small>{t('ads_money_line', { wallet: naira(wallet, lang) })}{balance > 0 ? `. ${t('ads_from_balance', { amount: naira(balance, lang) })}` : ''}</small>
         </div>
-      </div>
+        {shortBy > 0 && (
+          <div className={styles.short}>
+            <p>{t('ads_short', { amount: naira(shortBy, lang) })}</p>
+            <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>
+          </div>
+        )}
+      </div> },
+  ];
+
+  const back = () => { if (d.at > 0 && !editId) put({ at: d.at - 1 }); else if (editId && d.at !== LAST) put({ at: LAST }); else void nav.pop(); };
+  return (
+    <Scaffold appBar={<Header title={title} theme={theme} onBack={back} position="static" />}>
+      {editId && !filled.current && !editing ? <div className={styles.page}><div className={styles.skeleton} aria-hidden="true" /></div> : (
+        <Steps steps={steps} at={d.at} onAt={(at) => put({ at })} preview={preview} lastTitle={t(editId ? 'ads_l_edit' : 'ads_l_new')} lastNote={t('ads_rules')}
+          finish={{ label: t(editId ? 'ads_save' : 'ads_send'), run: () => void save() }} finishing={busy} blocked={picBusy}>
+          {problem && <p className={styles.problem} role="alert">{problem}</p>}
+        </Steps>
+      )}
     </Scaffold>
   );
 }
