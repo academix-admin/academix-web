@@ -18,6 +18,10 @@ BEGIN
      OR (coalesce(p->>'link_url', '') <> '' AND p->>'link_url' !~* '^https://') THEN
     RETURN jsonb_build_object('status', 'Ads.bad_request');
   END IF;
+  IF coalesce(p->>'image_url', '') <> '' AND NOT picture_is_mine(p->>'image_url')
+     AND NOT EXISTS (SELECT 1 FROM advert_campaign_table x WHERE x.campaign_id = v_id AND x.owner_id = v_user AND x.image_url = p->>'image_url') THEN
+    RETURN jsonb_build_object('status', 'Ads.bad_picture');
+  END IF;
   v_min := coalesce((SELECT config_value FROM platform_config_table WHERE config_key = CASE WHEN v_pricing = 'view' THEN 'advert_min_bid_view' ELSE 'advert_min_bid_tap' END)::numeric, 10);
   IF v_bid < v_min THEN RETURN jsonb_build_object('status', 'Ads.bid_too_low', 'min', v_min); END IF;
   v_place := CASE WHEN v_pricing = 'view' THEN 'rewarded' ELSE coalesce(nullif(p->>'placement', ''), 'home_banner') END;
