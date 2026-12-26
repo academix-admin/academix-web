@@ -44,6 +44,7 @@ BEGIN
         (
             (SELECT permission_checker((SELECT translation::uuid FROM translate(qt.questions_created_by,p_locale)), v_user_id)) = TRUE
             AND qt.questions_id = p_question_id
+            AND public._may_see_answer(qt.questions_id, v_user_id)  -- _lock_01: its writer or a reviewer
         );
 
     RETURN result;

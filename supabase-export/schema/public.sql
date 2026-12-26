@@ -3475,6 +3475,8 @@ CREATE POLICY ax_no_guests ON public.wallet_balance_table AS RESTRICTIVE FOR ALL
 
 CREATE POLICY ax_no_guests ON public.wallet_ledger_table AS RESTRICTIVE FOR ALL TO authenticated USING ((NOT ( SELECT is_guest() AS is_guest))) WITH CHECK ((NOT ( SELECT is_guest() AS is_guest)));
 
+CREATE POLICY ax_private_rooms ON public.pools_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING (((COALESCE(current_setting('request.path'::text, true), ''::text) ~~ '/rpc/%'::text) OR (pools_auth = 'PoolAuth.public'::text) OR _in_pool(pools_id)));
+
 CREATE POLICY ax_rpc_only_delete ON public._unused_category_group_table AS RESTRICTIVE FOR DELETE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_delete ON public.achievements_progress_table AS RESTRICTIVE FOR DELETE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
@@ -3691,11 +3693,47 @@ CREATE POLICY ax_rpc_only_insert ON public.wallet_balance_table AS RESTRICTIVE F
 
 CREATE POLICY ax_rpc_only_insert ON public.wallet_ledger_table AS RESTRICTIVE FOR INSERT TO anon, authenticated WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
+CREATE POLICY ax_rpc_only_select ON public.achievements_progress_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.daily_streaks_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.giveback_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.media_operation_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.mission_progress_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.option_tracker_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.options_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
 CREATE POLICY ax_rpc_only_select ON public.payment_details_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_select ON public.payment_profile_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
+CREATE POLICY ax_rpc_only_select ON public.personalized_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.pools_members_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.pools_question_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.question_tracker_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.questions_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.redeem_code_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
 CREATE POLICY ax_rpc_only_select ON public.redeemable_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.redirect_consume_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.redirect_link_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.topics_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.user_engagement_progress_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.users_followers_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_select ON public.users_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 

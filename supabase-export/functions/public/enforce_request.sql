@@ -9,6 +9,13 @@ CREATE OR REPLACE FUNCTION public.enforce_request()
  SET search_path TO ''
 AS $function$
 BEGIN
+  -- _lock_01: functions that only the server calls are not for a browser, whatever they are granted.
+  IF COALESCE(NULLIF(current_setting('request.jwt.claims', true), '')::jsonb->>'role', 'anon') <> 'service_role'
+     AND public._internal_path(current_setting('request.path', true)) THEN
+    RAISE sqlstate 'PGRST' USING
+      message = json_build_object('code', 'AX_INTERNAL', 'message', 'Not available')::text,
+      detail = json_build_object('status', 403, 'headers', json_build_object())::text;
+  END IF;
   IF public.is_guest() THEN
     IF NOT public.guest_allowed_path(current_setting('request.path', true)) THEN
       RAISE sqlstate 'PGRST' USING
