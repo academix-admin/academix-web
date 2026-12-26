@@ -16,7 +16,7 @@ import type { MyShareQuiz, ShareGroup, ShareGroupItem } from '@/lib/share/share-
  *   - Only what is known exactly is written. Anything else is `recheck`ed.
  *   - Taps that are saved after (like, save, follow) go through `settle`, whose `paint` calls these.
  *
- * The app's `academix_utils/manager/effects.dart` is the same list.
+ * The app's `lib/features/effects.dart` is the same list.
  */
 const SCOPE = 'secondary_flow';
 /** Kept for the sitting only (their hooks say `persist: false`), so a patch is not written to the device either. */
