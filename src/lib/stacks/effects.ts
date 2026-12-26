@@ -175,9 +175,9 @@ export function roleChanged(): void { recheck('role_ladder', 'role_dashboard', '
 
 /* ---- questions, topics ---- */
 
-export function questionAdded(topicsId: string, q: { id: string; text: string; type: string; seconds: number }): void {
+export function questionAdded(topicsId: string, q: { id: string; text: string; type: string; seconds: number; image?: string | null }): void {
   patchHeld<{ yours: Obj[] }>(`creatorQuestions:${topicsId}`, (s) => (!s.yours || s.yours.some((x) => x.id === q.id) ? s
-    : { ...s, yours: [{ ...q, image: null, approval: 'Approval.pending', sortCreatedId: '', sortUpdatedId: '' }, ...s.yours] }));
+    : { ...s, yours: [{ ...q, image: q.image ?? null, approval: 'Approval.pending', sortCreatedId: '', sortUpdatedId: '' }, ...s.yours] }));
   patchHeld(/^creatorTopics:/, (s) => walk(s, (o) => o.topicsId === topicsId && 'yours' in o, (o) => ({ ...o, yours: n(o.yours) + 1 })));
   recheck(`creatorQuestions:${topicsId}`, ...held(/^creatorTopics:/), 'role_dashboard');
 }

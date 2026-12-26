@@ -1,8 +1,7 @@
 'use client';
 
-import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import { EditNoteIcon, QrCodeIcon } from '@/components/Icons/Icons';
-import { use, useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './quiz-page-title.module.css';
 import { useLanguage } from '@/context/LanguageContext';
@@ -16,8 +15,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { useJoinCodeIntent } from '@/lib/stacks/quiz-intent-stack';
 import { UserDisplayQuizTopicModel, BackendUserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import { useNav, useProvideObject } from "@academix-admin/navigation-stack";
-import { Header } from '@academix-admin/header';
-import { SearchViewer, Row, Column, useSearchController } from '@academix-admin/search-viewer';
+import { SearchViewer, Row, Column, type useSearchController } from '@academix-admin/search-viewer';
 import type { SearchResult } from '@academix-admin/search-viewer';
 import { PaginateModel } from '@/models/paginate-model';
 import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
@@ -59,8 +57,9 @@ function filterLocalQuizzes(list: UserDisplayQuizTopicModel[], text: string): Us
 }
 
 
-export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
-  const { theme, applyTheme } = useTheme();
+/** The games' own actions (join with a code, make questions), and the search the tab's bar opens. */
+export default function QuizPageTitle({ onStateChange, search }: ComponentStateProps & { search: ReturnType<typeof useSearchController> }) {
+  const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const [bottomViewerId, bottomController, bottomIsOpen] = useBottomController();
   const [scannedQuizPool, setScannedQuizPool] = useState<UserDisplayQuizTopicModel | null>(null);
@@ -70,7 +69,7 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
 
   // ── Search across quiz topics (SearchViewer: 6 independently-paginating Rows, one per
   //    PublicQuizTopics/AvailableQuizTopics section, aggregated by a Column) ──────────────────
-  const [searchId, searchOps, isSearchOpen] = useSearchController();
+  const [searchId, searchOps, isSearchOpen] = search;
   const [activeQuiz] = useActiveQuiz(lang);
 
   // Already-loaded lists (shared demand-state, same source each section's own page component reads)
@@ -208,22 +207,6 @@ export default function QuizPageTitle({ onStateChange }: ComponentStateProps) {
 
   return (
     <>
-      <Header
-        variant="title"
-        theme={theme}
-        title={t('explore_text')}
-        description={t('curated_quizzes')}
-        actions={[
-          // Search sits at the END of the icon list on the quiz page.
-          {
-            icon: <SearchIcon />,
-            onClick: searchOps.open,
-            ariaLabel: t('search_text'),
-            title: t('search_text'),
-          },
-        ]}
-      />
-
       {/* The tab's two other actions, named (ACADEMIX_PLAN 5.4b, 21 Dec). They were icons with no
           words in the header (a "Q", a "+", and a "P" that did nothing at all and is gone). */}
       <div className={styles.quickActions}>

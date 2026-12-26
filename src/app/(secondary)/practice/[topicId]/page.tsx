@@ -2,16 +2,15 @@
 
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
-import LoadingView from '@/components/LoadingView/LoadingView';
-import ErrorView from '@/components/ErrorView/ErrorView';
+import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
+import actions from '@/styles/actions.module.css';
 import AnswerArea, { QUESTION_TYPE, type AnswerData, type AnswerOption } from '../../quiz/answer-area';
-import quiz from '../../quiz/[poolsId]/page.module.css';
 import WhyNote from '../../quiz/why-note';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { dialogLayout } from '@/styles/dialog-layout';
 import ReportAnswerForm from '../../main/shared/quiz-result-page/report-answer';
@@ -19,7 +18,7 @@ import styles from './page.module.css';
 
 /**
  * Practice (ACADEMIX_PLAN 5.4g, owner 22 Dec): the competition feel before any money. Solo, on the
- * same screen and clock as a live quiz, with questions you can practise without spoiling a paid game
+ * same stage and clock as a live quiz, with questions you can practise without spoiling a paid game
  * (the practice bank and ones already yours, _quiz_04p). Right or wrong after each, with the right
  * answer to learn from; you move on when ready. At the end: your score, the streak kept (practice
  * counts toward streaks only), how you are doing in practice, and Play for real.
@@ -53,14 +52,14 @@ const seconds = (ms: number) => (ms / 1000).toFixed(ms < 10000 ? 1 : 0);
 
 export default function Practice({ params }: { params: Promise<{ topicId: string }> }) {
   const { topicId } = use(params);
-  const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const router = useRouter();
   const { replaceAndWait } = useAwaitableRouter();
 
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
-  const [topicName, setTopicName] = useState('');
+  const [topicName, setTopicName] = useState<string | null>(null);
+  const [log, setLog] = useState<StageLog>({});
   const [picked, setPicked] = useState<string[]>([]);
   // 5.4e rule 4: Report this answer, from the reveal.
   const reportDialog = useDialog();
@@ -102,7 +101,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
   }, [lang, finish]);
 
   const start = useCallback(async () => {
-    setPhase({ kind: 'loading' });
+    setPhase({ kind: 'loading' }); setLog({});
     const { data, error } = await supabaseBrowser.rpc('practice_start', { p_locale: lang, p_topic_id: topicId, p_count: 10 });
     if (error || !data) { setPhase({ kind: 'error' }); return; }
     setTopicName(data.topic?.topics_identity ?? '');
@@ -133,12 +132,15 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
       p_locale: lang, p_round_id: round.current, p_position: position, p_options: optionData, p_signals: signals.current,
     });
     if (error || (data?.status !== 'Practice.answered' && data?.status !== 'Practice.already')) { setPhase({ kind: 'error' }); return; }
+    const right = data.correct === true, marks = { ...log, [position - 1]: right };
+    setLog(marks);
+    stageMarked(right ? 'right' : optionData.length ? 'wrong' : 'timeUp', runOf(marks));
     setPhase({
       kind: 'reveal', q, position, total,
-      reveal: { right: data.correct === true, late: data.late === true, correct: data.correct_options ?? [], correctText: data.correct_text ?? null,
+      reveal: { right, late: data.late === true, correct: data.correct_options ?? [], correctText: data.correct_text ?? null,
         explanation: data.explanation ?? null, source: data.source ?? null },
     });
-  }, [phase, lang]);
+  }, [phase, lang, log]);
 
   useEffect(() => {
     if (phase.kind === 'answering' && now >= phase.endsAt) void send([]);
@@ -170,90 +172,53 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
   };
 
   // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────
-  const inRound = phase.kind === 'answering' || phase.kind === 'sending' || phase.kind === 'reveal';
-  const header = (
-    <header className={quiz.bar}>
-      <button type="button" className={quiz.back} onClick={() => void leave()} aria-label={t('pr_leave')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-      <span className={quiz.barTitle}>
-        {inRound ? t('qp_position', { n: String(phase.position), total: String(phase.total) }) : t('pr_title')}
-      </span>
-      <span className={styles.badge}>{t('pr_badge')}</span>
-    </header>
-  );
-
-  const progress = inRound ? (
-    <div className={quiz.steps} aria-hidden="true">
-      {Array.from({ length: phase.total }, (_, i) => (
-        <i key={i} className={i < phase.position - 1 ? quiz.stepDone : i === phase.position - 1 ? quiz.stepNow : undefined} />
-      ))}
-    </div>
-  ) : null;
-
+  const open = phase.kind === 'answering' || phase.kind === 'sending' || phase.kind === 'reveal' ? phase : null;
   let content: React.ReactNode;
-  if (phase.kind === 'loading') content = <LoadingView text={t('pr_loading')} />;
-  else if (phase.kind === 'error') content = <ErrorView text={t('pr_error')} buttonText={t('try_again')} onButtonClick={() => void start()} />;
+  if (phase.kind === 'loading') content = <StageWait words={t('pr_loading')} />;
+  else if (phase.kind === 'error') content = <StageEnd title={t('pr_error')}><button type="button" className={stageLook.go} onClick={() => void start()}>{t('try_again')}</button></StageEnd>;
   else if (phase.kind === 'not_enough') {
     content = (
-      <div className={quiz.end}>
-        <h1 className={quiz.endTitle}>{t('pr_none_title')}</h1>
-        <p className={quiz.endBody}>{t('pr_none_body', { topic: topicName })}</p>
-        <button type="button" className={quiz.primary} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
-      </div>
+      <StageEnd title={t('pr_none_title')}>
+        <p>{t('pr_none_body', { topic: topicName ?? '' })}</p>
+        <button type="button" className={stageLook.go} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
+      </StageEnd>
     );
-  } else if (inRound) {
-    const q = phase.q;
-    const type = q.question_type_data.question_type_local_identity;
-    const total = q.question_time_data.question_time_value * 1000;
-    const left = phase.kind === 'reveal' ? 0 : Math.max(0, phase.endsAt - now);
-    const reveal = phase.kind === 'reveal' ? phase.reveal : null;
+  } else if (phase.kind !== 'finished') {
+    const q = phase.q, reveal = phase.kind === 'reveal' ? phase.reveal : null;
+    const nothing = picked.length === 0 && !text && q.question_type_data.question_type_local_identity !== QUESTION_TYPE.slider;
+    const words = reveal ? (reveal.right ? t('qp_right') : reveal.late || nothing ? t('qp_times_up') : t('pr_not_quite')) : '';
     content = (
-      <div className={quiz.play}>
-        {progress}
-        {reveal ? (
-          <div className={reveal.right ? `${styles.verdict} ${styles.verdictRight}` : `${styles.verdict} ${styles.verdictWrong}`} role="status">
-            <span className={styles.verdictMark} aria-hidden="true">{reveal.right ? '✓' : '✕'}</span>
-            <span className={styles.verdictText}>{reveal.right ? t('qp_right') : reveal.late || (picked.length === 0 && !text) ? t('qp_times_up') : t('pr_not_quite')}</span>
-          </div>
-        ) : (
-          <div className={quiz.clock}>
-            <span className={quiz.clockBar}><i style={{ width: `${(left / total) * 100}%` }} className={left < total * 0.25 ? quiz.clockLow : undefined} /></span>
-            <span className={quiz.clockText}>{`${Math.ceil(left / 1000)}s`}</span>
-          </div>
-        )}
-        <h1 className={quiz.question}>{q.question_data.questions_text}</h1>
-        {q.question_data.questions_image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={quiz.questionImage} src={q.question_data.questions_image} alt="" />
-        )}
-        <AnswerArea type={type} options={q.options_data} disabled={phase.kind === 'sending'} picked={picked} onPick={setPicked}
-          text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)}
-          reveal={reveal ? { correct: reveal.correct, correctText: reveal.correctText } : null} t={t} />
-        {reveal && <WhyNote explanation={reveal.explanation} source={reveal.source} t={t} />}
-        {reveal && (reported.includes(q.question_data.questions_id)
-          ? <p className={styles.reported}>{t('ra_sent_short')}</p>
-          : <button type="button" className={styles.reportLink} onClick={() => reportDialog.open(
-              <ReportAnswerForm questionsId={q.question_data.questions_id} poolsId={null} questionText={q.question_data.questions_text} lang={lang} t={t}
-                onCancel={() => reportDialog.close()}
-                onDone={() => { reportDialog.close(); setReported((r) => [...r, q.question_data.questions_id]); }} />,
-            )}>{t('ra_open')}</button>)}
-        {reveal && (
-          <button type="button" className={quiz.primary} onClick={() => void next()} autoFocus>
-            {phase.position < phase.total ? t('pr_next') : t('pr_see_score')}
-          </button>
-        )}
-      </div>
+      <>
+        <StageQuestion id={q.question_data.questions_id} text={q.question_data.questions_text} image={q.question_data.questions_image}>
+          <AnswerArea type={q.question_type_data.question_type_local_identity} options={q.options_data} disabled={phase.kind === 'sending'} picked={picked} onPick={setPicked}
+            text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)}
+            reveal={reveal ? { correct: reveal.correct, correctText: reveal.correctText } : null} t={t} />
+          {reveal && (
+            <WhyNote right={reveal.right} words={words} explanation={reveal.explanation} source={reveal.source} t={t}>
+              <button type="button" className={stageLook.go} onClick={() => void next()} autoFocus>
+                {phase.position < phase.total ? t('pr_next') : t('pr_see_score')}
+              </button>
+              {reported.includes(q.question_data.questions_id)
+                ? <p className={stageLook.source}>{t('ra_sent_short')}</p>
+                : <button type="button" className={stageLook.report} onClick={() => reportDialog.open(
+                    <ReportAnswerForm questionsId={q.question_data.questions_id} poolsId={null} questionText={q.question_data.questions_text} lang={lang} t={t}
+                      onCancel={() => reportDialog.close()}
+                      onDone={() => { reportDialog.close(); setReported((r) => [...r, q.question_data.questions_id]); }} />,
+                  )}>{t('ra_open')}</button>}
+            </WhyNote>
+          )}
+        </StageQuestion>
+        {reveal && <StageSaid mark={reveal.right ? 'right' : 'wrong'} words={null} topic={topicName} />}
+      </>
     );
   } else {
     const r = phase.result;
     const s = phase.stats;
     const streak = r.daily_streaks_details?.daily_streaks_count;
+    const of = r.answered || r.total;
     content = (
-      <div className={styles.result}>
-        <div className={styles.scoreCard}>
-          <span className={styles.topic}>{topicName}</span>
-          <h1 className={styles.score}>{t('pr_score', { n: String(r.correct), total: String(r.answered || r.total) })}</h1>
+      <StageResult topic={topicName} score={`${r.correct}/${of}`} words={t(r.correct === of ? 'fd_perfect' : r.correct ? 'fd_good' : 'fd_tough_one')} best={of > 0 && r.correct === of}>
+        <div className={styles.result}>
           <div className={styles.figures}>
             <span><b>{r.accuracy}%</b>{t('pr_accuracy')}</span>
             <span><b>{seconds(r.average_ms)}s</b>{t('pr_speed')}</span>
@@ -264,44 +229,49 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
           ) : r.streak_status === 'StreaksReward.existing' ? (
             <p className={styles.streakQuiet}>{t('pr_streak_saved')}</p>
           ) : null}
+          <div className={styles.actions}>
+            <button type="button" className={actions.primary} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
+            <button type="button" className={actions.secondary} onClick={() => void start()}>{t('pr_again')}</button>
+          </div>
+          {s && s.rounds > 0 && (
+            <section className={styles.stats} aria-labelledby="pr-stats">
+              <h2 id="pr-stats" className={styles.statsTitle}>{t('pr_stats_title')}</h2>
+              <div className={styles.statRows}>
+                <div><span>{t('pr_stats_rounds')}</span><b>{s.rounds_this_week}</b></div>
+                <div><span>{t('pr_stats_accuracy')}</span><b>{s.accuracy}%</b></div>
+                <div><span>{t('pr_stats_speed')}</span><b>{seconds(s.average_ms)}s</b></div>
+                <div><span>{t('pr_stats_run')}</span><b>{s.best_run}</b></div>
+              </div>
+              {/* Only topics you are actually good at (half right or better). */}
+              {s.strongest.some((x) => x.accuracy >= 50) && (
+                <>
+                  <h3 className={styles.statsSub}>{t('pr_stats_strongest')}</h3>
+                  <ul className={styles.topics}>
+                    {s.strongest.filter((x) => x.accuracy >= 50).map((x) => (
+                      <li key={x.topic.topics_id}><TopicPicture topic={x.topic.topics_identity} size={36} /><span>{x.topic.topics_identity}</span><b>{x.accuracy}%</b></li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+          <p className={styles.note}>{t('pr_note')}</p>
         </div>
-        <div className={styles.actions}>
-          <button type="button" className={quiz.primary} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
-          <button type="button" className={quiz.quiet} onClick={() => void start()}>{t('pr_again')}</button>
-        </div>
-        {s && s.rounds > 0 && (
-          <section className={styles.stats} aria-labelledby="pr-stats">
-            <h2 id="pr-stats" className={styles.statsTitle}>{t('pr_stats_title')}</h2>
-            <div className={styles.statRows}>
-              <div><span>{t('pr_stats_rounds')}</span><b>{s.rounds_this_week}</b></div>
-              <div><span>{t('pr_stats_accuracy')}</span><b>{s.accuracy}%</b></div>
-              <div><span>{t('pr_stats_speed')}</span><b>{seconds(s.average_ms)}s</b></div>
-              <div><span>{t('pr_stats_run')}</span><b>{s.best_run}</b></div>
-            </div>
-            {/* Only topics you are actually good at (half right or better). */}
-            {s.strongest.some((x) => x.accuracy >= 50) && (
-              <>
-                <h3 className={styles.statsSub}>{t('pr_stats_strongest')}</h3>
-                <ul className={styles.topics}>
-                  {s.strongest.filter((x) => x.accuracy >= 50).map((x) => (
-                    <li key={x.topic.topics_id}><span>{x.topic.topics_identity}</span><b>{x.accuracy}%</b></li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        )}
-        <p className={styles.note}>{t('pr_note')}</p>
-      </div>
+      </StageResult>
     );
   }
 
   return (
-    <main className={quiz.page} data-theme-mode={theme}>
+    <>
       <reportDialog.DialogViewer historyRoute="report-answer" buttons={[]} showCancel={false} closeOnBackdrop
         layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '460px', borderRadius: '16px' }} />
-      {header}
-      <div className={quiz.body}>{content}</div>
-    </main>
+      <PlayStage
+        topic={topicName} title={topicName || t('pr_title')} badge={t('pr_badge')} playing={Boolean(open)} total={open?.total} at={open ? open.position - 1 : -1} log={log}
+        clock={open && open.kind !== 'reveal' ? { left: Math.max(0, open.endsAt - now), total: open.q.question_time_data.question_time_value * 1000 } : null}
+        endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={() => void leave()} leaveLabel={t('pr_leave')}
+      >
+        {content}
+      </PlayStage>
+    </>
   );
 }

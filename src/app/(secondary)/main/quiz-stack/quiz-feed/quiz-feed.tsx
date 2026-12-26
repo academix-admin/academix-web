@@ -11,7 +11,7 @@ import DialogCancel from '@/components/DialogCancel';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import { hotOf } from '@/components/FeedScene/FeedScene';
-import { AddIcon, ChevronDownIcon, ChevronUpIcon, FindIcon, SoundOffIcon, SoundOnIcon } from '@/components/Icons/Icons';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import { feedDevice, feedService } from '@/lib/feed/feed-service';
 import { settle as holdTap } from '@/lib/settle';
@@ -20,9 +20,8 @@ import { SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-r
 import { useFeed, useFeedIntent, useFeedSearch, type QuizTab } from '@/lib/stacks/feed-stack';
 import { sendQuiz } from '@/lib/feed/feed-share';
 import ActiveQuizTopic from '../quiz-page/active-quiz-topic/active-quiz-topic';
-import QuizTabs from './quiz-tabs';
 import FeedCard from './feed-card';
-import { answered, useFeedStage, useSoundOn, useWide } from './use-feed-stage';
+import { answered, useFeedStage, useWide } from './use-feed-stage';
 import { CheckedSheet, CommentsSheet, ReportSheet, WhySheet } from './feed-sheets';
 import styles from './quiz-feed.module.css';
 import { quizGone, quizMarked } from '@/lib/stacks/effects';
@@ -41,7 +40,6 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const { feed, load, note, flush, goTo, answer, patch, drop } = useFeed(usersId, lang, mode);
   const [first, setFirst] = useFeedIntent();
   const [combo, setCombo] = useAtom<number>('quiz-feed-combo', 0);
-  const sound = useSoundOn();
   const [sheetId, sheet, sheetOpen] = useBottomController();
   const [kind, setKind] = useState<'why' | 'report' | 'checked' | 'comments'>('why');
   const wide = useWide();
@@ -137,16 +135,8 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     </End>);
 
   return (
-    <div className={styles.root}>
+    <div className={`${styles.root} ${styles.under}`}>
       <div className={styles.stage} style={{ ['--hot' as string]: hotOf(card?.scene ?? 'world') }}>
-        <div className={styles.top}>
-          <button type="button" className={styles.round} aria-label={t(sound ? 'fd_sound_off' : 'fd_sound_on')} onClick={() => { feedSound.init(); feedSound.toggle(); }}>
-            {sound ? <SoundOnIcon size={24} /> : <SoundOffIcon size={24} />}
-          </button>
-          <QuizTabs value={mode} onChange={onTab} over />
-          <button type="button" className={styles.round} aria-label={t('fd_make')} onClick={() => nav.push('feed_make')}><AddIcon size={26} /></button>
-          <button type="button" className={styles.round} aria-label={t('fd_search')} onClick={() => nav.push('feed_search')}><FindIcon size={24} /></button>
-        </div>
         <div className={styles.game}><ActiveQuizTopic compact /></div>
         <div ref={scroller} className={styles.scroller} role="feed" aria-label={t('page_title_quiz')} aria-busy={feed.status === 'loading'} tabIndex={-1}>
           {feed.cards.map((c, i) => (

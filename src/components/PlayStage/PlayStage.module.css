@@ -1,0 +1,158 @@
+/* Answering a question, anywhere: the topic's moving picture edge to edge, the words and answers on it. As the feed (quiz-feed.module.css):
+   white on a dark wash in both themes. What comes after a round sits on a panel in the person's own theme. */
+.stage { --hot: #ffd23e; position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #0b1511; color: #fff; }
+.pic { position: absolute; inset: 0; }
+.stage::before { content: ''; position: absolute; inset: auto 0 0; z-index: 1; height: 80%; background: linear-gradient(transparent, #0009 28%, #000c 54%, #000e); pointer-events: none; }
+
+.top { position: relative; z-index: 4; display: grid; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 22px; background: linear-gradient(#000b, transparent); }
+.head { display: flex; align-items: center; gap: 4px; }
+.head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; text-shadow: 0 1px 5px #000a; }
+.badge { flex: none; margin-right: 4px; padding: 4px 10px; border-radius: 20px; background: var(--hot); color: #0c2413; font-size: 13px; font-weight: 800; }
+.round { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 3px #0009); }
+.round:last-child { margin-right: -10px; }
+.segs { display: flex; gap: 5px; }
+.segs i { flex: 1; height: 5px; border-radius: 3px; background: #fff5; transition: background 0.2s; }
+.segs .r { background: #7dffa5; }
+.segs .w { background: #ff8d80; }
+.segs .n { background: #fff; }
+.clock { display: flex; align-items: center; gap: 10px; min-height: 20px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 1px 5px #000a; }
+.clock span { flex: 1; height: 8px; border-radius: 4px; background: #fff3; overflow: hidden; }
+.clock i { display: block; height: 100%; border-radius: inherit; background: var(--hot); transform-origin: left; transition: transform 0.2s linear; }
+.clock b { min-width: 4ch; text-align: end; }
+.low i { background: #ff8d80; }
+.low b { color: #ffb3a9; }
+.run { justify-self: start; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: #000a; font-size: 15px; font-weight: 800; animation: pop 0.35s; }
+.run span { display: flex; align-items: end; gap: 3px; }
+.run i { width: 6px; height: 12px; border-radius: 3px; background: #fff4; }
+.run .lit { height: 17px; background: var(--hot); }
+
+/* Right, wrong or out of time, over the picture and out of the way of the answers. */
+.said { position: absolute; z-index: 5; top: 5%; left: 50%; display: grid; justify-items: center; gap: 10px; width: max-content; max-width: 86%; text-align: center; translate: -50% 0; animation: land 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.said > span { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: #2f3a35; color: #fff; box-shadow: 0 10px 34px #0008; }
+.said .yes { background: #7dffa5; color: #06331a; }
+.said .no { background: #ff8d80; color: #3d0905; }
+.said strong { padding: 6px 16px; border-radius: 20px; background: #000b; font-size: 20px; font-weight: 800; }
+
+/* Words and answers rest at the bottom, under the thumb, and scroll only when they must. */
+.body { position: relative; z-index: 3; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.card { flex: none; width: 100%; box-sizing: border-box; margin-top: auto; padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; text-shadow: 0 1px 5px #000a; }
+.card > * { animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.shot { justify-self: center; max-width: 100%; max-height: 30dvh; border: 3px solid #fff; border-radius: 20px; background: #fff; box-shadow: 0 10px 34px #0007; object-fit: contain; }
+.question { margin: 0; font-size: 25px; font-weight: 800; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
+.long { font-size: 20px; line-height: 1.24; }
+.hint { margin: 0; font-size: 15px; line-height: 1.4; }
+.ask { justify-self: start; margin: 0; padding: 5px 12px; border-radius: 20px; background: var(--hot); color: #0c2413; font-size: 14px; font-weight: 800; text-shadow: none; }
+
+.answers { display: grid; gap: 8px; }
+.answers button { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; width: 100%; min-height: 54px; padding: 10px 16px; border: 1.5px solid #ffffff52; border-radius: 16px; background: #ffffff26; color: #fff; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.25; text-align: start; text-shadow: inherit; overflow-wrap: anywhere; cursor: pointer; transition: transform 0.12s, background 0.15s; }
+.answers button > span { min-width: 0; }
+.answers svg { flex: none; }
+.answers button:active { transform: scale(0.97); }
+.answers button:disabled { cursor: default; transform: none; }
+.answers .on { background: #fff; border-color: #fff; color: #0c2413; text-shadow: none; }
+.answers .right { background: #1f8a3f; border-color: #7dffa5; animation: pop 0.35s; }
+.answers .wrong { background: #c62828; border-color: #ff9d92; animation: shake 0.35s; }
+.answers .dim { opacity: 0.55; }
+.box { width: 24px; height: 24px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #fff; border-radius: 8px; }
+.on .box { border-color: #1c6b1e; background: #1c6b1e; color: #fff; }
+/* True or false: two big doors. */
+.two { grid-template-columns: 1fr 1fr; }
+.two button { justify-content: center; min-height: 88px; font-size: 20px; font-weight: 800; text-align: center; }
+/* Answers that are pictures. */
+.tiles { grid-template-columns: 1fr 1fr; }
+.tiles button { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-content: stretch; gap: 8px; padding: 6px 6px 10px; text-align: center; }
+.tiles img { width: 100%; height: min(18dvh, 150px); border-radius: 11px; background: #fff; object-fit: cover; }
+.tiles button > svg, .tiles .box { position: absolute; top: 12px; right: 12px; border-radius: 50%; }
+.tiles .right > svg { background: #1f8a3f; }
+.tiles .wrong > svg { background: #c62828; }
+.ghost { min-height: 54px; border-radius: 16px; background: #ffffff1f; animation: wait 1.1s ease-in-out infinite; }
+.two .ghost { min-height: 88px; }
+
+.value { text-align: center; font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.value small { font-size: 22px; }
+.slide { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+.slide::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--hot) var(--p), #ffffff40 var(--p)); }
+.slide::-moz-range-track { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--hot) var(--p), #ffffff40 var(--p)); }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; width: 36px; height: 36px; margin-top: -11px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 12px #0009; }
+.slide::-moz-range-thumb { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 12px #0009; }
+.ends { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+.typed { box-sizing: border-box; width: 100%; min-height: 58px; padding: 0 16px; border: 2px solid #fff; border-radius: 16px; background: #fff; color: #0c2413; font: inherit; font-size: 19px; font-weight: 700; }
+.typed::placeholder { color: #5b6a62; font-weight: 500; }
+.was { margin: 0; padding: 12px 16px; border-radius: 16px; background: #1f8a3f; font-size: 17px; font-weight: 800; }
+
+.go { width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; color: #0c2413; font: inherit; font-size: 17px; font-weight: 800; text-shadow: none; cursor: pointer; transition: transform 0.12s; }
+.go:active { transform: scale(0.98); }
+.go:disabled { background: #ffffff38; color: #ffffffb0; cursor: default; }
+.soft { width: 100%; min-height: 50px; border: 0; border-radius: 16px; background: #ffffff24; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+/* Practice only: what to learn from it, then on. */
+.learn { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: #000b; text-shadow: none; }
+.learn strong { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; color: #ffb3a9; }
+.learn .good { color: #7dffa5; }
+.learn p { margin: 0; font-size: 15px; line-height: 1.45; }
+.learn .source { font-size: 14px; color: #dbe6df; overflow-wrap: anywhere; }
+.learn a { color: var(--hot); font-weight: 700; }
+.card:has(.learn) .shot { display: none; }   /* seen already; the explanation needs the room */
+.report { justify-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Between and after: one message on the picture. */
+.end { flex: 1; box-sizing: border-box; display: grid; align-content: end; gap: 12px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); text-shadow: 0 1px 5px #000a; }
+.end h1 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; text-wrap: balance; }
+.end p { margin: 0; font-size: 16px; line-height: 1.45; }
+.count { font-size: 68px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.dots { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: bob 0.9s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+
+/* The result: the score on the picture, the rest on a panel in their own theme. */
+.hero { flex: none; display: grid; align-content: end; gap: 6px; min-height: 30dvh; box-sizing: border-box; padding: 0 16px 20px; text-shadow: 0 1px 5px #000a; }
+.hero strong { font-size: 76px; font-weight: 800; line-height: 1; animation: land-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.hero span { font-size: 18px; font-weight: 700; }
+.panel { flex: 1 0 auto; box-sizing: border-box; padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px)); border-radius: 26px 26px 0 0; background: var(--bg); color: var(--ink); animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.stage button:focus-visible, .stage input:focus-visible, .stage a:focus-visible { outline: 3px solid #ffd23e; outline-offset: 2px; }
+.panel button:focus-visible, .panel a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Short phones: the picture gives way, the words stay. */
+@media (max-height: 720px) {
+  .stage::before { height: 90%; }
+  .question { font-size: 21px; }
+  .long { font-size: 18px; }
+  .answers { gap: 6px; }
+  .answers button, .ghost { min-height: 46px; }
+  .two button, .two .ghost { min-height: 70px; }
+  .shot { max-height: 24dvh; }
+  .value { font-size: 44px; }
+  .said { top: 0; }
+  .said > span { width: 76px; height: 76px; }
+}
+/* Wide: the picture on the left, everything to read and tap on the right. */
+@media (min-width: 900px) {
+  .pic { right: 46%; }
+  .stage { grid-template-columns: 54fr 46fr; background: linear-gradient(90deg, #0b1511 54%, #101b16 54%); }
+  .stage::before { display: none; }
+  .top { grid-column: 2; padding: 24px 40px 12px; background: none; }
+  .body { grid-column: 2; }
+  .card, .end { max-width: 760px; margin: auto; padding: 12px 40px 40px; gap: 16px; align-content: center; }
+  .question { font-size: 32px; }
+  .long { font-size: 25px; }
+  .answers { gap: 10px; }
+  .answers button { min-height: 60px; font-size: 17px; }
+  .answers button:hover:not(:disabled) { background: #ffffff3d; }
+  .answers .on:hover:not(:disabled) { background: #fff; }
+  .answers .right:hover:not(:disabled), .answers .right { background: #1f8a3f; }
+  .answers .wrong { background: #c62828; }
+  .said { position: fixed; left: 27%; top: 38%; }
+  .hero { min-height: 0; padding: 8px 40px 20px; }
+  .panel { padding: 24px 40px 40px; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes land { from { opacity: 0; transform: scale(0.5); } }
+@keyframes land-in { from { opacity: 0; transform: scale(0.8); } }
+@keyframes pop { 40% { transform: scale(1.05); } }
+@keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@keyframes wait { 50% { opacity: 0.45; } }
+@keyframes bob { 50% { transform: translateY(-9px); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; transition: none !important; } }

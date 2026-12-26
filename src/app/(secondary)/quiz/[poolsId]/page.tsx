@@ -1,7 +1,6 @@
 'use client';
 
 import { use, useCallback, useEffect, useRef, useState } from 'react';
-import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -9,14 +8,15 @@ import { QuizPool, BackendQuizPool } from '@/models/user-display-quiz-topic-mode
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { dialogLayout } from '@/styles/dialog-layout';
-import LoadingView from '@/components/LoadingView/LoadingView';
-import ErrorView from '@/components/ErrorView/ErrorView';
+import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog, type StageMark } from '@/components/PlayStage/PlayStage';
+import actions from '@/styles/actions.module.css';
 import { QuizResultBody } from '../../main/shared/quiz-result-page/quiz-result-body';
 import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
+import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import { countdown } from '../../main/quiz-stack/quiz-page/pool-status';
 import styles from './page.module.css';
 import { askQuestion, sendAnswer } from '@/lib/play/answer-service';
-import AnswerArea, { QUESTION_TYPE, type AnswerOption } from '../answer-area';
+import AnswerArea, { AnswerPlaces, QUESTION_TYPE, type AnswerOption } from '../answer-area';
 import SittingLine from '../sitting-line';
 
 /**
@@ -25,8 +25,9 @@ import SittingLine from '../sitting-line';
  * reading time, a clock per question from the moment they show, every type of answer, a moment of
  * right or wrong after each, then the end: wait for everyone, then the result and Play again. While a
  * question is open the screen notes leaving the app or tab, focus loss and copy or paste, and sends
- * that with the answer (the score and any review are the server's). The old page (all questions at
- * once, a side drawer, a tracker) is in _unused/academix-web/quiz-play-v1.
+ * that with the answer (the score and any review are the server's). Drawn on the play stage (26 Dec): the
+ * topic's picture and beat, and the answer marked where it was tapped. The plain page before it is in
+ * _unused/academix-web/play-screens-v2.
  */
 
 type Question = {
@@ -36,13 +37,13 @@ type Question = {
   question_type_data: { question_type_identity?: string; question_type_local_identity: string };
 };
 /** What became of an answer: 'saved' = the server has it but its mark was lost on the way. */
-type Mark = 'right' | 'wrong' | 'saved' | 'timeUp' | 'notSent';
+type Mark = StageMark;
 type Phase =
   | { kind: 'loading' }
   | { kind: 'reading'; q: Question; position: number; total: number }
   | { kind: 'answering'; q: Question; position: number; total: number; options: Option[]; endsAt: number }
   | { kind: 'sending'; q: Question; position: number; total: number; options: Option[]; endsAt: number }
-  | { kind: 'feedback'; mark: Mark; position: number; total: number }
+  | { kind: 'feedback'; mark: Mark; q: Question; position: number; total: number; options: Option[] }
   | { kind: 'done'; answered: number; total: number }
   | { kind: 'result' }
   | { kind: 'closed' }
@@ -58,18 +59,8 @@ const MARK_WORDS: Record<Mark, string> = { right: 'qp_right', wrong: 'qp_wrong',
 const TYPE = QUESTION_TYPE;
 type Option = AnswerOption;
 
-/** Right and saved: a tick; wrong: a cross; time up: a clock; not sent: an exclamation. */
-function MarkIcon({ mark }: { mark: Mark }) {
-  const d = mark === 'right' || mark === 'saved' ? 'M5 12.5l4.5 4.5L19 7.5'
-    : mark === 'wrong' ? 'M6.5 6.5l11 11M17.5 6.5l-11 11'
-      : mark === 'timeUp' ? 'M12 7v5l3.5 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'
-        : 'M12 6v8M12 17.5v.5';
-  return <svg width="28" height="28" viewBox="0 0 24 24"><path d={d} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
 export default function Quiz({ params }: { params: Promise<{ poolsId: string }> }) {
   const { poolsId } = use(params);
-  const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const { replaceAndWait } = useAwaitableRouter();
@@ -84,6 +75,11 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   const [slider, setSlider] = useState<number>(0);
   const [now, setNow] = useState(Date.now());
   const [slow, setSlow] = useState(false);
+  const [log, setLog] = useState<StageLog>({});
+  // The topic's name, for its picture and beat: from the game they are in, kept once it is over.
+  const [active] = useActiveQuiz(lang);
+  const [topicName, setTopicName] = useState<string | null>(null);
+  useEffect(() => { if (active?.quizPool?.poolsId === poolsId && active.topicsIdentity) setTopicName(active.topicsIdentity); }, [active, poolsId]);
   const signals = useRef({ left_app: 0, blur: 0, copy: 0, paste: 0 });
   const busy = useRef(false);
 
@@ -167,7 +163,10 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   }, [phase.kind]);
   useEffect(() => {
     if (phase.kind === 'answering' && now >= phase.endsAt) {
-      setPhase({ kind: 'feedback', mark: 'timeUp', position: phase.position, total: phase.total });
+      const { q, position, total, options } = phase;
+      setPhase({ kind: 'feedback', mark: 'timeUp', q, position, total, options });
+      setLog((l) => ({ ...l, [position - 1]: false }));
+      stageMarked('timeUp', 0);
       window.setTimeout(() => { void next(); }, 3500);
     }
   }, [now, phase, next]);
@@ -192,7 +191,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
 
   const send = useCallback(async (optionData: { options_id: string; options_identity: string }[]) => {
     if (phase.kind !== 'answering' || optionData.length === 0) return;
-    const { q, position, total } = phase;
+    const { q, position, total, options } = phase;
     setPhase({ ...phase, kind: 'sending' });
     const slowly = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS);
     const outcome = await sendAnswer({
@@ -208,9 +207,12 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
     setSlow(false);
     if (outcome.kind === 'closed') { await next(); return; }
     const mark: Mark = outcome.kind === 'notSent' ? 'notSent' : outcome.right === null ? 'saved' : outcome.right ? 'right' : 'wrong';
-    setPhase({ kind: 'feedback', mark, position, total });
-    window.setTimeout(() => { void next(); }, mark === 'notSent' ? 2500 : 800);
-  }, [phase, lang, next]);
+    const marks = { ...log, [position - 1]: mark === 'right' ? true : mark === 'saved' ? null : false };
+    setLog(marks);
+    stageMarked(mark, runOf(marks));
+    setPhase({ kind: 'feedback', mark, q, position, total, options });
+    window.setTimeout(() => { void next(); }, mark === 'notSent' ? 2500 : 900);
+  }, [phase, lang, next, log]);
 
   // ── Leaving ──────────────────────────────────────────────────────────────────────────────────────
   const leave = async () => {
@@ -236,106 +238,67 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
     return () => window.clearInterval(id);
   }, [phase.kind]);
 
-  const header = (
-    <header className={styles.bar}>
-      <button type="button" className={styles.back} onClick={onBack} aria-label={t('qp_leave')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-      <span className={styles.barTitle}>
-        {'position' in phase ? t('qp_position', { n: String(phase.position), total: String(phase.total) }) : t('qp_title')}
-      </span>
-      <span className={styles.barEnd} />
-    </header>
-  );
-
-  const progress = 'position' in phase ? (
-    <div className={styles.steps} aria-hidden="true">
-      {Array.from({ length: phase.total }, (_, i) => (
-        <i key={i} className={i < phase.position - 1 ? styles.stepDone : i === phase.position - 1 ? styles.stepNow : undefined} />
-      ))}
-    </div>
-  ) : null;
-
+  const topic = topicName ?? (phase.kind === 'loading' ? null : '');
+  const open = 'q' in phase ? phase : null;
   let content: React.ReactNode;
-  if (phase.kind === 'loading') content = <LoadingView text={t('loading_quiz')} />;
-  else if (phase.kind === 'error') content = <ErrorView text={t('quiz_loading_error')} buttonText={t('try_again')} onButtonClick={() => { setPhase({ kind: 'loading' }); void next(); }} />;
-  else if (phase.kind === 'reading' || phase.kind === 'answering' || phase.kind === 'sending') {
-    const q = phase.q;
-    const type = q.question_type_data.question_type_local_identity;
-    const options = phase.kind === 'reading' ? [] : phase.options;
-    const total = q.question_time_data.question_time_value * 1000;
-    const left = phase.kind === 'reading' ? total : Math.max(0, phase.endsAt - now);
-    const sending = phase.kind === 'sending';
-    content = (
-      <div className={styles.play}>
-        {progress}
-        <div className={styles.clock} aria-hidden={phase.kind === 'reading'}>
-          <span className={styles.clockBar}><i style={{ width: `${(left / total) * 100}%` }} className={left < total * 0.25 ? styles.clockLow : undefined} /></span>
-          <span className={styles.clockText}>{phase.kind === 'reading' ? t('qp_read') : `${Math.ceil(left / 1000)}s`}</span>
-        </div>
-        <h1 className={styles.question}>{q.question_data.questions_text}</h1>
-        {q.question_data.questions_image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.questionImage} src={q.question_data.questions_image} alt="" />
-        )}
-        {phase.kind === 'reading' ? (
-          <p className={styles.hint}>{t('qp_reading')}</p>
-        ) : (
-          <AnswerArea type={type} options={options} disabled={sending} picked={picked} onPick={setPicked}
-            text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)} t={t} />
-        )}
-        {sending && slow && <p className={styles.hint} role="status">{t('qp_sending_slow')}</p>}
-      </div>
-    );
-  } else if (phase.kind === 'feedback') {
-    content = (
-      <div className={styles.play}>
-        {progress}
-        <div className={styles.feedback} role="status">
-          <span className={phase.mark === 'right' ? `${styles.mark} ${styles.markRight}` : phase.mark === 'wrong' || phase.mark === 'notSent' ? `${styles.mark} ${styles.markWrong}` : styles.mark} aria-hidden="true">
-            <MarkIcon mark={phase.mark} />
-          </span>
-          <p className={styles.feedbackText}>{t(MARK_WORDS[phase.mark])}</p>
-          <p className={styles.hint}>{phase.position < phase.total ? t('qp_next_coming') : t('qp_last_done')}</p>
-        </div>
-      </div>
-    );
+  if (phase.kind === 'loading') content = <StageWait words={t('loading_quiz')} />;
+  else if (phase.kind === 'error') {
+    content = <StageEnd title={t('quiz_loading_error')}><button type="button" className={stageLook.go} onClick={() => { setPhase({ kind: 'loading' }); void next(); }}>{t('try_again')}</button></StageEnd>;
   } else if (phase.kind === 'done' || phase.kind === 'closed') {
     content = (
-      <div className={styles.end}>
-        <h1 className={styles.endTitle}>{phase.kind === 'done' ? t('qp_done_title') : t('qp_closed_title')}</h1>
-        <p className={styles.endBody}>{phase.kind === 'done' ? t('qp_done_body', { n: String(phase.answered), total: String(phase.total) }) : t('qp_closed_body')}</p>
-        {poolLeft > 0 && pool?.poolsJob === 'PoolJob.pool_period' && (
-          <div className={styles.endClock}>
-            <span className={styles.endClockLabel}>{t('qp_results_in')}</span>
-            <span className={styles.endClockValue}>{countdown(poolLeft)}</span>
-          </div>
-        )}
-        {(poolLeft <= 0 || pool?.poolsJob !== 'PoolJob.pool_period') && <p className={styles.hint}>{t('qp_working_out')}</p>}
-        <button type="button" className={styles.quiet} onClick={() => void leave()}>{t('qp_back_to_quizzes')}</button>
-      </div>
+      <StageEnd title={phase.kind === 'done' ? t('qp_done_title') : t('qp_closed_title')}>
+        <p>{phase.kind === 'done' ? t('qp_done_body', { n: String(phase.answered), total: String(phase.total) }) : t('qp_closed_body')}</p>
+        {poolLeft > 0 && pool?.poolsJob === 'PoolJob.pool_period'
+          ? <><p>{t('qp_results_in')}</p><span className={stageLook.count}>{countdown(poolLeft)}</span></>
+          : <p role="status">{t('qp_working_out')}</p>}
+        <button type="button" className={stageLook.soft} onClick={() => void leave()}>{t('qp_back_to_quizzes')}</button>
+      </StageEnd>
     );
-  } else {
+  } else if (phase.kind === 'result') {
     content = (
-      <div className={styles.resultWrap}>
+      <StageResult topic={topic}>
         <QuizResultBody
           poolsId={poolsId}
           actions={
             <div className={styles.again}>
               <SittingLine />
-              <button type="button" className={styles.primary} onClick={() => void playAgain()}>{t('qp_play_again')}</button>
-              <button type="button" className={styles.quiet} onClick={() => void leave()}>{t('qp_another_topic')}</button>
+              <button type="button" className={actions.primary} onClick={() => void playAgain()}>{t('qp_play_again')}</button>
+              <button type="button" className={actions.secondary} onClick={() => void leave()}>{t('qp_another_topic')}</button>
             </div>
           }
         />
-      </div>
+      </StageResult>
+    );
+  } else {
+    const { q } = phase, type = q.question_type_data.question_type_local_identity;
+    const mark = phase.kind === 'feedback' ? phase.mark : null;
+    content = (
+      <>
+        <StageQuestion id={q.pools_question_id} text={q.question_data.questions_text} image={q.question_data.questions_image}>
+          {phase.kind === 'reading' ? (
+            <><p className={stageLook.hint} role="status">{t('qp_reading')}</p><AnswerPlaces type={type} /></>
+          ) : (
+            <AnswerArea type={type} options={phase.options} disabled={phase.kind !== 'answering'} picked={picked} onPick={setPicked}
+              text={text} onText={setText} slider={slider} onSlider={setSlider} onSend={(d) => void send(d)} t={t}
+              mark={mark === 'right' || mark === 'wrong' ? mark : null} />
+          )}
+          {phase.kind === 'sending' && slow && <p className={stageLook.hint} role="status">{t('qp_sending_slow')}</p>}
+        </StageQuestion>
+        {mark && <StageSaid mark={mark} words={t(MARK_WORDS[mark])} topic={topic} />}
+      </>
     );
   }
+  const limit = open ? open.q.question_time_data.question_time_value * 1000 : 0;
 
   return (
-    <main className={styles.page} data-theme-mode={theme}>
-      {header}
-      <div className={styles.body}>{content}</div>
+    <>
+      <PlayStage
+        topic={topic} title={topicName ?? t('qp_title')} playing={Boolean(open)} total={open?.total} at={open ? open.position - 1 : -1} log={log}
+        clock={!open || open.kind === 'feedback' ? null : { left: open.kind === 'reading' ? limit : Math.max(0, open.endsAt - now), total: limit }}
+        endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={onBack} leaveLabel={t('qp_leave')}
+      >
+        {content}
+      </PlayStage>
       <leaveDialog.DialogViewer
         historyRoute="quiz-play-leave"
         title={t('qp_leave_title')}
@@ -348,6 +311,6 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
         closeOnBackdrop
         layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}
       />
-    </main>
+    </>
   );
 }

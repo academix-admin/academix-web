@@ -1,7 +1,8 @@
 'use client';
 
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import TabScaffold from '@/components/TabScaffold/TabScaffold';
+import { Fragment, useEffect, useState } from 'react';
+import { ColumnBody } from '@academix-admin/navigation-stack';
+import type { useSearchController } from '@academix-admin/search-viewer';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './quiz-page.module.css';
 import { useComponentState, getComponentStatus } from '@/hooks/use-component-state';
@@ -13,8 +14,8 @@ import AvailableQuizTopics from './available-quiz-topics/available-quiz-topics';
 import PublicQuizTopics from './public-quiz-topics/public-quiz-topics';
 import ActiveQuizTopic from './active-quiz-topic/active-quiz-topic';
 
-/** The Quiz tab's Games: the live and cash games, as they were before the feed (ACADEMIX_PLAN Part XI). `tabs`: the switch over them. */
-export default function QuizGames({ tabs = null }: { tabs?: ReactNode }) {
+/** The Quiz tab's Games: the live and cash games, under the tab's bar. `search`: opened from the bar. */
+export default function QuizGames({ search }: { search: ReturnType<typeof useSearchController> }) {
   const { t } = useLanguage();
 
     const { compState, handleStateChange, resetComponentState } = useComponentState();
@@ -49,11 +50,13 @@ export default function QuizGames({ tabs = null }: { tabs?: ReactNode }) {
     const initialLoading = !anyData && !nothing;
 
   return (
-    <TabScaffold frameClassName={styles.mainContainer} title={<>{tabs}<QuizPageTitle /></>}>
-      {/* The title (the TabScaffold header) ALWAYS renders and is deliberately NOT part of the content aggregate — it always has
-          "data", so counting it kept anyData permanently true and suppressed the loader/empty/error state
-          (a region-blocked page then showed a title over a blank body). It also stays outside the `nonce`
-          Fragment so a retry does not remount it. */}
+    <ColumnBody>
+      <div className={styles.mainContainer}>
+      {/* The actions ALWAYS render and are deliberately NOT part of the content aggregate — they always have
+          "data", so counting them kept anyData permanently true and suppressed the loader/empty/error state
+          (a region-blocked page then showed a title over a blank body). They also stay outside the `nonce`
+          Fragment so a retry does not remount them. */}
+      <QuizPageTitle search={search} />
 
       {initialLoading && (
         <Skeleton label={t('loading')} className={styles.skeleton}>
@@ -95,6 +98,7 @@ export default function QuizGames({ tabs = null }: { tabs?: ReactNode }) {
       </div>
       </Fragment>
 
-    </TabScaffold>
+      </div>
+    </ColumnBody>
   );
 }
