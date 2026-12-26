@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
-import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { useHunts } from '@/lib/stacks/hunts-stack';
 import FeedScene from '@/components/FeedScene/FeedScene';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { Skeleton, SkeletonList } from '@/components/Skeleton/Skeleton';
@@ -20,27 +20,12 @@ import styles from './hunts.module.css';
  * with a hint for each; typing a code you found wins its play credit once. One code box for every hunt.
  */
 
-type HuntCode = { hint: string; reward: number; found: boolean; left: number };
-type Hunt = { hunt_id: string; title: string; description: string | null; sponsor: string | null; ends_at: string | null; open: boolean;
-  codes: HuntCode[] | null; found: number; total: number };
-type Loaded = { hunts: Hunt[] } | 'failed' | null;
-const KEY = 'hunts-list';
-
 export default function HuntsPage() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
   nav.title(t('earn_hunts'));
-  const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow' });
-  const load = useCallback(() => {
-    demand(async ({ set }) => {
-      const { data, error } = await supabaseBrowser.rpc('hunt_list');
-      if (error || data?.status !== 'Hunt.ok') { set('failed'); return; }
-      set({ hunts: (data.hunts ?? []) as Hunt[] });
-    });
-  }, [demand]);
-  const reload = useCallback(() => { StateStack.core.resetDemand('secondary_flow', KEY); load(); }, [load]);
-  useEffect(() => { load(); }, [load]);
+  const { state, reload } = useHunts();
   usePageLifecycle(nav, { onResume: reload }, [reload]);
 
   const [turn, setTurn] = useState(0);   // each Try again gets its own 12 seconds

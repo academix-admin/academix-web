@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useNav } from '@academix-admin/navigation-stack';
+import { useEffect, useRef } from 'react';
+import { useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useLanguage } from '@/context/LanguageContext';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { useHunts } from '@/lib/stacks/hunts-stack';
 import type { ComponentStateProps } from '@/hooks/use-component-state';
 import styles from '../milestone-view/milestone-view.module.css';
 
@@ -14,18 +14,13 @@ import styles from '../milestone-view/milestone-view.module.css';
 export default function EarnMore({ onStateChange }: ComponentStateProps) {
   const nav = useNav();
   const { t } = useLanguage();
-  const [hunts, setHunts] = useState<number | null>(null);
+  const { hunts: list, reload } = useHunts();
+  const hunts = list?.length ?? 0;
+  usePageLifecycle(nav, { onResume: reload }, [reload]);   // a hunt that opened while this page was out of sight
   const report = useRef(onStateChange);
   report.current = onStateChange;
 
-  useEffect(() => {
-    let live = true;
-    void supabaseBrowser.rpc('hunt_list').then(({ data }) => {
-      if (live) setHunts(data?.status === 'Hunt.ok' ? (data.hunts ?? []).length : 0);
-    });
-    report.current?.('data');   // the rows are useful before the count arrives
-    return () => { live = false; };
-  }, []);
+  useEffect(() => { report.current?.('data'); }, []);   // the rows are useful before the count arrives
 
   return (
     <section className={styles.section} aria-labelledby="earn-more">
