@@ -8,27 +8,28 @@ import { TextInput, ChoiceChips } from '@academix-admin/forms';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
-import { CheckCircleIcon } from '@/components/Icons/Icons';
+import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import cols from '@/styles/page-columns.module.css';
 import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
-import { SHARE_MAX_QUESTIONS, SHARE_MIN_OPTIONS, SHARE_MIN_QUESTIONS, SHARE_SECONDS, shareText } from '@/lib/share/share-rules';
+import { SHARE_MIN_QUESTIONS, SHARE_SECONDS, buildingProblem, shareText } from '@/lib/share/share-rules';
 import { quizUrl, type MyShareQuiz } from '@/lib/share/share-service';
 import { ShareRewardForm } from '@/lib/share/share-reward';
-import { useShareMakerModel } from './useShareMakerModel';
+import { isBlank, useShareMakerModel } from './useShareMakerModel';
+import Steps, { type Step } from '@/components/Steps/Steps';
+import { feedTitle } from '@/lib/feed/feed-rules';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useFeedIntent, useFeedTopics } from '@/lib/stacks/feed-stack';
-import { FeedDressing, FeedLook } from './feed-dressing';
+import { FeedDressing, FeedLook, TopicTiles } from './feed-dressing';
+import QuestionCard from './question-card';
 import styles from './share-maker.module.css';
 
 const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
 
 /**
- * Make a quiz about yourself (share loop S3). ONE box, as store-manager's till and Take payment: the
- * box asks for a question, then each choice (Enter after each), and the card above it fills in; the
- * right answer is a tap on its chip; Done adds it to the list. Idea chips start a question in one
- * tap. "Change title" turns the same box into the title. Then Try it first, and Publish.
+ * Make a quiz (share loop S3, and the feed's maker). Owner, 26 Dec 2026: it "looked too much". Now the questions are written on the
+ * card people will meet, one box for everything, then one last look. The subject comes first in the feed; the picture, the beat, the
+ * name and the time already have good answers, so only the last look opens them.
  */
 export default function ShareMaker({ groupId = null, groupName = null, feed = false }: { groupId?: string | null; groupName?: string | null; feed?: boolean }) {
   const { theme } = useTheme();
@@ -57,50 +58,74 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
     } catch { /* no clipboard */ }
   };
 
-  const chips = { root: styles.chipsRoot, label: styles.label, group: styles.chips, chip: styles.chip, chipSelected: styles.chipOn };
-  const b = m.building;
-  const hasBuilding = Boolean(b.body.trim()) || b.options.length > 0;
-  const used = new Set([...m.draft.questions.map((q) => q.body.trim()), b.body.trim()]);
+  const b = m.building, blank = isBlank(b);
   const min = feed ? 1 : SHARE_MIN_QUESTIONS;
+  const added = m.draft.questions.length, count = added + (blank ? 0 : 1);
+  const used = new Set([...m.draft.questions.map((q) => q.body.trim()), b.body.trim()]);
   const ideas = feed ? [] : IDEAS.map((k) => t(k)).filter((idea) => !used.has(idea)).slice(0, 4);
-  const count = m.draft.questions.length;
+  const scene = feed ? m.dress.scene ?? 'world' : 'world';
+  const name = m.draft.title.trim(), nameOk = name.length >= 3 && name.length <= 80;
+  const seconds = t('share_seconds_each', { s: m.draft.seconds });
 
-  const boxLabel = m.mode === 'title' ? t('share_title_label')
-    : m.mode === 'note' ? t('fd_note_label')
-    : m.step === 'question' ? t('share_box_question')
-    : m.step === 'choice' ? t('share_box_choice', { n: b.options.length + 1 })
-    : t('share_box_full');
-
-  // The quiz's name, its time per question, how many so far. In the feed it comes last: none of it is needed to post.
-  const titleCard = (
-    <div className={styles.titleCard}>
-      <div className={styles.titleRow}>
-        <h2 className={styles.quizTitle}>{m.draft.title || t('fd_title_auto')}</h2>
-        {m.mode !== 'title' && <button type="button" className={actions.link} onClick={() => { m.changeTitle(); if (feed) document.getElementById('share-box')?.focus(); }}>{t('share_change_title')}</button>}
-      </div>
-      <ChoiceChips<number>
-        label={t('share_seconds_label')}
-        options={SHARE_SECONDS.map((s) => ({ value: s, label: t('share_seconds_each', { s }) }))}
-        value={m.draft.seconds}
-        onChange={m.setSeconds}
-        classNames={chips}
-      />
-      <div className={styles.progress} aria-hidden="true">
-        <i style={{ width: `${Math.min(100, (count / min) * 100)}%` }} className={count >= min ? styles.progressDone : undefined} />
-      </div>
-      <p className={styles.countLine}>{t(feed ? 'fd_count_line' : 'share_count_line', { n: count, min, max: SHARE_MAX_QUESTIONS })}</p>
-    </div>
-  );
+  const steps: Step[] = [
+    ...(feed ? [{
+      id: 'topic', name: t('fd_topic'), title: t('mk_s_topic'), note: t('mk_s_topic_note'), ready: !!m.dress.topic, problem: t('fd_need_topic'),
+      summary: topics.topics.find((x) => x.key === m.dress.topic)?.name ?? '',
+      body: <TopicTiles topics={topics.topics} value={m.dress.topic} onPick={m.setTopic} />,
+    }] : []),
+    {
+      id: 'questions', name: t('mk_questions'), title: t(feed ? 'mk_s_questions' : 'mk_s_about_you'), note: t(feed ? 'mk_s_questions_note' : 'mk_s_about_you_note'),
+      ready: blank ? added >= min : m.buildingReady, problem: t(blank ? (feed ? 'mk_need_one' : 'share_problem_count') : buildingProblem(b) ?? 'share_problem_count'),
+      summary: String(count),
+      nextLabel: !blank && count < min ? t('mk_next_question', { n: count + 1, min }) : undefined,
+      onNext: () => {
+        if (m.text.trim()) { m.submitBox(); return true; }     // words still in the box go on the card first
+        if (blank || !m.buildingReady) return false;
+        m.openQuestion(null);
+        return count < min;
+      },
+      body: <QuestionCard m={m} scene={scene} min={min} ideas={ideas} notes={feed}
+        foot={!feed && !groupId && count === 0 ? <button type="button" className={styles.groupLine} onClick={() => nav.push('share_groups')}>{t('mk_group_line')}</button> : undefined} />,
+    },
+    ...(feed ? [{
+      id: 'look', name: t('mk_look'), title: t('mk_s_look'), optional: true, ready: !!m.dress.scene && !!m.dress.beat,
+      summary: m.dress.beat ? t(`fd_beat_${m.dress.beat}`) : '',
+      body: <><FeedLook text={m.draft.questions[0]?.body ?? t('fd_look_hint')} scene={m.dress.scene} /><FeedDressing dress={m.dress} onScene={m.setScene} onBeat={m.setBeat} /></>,
+    }] : []),
+    {
+      id: 'name', name: t('mk_name'), title: t('mk_s_name'), optional: true, ready: feed ? !name || nameOk : nameOk, problem: t('share_problem_title'),
+      summary: `${name || t('fd_title_auto')} · ${seconds}`,
+      body: (
+        <>
+          <TextInput id="quiz-name" name="quiz-name" label={t('share_title_label')} hint={feed ? feedTitle(m.draft) || t('fd_title_auto') : t('share_title_label')} value={m.draft.title} onChange={m.setTitle} maxLength={80} classNames={authFieldClasses('default')} />
+          <ChoiceChips<number>
+            label={t('share_seconds_label')}
+            options={SHARE_SECONDS.map((s) => ({ value: s, label: t('share_seconds_each', { s }) }))}
+            value={m.draft.seconds}
+            onChange={m.setSeconds}
+            classNames={{ root: styles.chipsRoot, label: styles.label, group: styles.chips, chip: styles.chip, chipSelected: styles.chipOn }}
+          />
+        </>
+      ),
+    },
+  ];
+  const at = Math.min(m.at, steps.length), making = !m.made && !(view === 'mine' && !groupId);
+  const optional = steps[at]?.optional;
+  const back = () => {
+    if (!making || at === 0) { void nav.pop(); return; }
+    // An optional step was opened from the last look, and the last look follows the questions.
+    m.setAt(optional ? steps.length : at >= steps.length ? steps.findIndex((s) => s.id === 'questions') : at - 1);
+  };
 
   return (
     <Scaffold
       bodyClassName={styles.body}
-      appBar={<div className={cols.appBar}><Header title={title} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
+      appBar={<div className={cols.appBar}><Header title={title} theme={theme} onBack={back} position="static" /></div>}
     >
-      <div className={styles.content}>
+      <div className={`${styles.content} ${making ? styles.making : ''}`}>
         {groupId ? (
           <p className={styles.forGroup}>{t('sg_making_for', { name: groupName ?? '' })}</p>
-        ) : (
+        ) : making && at > 0 ? null : (
           <ChoiceChips<'new' | 'mine'>
             label={t('sg_view')}
             options={[{ value: 'new', label: t(feed ? 'fd_new_quiz' : 'mk_new') }, { value: 'mine', label: t('mk_yours', { n: String((m.mine.data ?? []).length) }) }]}
@@ -127,111 +152,11 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
             </div>
           </section>
         ) : (
-          <section className={styles.composer} aria-label={title}>
-            {feed && <FeedLook text={b.body || m.draft.questions[0]?.body || t('fd_look_hint')} scene={m.dress.scene} />}
-            {!feed && titleCard}
-            {!groupId && !feed && (
-              <button type="button" className={styles.groupLine} onClick={() => nav.push('share_groups')}>{t('mk_group_line')}</button>
-            )}
-            {count > 0 && (
-              <ol className={styles.list}>
-                {m.draft.questions.map((q, i) => (
-                  <li key={`${i}-${q.body}`} className={styles.card}>
-                    <div className={styles.cardTop}>
-                      <p className={styles.cardQ}><span className={styles.num}>{i + 1}</span>{q.body}</p>
-                      <div className={styles.cardTools}>
-                        <button type="button" className={actions.link} onClick={() => m.editQuestion(i)}>{t('share_edit')}</button>
-                        <button type="button" className={actions.link} onClick={() => m.removeQuestion(i)}>{t('share_remove')}</button>
-                      </div>
-                    </div>
-                    <ul className={styles.cardChoices}>
-                      {q.options.map((o, oi) => (
-                        <li key={oi} className={o.correct ? styles.rightChoice : undefined}>
-                          {o.correct && <CheckCircleIcon size={16} aria-hidden="true" />}
-                          <span>{o.body}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            {hasBuilding && m.mode !== 'title' && (
-              <div className={`${styles.card} ${styles.building}`} aria-live="polite">
-                <p className={styles.cardQ}><span className={styles.num}>{(m.editingAt ?? count) + 1}</span>{b.body || '…'}</p>
-                {b.options.length > 0 && (
-                  <ChoiceChips<number>
-                    label={b.options.length >= SHARE_MIN_OPTIONS ? t('share_tap_right') : t('share_add_two')}
-                    options={b.options.map((o, i) => ({ value: i, label: o }))}
-                    value={b.right}
-                    onChange={m.markRight}
-                    classNames={chips}
-                  />
-                )}
-                {feed && b.note && <p className={styles.muted}>{b.note}</p>}
-                <div className={styles.cardActions}>
-                  {feed && m.buildingReady && m.mode === 'build' && (
-                    <button type="button" className={actions.link} onClick={m.startNote}>{t(b.note ? 'fd_note_edit' : 'fd_note_add')}</button>
-                  )}
-                  {b.options.length > 0 && (
-                    <button type="button" className={actions.link} onClick={() => m.removeChoice(b.options.length - 1)}>{t('share_remove_last')}</button>
-                  )}
-                  <button type="button" className={actions.link} onClick={m.cancelBuilding}>{t('cancel_text')}</button>
-                  <button type="button" className={`${actions.primary} ${styles.done}`} disabled={!m.buildingReady} onClick={m.addQuestion}>{t('share_done')}</button>
-                </div>
-              </div>
-            )}
-
-            {m.mode === 'build' && m.step === 'question' && !hasBuilding && m.canAdd && ideas.length > 0 && (
-              <div className={styles.ideas}>
-                <p className={styles.label}>{t('share_ideas')}</p>
-                <div className={styles.chips}>
-                  {ideas.map((idea) => (
-                    <button key={idea} type="button" className={styles.chip} onClick={() => m.startFromIdea(idea)}>{idea}</button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {(m.canAdd || m.mode !== 'build') && (
-              <form className={styles.box} onSubmit={(e) => { e.preventDefault(); m.submitBox(); }}>
-                <TextInput
-                  id="share-box"
-                  name="share-box"
-                  label={boxLabel}
-                  hint={m.mode === 'title' ? t('share_title_label') : m.mode === 'note' ? t('fd_note_hint') : m.step === 'question' ? t(feed ? 'fd_box_hint' : 'share_box_question_hint') : t('share_box_choice_hint')}
-                  value={m.text}
-                  onChange={(v) => m.setText(v)}
-                  maxLength={m.mode === 'title' ? 80 : m.mode === 'note' ? 240 : m.step === 'question' ? 160 : 80}
-                  disabled={m.mode === 'build' && m.step === 'full'}
-                  inputProps={{ enterKeyHint: m.mode === 'build' ? 'next' : 'done' }}
-                  suffix={
-                    <button type="submit" className={authStyles.fieldAction} disabled={!m.text.trim()}>
-                      {m.mode === 'build' ? t('share_add') : t('share_save_title')}
-                    </button>
-                  }
-                  classNames={authFieldClasses('default')}
-                />
-                {m.mode !== 'build' && (
-                  <button type="button" className={`${actions.link} ${styles.boxCancel}`} onClick={m.cancelTitle}>{t('cancel_text')}</button>
-                )}
-              </form>
-            )}
-
-            {feed && <FeedDressing topics={topics.topics} dress={m.dress} onTopic={m.setTopic} onScene={m.setScene} onBeat={m.setBeat} />}
-            {feed && titleCard}
-
-            {m.error && <p className={styles.error} role="alert">{t(m.error)}</p>}
-            {!m.error && m.problem && count > 0 && <p className={styles.hint}>{t(m.problem)}</p>}
-            {feed && <p className={styles.hint}>{t('fd_make_yours')}</p>}
-            <div className={feed ? styles.row1 : styles.row2}>
-              {!feed && <button type="button" className={actions.secondary} disabled={!!m.problem || m.busy} onClick={() => nav.push('share_preview')}>{t('share_try_first')}</button>}
-              <button type="button" className={actions.primary} disabled={!!m.problem || m.busy} onClick={() => { void m.publish(); }}>
-                {m.busy ? <span className={actions.spinner} aria-hidden="true" /> : t(feed ? 'fd_post' : 'share_publish')}
-              </button>
-            </div>
-          </section>
+          <Steps steps={steps} at={at} onAt={m.setAt} lastTitle={t(feed ? 'mk_l_feed' : 'mk_l_share')} lastNote={t(feed ? 'fd_make_yours' : 'mk_l_share_note')}
+            preview={steps[at]?.id === 'questions' || optional ? undefined : <FeedLook text={feed ? m.draft.questions[0]?.body ?? t('fd_look_hint') : m.draft.title} scene={scene} />}
+            finish={{ label: t(feed ? 'fd_post' : 'share_publish'), run: () => { void m.publish(); } }} finishing={m.busy} error={m.error && t(m.error)}>
+            {!feed && <button type="button" className={actions.secondary} disabled={!!m.problem || m.busy} onClick={() => nav.push('share_preview')}>{t('share_try_first')}</button>}
+          </Steps>
         )}
 
         {view === 'mine' && !groupId && (

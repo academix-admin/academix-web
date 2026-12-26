@@ -166,9 +166,8 @@ export default function AdvertisePage() {
   return (
     <Scaffold appBar={<Header title={title} theme={theme} onBack={back} position="static" />}>
       {editId && !filled.current && !editing ? <div className={styles.page}><div className={styles.skeleton} aria-hidden="true" /></div> : (
-        <Steps steps={steps} at={d.at} onAt={(at) => put({ at })} preview={preview} lastTitle={t(editId ? 'ads_l_edit' : 'ads_l_new')} lastNote={t('ads_rules')}
+        <Steps error={problem} steps={steps} at={d.at} onAt={(at) => put({ at })} preview={preview} lastTitle={t(editId ? 'ads_l_edit' : 'ads_l_new')} lastNote={t('ads_rules')}
           finish={{ label: t(editId ? 'ads_save' : 'ads_send'), run: () => void save() }} finishing={busy} blocked={picBusy}>
-          {problem && <p className={styles.problem} role="alert">{problem}</p>}
         </Steps>
       )}
     </Scaffold>

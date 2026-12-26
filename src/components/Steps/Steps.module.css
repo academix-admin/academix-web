@@ -1,8 +1,9 @@
-.root { display: grid; gap: 40px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 16px 24px; box-sizing: border-box; align-content: start; }
-.main { display: grid; gap: 20px; min-width: 0; align-content: start; }
+.root { overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 16px 24px; box-sizing: border-box; align-content: start; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; align-content: start; }
 .aside { display: none; }
 @container page (min-width: 900px) {
-  .root { grid-template-columns: minmax(0, 1fr) 360px; padding: 16px 32px 32px; }
+  .root { padding: 16px 32px 32px; }
+  .root:has(> .aside) { grid-template-columns: minmax(0, 1fr) 360px; }
   .aside { display: block; position: sticky; top: 16px; align-self: start; }
   .look { display: none; }
 }
@@ -10,12 +11,12 @@
 .bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--sunken); transition: background-color 0.25s; }
 .bar .done { background: var(--accent); }
 .bar .now { background: var(--accent); opacity: 0.55; }
-.step { display: grid; gap: 20px; min-width: 0; animation: in 0.24s ease-out; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; animation: in 0.24s ease-out; }
 @keyframes in { from { opacity: 0; transform: translateX(18px); } }
 .head { display: grid; gap: 6px; }
 .head h2 { margin: 0; color: var(--ink); font-size: clamp(26px, 7cqw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; outline: none; }
 .head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
-.problem { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger); font-weight: 600; }
+.problem, .head .problem { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger); font-weight: 600; }
 .rows { margin: 0 -16px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .rows li { border-bottom: 1px solid var(--line); }
 .rows button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }

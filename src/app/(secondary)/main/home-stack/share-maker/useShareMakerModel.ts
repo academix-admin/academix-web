@@ -13,14 +13,17 @@ import { dressProblem, feedErrorKey, feedTitle, type FeedDress } from '@/lib/fee
 import { useDemandState } from '@academix-admin/state-stack';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
-export type BoxMode = 'build' | 'title' | 'note';
+/** What the one box is taking: the question and its choices, the question's words again, or why the answer is right. */
+export type BoxMode = 'build' | 'question' | 'note';
+/** Nothing written on the card yet. */
+export const isBlank = (b: Building) => !b.body.trim() && b.options.length === 0;
 const UNDRESSED: FeedDress = { topic: null, scene: null, beat: null };
 
 /**
  * Making a quiz about yourself (share loop S3; the server is share_create_quiz), through ONE box
  * (store-manager's rule: no page of fields). The box asks for a question, then each choice, Enter
  * after each; the right answer is a tap on its chip; Done adds the question to the list above. An
- * added question goes back into the box to edit. "Change title" turns the same box into the title.
+ * added question goes back into the box to edit.
  * The draft, the question in the box included, is kept on this device until published.
  *
  * `feed`: for the quiz feed instead (Part XI): one question is enough, its title is optional, and it needs a subject, a picture and
@@ -32,6 +35,7 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
   const firstName = userData ? capitalize(getLastNameOrSingle(userData.usersNames)) : '';
   const { draft, setDraft } = useShareDraft(usersId, starterDraft(feed ? '' : titleFor(firstName)), feed ? 'feed' : 'share');
   const [dress, , setDress] = useDemandState<FeedDress>(UNDRESSED, { key: `feed-dress:${usersId ?? 'none'}`, scope: 'secondary_flow', deps: [usersId] });
+  const [at, , setAt] = useDemandState<number>(0, { key: `maker-at:${feed ? 'feed' : 'share'}:${usersId ?? 'none'}`, scope: 'secondary_flow', deps: [usersId, feed] });
   const { mine, reload: reloadMine } = useMyShareQuizzes(usersId);
   const [text, setText] = useState('');
   const [mode, setMode] = useState<BoxMode>('build');
@@ -52,12 +56,13 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     setError(null);
   }, [setDraft]);
 
-  /** Enter in the box: the title, the question, or the next choice. */
+  /** Enter in the box: the question, the next choice, or a note. */
   const submitBox = useCallback(() => {
     const value = text.trim();
-    if (mode === 'title') {
-      if (value.length >= 3 && value.length <= 80) { edit((d) => { d.title = value; }); setMode('build'); setText(''); }
-      else setError('share_problem_title');
+    if (mode === 'question') {
+      if (!value || value.length > 160) { setError('share_problem_question'); return; }
+      edit((d) => { if (d.building) d.building.body = value; });
+      setMode('build'); setText('');
       return;
     }
     if (mode === 'note') {
@@ -76,20 +81,6 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     setText('');
   }, [text, mode, step, edit]);
 
-  /** Done: the question in the box joins the list (back at its place when it was being edited). */
-  const addQuestion = useCallback(() => {
-    const problem = buildingProblem(building);
-    if (problem) { setError(problem); return; }
-    edit((d) => {
-      const q = toQuestion(building);
-      if (building.at !== null && building.at <= d.questions.length) d.questions.splice(building.at, 0, q);
-      else d.questions.push(q);
-      d.building = null;
-    });
-    setText('');
-    setMode('build');
-  }, [building, edit]);
-
   const problem = feed ? draftProblem({ ...draft, title: feedTitle(draft) }, 1) ?? dressProblem(dress) : draftProblem(draft);
   const publish = useCallback(async (): Promise<boolean> => {
     if (problem || busy) { setError(problem); return false; }
@@ -100,14 +91,15 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     setMade({ code: r.data.code, title: feed ? feedTitle(draft) : draft.title.trim(), quizId: r.data.quiz_id });
     setDraft(starterDraft(feed ? '' : titleFor(firstName)));
     if (feed) setDress(UNDRESSED);
+    setAt(0);
     reloadMine();
     return true;
-  }, [draft, problem, busy, setDraft, titleFor, firstName, reloadMine, groupId, feed, dress, lang, setDress]);
+  }, [draft, problem, busy, setDraft, titleFor, firstName, reloadMine, groupId, feed, dress, lang, setDress, setAt]);
 
   return {
     draft, building, step, mode, text, busy, error, made, mine, reloadMine, editingAt,
     problem,
-    dress,
+    dress, at, setAt,
     /** A subject brings its own picture and beat; either can be changed after. */
     setTopic: (key: string) => { setDress((d) => ({ topic: key, scene: !d.scene || d.scene === d.topic ? key : d.scene, beat: !d.beat || d.beat === d.topic ? key : d.beat })); setError(null); },
     setScene: (key: string) => { setDress((d) => ({ ...d, scene: key })); setError(null); },
@@ -117,7 +109,6 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     canAdd: draft.questions.length < SHARE_MAX_QUESTIONS || editingAt !== null,
     setText: (v: string) => { setText(v); setError(null); },
     submitBox,
-    addQuestion,
     /** An idea chip starts the question in the box. */
     startFromIdea: (idea: string) => { edit((d) => { d.building = { ...emptyBuilding(), body: idea }; }); setMode('build'); setText(''); },
     markRight: (i: number) => edit((d) => { if (d.building) d.building.right = i; }),
@@ -126,25 +117,25 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
       b.options.splice(i, 1);
       if (b.right === i) b.right = null; else if (b.right !== null && b.right > i) b.right -= 1;
     }),
-    /** Clears the question in the box (an edited one goes back to its place unchanged). */
-    cancelBuilding: () => edit((d) => {
-      const b = d.building;
-      if (b && b.at !== null && buildingProblem(b) === null) d.questions.splice(Math.min(b.at, d.questions.length), 0, toQuestion(b));
-      d.building = null;
-    }),
-    editQuestion: (i: number) => edit((d) => {
-      const target = d.questions[i];
-      // A question already in the box goes back to its place first; find the tapped one again after.
-      if (d.building && buildingProblem(d.building) === null && d.building.at !== null) {
-        d.questions.splice(Math.min(d.building.at, d.questions.length), 0, toQuestion(d.building));
-      }
-      const at = d.questions.indexOf(target);
-      const [q] = d.questions.splice(at, 1);
-      d.building = fromQuestion(q, at);
-    }),
-    removeQuestion: (i: number) => edit((d) => { d.questions.splice(i, 1); }),
-    changeTitle: () => { setMode('title'); setText(draft.title); setError(null); },
-    cancelTitle: () => { setMode('build'); setText(''); },
+    /** The question on the card goes, new or added before. */
+    dropBuilding: () => { edit((d) => { d.building = null; }); setMode('build'); setText(''); },
+    /** Opens another question (its place in the whole list), or a blank one. The one on the card joins the list first; half a question stays put. */
+    openQuestion: (i: number | null) => {
+      const stuck = isBlank(building) ? null : buildingProblem(building);
+      if (stuck) { setError(stuck); return; }
+      edit((d) => {
+        const b = d.building;            // the draft as it is now, so asking twice never drops a question
+        if (b && !isBlank(b)) {
+          if (b.at !== null && b.at <= d.questions.length) d.questions.splice(b.at, 0, toQuestion(b)); else d.questions.push(toQuestion(b));
+        }
+        d.building = null;
+        if (i !== null && i < d.questions.length) { const [q] = d.questions.splice(i, 1); d.building = fromQuestion(q, i); }
+      });
+      setMode('build'); setText('');
+    },
+    rewriteQuestion: () => { setMode('question'); setText(building.body); },
+    cancelBox: () => { setMode('build'); setText(''); setError(null); },
+    setTitle: (v: string) => edit((d) => { d.title = v; }),
     setSeconds: (v: number) => edit((d) => { d.seconds = v; }),
     publish,
     close: async (quizId: string) => {

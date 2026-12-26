@@ -17,6 +17,10 @@ export type Step = {
   /** What they chose, in a few words, for the last look. */
   summary: ReactNode;
   body: ReactNode;
+  /** It already has a good answer: Continue passes it by, and the last look opens it. */
+  optional?: boolean;
+  /** The step has more to do on this screen (the next question). Its own word for the button, and `true` when it used the tap. */
+  nextLabel?: string; onNext?: () => boolean;
 };
 
 /**
@@ -24,7 +28,7 @@ export type Step = {
  * One question a screen, what it is becoming beside it, then one last look where every answer opens again with a tap.
  * The page keeps `at` and the answers (state-stack), so leaving and coming back loses nothing. `steps.length` is the last look.
  */
-export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, finish, finishing = false, blocked = false, children }: {
+export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, finish, finishing = false, blocked = false, error, children }: {
   steps: Step[]; at: number; onAt: (at: number) => void;
   /** What they are making, filling in as they go: beside the form on a wide page, in the last look on a phone. */
   preview?: ReactNode;
@@ -33,7 +37,9 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
   finishing?: boolean;
   /** Something is still being saved (a picture): the button waits. */
   blocked?: boolean;
-  /** Under the rows of the last look: a price, a message. */
+  /** Why finishing didn't work: said at the top, in view, never behind the button. */
+  error?: string | null;
+  /** Under the rows of the last look: a price, another way on. */
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -50,6 +56,10 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
     heading.current?.scrollIntoView({ block: 'end' });
   }, [at]);
 
+  // The bar counts the screens on the way: an optional one is opened from the last look, so it stands there.
+  const path = steps.filter((s) => !s.optional);
+  const along = step && !step.optional ? path.indexOf(step) : path.length;
+  useEffect(() => { if (error) heading.current?.scrollIntoView({ block: 'end' }); }, [error, finishing]);
   const missing = steps.findIndex((s) => !s.ready);
   const go = () => {
     if (finishing || blocked) return;
@@ -57,20 +67,23 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
       if (missing >= 0) { setChanging(true); onAt(missing); return; }
       finish.run(); return;
     }
+    if (step.onNext?.()) { setTried(false); return; }
     if (!step.ready) { setTried(true); return; }
-    if (changing) { setChanging(false); onAt(steps.length); } else onAt(at + 1);
+    const next = steps.findIndex((s, i) => i > at && !s.optional);
+    if (changing || step.optional || next < 0) { setChanging(false); onAt(steps.length); } else onAt(next);
   };
 
   return (
     <div className={styles.root}>
       <div className={styles.main}>
-        <div className={styles.bar} role="progressbar" aria-valuemin={1} aria-valuemax={steps.length + 1} aria-valuenow={Math.min(at, steps.length) + 1} aria-label={t('steps_progress')}>
-          {[...steps, null].map((s, i) => <i key={s?.id ?? 'last'} className={i < at ? styles.done : i === at ? styles.now : undefined} />)}
+        <div className={styles.bar} role="progressbar" aria-valuemin={1} aria-valuemax={path.length + 1} aria-valuenow={along + 1} aria-label={t('steps_progress')}>
+          {[...path, null].map((s, i) => <i key={s?.id ?? 'last'} className={i < along ? styles.done : i === along ? styles.now : undefined} />)}
         </div>
         <form key={step?.id ?? 'last'} className={styles.step} onSubmit={(e) => { e.preventDefault(); go(); }}>
           <header className={styles.head}>
             <h2 ref={heading} tabIndex={-1}>{step ? step.title : lastTitle}</h2>
             {(step ? step.note : lastNote) && <p>{step ? step.note : lastNote}</p>}
+            {!step && error && <p className={styles.problem} role="alert">{error}</p>}
           </header>
           {step ? step.body : (
             <>
@@ -95,7 +108,7 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
         <FloatingActionSpacer />
       </div>
       {preview && <aside className={styles.aside} aria-label={t('ads_preview')}>{preview}</aside>}
-      <FloatingAction label={step ? (changing ? t('steps_done') : t('steps_next')) : finish.label} onClick={go} align="center" wide loading={finishing || blocked} />
+      <FloatingAction label={step ? step.nextLabel ?? (changing || step.optional ? t('steps_done') : t('steps_next')) : finish.label} onClick={go} align="center" wide loading={finishing || blocked} />
     </div>
   );
 }

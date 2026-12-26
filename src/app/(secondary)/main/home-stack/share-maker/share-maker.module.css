@@ -1,6 +1,5 @@
-/* Make a quiz about yourself: one readable column; the added questions as cards; ONE box at the foot
-   of the composer (store-manager's rule). Fields are forms' TextInput in the sign-in look; chips are
-   forms' ChoiceChips. */
+/* Make a quiz about yourself: the steps are components/Steps, the question being written is
+   question-card; here are the switch, what comes after posting, and the quizzes already made. */
 .body { background: var(--bg); }
 .content {
   max-width: 640px;
@@ -10,15 +9,11 @@
   gap: 32px;
   box-sizing: border-box;
 }
-.composer { display: grid; gap: 16px; }
+/* The steps bring their own edges. */
+.making { max-width: none; padding-inline: 0; gap: 16px; }
+.making > .segRoot, .making > .forGroup { justify-self: center; width: calc(100% - 32px); max-width: 608px; box-sizing: border-box; }
 .muted { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
-.hint { margin: 0; color: var(--muted); font-size: 14px; }
-.error { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); }
 .label { display: block; margin: 0 0 8px; font-weight: 700; color: var(--ink); font-size: 15px; }
-
-.titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.quizTitle { margin: 0; font-size: clamp(22px, 5vw, 26px); line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
-.titleRow > button { flex: 0 0 auto; }
 
 /* ChoiceChips draws a fieldset + legend: no browser frame around it. */
 .chipsRoot { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -33,43 +28,6 @@
 .chip:hover { border-color: var(--accent); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chipOn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-
-.countLine { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; }
-
-/* A question card: number, question, choices (the right one marked), actions on one line. */
-.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.card {
-  display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--bg);
-}
-.building { border-color: var(--accent); background: var(--accent-soft); }
-.cardTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.cardTools { flex: 0 0 auto; display: flex; gap: 14px; }
-.cardTools > button { font-size: 14px; }
-.cardQ { display: flex; gap: 10px; align-items: baseline; margin: 0; font-weight: 700; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
-.num {
-  flex: 0 0 auto;
-  display: inline-grid; place-items: center;
-  width: 24px; height: 24px; border-radius: 50%;
-  background: var(--surface); color: var(--muted); font-size: 13px;
-}
-.building .num { background: var(--bg); color: var(--accent); }
-.cardChoices { margin: 0; padding: 0 0 0 34px; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 15px; }
-.cardChoices li { display: inline-flex; align-items: center; gap: 4px; }
-.rightChoice { color: var(--accent); font-weight: 700; }
-.cardActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; }
-.done { width: auto; min-height: 40px; padding: 0 20px; }
-
-.ideas { display: grid; gap: 0; }
-
-/* The one box */
-/* The one box: its Add sits inside the field (authStyles.fieldAction), never beside it. */
-.box { display: grid; gap: 4px; }
-.boxCancel { justify-self: end; }
 
 .made { display: grid; gap: 12px; padding: 20px; border-radius: 16px; background: var(--accent-soft); }
 .h2 { margin: 0; font-size: 20px; color: var(--ink); }
@@ -87,13 +45,6 @@
 .mineTitle:hover { text-decoration: underline; }
 .mineActions { display: flex; gap: 16px; }
 
-/* 5.4j: groups, from the maker. */
-.groupsLink { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.groupsLink:hover { background: var(--sunken); }
-.groupsLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.groupsWords { display: grid; gap: 2px; flex: 1; min-width: 0; }
-.groupsTitle { font-size: 15px; font-weight: 700; }
-.groupsBody { font-size: 13px; line-height: 1.4; color: var(--muted); }
 .forGroup { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 700; }
 
 /* Owner, 23 Dec: one view at a time; a title card with progress; the group link as one line. */
@@ -103,14 +54,8 @@
 .segItem { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .segItem:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .segOn { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-.titleCard { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.progress { height: 6px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
-.progress i { display: block; height: 100%; border-radius: inherit; background: var(--accent-fill); transition: width 0.2s ease; }
-.progressDone { background: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
 .groupLine { justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .groupLine:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more { justify-self: center; min-height: 40px; padding: 0 14px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .closed { display: grid; gap: 8px; }
 .closed > summary { cursor: pointer; padding: 8px 0; color: var(--muted); font-size: 14px; font-weight: 700; }
-.row1 { display: grid; }
