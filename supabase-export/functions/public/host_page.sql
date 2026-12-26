@@ -14,18 +14,15 @@ DECLARE v_uid uuid := auth.uid(); v_approved int; v_plays int; v_groups int; v_u
 BEGIN
   IF v_uid IS NULL THEN RETURN jsonb_build_object('status', 'Host.sign_up'); END IF;
   IF NOT EXISTS (SELECT 1 FROM users_table WHERE users_id = p_host_id) THEN RETURN jsonb_build_object('status', 'Host.not_found'); END IF;
-  -- _hosts_04: found by the index, not by opening every question in the bank.
-  SELECT count(*) INTO v_approved FROM questions_table q
-  WHERE q.questions_created_by @? v_mine AND q.approval_status @? '$.* ? (@ == "Approval.approved")';
-  SELECT count(*) INTO v_plays FROM question_tracker_table t
-  JOIN pools_question_table pqt ON pqt.pools_question_id = t.pools_question_id
-  JOIN questions_table q ON q.questions_id = pqt.questions_id
-  WHERE q.questions_created_by @? v_mine;
+  -- _public_01: counts kept ready by _count_roll. Nothing here grows with the bank, the players or the followers.
+  SELECT approved, plays, followers INTO v_approved, v_plays, v_followers FROM maker_count_table WHERE users_id = p_host_id;
+  v_approved := coalesce(v_approved, 0); v_plays := coalesce(v_plays, 0);
+  -- A small following is counted as it is now; a large one is the kept number.
+  IF coalesce(v_followers, 0) < 5000 THEN SELECT count(*) INTO v_followers FROM users_followers_table WHERE users_creator_id = p_host_id; END IF;
   SELECT count(*) INTO v_groups FROM share_group_table g
   WHERE g.share_group_owner = p_host_id AND g.share_group_closed_at IS NULL
     AND (SELECT count(*) FROM share_group_member_table m WHERE m.share_group_id = g.share_group_id) >= 5;
   SELECT count(*) INTO v_upheld FROM question_correction_table WHERE creator_id = p_host_id;
-  SELECT count(*) INTO v_followers FROM users_followers_table WHERE users_creator_id = p_host_id;
   RETURN jsonb_build_object(
     'status', 'Host.ok',
     'host', get_user_fields(p_host_id, ARRAY['users_id', 'users_names', 'users_username', 'users_image']),
@@ -41,9 +38,8 @@ BEGIN
                WHERE t.topics_created_by @? v_mine AND t.topics_visible AND t.visibility = 'public'
                  AND coalesce(t.approval_status ->> p_locale, t.approval_status ->> 'en') = 'Approval.approved'
                LIMIT 30) x
-        CROSS JOIN LATERAL (SELECT count(*) AS n, count(*) FILTER (WHERE a.ok) AS good, count(*) FILTER (WHERE a.ok AND q.questions_bank = 'practice') AS practice
-          FROM questions_table q CROSS JOIN LATERAL (SELECT coalesce(q.approval_status ->> p_locale, q.approval_status ->> 'en') = 'Approval.approved' AS ok) a
-         WHERE q.topics_id = x.topics_id) c), '[]'::jsonb),
+        CROSS JOIN LATERAL (SELECT coalesce(k.n, 0) AS n, coalesce(k.good, 0) AS good, coalesce(k.practice, 0) AS practice
+          FROM (SELECT 1) one LEFT JOIN topic_count_table k ON k.topics_id = x.topics_id) c), '[]'::jsonb),
     'badges', (SELECT COALESCE(jsonb_agg(b), '[]'::jsonb) FROM (
         SELECT 'Badge.first_question' AS b WHERE v_approved >= 1
         UNION ALL SELECT 'Badge.ten_questions' WHERE v_approved >= 10
