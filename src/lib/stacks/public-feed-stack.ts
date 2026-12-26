@@ -54,8 +54,6 @@ export function usePublicFeed(lang: string, place: string, first: PublicFeed | n
   const patch = useCallback((quizId: string, change: (c: FeedCard) => FeedCard) => {
     set((s) => ({ ...s, cards: s.cards.map((c) => (c.id === quizId ? change(c) : c)) }));
   }, [set]);
-  /** A new round of the same questions, for someone who has answered them all. */
-  const again = useCallback(() => { set({ cards: [], picked: {}, page: 0, more: true, status: 'loading' }); load(); }, [set, load]);
 
-  return { feed, load, answer, patch, again };
+  return { feed, load, answer, patch };
 }

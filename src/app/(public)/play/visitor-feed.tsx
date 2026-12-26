@@ -41,7 +41,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   const toast = useToast();
   const { userData } = useUserData();
   const member = Boolean(userData?.usersId);
-  const { feed: f, load, answer, patch, again } = usePublicFeed(lang, place, first[lang] ?? first.en);
+  const { feed: f, load, answer, patch } = usePublicFeed(lang, place, first[lang] ?? first.en);
   const items = useMemo(() => visitorItems(f.cards, Boolean(lead), member), [f.cards, Boolean(lead), member]);
   const [at, setAt] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -103,7 +103,8 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     : waiting ? <div className={feed.wait} role="status" aria-label={t('loading')}><i /><i /><i /></div>
     : <End title={t('fd_seen_all')} body={t('fd_seen_all_body')}>
         <Link className={actions.primary} href={member ? '/main' : '/signup'}>{t(member ? 'pf_open' : 'sign_up')}</Link>
-        <button type="button" className={feed.quiet} onClick={() => { setAt(0); again(); }}>{t('try_again')}</button>
+        <Link className={`${feed.quiet} ${styles.plainLink}`} href="/practise">{t('pf_practise')}</Link>
+        {!member && <Link className={`${feed.quiet} ${styles.plainLink}`} href="/try/quiz">{t('fd_make')}</Link>}
       </End>;
 
   return (

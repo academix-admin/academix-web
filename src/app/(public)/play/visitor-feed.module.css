@@ -11,11 +11,13 @@
 .words ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 10px; font-weight: 600; }
 .words li { display: flex; align-items: center; gap: 10px; }
 .words li svg { flex: none; color: var(--accent); }
+.plainLink { text-decoration: none; }
 .quietLink { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; text-decoration: none; }
 .onPicture { gap: 4px; }
 .onPicture .words, .onPicture .words p { color: #fff; }
 .onPicture .words li svg { color: var(--hot); }
-.onPicture .quietLink { color: #fff; }
+.onPicture .plainLink { text-decoration: none; }
+.quietLink { color: #fff; }
 
 .ask { justify-items: center; text-align: center; }
 .ask > a { width: 100%; }
