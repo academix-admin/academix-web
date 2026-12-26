@@ -8,6 +8,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { dialogLayout } from '@/styles/dialog-layout';
 import styles from './TodaysFact.module.css';
+import { dayKept } from '@/lib/stacks/effects';
 
 /**
  * The fact of the day (owner, 22 Dec 2026): the streak's daily tap opens a short fact, not a bare
@@ -100,10 +101,7 @@ export function DailyCheckIn() {
         const { data, error } = await supabaseBrowser.rpc('claim_user_streaks', { p_locale: lang });
         if (!error && (data?.status === 'StreaksReward.success' || data?.status === 'StreaksReward.existing')) {
           try { localStorage.setItem(key, today()); } catch { /* fine */ }
-          if (data.status === 'StreaksReward.success') {
-            StateStack.core.resetDemand('secondary_flow', 'dailyStreaks');
-            StateStack.core.resetDemand('secondary_flow', 'academixRatioData');
-          }
+          if (data.status === 'StreaksReward.success') dayKept();
         }
       } finally {
         busy.current = false;

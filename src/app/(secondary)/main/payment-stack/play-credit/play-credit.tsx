@@ -12,6 +12,7 @@ import { usePlayCredit, creditSource, type PlayCredit as Credit } from '@/lib/st
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import styles from './play-credit.module.css';
+import { moneyMoved, rewardClaimed } from '@/lib/stacks/effects';
 
 /**
  * Play credit (ACADEMIX_PLAN 5.4i, owner 23 Dec 2026): what makes up your play credit, like a second
@@ -62,7 +63,7 @@ export default function PlayCredit() {
       setClaiming(false);
       if (gs === 'Gift.claimed') {
         setVoucher(''); setMessage({ text: t('pcr_voucher_gift_claimed', { amount: String(gift.data.amount), from: String(gift.data.from ?? '') }), good: true });
-        reload(); return;
+        moneyMoved({ credit: Number(gift.data.amount) || 0 }); return;
       }
       setMessage({ text: t(`pcr_voucher_gift_${gs.replace('Gift.', '')}`), good: false });
       return;
@@ -73,7 +74,7 @@ export default function PlayCredit() {
     if (s === 'Giveback.claimed') {
       setVoucher(''); setPassword(''); setNeedPassword(false);
       setMessage({ text: t('pcr_voucher_added'), good: true });
-      reload();
+      rewardClaimed();
       return;
     }
     if (s === 'Giveback.invalid_password' && !needPassword) { setNeedPassword(true); setMessage({ text: t('pcr_voucher_password'), good: false }); return; }

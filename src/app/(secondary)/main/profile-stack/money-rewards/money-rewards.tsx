@@ -12,6 +12,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from '../question-bank/question-bank.module.css';
 import own from './money-rewards.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Money and rewards (ACADEMIX_PLAN 5.4m, _treasury_03; owner 24 Dec 2026), for administrators (treasury_overview checks
@@ -33,9 +34,9 @@ function useMoneyOverview() {
   const { userData } = useUserData();
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow' });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('treasury_overview', { p_days: 30 });
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Treasury.not_allowed') { set('denied'); return; }
       set({
         envelopes: (data?.envelopes ?? []) as Envelope[], pots: (data?.pots ?? []) as Pot[],

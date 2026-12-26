@@ -146,7 +146,7 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
           </div>
         </div>
 
-        {failed ? (
+        {failed && !questions ? (
           <div className={styles.state}>
             <p>{t('cf_load_failed')}</p>
             <button type="button" className={styles.quiet} onClick={() => { StateStack.core.resetDemand('secondary_flow', key); load(); }}>{t('try_again')}</button>

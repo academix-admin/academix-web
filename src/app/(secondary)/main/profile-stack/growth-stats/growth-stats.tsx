@@ -10,6 +10,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import styles from './growth-stats.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Growth (owner, 23 Dec 2026: "every 100 person brings at least 2... starting from me and my team"), for
@@ -39,9 +40,9 @@ export default function GrowthStats() {
   const [state, demand] = useDemandState<Loaded>(null, { key, scope: 'secondary_flow', deps: [days] });
 
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('growth_stats', { p_days: days });
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Growth.not_allowed') { set('denied'); return; }
       set(data as Stats);
     });

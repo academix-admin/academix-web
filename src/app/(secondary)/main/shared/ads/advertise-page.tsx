@@ -15,6 +15,7 @@ import PicturePicker from '@/components/PicturePicker/PicturePicker';
 import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
 import { useAdDashboard, naira, type AdCategory } from './use-ad-dashboard';
 import styles from './ads.module.css';
+import { advertChanged, moneyMoved } from '@/lib/stacks/effects';
 
 /**
  * Advertise (_ads_01, _media_01), one question a screen (owner, 26 Dec 2026): what it is, its picture, its words, who sees it,
@@ -92,7 +93,9 @@ export default function AdvertisePage() {
     }
     let funded = true;
     if (fund > 0) funded = (await supabaseBrowser.rpc('ad_account_fund', { p_amount: fund })).data?.status === 'Ads.funded';
-    setBusy(false); reload();
+    setBusy(false);
+    if (editId) advertChanged(editId, { title: d.title.trim(), body: d.body.trim() || null, link_url: asLink(d.link) || null, cta: d.cta.trim() || null, image_url: image, category: d.category, pricing: d.pricing, bid, min_age: d.minAge, review_status: res.review_status ?? 'waiting' });
+    if (fund > 0 && funded) moneyMoved({ wallet: -fund, adverts: fund }); else reload();
     // Saved either way: from here on it is one of their adverts, so the money is finished there and never sent twice.
     if (!funded && editId) { put({ fund: '' }); setProblem(t('ads_saved_not_funded')); return; }
     setD(EMPTY);

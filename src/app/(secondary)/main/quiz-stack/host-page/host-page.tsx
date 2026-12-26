@@ -15,6 +15,7 @@ import Seal, { type SealKind } from '@/components/Seal/Seal';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import { useFeedList, useFollow } from '@/lib/stacks/feed-stack';
 import styles from './host-page.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * A host's page (ACADEMIX_PLAN 5.4j steps 3-4, owner 23 Dec 2026: "owning a topic... the badge"): who they
@@ -45,9 +46,10 @@ export default function HostPage({ hostId }: { hostId: string }) {
   nav.title(h?.host?.users_username ?? t('hp_title'));
 
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('host_page', { p_locale: lang, p_host_id: hostId });
-      set(!error && data?.status === 'Host.ok' ? (data as Host) : 'failed');
+      if (error) { set(keepHeld(get())); return; }
+      set(data?.status === 'Host.ok' ? (data as Host) : 'failed');
     });
   }, [demand, lang, hostId]);
   const reload = useCallback(() => { StateStack.core.resetDemand(SCOPE, key); load(); }, [load, key]);

@@ -26,6 +26,7 @@ import { answered, useFeedStage, useSoundOn, useWide } from '@/app/(secondary)/m
 import { End } from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
 import styles from './visitor-feed.module.css';
+import { quizMarked } from '@/lib/stacks/effects';
 
 type Ask = { do: FeedWant['do'] | 'maker'; card: Card };
 /** The quiz someone was sent: its own screen, in front of the feed. `locked`: they are playing it, so nothing scrolls. */
@@ -76,9 +77,8 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     if (!member) { askFor(what, c); return; }
     const field = what === 'like' ? 'liked' : 'saved', on = !c[field];
     if (on && what === 'like') feedSound.like();
-    const turn = (v: boolean) => patch(c.id, (x) => (x[field] === v ? x : { ...x, [field]: v, ...(what === 'like' ? { likes: Math.max(0, x.likes + (v ? 1 : -1)) } : {}) }));
-    if (!(await holdTap(`${what}:${c.id}`, !on, on, turn, async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null)))) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
-  }, [member, askFor, patch, toast, t]);
+    if (!(await holdTap(`${what}:${c.id}`, !on, on, (v) => quizMarked(c, what, v), async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null)))) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
+  }, [member, askFor, toast, t]);
   const onShare = useCallback(async (c: Card) => {
     const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername });
     if (r === 'copied') toast.show({ id: 'fd-copied', tone: 'success', message: t('share_copied') });

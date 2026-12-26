@@ -13,6 +13,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from '../creator-flow.module.css';
 import form from '../creator-add-question/creator-add-question.module.css';
+import { questionNoteSaved, keepHeld } from '@/lib/stacks/effects';
 
 /**
  * A question's source and explanation (ACADEMIX_PLAN 5.4e rule 1), for its writer: why the answer is
@@ -38,9 +39,9 @@ export default function CreatorQuestionNote({ questionsId }: { questionsId: stri
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    demandNote(async ({ set }) => {
+    demandNote(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('question_get_note', { p_locale: lang, p_questions_id: questionsId });
-      if (error || data?.status !== 'Note.ok') { set('failed'); return; }
+      if (error || data?.status !== 'Note.ok') { set(keepHeld(get())); return; }
       set({ text: String(data.questions_text ?? ''), explanation: String(data.explanation ?? ''), source: String(data.source ?? ''),
         editable: data.editable !== false, approved: data.approved === true });
     });
@@ -61,7 +62,7 @@ export default function CreatorQuestionNote({ questionsId }: { questionsId: stri
     setSaving(false);
     const status = error ? 'error' : String(data?.status ?? '');
     if (status === 'Note.saved' || status === 'Note.locked') {
-      StateStack.core.resetDemand('secondary_flow', key);
+      if (status === 'Note.saved') questionNoteSaved(questionsId, expl.trim(), src.trim()); else StateStack.core.resetDemand('secondary_flow', key);
       nav.pop();
       return;
     }

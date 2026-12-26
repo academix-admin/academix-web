@@ -13,6 +13,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { shareService, quizUrl, type ShareGroup } from '@/lib/share/share-service';
 import { dialogLayout } from '@/styles/dialog-layout';
 import styles from './share-groups.module.css';
+import { groupLeft, keepHeld } from '@/lib/stacks/effects';
 
 /**
  * One group (ACADEMIX_PLAN 5.4j): its quizzes (newest first: play, or what you scored) and the
@@ -40,9 +41,10 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
   nav.title(group && group !== 'failed' ? group.name : t('sg_title'));
 
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const r = await shareService.group(groupId);
-      set(r.ok && (r.data.status === 'Group.ok' || r.data.status === 'Group.not_member') ? r.data : 'failed');
+      if (!r.ok) { set(keepHeld(get())); return; }
+      set((r.data.status === 'Group.ok' || r.data.status === 'Group.not_member') ? r.data : 'failed');
     });
   }, [demand, groupId]);
   const reload = useCallback(() => { StateStack.core.resetDemand(SCOPE, key); load(); }, [load, key]);
@@ -61,7 +63,7 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
     setBusy(true);
     await shareService.groupLeave(g.group_id);
     setBusy(false);
-    StateStack.core.resetDemand(SCOPE, 'share-groups');
+    groupLeft(g.group_id);
     nav.pop();
   };
 

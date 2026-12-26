@@ -63,8 +63,9 @@ export default function QuizChallenge(props: QuizChallengeProps) {
 
   const loadEntries = useCallback(() => {
     if (!userData) return;
-    demandEntries(async ({ set }) => {
+    demandEntries(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('fetch_quiz_challenges', { topic_id: topicsId, p_locale: lang, p_game_mode_id: null });
+      if (error && get().items.length) { set(get()); return; }   // what is shown stays
       const items: ChallengeModel[] = error ? [] : (data || []).map((row: BackendChallengeModel) => new ChallengeModel(row));
       const oneFirst = (c: ChallengeModel) => (c.gameModeModel?.gameModeChecker === 'GameMode.1v1' ? 0 : 1);
       items.sort((a, b) => oneFirst(a) - oneFirst(b) || a.challengePrice - b.challengePrice);

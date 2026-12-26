@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * The advertiser's dashboard (_ads_01 ad_dashboard): one key, one shape, one hook, read by My adverts and the Advertise
@@ -29,9 +30,9 @@ export function useAdDashboard() {
   const { userData } = useUserData();
   const [state, demand] = useDemandState<Loaded>(null, { key: AD_KEY, scope: SCOPE });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('ad_dashboard');
-      if (error || data?.status !== 'Ads.ok') { set('failed'); return; }
+      if (error || data?.status !== 'Ads.ok') { set(keepHeld(get())); return; }
       set({
         wallet: Number(data.wallet ?? 0), account: data.account, min_fund: Number(data.min_fund ?? 500),
         min_bid_view: Number(data.min_bid_view ?? 10), min_bid_tap: Number(data.min_bid_tap ?? 20),

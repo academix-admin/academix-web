@@ -9,6 +9,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useAdDashboard, naira, amount } from './use-ad-dashboard';
 import styles from './ads.module.css';
+import { advertChanged } from '@/lib/stacks/effects';
 
 /**
  * One advert (_ads_01): its state (and the reason when not approved), results (people, views, completed, taps, spent),
@@ -33,7 +34,7 @@ export default function AdvertDetail() {
     const { data: r } = await supabaseBrowser.rpc('advert_my_status', { p_campaign: a.campaign_id, p_status: s });
     setBusy(false);
     if (r?.status !== 'Ads.saved') { setProblem(true); return; }
-    reload();
+    advertChanged(a.campaign_id, { status: s });
   };
 
   const rate = a && a.views > 0 ? Math.round(((a.pricing === 'view' ? a.completed : a.taps) / a.views) * 100) : 0;

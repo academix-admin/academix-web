@@ -13,6 +13,7 @@ import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { naira } from './use-ad-dashboard';
 import styles from './ads.module.css';
+import { giftEnded, giftMade, keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Gift codes (_gift_01; owner 24 Dec 2026: every player can sponsor one): make one from the wallet (coins each, how many
@@ -34,9 +35,9 @@ export default function GiftCodes() {
   nav.title(t('gift_title'));
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow' });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('gift_mine');
-      if (error || data?.status !== 'Gift.ok') { set('failed'); return; }
+      if (error || data?.status !== 'Gift.ok') { set(keepHeld(get())); return; }
       set({ wallet: Number(data.wallet ?? 0), min_unit: Number(data.min_unit ?? 50), max_claims: Number(data.max_claims ?? 1000), gifts: (data.gifts ?? []) as Gift[] });
     });
   }, [demand]);
@@ -68,8 +69,9 @@ export default function GiftCodes() {
     setBusy(false);
     if (r?.status === 'Gift.created') {
       setResult({ text: t('gift_created', { code: r.code, unit: naira(u, lang) }), good: true, code: r.code });
+      giftMade({ gift_id: String(r.gift_id), code: r.code, message: message.trim() || null, unit: u, max_claims: n, min_age: minAge, my_country: myCountry, days, total: Number(r.total) || total });
       setUnit(''); setClaims(''); setCode(''); setMessage('');
-      reload(); return;
+      return;
     }
     const key = String(r?.status ?? '').replace('Gift.', 'gift_');
     setResult({ text: t(['gift_unit_too_small', 'gift_bad_claims', 'gift_bad_code', 'gift_code_taken'].includes(key) ? key : 'gift_failed',
@@ -81,7 +83,7 @@ export default function GiftCodes() {
     const { data: r } = await supabaseBrowser.rpc('gift_end', { p_gift: g.gift_id });
     setBusy(false);
     setResult(r?.status === 'Gift.ended_by_you' ? { text: t('gift_ended_msg', { amount: naira(r.returned, lang) }), good: true } : { text: t('gift_failed'), good: false });
-    reload();
+    if (r?.status === 'Gift.ended_by_you') giftEnded(g.gift_id, Number(r.returned) || 0); else reload();
   };
   const copy = async (c: string) => {
     try { await navigator.clipboard.writeText(c); setCopied(true); } catch { setCopied(false); }

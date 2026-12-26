@@ -12,6 +12,7 @@ import { feedService } from '@/lib/feed/feed-service';
 import { dressProblem, feedErrorKey, feedTitle, type FeedDress } from '@/lib/feed/feed-rules';
 import { useDemandState } from '@academix-admin/state-stack';
 import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
+import { quizMade } from '@/lib/stacks/effects';
 
 /** What the one box is taking: the question and its choices, the question's words again, or why the answer is right. */
 export type BoxMode = 'build' | 'question' | 'note';
@@ -89,6 +90,7 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     setBusy(false);
     if (!r.ok) { setError(feed ? feedErrorKey(r.error) : errorKey(r.error)); return false; }
     setMade({ code: r.data.code, title: feed ? feedTitle(draft) : draft.title.trim(), quizId: r.data.quiz_id });
+    quizMade({ quiz_id: r.data.quiz_id, code: r.data.code, title: feed ? feedTitle(draft) : draft.title.trim(), groupId: feed ? null : groupId });
     setDraft(starterDraft(feed ? '' : titleFor(firstName)));
     if (feed) setDress(UNDRESSED);
     setAt(0);

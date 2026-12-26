@@ -13,6 +13,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { shareService, type ShareGroupItem } from '@/lib/share/share-service';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from './share-groups.module.css';
+import { groupMade, keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Groups (ACADEMIX_PLAN 5.4j, owner 23 Dec 2026): a teacher's class, a church fellowship, friends. The
@@ -37,9 +38,10 @@ export default function ShareGroups() {
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const r = await shareService.myGroups();
-      set(r.ok && r.data.status === 'Group.list' ? r.data.groups : 'failed');
+      if (!r.ok) { set(keepHeld(get())); return; }
+      set(r.data.status === 'Group.list' ? r.data.groups : 'failed');
     });
   }, [demand]);
   const reload = useCallback(() => { StateStack.core.resetDemand(SCOPE, KEY); load(); }, [load]);
@@ -53,7 +55,9 @@ export default function ShareGroups() {
     const r = await shareService.groupCreate(name.trim());
     setBusy(null);
     const s = r.ok ? r.data.status : 'error';
-    if (s === 'Group.created' && r.ok) { setName(''); reload(); nav.push('share_group', { groupId: r.data.group_id }); return; }
+    if (s === 'Group.created' && r.ok) {
+      groupMade({ group_id: String(r.data.group_id), name: name.trim(), code: r.data.code ?? null }, userData ? { users_names: userData.usersNames, users_username: userData.usersUsername, users_image: userData.usersImage } : null);
+      setName(''); nav.push('share_group', { groupId: r.data.group_id }); return; }
     setMessage(t(s === 'Group.limit' ? 'sg_limit' : s === 'Group.name_length' ? 'sg_name_length' : 'sg_failed'));
   };
 

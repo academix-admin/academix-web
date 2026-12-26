@@ -15,6 +15,7 @@ import { fetchWithTimeout } from '@/utils/timeout';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import styles from '../creator-flow.module.css';
 import form from './creator-add-question.module.css';
+import { questionAdded } from '@/lib/stacks/effects';
 
 /**
  * Add a question (owner, 22 Dec 2026: web reaches the app's creator flow), as the app's question form:
@@ -205,7 +206,7 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
         await supabaseBrowser.rpc('question_set_note', { p_locale: lang, p_questions_id: id, p_explanation: explanation.trim(), p_source: source.trim() });
       }
       if (practiceOnly && id) await supabaseBrowser.rpc('practice_mark_question', { p_locale: lang, p_question_id: id });
-      StateStack.core.resetDemand('secondary_flow', `creatorQuestions:${topicsId}`);
+      if (id) questionAdded(topicsId, { id: String(id), text: text.trim(), type: types.find((x) => x.id === type)?.identity ?? '', seconds: Number(times.find((x) => x.id === time)?.seconds ?? 0) });
       nav.pop();
     } catch {
       setRefusal([t('aq2_failed')]);

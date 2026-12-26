@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import styles from './question-bank.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * The launch question bank (ACADEMIX_PLAN Part IX §4, _bank_01; owner 23 Dec 2026: Mixed topics, Spot-check), for
@@ -29,9 +30,9 @@ export function useBankOverview() {
   const { userData } = useUserData();
   const [state, demand] = useDemandState<Loaded>(null, { key: BANK_KEY, scope: 'secondary_flow' });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('bank_overview');
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Bank.not_allowed') { set('denied'); return; }
       set({ topics: (data?.topics ?? []) as BankTopic[] });
     });

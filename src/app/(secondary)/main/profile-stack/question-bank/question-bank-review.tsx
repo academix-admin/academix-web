@@ -12,6 +12,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import { useBankOverview } from './question-bank';
 import styles from './question-bank.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Checking one topic of the launch bank (_bank_01), one question at a time: the keyed answer is marked; approve,
@@ -35,9 +36,9 @@ export default function QuestionBankReview({ topicId }: { topicId: string }) {
   const key = `question-bank-queue-${topicId}`;
   const [queue, demand, setQueue] = useDemandState<Queue>(null, { key, scope: 'secondary_flow', deps: [topicId] });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('bank_review_queue', { p_topic: topicId, p_limit: 20 });
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Bank.not_allowed') { set('denied'); return; }
       set({ mode: data?.mode, items: (data?.items ?? []) as Item[] });
     });

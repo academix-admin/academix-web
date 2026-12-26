@@ -12,6 +12,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { dialogLayout } from '@/styles/dialog-layout';
 import styles from './answer-reports.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Answer reports (ACADEMIX_PLAN 5.4e rule 4, owner 23 Dec 2026), for administrators (the server checks):
@@ -47,9 +48,9 @@ export default function AnswerReports() {
   const [pending, setPending] = useState<{ q: Reported; decision: 'uphold' | 'dismiss' } | null>(null);
 
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('answer_reports', { p_locale: lang });
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Report.not_allowed') { set('denied'); return; }
       set({ list: (data?.questions ?? []) as Reported[] });
     });

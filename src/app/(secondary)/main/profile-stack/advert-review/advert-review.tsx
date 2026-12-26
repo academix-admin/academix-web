@@ -11,6 +11,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from '../../shared/ads/ads.module.css';
+import { keepHeld } from '@/lib/stacks/effects';
 
 /**
  * Advert checks (_ads_01; owner 24 Dec 2026: checked before live, reportable after), for administrators. One advert at a
@@ -35,9 +36,9 @@ export default function AdvertReview() {
   nav.title(t('ar2_title'));
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow' });
   const load = useCallback(() => {
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const { data, error } = await supabaseBrowser.rpc('advert_review_queue');
-      if (error) { set('failed'); return; }
+      if (error) { set(keepHeld(get())); return; }
       if (data?.status === 'Advert.not_allowed') { set('denied'); return; }
       set({ adverts: (data?.adverts ?? []) as Waiting[] });
     });

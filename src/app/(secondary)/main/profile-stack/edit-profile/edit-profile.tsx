@@ -20,6 +20,7 @@ import { Header } from '@academix-admin/header';
 import { dialogLayout } from '@/styles/dialog-layout';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { CountryFlag, LanguageMark } from '@/components/ChoiceMark/ChoiceMark';
+import { iChanged } from '@/lib/stacks/effects';
 
 interface ViewProps {
   onEditing: (id: string | null) => void;
@@ -149,6 +150,7 @@ const UserNameView = ({ onEditing }: ViewProps) => {
 
       if (data.status === 'ProfileStatus.success') {
         userData$.set(UserData.from(userData).copyWith({ usersUsername: data.profile_value }));
+        iChanged(userData.usersId, { username: data.profile_value });
         setEditing(false);
       } else {
         errorDialog.open(<p>{t('error_occurred')}</p>);
@@ -706,6 +708,7 @@ const FullnameView = ({ onEditing }: ViewProps) => {
 
       if (data.status === 'ProfileStatus.success') {
         userData$.set(UserData.from(userData).copyWith({ usersNames: data.profile_value }));
+        iChanged(userData.usersId, { names: data.profile_value });
         setEditing(false);
       } else {
         // _pay_04: with a withdrawal account saved, the name is locked (withdrawals go to accounts in this name).
@@ -866,6 +869,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
 
       if (data) {
         userData$.changeImage(imagePath);
+        iChanged(userData.usersId, { image: imagePath });
         setEditing(false);
         setSelectedEditingImage(null);
       } else {
@@ -937,6 +941,7 @@ const ImageView = ({ onEditing }: ViewProps) => {
 
       if (data) {
         userData$.changeImage(null);
+        iChanged(userData.usersId, { image: null });
       } else {
         errorDialog.open(<p>{t('error_occurred')}</p>);
       }

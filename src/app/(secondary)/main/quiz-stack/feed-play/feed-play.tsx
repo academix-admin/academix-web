@@ -18,6 +18,7 @@ import { useFeedQuiz } from '@/lib/stacks/feed-stack';
 import Burst from '../quiz-feed/burst';
 import { RoundBar, RoundCard, useQuizRound } from './quiz-round';
 import styles from '../quiz-feed/quiz-feed.module.css';
+import { quizPlayed } from '@/lib/stacks/effects';
 
 /** A whole quiz from the feed. Its clock, marks and place on the board are the shared quiz's own (share_start, share_answer). */
 export default function FeedPlay({ quizId }: { quizId: string }) {
@@ -82,6 +83,8 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
   const total = answers.length;
   const result = !r.marked && m.play.phase === 'result' ? m.play.result : null;
   const nothing = !step && !result && !mine;
+  const finished = Boolean(result);
+  useEffect(() => { if (finished) quizPlayed(quiz.id); }, [finished, quiz.id]);
   return (
     <div className={styles.game1} style={{ ['--hot' as string]: hot }}>
       <div className={styles.stage}>

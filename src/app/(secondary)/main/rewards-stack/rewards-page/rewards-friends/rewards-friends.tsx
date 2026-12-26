@@ -20,6 +20,7 @@ import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
 import bright from '@/styles/bright.module.css';
 import styles from './rewards-friends.module.css';
+import { friendMoved } from '@/lib/stacks/effects';
 
 const TABS: FriendTab[] = ['friends', 'requests', 'suggested'];
 const TAB_KEY: Record<FriendTab, string> = { friends: 'fr_tab_friends', requests: 'fr_tab_requests', suggested: 'fr_tab_suggested' };
@@ -70,13 +71,13 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [reload]);
 
-  const act = async (f: Friend, run: () => Promise<{ ok: boolean; error?: string }>, done?: string) => {
+  const act = async (f: Friend, run: () => Promise<{ ok: boolean; error?: string }>, to: 'asked' | 'friends' | 'gone', done?: string) => {
     setBusy(f.users_id);
     const r = await run();
     setBusy(null);
     if (!r.ok) { showToast(t(friendErrorKey((r as { error: string }).error)), 'error'); return; }
     if (done) showToast(t(done, { name: f.names }), 'success');
-    reload();
+    if (usersId) friendMoved(usersId, f, to);
   };
 
   const confirmRemove = (f: Friend) => {
@@ -107,10 +108,10 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
       f={f}
       lang={lang}
       busy={busy === f.users_id}
-      onAdd={() => act(f, () => friendsService.request(f.users_id), 'fr_sent_toast')}
-      onAccept={() => act(f, () => friendsService.respond(f.users_id, true), 'fr_accepted_toast')}
-      onDecline={() => act(f, () => friendsService.respond(f.users_id, false))}
-      onCancel={() => act(f, () => friendsService.remove(f.users_id))}
+      onAdd={() => act(f, () => friendsService.request(f.users_id), 'asked', 'fr_sent_toast')}
+      onAccept={() => act(f, () => friendsService.respond(f.users_id, true), 'friends', 'fr_accepted_toast')}
+      onDecline={() => act(f, () => friendsService.respond(f.users_id, false), 'gone')}
+      onCancel={() => act(f, () => friendsService.remove(f.users_id), 'gone')}
       onRemove={() => confirmRemove(f)}
     />
   );
@@ -206,7 +207,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
             onClick: () => {
               const f = pendingRemove;
               removeDialog.close();
-              if (f) void act(f, () => friendsService.remove(f.users_id));
+              if (f) void act(f, () => friendsService.remove(f.users_id), 'gone');
             },
           },
         ]}

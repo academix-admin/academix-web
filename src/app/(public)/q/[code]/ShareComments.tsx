@@ -11,6 +11,7 @@ import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { shareService, type ShareComment, type ShareComments as Comments } from '@/lib/share/share-service';
 import { useShareReplies, type Loaded } from '@/lib/stacks/share-stack';
 import styles from './SharePlay.module.css';
+import { quizCommented } from '@/lib/stacks/effects';
 
 const ERRORS: Record<string, string> = {
   share_comment_links: 'share_comment_err_links',
@@ -98,7 +99,7 @@ export default function ShareComments({
     if (target) toggle(target.root, true);
     setSending({ body, root: target?.root ?? null });
     const r = await shareService.postComment(code, body, target?.id ?? null);
-    if (r.ok) { onChanged(); return; }
+    if (r.ok) { quizCommented(code); onChanged(); return; }
     // Not sent: their words go back in the box, where they were writing.
     setSending(null);
     setText(body);

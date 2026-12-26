@@ -7,6 +7,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import styles from './earn.module.css';
+import { moneyMoved } from '@/lib/stacks/effects';
 
 /**
  * Watch and earn (_earn_01): one rewarded advert at a time. It plays for its full length (the bar), then Collect asks
@@ -56,6 +57,7 @@ export default function WatchEarn() {
       ({ data } = await supabaseBrowser.rpc('advert_complete', { p_view: phase.ad.view_id }));
     }
     setBusy(false);
+    if (data?.status === 'Advert.paid') moneyMoved({ credit: Number(data.reward) || 0 });
     setPhase({ kind: 'done', status: data?.status ?? 'Advert.error', reward: data?.reward, paid: data?.paid_today, cap: data?.cap });
   };
 

@@ -25,6 +25,7 @@ import { Header } from '@academix-admin/header';
 import { SearchViewer, useSearchController } from '@academix-admin/search-viewer';
 import type { SearchResult } from '@academix-admin/search-viewer';
 import { dialogLayout } from '@/styles/dialog-layout';
+import { rewardClaimed } from '@/lib/stacks/effects';
 
 type Tab = 'unclaimed' | 'claimed';
 
@@ -330,6 +331,7 @@ export default function GiveBackPage() {
       console.log('[GiveBacks] claim response:', { status, data, giveBackCode: giveBack.giveBackCode });
 
       if (status === 'Giveback.claimed') {
+        rewardClaimed();
         const codeValue: string = data?.redeem_code_details?.redeem_code_value ?? giveBack.giveBackCode;
         setGiveBacks(prev =>
           prev.map(g =>

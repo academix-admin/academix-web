@@ -17,6 +17,7 @@ import { useTopViewer } from '@/lib/TopViewer';
 import { copyToClipboard } from '@/utils/clipboard';
 import { settle } from '@/lib/settle';
 import { useFollow } from '@/lib/stacks/feed-stack';
+import { topicKept } from '@/lib/stacks/effects';
 
 interface QuizDetailsViewerProps {
   topicsModel: UserDisplayQuizTopicModel;
@@ -49,7 +50,7 @@ export default function QuizDetailsViewer({ topicsModel }: QuizDetailsViewerProp
   // It turns in the tap and is saved after (lib/settle.ts). No user id is sent: the server reads it from the session.
   const handlePersonalisedToggle = async () => {
     if (!userData?.usersId) return;
-    const held = await settle(`topic:${topicsModel.topicsId}`, isPersonalised, !isPersonalised, setIsPersonalised, async () => {
+    const held = await settle(`topic:${topicsModel.topicsId}`, isPersonalised, !isPersonalised, (on) => { setIsPersonalised(on); topicKept(topicsModel.topicsId, on); }, async () => {
       const { data, error } = await supabaseBrowser.rpc('change_topic_personalised_status', { p_topic_id: topicsModel.topicsId });
       return error || !/added|removed/.test(data?.status ?? '') ? null : data.status === 'PersonalisedStatus.added';
     });

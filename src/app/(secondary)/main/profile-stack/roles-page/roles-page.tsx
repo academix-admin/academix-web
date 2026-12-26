@@ -16,6 +16,7 @@ import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import { ensureSession } from '@/utils/checkers';
 import { displayRoleName } from '@/utils/roleLadder';
+import { roleChanged } from '@/lib/stacks/effects';
 
 /**
  * Roles: the ladder (ACADEMIX_PLAN Part VIII section 3). Roles are earned, never bought.
@@ -141,6 +142,7 @@ function LadderBody() {
         // The role changed: refresh the signed-in user's record so every screen sees it.
         const { data: record, error: recordError } = await supabaseBrowser.rpc('get_user_record', { p_locale: lang });
         if (!recordError && record) userData$.set(new UserData(record));
+        roleChanged();
         setOutcome({ title: t('roles_granted_title', { role: asking.roles_identity }), message: t('roles_granted_msg') });
       } else if (result.status === 'RoleClaim.requested' || result.status === 'RoleClaim.pending') {
         setOutcome({ title: t('roles_requested_title'), message: t('roles_requested_msg') });

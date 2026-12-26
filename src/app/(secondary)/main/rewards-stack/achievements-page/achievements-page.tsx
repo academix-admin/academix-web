@@ -34,6 +34,7 @@ import { TrophyIcon } from '@/components/Icons/Icons';
 
 import { dialogLayout } from '@/styles/dialog-layout';
 import MilestoneCard from '../shared/milestone-card';
+import { rewardClaimed } from '@/lib/stacks/effects';
 interface AchievementsContainerProps {
   tab: string;
   achievementsModel: AchievementsModel[];
@@ -117,6 +118,7 @@ const AchievementsCard: React.FC<{ achievements: AchievementsModel, tab: string,
 
       if (data.status === 'AchievementReward.success') {
         const claimDetails = new RewardClaimModel(data.reward_claim_details);
+        rewardClaimed();
 
         // 1. Find the achievements in achievementsModel
         const achievementsIndex = achievementsModel.findIndex(item => {

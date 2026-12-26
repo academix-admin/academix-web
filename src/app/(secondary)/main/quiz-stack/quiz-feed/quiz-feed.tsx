@@ -25,6 +25,7 @@ import FeedCard from './feed-card';
 import { answered, useFeedStage, useSoundOn, useWide } from './use-feed-stage';
 import { CheckedSheet, CommentsSheet, ReportSheet, WhySheet } from './feed-sheets';
 import styles from './quiz-feed.module.css';
+import { quizGone, quizMarked } from '@/lib/stacks/effects';
 
 /**
  * The Quiz tab's feed (ACADEMIX_PLAN Part XI): one question a screen, answered in place, with a moving picture and a beat. No
@@ -95,14 +96,12 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     answered(right, n);
   }, [answer, combo, setCombo]);
 
-  const same = (id: string) => (c: Card) => c.id === id;
   const toggle = useCallback(async (c: Card, what: 'like' | 'save') => {
     const field = what === 'like' ? 'liked' : 'saved', on = !c[field];
-    const turn = (x: Card, to: boolean): Card => (x[field] === to ? x : { ...x, [field]: to, ...(what === 'like' ? { likes: Math.max(0, x.likes + (to ? 1 : -1)) } : {}) });
     if (on) { if (what === 'like') feedSound.like(); else toast.show({ id: 'fd-saved', tone: 'success', message: t('fd_saved') }); }
-    const held = await holdTap(`${what}:${c.id}`, !on, on, (v) => patch(same(c.id), (x) => turn(x, v)), async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null));
+    const held = await holdTap(`${what}:${c.id}`, !on, on, (v) => quizMarked(c, what, v), async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null));
     if (!held) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
-  }, [patch, toast, t]);
+  }, [toast, t]);
   const share = useCallback(async (c: Card) => {
     const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername });
     if (r === 'copied') toast.show({ id: 'fd-copied', tone: 'success', message: t('share_copied') });
@@ -112,6 +111,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const leave = useCallback(async (c: Card, why: 'hide' | 'report', words: string | null = null) => {
     sheet.close();
     drop(c.id);
+    quizGone(c.id);
     step(1);
     toast.show({ id: 'fd-less', tone: 'success', message: t(why === 'hide' ? 'fd_less_done' : 'fd_report_done') });
     if (!(await feedService.mark(c.id, why, true, words)).ok) toast.show({ id: 'fd-less', tone: 'error', message: t('fd_not_saved') });

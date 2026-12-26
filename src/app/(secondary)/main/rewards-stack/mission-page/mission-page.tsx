@@ -34,6 +34,7 @@ import { FlagIcon } from '@/components/Icons/Icons';
 
 import { dialogLayout } from '@/styles/dialog-layout';
 import MilestoneCard from '../shared/milestone-card';
+import { rewardClaimed } from '@/lib/stacks/effects';
 interface MissionContainerProps {
   tab: string;
   missionModel: MissionModel[];
@@ -117,6 +118,7 @@ const MissionCard: React.FC<{ mission: MissionModel, tab: string, handleCollecte
 
       if (data.status === 'MissionReward.success') {
         const claimDetails = new RewardClaimModel(data.reward_claim_details);
+        rewardClaimed();
 
         // 1. Find the mission in missionModel
         const missionIndex = missionModel.findIndex(item => {

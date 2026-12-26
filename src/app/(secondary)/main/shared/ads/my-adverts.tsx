@@ -11,6 +11,7 @@ import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
 import { useAdDashboard, naira, amount as coinAmount, type MyAdvert } from './use-ad-dashboard';
 import styles from './ads.module.css';
+import { moneyMoved } from '@/lib/stacks/effects';
 
 /**
  * My adverts (_ads_01): the advert balance with Add (from the wallet; short? the top up opens in this stack) and Return
@@ -42,7 +43,7 @@ export default function MyAdverts() {
     setBusy(true); setMessage(null);
     const { data: r } = await supabaseBrowser.rpc('ad_account_fund', { p_amount: value });
     setBusy(false);
-    if (r?.status === 'Ads.funded') { setAmount(''); setAdding(false); setMessage({ text: t('ads_added'), good: true }); reload(); return; }
+    if (r?.status === 'Ads.funded') { setAmount(''); setAdding(false); setMessage({ text: t('ads_added'), good: true }); moneyMoved({ wallet: -value, adverts: value }); return; }
     setMessage({ text: t(r?.status === 'Ads.too_small' ? 'ads_too_small' : 'ads_fund_failed', { min: naira(data?.min_fund ?? 500, lang) }), good: false });
   };
   const giveBack = async () => {
@@ -50,7 +51,7 @@ export default function MyAdverts() {
     setBusy(true); setMessage(null);
     const { data: r } = await supabaseBrowser.rpc('ad_account_return', { p_amount: null });
     setBusy(false);
-    if (r?.status === 'Ads.returned') { setMessage({ text: t('ads_returned', { amount: naira(r.amount, lang) }), good: true }); reload(); return; }
+    if (r?.status === 'Ads.returned') { setMessage({ text: t('ads_returned', { amount: naira(r.amount, lang) }), good: true }); moneyMoved({ wallet: Number(r.amount) || 0, adverts: -(Number(r.amount) || 0) }); return; }
     setMessage({ text: t('ads_return_failed'), good: false });
   };
 

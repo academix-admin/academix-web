@@ -14,6 +14,7 @@ import { CheckIcon } from '@/components/Icons/Icons';
 import { useWaitedTooLong } from '@/hooks/use-component-state';
 import bright from '@/styles/bright.module.css';
 import styles from './hunts.module.css';
+import { huntCodeFound } from '@/lib/stacks/effects';
 
 /**
  * Hunts (_earn_01): live hunts a sponsor or Academix paid for. Each has codes hidden in posts, pages and partner content,
@@ -41,7 +42,7 @@ export default function HuntsPage() {
     setBusy(false);
     const s = error ? 'Hunt.error' : String(data?.status ?? 'Hunt.error');
     setMessage({ text: t(s === 'Hunt.found' ? 'earn_hunt_found_claim' : `earn_hunt_${s.replace('Hunt.', '')}`, { reward: String(data?.reward ?? ''), hunt: String(data?.hunt ?? ''), n: String(data?.tries_left ?? '') }), good: s === 'Hunt.found' });
-    if (s === 'Hunt.found') { setCode(''); reload(); }
+    if (s === 'Hunt.found') { setCode(''); huntCodeFound(String(data.hunt), String(data.hint ?? ''), Number(data.reward) || 0); }
   };
 
   const hunts = state && typeof state === 'object' ? state.hunts : null;
