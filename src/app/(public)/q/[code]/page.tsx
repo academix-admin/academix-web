@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SharePlay from './SharePlay';
-import { readQuiz } from './read-quiz';
+import { readPublicFeed, readPublicQuiz } from '@/lib/feed/public-feed';
+import { readQuiz, readSharedQuiz } from './read-quiz';
 
 /**
  * /q/<code>: a shared quiz about someone (ACADEMIX_PLAN Part VIII §10). The page itself is the client
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const { code } = await params;
-  return <SharePlay code={code.toLowerCase()} />;
+  const code = (await params).code.toLowerCase();
+  const [quiz, dressed, en, fr] = await Promise.all([readSharedQuiz(code), readPublicQuiz(code, 'en'), readPublicFeed('en', 0), readPublicFeed('fr', 0)]);
+  return <SharePlay code={code} read={quiz} dressed={dressed} first={{ en, fr }} />;
 }

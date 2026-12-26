@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, needsMore, verdict, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
+import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, needsMore, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
 import { SCENE_KEYS, sceneOf } from '@/components/FeedScene/FeedScene';
 import { BEATS } from './feed-sound';
 
@@ -61,5 +61,19 @@ describe('the feed', () => {
   it('has a picture and a beat for every topic', () => {
     expect([...BEATS].sort()).toEqual([...SCENE_KEYS].sort());
     expect(sceneOf('not-one')).toBe('world');
+  });
+});
+
+describe("the visitor's feed", () => {
+  const cards = Array.from({ length: 30 }, (_, i) => card(String(i)));
+  const kinds = (lead: boolean, member: boolean) => visitorItems(cards, lead, member).map((x) => x.kind);
+  it('says what an account adds after 5 cards, then every 12, and never to a member', () => {
+    expect(kinds(false, false).flatMap((k, i) => (k === 'join' ? [i] : []))).toEqual([5, 18, 31]);
+    expect(kinds(false, true)).not.toContain('join');
+    expect(kinds(false, false).filter((k) => k === 'card')).toHaveLength(30);
+  });
+  it('puts the quiz they were sent first, even before any card has come', () => {
+    expect(kinds(true, false)[0]).toBe('lead');
+    expect(visitorItems([], true, false)).toEqual([{ kind: 'lead' }]);
   });
 });

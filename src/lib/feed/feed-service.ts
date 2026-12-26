@@ -46,10 +46,24 @@ export const feedService = {
 };
 
 /** What the server has not heard yet, kept on this device so a closed tab or a dead network loses nothing. */
+export type FeedWant = { quiz: string; do: 'like' | 'save' | 'follow' };
+const SEEN = 'ax:feed-answered', WANT = 'ax:feed-want';
 const key = (usersId: string) => `ax:feed-events:${usersId}`;
 export const feedDevice = {
   read(usersId: string): FeedEvent[] {
     try { const v = JSON.parse(localStorage.getItem(key(usersId)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+  },
+  /** A visitor's answered questions, so coming back starts on something new. */
+  answered(): string[] { try { const v = JSON.parse(localStorage.getItem(SEEN) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } },
+  addAnswered(id: string) { try { localStorage.setItem(SEEN, JSON.stringify([...feedDevice.answered().filter((x) => x !== id), id].slice(-400))); } catch { /* storage off */ } },
+  /** What a visitor reached for that needs an account. Read once, by the feed they see after signing up. */
+  want(w: FeedWant) { try { localStorage.setItem(WANT, JSON.stringify({ ...w, at: Date.now() })); } catch { /* storage off */ } },
+  takeWant(): FeedWant | null {
+    try {
+      const w = JSON.parse(localStorage.getItem(WANT) ?? 'null');
+      localStorage.removeItem(WANT);
+      return w?.quiz && Date.now() - w.at < 86_400_000 ? w : null;
+    } catch { return null; }
   },
   write(usersId: string, events: FeedEvent[]) { try { localStorage.setItem(key(usersId), JSON.stringify(events)); } catch { /* storage off */ } },
 };

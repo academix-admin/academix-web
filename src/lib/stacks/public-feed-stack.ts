@@ -1,0 +1,61 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { StateStack, useDemandState } from '@academix-admin/state-stack';
+import { feedDevice } from '@/lib/feed/feed-service';
+import { mergeCards, type FeedCard } from '@/lib/feed/feed-rules';
+import type { PublicFeed } from '@/lib/feed/public-feed';
+
+const SCOPE = 'public_flow';
+type State = { cards: FeedCard[]; picked: Record<string, string>; page: number; more: boolean; status: 'loading' | 'ready' | 'failed' };
+const busy = new Set<string>();
+
+/**
+ * The visitor's feed: the first cards come with the page, the rest from /api/feed. Nothing is written anywhere but this device.
+ * `place` keeps the shared quiz's feed apart from /play, so coming back is the same card.
+ */
+export function usePublicFeed(lang: string, place: string, first: PublicFeed | null) {
+  const key = `public-feed:${place}:${lang}`;
+  const start: State = first?.cards.length ? { cards: first.cards, picked: {}, page: 1, more: first.more, status: 'ready' } : { cards: [], picked: {}, page: 0, more: true, status: 'loading' };
+  const [feed, demand, set] = useDemandState<State>(start, { key, scope: SCOPE, persist: false, deps: [key] });
+  const ref = useRef(feed); ref.current = feed;
+
+  const load = useCallback(() => {
+    if (busy.has(key)) return;
+    busy.add(key);
+    StateStack.core.resetDemand(SCOPE, key);
+    demand(async ({ get, set: put }) => {
+      try {
+        const now = get();
+        put({ ...now, status: 'loading' });
+        const res = await fetch(`/api/feed?l=${lang}&p=${now.page}`, { signal: AbortSignal.timeout(12_000) }).catch(() => null);
+        if (!res?.ok) { put({ ...get(), status: 'failed' }); return; }
+        const next = (await res.json()) as PublicFeed;
+        const known = new Set(feedDevice.answered());
+        const fresh = next.cards.filter((c) => !known.has(c.question.id) || get().picked[c.question.id]);
+        const s = get();
+        put({ ...s, cards: mergeCards(s.cards, fresh, 0).cards, page: s.page + 1, more: next.more, status: 'ready' });
+      } finally { busy.delete(key); }
+    });
+  }, [key, lang, demand]);
+
+  // Someone who has been here before starts on questions they have not answered.
+  useEffect(() => {
+    const s = ref.current;
+    if (Object.keys(s.picked).length) return;
+    const known = new Set(feedDevice.answered());
+    const cards = s.cards.filter((c) => !known.has(c.question.id));
+    if (cards.length < s.cards.length) set((x) => ({ ...x, cards }));
+    if (cards.length < 4 && s.more) load();
+  }, [key]);
+
+  const answer = useCallback((card: FeedCard, option: string) => {
+    set((s) => (s.picked[card.question.id] ? s : { ...s, picked: { ...s.picked, [card.question.id]: option } }));
+    feedDevice.addAnswered(card.question.id);
+  }, [set]);
+  const patch = useCallback((quizId: string, change: (c: FeedCard) => FeedCard) => {
+    set((s) => ({ ...s, cards: s.cards.map((c) => (c.id === quizId ? change(c) : c)) }));
+  }, [set]);
+  /** A new round of the same questions, for someone who has answered them all. */
+  const again = useCallback(() => { set({ cards: [], picked: {}, page: 0, more: true, status: 'loading' }); load(); }, [set, load]);
+
+  return { feed, load, answer, patch, again };
+}

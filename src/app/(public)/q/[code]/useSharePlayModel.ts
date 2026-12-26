@@ -55,9 +55,13 @@ export function useSharePlayModel(code: string) {
   const resumed = useRef(false);
   const channelRef = useRef<ReturnType<typeof joinQuizChannel> | null>(null);
 
-  // One live channel for the page: board and comments follow the server's broadcasts, presence shows
+  const [watching, setWatching] = useState(false);   // the board or the comments are open
+  const joined = watching || play.phase === 'playing' || play.phase === 'result';
+  // One live channel for someone playing or watching, not for everyone who opens the link: a link that goes round the country is
+  // read by far more people than play it, and each open channel is held by the server. Board and comments follow the server's broadcasts, presence shows
   // who is here and playing. Everything re-reads when the page comes back to the front. No polling.
   useEffect(() => {
+    if (!joined) return;
     const channel = joinQuizChannel(code, {
       onBoard: () => { reloadBoard(); reloadQuiz(); },
       onComment: () => reloadComments(),
@@ -68,14 +72,14 @@ export function useSharePlayModel(code: string) {
     const onVisible = () => { if (document.visibilityState === 'visible') { reloadBoard(); reloadQuiz(); reloadComments(); } };
     document.addEventListener('visibilitychange', onVisible);
     return () => { channel.leave(); channelRef.current = null; document.removeEventListener('visibilitychange', onVisible); };
-  }, [code, reloadBoard, reloadQuiz, reloadComments]);
+  }, [code, joined, reloadBoard, reloadQuiz, reloadComments]);
 
   // What this page shares about itself: a name once it has one (a guest's, or the account's
   // username), and whether it is playing right now.
   const myName = play.guest ? tidyName(name || shareDevice.name()) : (userData?.usersUsername ?? '').replace(/^@/, '');
   useEffect(() => {
     channelRef.current?.track({ name: myName || null, playing: play.phase === 'playing' });
-  }, [myName, play.phase]);
+  }, [myName, play.phase, joined]);
 
   const showStep = useCallback((step: ShareStep, seconds: number, attemptId: string, guest: boolean) => {
     setPlay((p) => ({ ...p, phase: 'playing', step, seconds, attemptId, guest, result: null }));
@@ -106,22 +110,27 @@ export function useSharePlayModel(code: string) {
     }
   }, [quiz.data, board.data?.players, setPlay, start]);
 
-  /** Play: a real account starts at once; anyone else is asked for a name first. */
-  const pressPlay = useCallback(async () => {
-    if ((await sessionKind()) === 'account') return start(null);
-    setName((n) => n || shareDevice.name());
-    setPlay((p) => ({ ...p, phase: 'name' }));
-  }, [setPlay, start]);
-
-  const submitName = useCallback(async () => {
-    if (!nameOk(name)) { setError('share_err_name'); return; }
+  const startAs = useCallback(async (guestName: string) => {
     setBusy(true);
     setError(null);
     const session = await ensureGuestSession();
     if (!session.ok) { setBusy(false); setError('share_err_guest'); return; }
-    shareDevice.saveName(tidyName(name));
-    await start(tidyName(name));
-  }, [name, start]);
+    shareDevice.saveName(tidyName(guestName));
+    await start(tidyName(guestName));
+  }, [start]);
+
+  /** Play: a real account starts at once, and so does a guest this phone already knows; anyone else is asked for a name first. */
+  const pressPlay = useCallback(async () => {
+    if ((await sessionKind()) === 'account') return start(null);
+    const known = shareDevice.name();
+    if (nameOk(known)) return startAs(known);
+    setPlay((p) => ({ ...p, phase: 'name' }));
+  }, [setPlay, start, startAs]);
+
+  const submitName = useCallback(async () => {
+    if (!nameOk(name)) { setError('share_err_name'); return; }
+    await startAs(name);
+  }, [name, startAs]);
 
   const answer = useCallback(async (optionId: string | null) => {
     if (!play.attemptId || busy) return;
@@ -160,7 +169,7 @@ export function useSharePlayModel(code: string) {
   return {
     quiz, board, comments, people, play, busy, error, name, live, deadline,
     reloadComments, moreComments,
-    setName, pressPlay, submitName, answer, openReview,
+    setName, setWatching, pressPlay, submitName, answer, openReview,
     backToResult: () => setPlay((p) => ({ ...p, phase: p.result ? 'result' : 'card' })),
     cancelName: () => setPlay((p) => ({ ...p, phase: 'card' })),
     refresh: () => { reloadBoard(); reloadQuiz(); },

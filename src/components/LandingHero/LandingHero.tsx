@@ -4,11 +4,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './LandingHero.module.css';
+import { PlayIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 
 /**
  * The landing's first screen (ACADEMIX_PLAN Part VIII 5.4, pair E1). The same picture, title and
- * line as the app's first intro slide, with the two ways in that the app reaches on Welcome. Phone:
+ * line as the app's first intro slide. Playing comes first and needs no account (26 Dec); an account is one tap further. Phone:
  * picture, then the words and buttons. Wide page: words at the left, picture at the right.
  */
 export default function LandingHero() {
@@ -30,11 +31,14 @@ export default function LandingHero() {
         <h1 className={styles.title}>{t('com.len.win')}</h1>
         <p className={styles.lead}>{t('intro_play_body')}</p>
         <div className={styles.actions}>
-          <Link className={actions.primary} href="/signup">
+          <Link className={actions.primary} href="/play">
+            <PlayIcon size={24} />{t('lh_play')}
+          </Link>
+          <Link className={actions.secondary} href="/signup">
             {t('sign_up')}
           </Link>
-          <Link className={actions.secondary} href="/login">
-            {t('login')}
+          <Link className={actions.link} href="/login">
+            {t('pf_have')}
           </Link>
         </div>
       </div>

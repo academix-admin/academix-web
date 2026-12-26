@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAtom } from '@academix-admin/state-stack';
 import { useIsActiveStack, useIsTop, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
@@ -13,7 +13,7 @@ import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import { hotOf } from '@/components/FeedScene/FeedScene';
 import { AddIcon, ChevronDownIcon, ChevronUpIcon, FindIcon, SoundOffIcon, SoundOnIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
-import { feedService } from '@/lib/feed/feed-service';
+import { feedDevice, feedService } from '@/lib/feed/feed-service';
 import { settle as holdTap } from '@/lib/settle';
 import { feedSound } from '@/lib/feed/feed-sound';
 import { SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-rules';
@@ -22,17 +22,9 @@ import { sendQuiz } from '@/lib/feed/feed-share';
 import ActiveQuizTopic from '../quiz-page/active-quiz-topic/active-quiz-topic';
 import QuizTabs from './quiz-tabs';
 import FeedCard from './feed-card';
+import { answered, useFeedStage, useSoundOn, useWide } from './use-feed-stage';
 import { CheckedSheet, CommentsSheet, ReportSheet, WhySheet } from './feed-sheets';
 import styles from './quiz-feed.module.css';
-
-const onSound = (f: () => void) => feedSound.subscribe(f);
-function useWide() {
-  return useSyncExternalStore(
-    (f) => { const m = window.matchMedia('(min-width: 1180px)'); m.addEventListener('change', f); return () => m.removeEventListener('change', f); },
-    () => window.matchMedia('(min-width: 1180px)').matches,
-    () => false,
-  );
-}
 
 /**
  * The Quiz tab's feed (ACADEMIX_PLAN Part XI): one question a screen, answered in place, with a moving picture and a beat. No
@@ -48,7 +40,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const { feed, load, note, flush, goTo, answer, patch, drop } = useFeed(usersId, lang, mode);
   const [first, setFirst] = useFeedIntent();
   const [combo, setCombo] = useAtom<number>('quiz-feed-combo', 0);
-  const sound = useSyncExternalStore(onSound, feedSound.isOn, () => true);
+  const sound = useSoundOn();
   const [sheetId, sheet, sheetOpen] = useBottomController();
   const [kind, setKind] = useState<'why' | 'report' | 'checked' | 'comments'>('why');
   const wide = useWide();
@@ -57,7 +49,6 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   const visible = onTop && onTab_;
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
-  const scroller = useRef<HTMLDivElement>(null);
   const atRef = useRef(feed.at);
   atRef.current = feed.at;
   const pickedRef = useRef(feed.picked);
@@ -68,7 +59,11 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   useEffect(() => {
     if (!usersId) return;
     if (first) { setFirst(null); load({ first }); return; }
-    if (feed.cards.length === 0 && !feed.ended) load();
+    if (feed.cards.length > 0 || feed.ended) return;
+    // They signed up from a quiz: it opens here, with the like or save they reached for.
+    const want = feedDevice.takeWant();
+    if (want && want.do !== 'follow') void feedService.mark(want.quiz, want.do);
+    load(want ? { first: want.quiz } : {});
   }, [usersId, first, mode]);
   // Following was empty, or everything had been seen: look again when they come back.
   usePageLifecycle(nav, {
@@ -76,29 +71,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     onPause: flush,
   }, [feed.cards.length, feed.status, load, flush]);
 
-  // ---- which card is in view
-  const cardsKey = feed.cards[0]?.question.id;
-  const settle = useCallback(() => {
-    const el = scroller.current;
-    if (el && el.clientHeight) el.scrollTo({ top: atRef.current * el.clientHeight, behavior: 'instant' as ScrollBehavior });
-  }, []);
-  useLayoutEffect(() => { if (visible) settle(); }, [visible, cardsKey, settle]);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const size = new ResizeObserver(settle);
-    size.observe(el);
-    const seen = new IntersectionObserver((entries) => {
-      if (!visibleRef.current) return;
-      for (const e of entries) if (e.isIntersecting) goTo(Number((e.target as HTMLElement).dataset.at));
-    }, { root: el, threshold: 0.6 });
-    el.querySelectorAll('[data-at]').forEach((x) => seen.observe(x));
-    return () => { size.disconnect(); seen.disconnect(); };
-  }, [goTo, settle, feed.cards]);
-  const step = useCallback((by: number) => {
-    const el = scroller.current;
-    if (el) el.scrollTo({ top: Math.round(el.scrollTop / el.clientHeight + by) * el.clientHeight, behavior: 'smooth' });
-  }, []);
+  const { scroller, step } = useFeedStage({ visible, at: feed.at, list: feed.cards, front: feed.cards[0]?.question.id, beat: card?.beat, combo, goTo, onHide: flush });
 
   // ---- what they thought of it: gone in a blink, or read
   const cardId = card?.question.id;
@@ -112,36 +85,6 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     };
   }, [visible, cardId, note]);
 
-  // ---- sound
-  const beat = card?.beat;
-  useEffect(() => {
-    if (!visible || !beat) { feedSound.stop(); return; }
-    feedSound.combo(combo);
-    feedSound.play(beat);
-  }, [visible, beat]);
-  useEffect(() => {
-    if (!visible) return;
-    const start = () => feedSound.init();
-    const hide = () => { feedSound.sleep(document.hidden); if (document.hidden) flush(); };
-    const keys = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      if (document.querySelector('[role="dialog"]') || el?.closest('input,textarea,select')) return;
-      e.preventDefault(); feedSound.init(); step(e.key === 'ArrowDown' ? 1 : -1);
-    };
-    window.addEventListener('pointerdown', start, { capture: true });
-    window.addEventListener('keydown', keys);
-    document.addEventListener('visibilitychange', hide);
-    return () => {
-      window.removeEventListener('pointerdown', start, { capture: true });
-      window.removeEventListener('keydown', keys);
-      document.removeEventListener('visibilitychange', hide);
-    };
-  }, [visible, step, flush]);
-  useEffect(() => () => feedSound.stop(), []);
-  const lastAt = useRef(feed.at);
-  useEffect(() => { if (lastAt.current !== feed.at) feedSound.swipe(); lastAt.current = feed.at; }, [feed.at]);
-
   // ---- what a card can do
   const onAnswer = useCallback((c: Card, option: string) => {
     if (pickedRef.current[c.question.id]) return;
@@ -149,9 +92,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     const n = right ? combo + 1 : 0;
     answer(c, option);
     setCombo(n);
-    feedSound.init(); feedSound.combo(n);
-    if (right) feedSound.right(n); else feedSound.wrong();
-    try { navigator.vibrate?.(right ? 18 : [30, 40, 30]); } catch { /* not allowed */ }
+    answered(right, n);
   }, [answer, combo, setCombo]);
 
   const same = (id: string) => (c: Card) => c.id === id;
@@ -245,7 +186,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
   );
 }
 
-function End({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+export function End({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return <div className={styles.end}><h2>{title}</h2><p>{body}</p><div>{children}</div></div>;
 }
 

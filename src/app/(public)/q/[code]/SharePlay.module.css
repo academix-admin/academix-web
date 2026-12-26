@@ -1,10 +1,7 @@
-/* The shared quiz page, on the sign-in frame (AuthShell) and the colour tokens. The one loud thing is
-   the question itself: big answer buttons a thumb can't miss, and a clock that turns red near the end. */
+/* The board, the answers and the comments of a shared quiz: what opens over it. The quiz itself is drawn on the feed's card. */
 
-.center { display: grid; gap: 20px; justify-items: start; }
 .muted { margin: 0; color: var(--muted); font-size: 15px; }
 .small { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.note { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.45; }
 .error {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -13,73 +10,14 @@
   color: var(--danger);
   font-size: 15px;
 }
-
-/* The quiz card */
-.card { margin-bottom: 24px; }
-.owner { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.ownerName { margin: 0; font-weight: 700; color: var(--ink); }
-.title {
-  margin: 0 0 12px;
-  font-size: clamp(26px, 6vw, 34px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.facts li {
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.actions { display: grid; gap: 12px; margin-bottom: 24px; }
-.actions .small { margin-top: -4px; }
-.result .actions { margin-bottom: 4px; }
-
-.avatar {
-  flex: 0 0 auto;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 13px;
-}
-
-/* Sharing */
-.shareRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.shareButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.shareButton:hover { background: var(--surface); }
-.shareButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* The result */
-.result { display: grid; gap: 12px; margin-bottom: 24px; }
-.score { margin: 0; font-size: clamp(30px, 7vw, 40px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
-
-/* The answers, after the maker closes the quiz */
-.review { display: grid; gap: 16px; margin: 0 0 24px; padding-left: 20px; }
-.reviewQ { margin: 0 0 6px; font-weight: 700; color: var(--ink); }
-.review ul { margin: 0; padding-left: 16px; color: var(--muted); }
-.right { color: var(--accent); font-weight: 700; }
-.wrong { color: var(--danger); text-decoration: line-through; }
+/* The question being played covers the picture; its own card carries the wash. */
+.over { position: absolute; inset: 0; z-index: 1; }
+.factButton { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.keep { margin-top: 8px; padding: 6px 14px; line-height: 1.25; text-align: center; text-decoration: none; }
+.answers { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.answers li { display: grid; gap: 4px; line-height: 1.4; }
+.answers b { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.answers s, .answers small { color: var(--muted); font-size: 15px; }
 
 /* The board */
 .board { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }

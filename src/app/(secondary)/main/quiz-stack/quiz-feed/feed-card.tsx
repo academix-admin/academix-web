@@ -19,10 +19,12 @@ type Props = {
   onOpen: (what: 'why' | 'checked' | 'comments') => void;
   onPlay: (quizId: string) => void;
   onMaker: (c: Card) => void;
+  /** Someone with no account: following asks them to sign up, and there is no "why this one" to explain. */
+  onVisitorFollow?: (c: Card) => void;
 };
 
 /** One question, filling the screen. The room for its explanation is kept from the start, so the answers never move under a thumb. */
-function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onShare, onOpen, onPlay, onMaker }: Props) {
+function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onShare, onOpen, onPlay, onMaker, onVisitorFollow }: Props) {
   const { t, lang } = useLanguage();
   const q = c.question;
   const hot = hotOf(c.scene);
@@ -68,7 +70,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
               <Seal kind={c.maker.seal} size={20} />
             </button>
             {!c.maker.me && !c.maker.official && (
-              <button type="button" className={styles.follow} aria-pressed={following} onClick={() => void follow()}>{t(following ? 'qd_following' : 'hp_follow')}</button>
+              <button type="button" className={styles.follow} aria-pressed={following} onClick={() => (onVisitorFollow ? onVisitorFollow(c) : void follow())}>{t(following ? 'qd_following' : 'hp_follow')}</button>
             )}
           </div>
           <div className={styles.meta}>
@@ -102,7 +104,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
           <button type="button" onClick={() => onOpen('comments')}><CommentIcon size={27} label={t('share_comments_title')} /><span>{short(c.comments, lang)}</span></button>
           <button type="button" aria-pressed={c.saved} className={c.saved ? styles.kept : undefined} onClick={() => onToggle(c, 'save')}><BookmarkIcon size={28} /><span>{t('fd_save')}</span></button>
           <button type="button" onClick={() => onShare(c)}><ForwardIcon size={30} /><span>{t('fd_share')}</span></button>
-          <button type="button" onClick={() => onOpen('why')}><MoreIcon size={28} /><span>{t('fd_why')}</span></button>
+          {!onVisitorFollow && <button type="button" onClick={() => onOpen('why')}><MoreIcon size={28} /><span>{t('fd_why')}</span></button>}
         </div>
       </div>
     </article>

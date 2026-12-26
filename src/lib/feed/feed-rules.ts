@@ -44,6 +44,18 @@ export function addEvent(queue: FeedEvent[], e: FeedEvent): FeedEvent[] {
 /** What is left once `sent` has arrived; anything added meanwhile stays. */
 export const afterSend = (queue: FeedEvent[], sent: FeedEvent[]) => queue.filter((x) => !sent.some((s) => s.q === x.q && s.k === x.k));
 
+/** The visitor's feed: the quiz they were sent first, and now and then a screen that says what an account adds. A member never sees it. */
+export type VisitorItem = { kind: 'lead' } | { kind: 'join'; n: number } | { kind: 'card'; card: FeedCard };
+export const JOIN_FIRST = 5, JOIN_EVERY = 12;
+export function visitorItems(cards: FeedCard[], lead: boolean, member: boolean): VisitorItem[] {
+  const out: VisitorItem[] = lead ? [{ kind: 'lead' }] : [];
+  cards.forEach((card, i) => {
+    out.push({ kind: 'card', card });
+    if (!member && (i + 1 === JOIN_FIRST || (i + 1 > JOIN_FIRST && (i + 1 - JOIN_FIRST) % JOIN_EVERY === 0))) out.push({ kind: 'join', n: i + 1 });
+  });
+  return out;
+}
+
 /** What the person is told after answering, as an i18n key. */
 export function verdict(q: FeedQuestion, chosen: string): { key: string; n?: string } {
   const right = chosen === q.correct;

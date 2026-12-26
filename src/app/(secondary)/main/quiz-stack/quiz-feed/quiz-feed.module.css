@@ -43,6 +43,7 @@
 .answers .right { background: #1f8a3f; border-color: #7dffa5; animation: pop 0.35s; }
 .answers .wrong { background: #c62828; border-color: #ff9d92; animation: shake 0.35s; }
 .answers .dim { opacity: 0.55; }
+.answers .taken { background: #fff; border-color: #fff; color: #0c2413; text-shadow: none; }
 .note { min-height: 66px; margin-top: 10px; font-size: 15px; line-height: 21px; }
 .note p { margin: 0; }
 .note b { color: var(--hot); }

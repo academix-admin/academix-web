@@ -1,174 +1,197 @@
 'use client';
 
-import Seal from '@/components/Seal/Seal';
-import { ShareRewardLine } from '@/lib/share/share-reward';
-import { Avatar as PersonAvatar } from '@academix-admin/avatar';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
+import { Avatar as PersonAvatar } from '@academix-admin/avatar';
+import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
 import { TextInput } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
 import { useLanguage } from '@/context/LanguageContext';
-import AuthShell, { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
-import KeyboardSafeFrame from '@/components/KeyboardSafeFrame/KeyboardSafeFrame';
-import ShareQuestion from '@/components/ShareQuestion/ShareQuestion';
-import { formatMs, nameOk, shareText } from '@/lib/share/share-rules';
-import { quizUrl, type ShareBoard, type SharePresence, type ShareRow } from '@/lib/share/share-service';
-import ShareComments from './ShareComments';
+import { useUserData } from '@/lib/stacks/user-stack';
+import { ShareRewardLine } from '@/lib/share/share-reward';
+import { formatMs, nameOk } from '@/lib/share/share-rules';
+import type { ShareBoard, SharePresence, ShareQuiz, ShareRow } from '@/lib/share/share-service';
+import { sendQuiz } from '@/lib/feed/feed-share';
+import { topicScene } from '@/lib/feed/topic-scene';
+import type { PublicFeed, PublicQuiz } from '@/lib/feed/public-feed';
 import type { Loaded } from '@/lib/stacks/share-stack';
+import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
+import DialogCancel from '@/components/DialogCancel';
+import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
+import { CheckIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, PlayIcon, TrophyIcon } from '@/components/Icons/Icons';
+import Seal from '@/components/Seal/Seal';
+import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
+import { RoundBar, RoundCard, useQuizRound } from '@/app/(secondary)/main/quiz-stack/feed-play/quiz-round';
+import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
+import VisitorFeed from '../../play/visitor-feed';
+import look from '../../play/visitor-feed.module.css';
+import ShareComments from './ShareComments';
 import { useSharePlayModel } from './useSharePlayModel';
 import styles from './SharePlay.module.css';
 
 /**
- * A shared quiz about someone (/q/<code>, ACADEMIX_PLAN Part VIII §10, S3). Opens with no sign-up:
- * the quiz card and its live board; Play asks a guest for a name; questions one at a time against a
- * clock; then the score, the place, and "Sign up to keep your score" / "Make yours".
+ * A shared quiz (/q/<code>, ACADEMIX_PLAN Part VIII §10 and Part XI). No sign-up: the quiz someone sent is the first screen, played
+ * where it stands, and the next swipe is the feed. The board and the comments open over it. `read` came with the page, so it draws
+ * at once; `dressed` is there when the quiz is also in the feed (its picture, its beat, its answers).
  */
-export default function SharePlay({ code }: { code: string }) {
+export default function SharePlay({ code, read, dressed, first }: { code: string; read: ShareQuiz | null; dressed: PublicQuiz | null; first: Record<string, PublicFeed | null> }) {
   const { t, lang } = useLanguage();
+  const toast = useToast();
+  const { userData } = useUserData();
   const m = useSharePlayModel(code);
-  const quiz = m.quiz.data;
+  const quiz = m.quiz.data ?? read;
+  const scene = dressed?.card.scene ?? topicScene(quiz?.title), beat = dressed?.card.beat ?? 'words', hot = hotOf(scene);
+  const [here, setHere] = useState(true);
+  const r = useQuizRound({ m, answers: dressed?.answers ?? null, visible: here });
+  const [sheetId, sheet, open] = useBottomController();
+  const [what, setWhat] = useState<'board' | 'comments' | 'answers'>('board');
+  const show = (w: typeof what) => { setWhat(w); m.setWatching(true); sheet.open(); };
+  const close = useCallback(() => { m.setWatching(false); sheet.close(); }, [m.setWatching, sheet]);
 
-  if (!quiz) {
+  const result = !r.marked && (m.play.phase === 'result' || m.play.phase === 'review') ? m.play.result : null;
+  const locked = Boolean(r.step) || m.play.phase === 'name';
+  const mine = quiz?.me?.is_owner === true, closed = quiz?.status === 'closed';
+
+  // From a card's "Play all": they have already pressed Play.
+  const went = useRef(false);
+  useEffect(() => {
+    if (went.current || !m.quiz.data || m.play.phase !== 'card') return;
+    if (new URLSearchParams(window.location.search).get('go') !== '1' || m.quiz.data.me?.attempt || mine || closed) return;
+    went.current = true;
+    void m.pressPlay();
+  }, [m.quiz.data, m.play.phase, mine, closed, m.pressPlay]);
+
+  const send = async (words: string) => {
+    if ((await sendQuiz({ code, words, username: userData?.usersUsername })) === 'copied') toast.show({ id: 'share-copied', tone: 'success', message: t('share_copied') });
+  };
+  const box = useRef<HTMLFormElement>(null);
+  const play = async () => {
+    await m.pressPlay();
+    flushSync(() => {});
+    box.current?.querySelector('input')?.focus();
+  };
+
+  const draw = (live: boolean, next: () => void) => {
+    if (!quiz) {
+      return m.quiz.loading ? <div className={feed.wait} role="status" aria-label={t('share_loading')}><i /><i /><i /></div> : (
+        <div className={feed.end}><h2>{t('share_err_not_found')}</h2><div><button type="button" className={look.big} onClick={next}>{t('fd_quizzes')}</button></div></div>
+      );
+    }
+    const owner = quiz.owner;
     return (
-      <KeyboardSafeFrame>
-        <AuthShell showBack={false}>
-          {m.quiz.loading ? (
-            <p className={styles.muted} role="status">{t('share_loading')}</p>
-          ) : (
-            <div className={styles.center}>
-              <h1 className={styles.title}>{t('share_err_not_found')}</h1>
-              <Link className={authStyles.primary} href="/">{t('share_go_home')}</Link>
+      <div className={feed.card} style={{ ['--hot' as string]: hot }}>
+        <div className={feed.pic}><FeedScene scene={scene} live={live} flip /></div>
+        {locked && (
+          <div className={feed.gameTop}>
+            <div className={feed.gameHead}><b>{quiz.title}</b>
+              {m.play.phase === 'name' && <button type="button" className={feed.round} aria-label={t('fd_back')} onClick={m.cancelName}><CloseIcon size={26} /></button>}
             </div>
-          )}
-        </AuthShell>
-      </KeyboardSafeFrame>
+            <RoundBar m={m} r={r} total={quiz.questions} />
+          </div>
+        )}
+        {r.step ? <div className={styles.over}><RoundCard m={m} r={r} hot={hot} /></div> : (
+          <div className={`${feed.body} ${m.play.phase === 'name' ? feed.solo : ''}`}>
+            {result && result.correct === result.total && <Burst hot={hot} />}
+            <div className={feed.words}>
+              {m.error && <p className={look.error} role="alert">{t(m.error)}</p>}
+              {m.play.phase === 'name' ? (
+                <form ref={box} className={look.name} onSubmit={(e) => { e.preventDefault(); void m.submitName(); }}>
+                  <h2 className={look.leadTitle}>{t('share_name_label')}</h2>
+                  <TextInput
+                    id="guestName" name="guestName" label={t('share_name_hint')} hint={t('share_name_help')} value={m.name}
+                    onChange={(_, e) => { m.setName(e.target.value); m.clearError(); }} autoComplete="nickname" autoFocus required inputProps={{ enterKeyHint: 'go' }}
+                    suffix={<button type="submit" className={authStyles.fieldAction} disabled={!nameOk(m.name) || m.busy}>{t('share_start')}</button>}
+                    classNames={authFieldClasses('default')}
+                  />
+                  <p>{t('share_guest_note')}</p>
+                </form>
+              ) : result ? (
+                <>
+                  <p className={feed.score}>{result.correct}/{result.total}</p>
+                  <h2 className={look.leadTitle}>{t(result.correct === result.total ? 'fd_perfect' : result.correct ? 'fd_good' : 'fd_tough_one')}</h2>
+                  <ul className={look.facts}>
+                    <li>{t('share_result_rank', { rank: result.rank, players: Math.max(result.players, m.board.data?.players ?? 0) })}</li>
+                    <li>{formatMs(result.ms)}</li>
+                    {dressed ? <li><button type="button" className={styles.factButton} onClick={() => show('answers')}>{t('share_see_answers')}</button></li>
+                      : closed && <li><button type="button" className={styles.factButton} onClick={() => { void m.openReview(); show('answers'); }}>{t('share_see_answers')}</button></li>}
+                  </ul>
+                  <div className={look.reward}><ShareRewardLine code={code} t={t} lang={lang} refresh={1} /></div>
+                  <button type="button" className={look.big} onClick={() => void send(t('fd_dare_words', { n: String(result.correct), total: String(result.total), title: quiz.title }))}><ForwardIcon size={22} />{t('fd_dare')}</button>
+                  {m.play.guest && <Link className={`${feed.quiet} ${styles.keep}`} href="/signup">{t('share_keep_score')}</Link>}
+                </>
+              ) : (
+                <>
+                  <div className={feed.who}>
+                    <span className={feed.maker}><PersonAvatar src={owner?.image ?? null} name={owner?.names ?? '?'} size={40} alt="" ring /><span>{owner?.names}</span><Seal kind={owner?.seal} size={20} /></span>
+                  </div>
+                  {!mine && <p className={look.leadSay}>{t('pf_dare', { name: (owner?.names ?? '').split(' ')[0] })}</p>}
+                  <h1 className={`${look.leadTitle} ${quiz.title.length > 60 ? look.leadLong : ''}`}>{quiz.title}</h1>
+                  <ul className={look.facts}>
+                    <li>{t(quiz.questions === 1 ? 'fd_question' : 'fd_questions', { n: quiz.questions })}</li>
+                    <li>{t('share_seconds_each', { s: quiz.seconds })}</li>
+                    {quiz.plays > 0 && <li>{t('share_played_count', { n: quiz.plays })}</li>}
+                  </ul>
+                  <div className={look.reward}><ShareRewardLine code={code} t={t} lang={lang} /></div>
+                  {mine ? <><p className={look.soft}>{t('share_owner_note')}</p><button type="button" className={look.big} onClick={() => void send(t('fd_share_words', { title: quiz.title }))}><ForwardIcon size={22} />{t('share_share')}</button></>
+                    : closed ? <p className={look.soft}>{t('share_closed_note')}</p>
+                    : <button type="button" className={look.big} disabled={m.busy} onClick={() => void play()}><PlayIcon size={26} />{t('share_play')}</button>}
+                </>
+              )}
+              {m.play.phase !== 'name' && <button type="button" className={look.more} onClick={next}><ChevronUpIcon size={22} />{t('pf_more')}</button>}
+            </div>
+            {m.play.phase !== 'name' && (
+              <div className={feed.rail}>
+                <button type="button" onClick={() => show('board')}><TrophyIcon size={29} /><span>{t('pf_board')}</span></button>
+                <button type="button" onClick={() => show('comments')}><CommentIcon size={27} label={t('share_comments_title')} /><span>{m.comments.data ? m.comments.data.rows.length + (m.comments.data.more ? '+' : '') : ''}</span></button>
+                <button type="button" onClick={() => void send(t('fd_share_words', { title: quiz.title }))}><ForwardIcon size={30} /><span>{t('fd_share')}</span></button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     );
-  }
-
-  const owner = quiz.owner;
-  const isOwner = quiz.me?.is_owner === true;
+  };
+  // The feed below never shows the quiz they already have in front of them.
+  const below = useMemo(() => Object.fromEntries(Object.entries(first).map(([k, f]) => [k, f && { ...f, cards: f.cards.filter((c) => c.code !== code) }])), [first, code]);
 
   return (
-    <KeyboardSafeFrame>
-      <AuthShell showBack={m.play.phase === 'name' || m.play.phase === 'review'} onBack={m.play.phase === 'name' ? m.cancelName : m.backToResult} busy={m.busy}>
-        {m.play.phase === 'playing' && m.play.step ? (
-          <ShareQuestion
-            index={m.play.step.index}
-            total={m.play.step.total}
-            body={m.play.step.question.body}
-            options={m.play.step.question.options}
-            seconds={m.play.seconds}
-            deadline={m.deadline}
-            busy={m.busy}
-            onAnswer={(id) => m.answer(id)}
-          />
-        ) : (
-          <>
-            <header className={styles.card}>
-              <div className={styles.owner}>
-                <Avatar name={owner?.names ?? '?'} image={owner?.image ?? null} size={44} />
-                <div>
-                  <p className={styles.ownerName}>{owner?.names} <Seal kind={owner?.seal} /></p>
-                  <p className={styles.muted}>@{(owner?.username ?? '').replace(/^@/, '')}</p>
-                </div>
-              </div>
-              <h1 className={styles.title}>{quiz.title}</h1>
-              <ul className={styles.facts}>
-                <li>{t('share_questions_count', { n: quiz.questions })}</li>
-                <li>{t('share_seconds_each', { s: quiz.seconds })}</li>
-                <li>{t('share_played_count', { n: quiz.plays })}</li>
-              </ul>
-            </header>
-
-            {m.error && <p className={styles.error} role="alert">{t(m.error)}</p>}
-
-            {(m.play.phase === 'card' || m.play.phase === 'result') && <ShareRewardLine code={code} t={t} lang={lang} refresh={m.play.phase === 'result' ? 1 : 0} />}
-
-            {m.play.phase === 'card' && (
-              <div className={styles.actions}>
-                {isOwner ? (
-                  <p className={styles.note}>{t('share_owner_note')}</p>
-                ) : quiz.status === 'closed' ? (
-                  <p className={styles.note}>{t('share_closed_note')}</p>
-                ) : (
-                  <button type="button" className={authStyles.primary} onClick={m.pressPlay} disabled={m.busy}>{t('share_play')}</button>
-                )}
-                <ShareButtons code={code} title={quiz.title} />
-              </div>
-            )}
-
-            {m.play.phase === 'name' && (
-              <form className={authStyles.form} onSubmit={(e) => { e.preventDefault(); void m.submitName(); }}>
-                <TextInput
-                  id="guestName"
-                  name="guestName"
-                  label={t('share_name_label')}
-                  hint={t('share_name_hint')}
-                  value={m.name}
-                  onChange={(_, e) => { m.setName(e.target.value); m.clearError(); }}
-                  autoComplete="nickname"
-                  autoFocus
-                  required
-                  status={m.name && !nameOk(m.name) ? 'error' : 'default'}
-                  helperText={t('share_name_help')}
-                  classNames={authFieldClasses(m.name && !nameOk(m.name) ? 'error' : 'default')}
-                />
-                <button type="submit" className={authStyles.primary} disabled={!nameOk(m.name) || m.busy}>{t('share_start')}</button>
-                <p className={styles.small}>{t('share_guest_note')}</p>
-              </form>
-            )}
-
-            {m.play.phase === 'result' && m.play.result && (
-              <section className={styles.result} aria-live="polite">
-                <p className={styles.score}>{t('share_result_title', { c: m.play.result.correct, n: m.play.result.total })}</p>
-                <p className={styles.muted}>
-                  {t('share_result_rank', { rank: m.play.result.rank, players: Math.max(m.play.result.players, m.board.data?.players ?? 0) })}
-                  {' '}{t('share_result_time', { t: formatMs(m.play.result.ms) })}
-                </p>
-                {m.play.guest ? (
-                  <div className={styles.actions}>
-                    <Link className={authStyles.primary} href="/signup">{t('share_keep_score')}</Link>
-                    <p className={styles.small}>{t('share_keep_score_body')}</p>
-                  </div>
-                ) : (
-                  <div className={styles.actions}>
-                    <Link className={authStyles.primary} href="/main">{t('share_make_yours')}</Link>
-                  </div>
-                )}
-                <ShareButtons code={code} title={quiz.title} />
-                {quiz.status === 'closed' && (
-                  <button type="button" className={authStyles.linkButton} onClick={m.openReview}>{t('share_see_answers')}</button>
-                )}
-              </section>
-            )}
-
-            {m.play.phase === 'review' && m.play.review && (
-              <ol className={styles.review}>
-                {m.play.review.map((q, i) => (
-                  <li key={i}>
-                    <p className={styles.reviewQ}>{q.body}</p>
-                    <ul>
-                      {q.options.map((o) => (
-                        <li key={o.id} className={o.correct ? styles.right : o.id === q.chosen ? styles.wrong : undefined}>
-                          {o.body}{o.id === q.chosen ? ` (${t('share_your_answer')})` : ''}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <Board board={m.board} live={m.live} onRefresh={m.refresh} people={m.people} isOwner={isOwner} />
-            <ShareComments code={code} comments={m.comments} onChanged={m.reloadComments} onMore={m.moreComments} />
-            {m.play.phase !== 'result' && !isOwner && (
-              <p className={styles.small}>
-                {t('share_make_own_line')} <Link className={authStyles.linkButton} href="/signup">{t('share_make_yours')}</Link>
-              </p>
-            )}
-          </>
+    <>
+      <VisitorFeed first={below} place={code} lead={{ scene, beat, locked, draw, onHere: setHere }} />
+      <BottomViewer
+        id={sheetId} isOpen={open} onClose={close}
+        cancelButton={{ position: 'right', onClick: close, view: <DialogCancel /> }}
+        layoutProp={{ backgroundColor: 'var(--bg)', handleColor: 'var(--line)', handleWidth: '48px', maxWidth: '560px', maxHeight: '85dvh' }}
+        closeThreshold={0.2} zIndex={1000}
+      >
+        {open && (
+          <div className={feed.sheet}>
+            {what === 'board' ? <Board board={m.board} live={m.live} onRefresh={m.refresh} people={m.people} isOwner={mine} />
+              : what === 'comments' ? <ShareComments code={code} comments={m.comments} onChanged={m.reloadComments} onMore={m.moreComments} />
+              : <Answers dressed={dressed} m={m} />}
+          </div>
         )}
-      </AuthShell>
-    </KeyboardSafeFrame>
+      </BottomViewer>
+    </>
+  );
+}
+
+/** What was right: known at once for a quiz in the feed, once it closes for a challenge between friends. */
+function Answers({ dressed, m }: { dressed: PublicQuiz | null; m: ReturnType<typeof useSharePlayModel> }) {
+  const { t } = useLanguage();
+  const rows = dressed ? dressed.answers.map((a) => ({ body: a.body, right: a.words, note: a.note, yours: null as string | null }))
+    : m.play.review?.map((q) => ({ body: q.body, right: q.options.find((o) => o.correct)?.body ?? '', note: null, yours: q.options.find((o) => o.id === q.chosen && !o.correct)?.body ?? null }));
+  return (
+    <>
+      <h2>{t('fd_answers')}</h2>
+      {!rows ? <p role="status">{t(m.error ?? 'share_loading')}</p> : (
+        <ol className={styles.answers}>
+          {rows.map((a, i) => (
+            <li key={i}><span>{a.body}</span><b><CheckIcon size={18} />{a.right}</b>{a.yours && <s>{a.yours}</s>}{a.note && <small>{a.note}</small>}</li>
+          ))}
+        </ol>
+      )}
+    </>
   );
 }
 
@@ -223,27 +246,4 @@ function Row({ r }: { r: ShareRow }) {
 
 function Avatar({ name, image, size }: { name: string; image: string | null; size: number }) {
   return <PersonAvatar src={image} name={name} size={size} alt="" />;
-}
-
-function ShareButtons({ code, title }: { code: string; title: string }) {
-  const { t } = useLanguage();
-  const toast = useToast();
-  const url = quizUrl(code);
-  const share = async () => {
-    if (navigator.share) {
-      try { await navigator.share({ title, text: shareText(title, ''), url }); return; } catch { /* closed */ return; }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.show({ id: 'share-copied', tone: 'success', message: t('share_copied') });
-    } catch { /* no clipboard */ }
-  };
-  return (
-    <div className={styles.shareRow}>
-      <button type="button" className={styles.shareButton} onClick={share}>{t('share_share')}</button>
-      <a className={styles.shareButton} href={`https://wa.me/?text=${encodeURIComponent(shareText(title, url))}`} target="_blank" rel="noopener noreferrer">
-        {t('share_whatsapp')}
-      </a>
-    </div>
-  );
 }

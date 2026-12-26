@@ -6,19 +6,19 @@ import { useLanguage } from '@/context/LanguageContext';
 import styles from './PracticeFab.module.css';
 
 /**
- * "Practise free" floating on the public pages and the landing page (ACADEMIX_PLAN 5.4g item 8, owner
- * 22 Dec: "so people just hop into practising, and we hook them to sign up"). One tap to /practise.
- * Not on /practise itself, nor on a shared quiz (/q/), which has its own Play.
+ * "Play free" floating on the public pages and the landing page (ACADEMIX_PLAN 5.4g item 8, owner
+ * 22 Dec: "so people just hop into practising, and we hook them to sign up"). One tap to /play, the quiz feed with no
+ * account (26 Dec); practice by topic is one tap further. Not on /practise or /play themselves, nor on a shared quiz (/q/), which has its own Play.
  */
 export default function PracticeFab() {
   const { t } = useLanguage();
   const router = useRouter();
   const path = usePathname() ?? '';
-  if (path.startsWith('/practise') || path.startsWith('/q/') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight')) return null;
+  if (path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/q/') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight')) return null;
   return (
     <FloatingAction
       label={t('pp_fab')}
-      onClick={() => router.push('/practise')}
+      onClick={() => router.push('/play')}
       className={styles.fab}
       icon={
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
