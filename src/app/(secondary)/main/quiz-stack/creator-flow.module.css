@@ -35,6 +35,8 @@
 .note { margin: 4px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
+.more { min-height: 44px; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
+.found { padding: 0 16px 24px; }
 .section { display: grid; gap: 8px; }
 .sectionTitle { margin: 6px 0 0; font-size: 16px; font-weight: 800; color: var(--ink); }
 

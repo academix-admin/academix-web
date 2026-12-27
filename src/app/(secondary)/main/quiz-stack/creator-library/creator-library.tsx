@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNav, usePageLifecycle, Scaffold, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
-import { SearchViewer, useSearchController } from '@academix-admin/search-viewer';
-import type { SearchResult } from '@academix-admin/search-viewer';
+import { useSearchController } from '@academix-admin/search-viewer';
 import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -13,14 +12,13 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { SearchIcon } from '@/components/HeaderIcons/HeaderIcons';
 import FeedScene from '@/components/FeedScene/FeedScene';
-import PageLoading from '@/components/Skeleton/PageLoading';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import { ownPicture, topicScene } from '@/lib/feed/topic-scene';
 import { PaginateModel } from '@/models/paginate-model';
 import { UserQuizCreatorCategoryModel as Category, type BackendCreatorCategoryRow } from '@/models/user-quiz-creator-category-model';
 import { recheck } from '@/lib/stacks/effects';
 import MineOthers, { readAgain, type Lists, type Whose } from '../creator-topics/mine-others';
+import FindIn from '../creator-topics/find-in';
+import { MINE, nextAfter, once, pageSize, type Read } from '../creator-topics/find-pages';
 import flow from '../creator-flow.module.css';
 import styles from './creator-library.module.css';
 
@@ -31,10 +29,7 @@ import styles from './creator-library.module.css';
  */
 
 type Sections = Lists<Category>;
-const PAGE = 20;
-/** Yours come split by time: changed in 7 days, kept, the rest. Only the rest has more pages. */
-const MINE = ['recent', 'favourite', 'private'];
-const once = (list: Category[]) => { const seen = new Set<string>(); return list.filter((c) => !seen.has(c.topicCategoryId) && !!seen.add(c.topicCategoryId)); };
+const idOf = (c: Category) => c.topicCategoryId, nameOf = (c: Category) => c.topicCategoryIdentity;
 
 export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }: { pType?: string; reviewerTab?: string | null }) {
   const { theme } = useTheme();
@@ -50,23 +45,26 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<Whose | null>(null);
 
-  const read = useCallback(async (type: string, after: string | null, find?: string): Promise<Category[] | null> => {
+  const read = useCallback(async (type: string, after: string | null, find?: string): Promise<Read<Category> | null> => {
     const { data, error } = await supabaseBrowser.rpc('fetch_categories', {
-      p_locale: lang, p_type: type, p_limit_by: PAGE, p_after_categories: new PaginateModel({ sortId: after }).toJson(),
+      p_locale: lang, p_type: type, p_limit_by: pageSize(type), p_after_categories: new PaginateModel({ sortId: after }).toJson(),
       ...(find ? { p_search_key: find } : {}), ...(type === 'reviewer' ? { p_reviewer_tab: reviewerTab } : {}),
     });
-    return error ? null : ((data ?? []) as BackendCreatorCategoryRow[]).map((r) => new Category(r));
+    if (error) return null;
+    const rows = ((data ?? []) as BackendCreatorCategoryRow[]).map((r) => new Category(r));
+    return { rows, next: nextAfter(type, rows) };
   }, [lang, reviewerTab]);
 
+  const kinds = useMemo(() => (reviewing ? ['reviewer'] : [...MINE, 'creator']), [reviewing]);
   const load = useCallback(() => {
     setFailed(false);
     demand(async ({ get, set }) => {
-      const parts = await Promise.all((reviewing ? ['reviewer'] : [...MINE, 'creator']).map((k) => read(k, null)));
+      const parts = await Promise.all(kinds.map((k) => read(k, null)));
       if (parts.some((x) => !x)) { setFailed(true); return; }
       const others = parts.pop()!;
-      set(readAgain({ yours: once((parts as Category[][]).flat()), others, moreYours: (parts.at(-1)?.length ?? 0) === PAGE, moreOthers: others.length === PAGE }, get(), (c) => c.topicCategoryId));
+      set(readAgain({ yours: once(parts.flatMap((x) => x!.rows), idOf), others: others.rows, moreYours: !!parts.at(-1)?.next, moreOthers: !!others.next }, get(), idOf));
     });
-  }, [demand, read, reviewing]);
+  }, [demand, read, kinds]);
   useEffect(() => { if (userData) load(); }, [userData, load]);
   usePageLifecycle(nav, { onResume: () => { if (userData) recheck(key); } }, [userData, key]);
 
@@ -78,26 +76,17 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
     const last = list[list.length - 1], mine = which === 'yours';
     const next = await read(mine ? 'private' : reviewing ? 'reviewer' : 'creator', mine ? last.sortCreatedId : last.sortUpdatedId).catch(() => null);
     setBusy(false);
-    if (next) setHeld({ ...held, [which]: once([...list, ...next]), [mine ? 'moreYours' : 'moreOthers']: next.length === PAGE });
+    if (next) setHeld({ ...held, [which]: once([...list, ...next.rows], idOf), [mine ? 'moreYours' : 'moreOthers']: !!next.next });
   }, [held, busy, more, list, which, read, reviewing, setHeld]);
   const end = useInfiniteScrollObserver({ onLoadMore: loadMore, hasMore: more, loading: busy, rootMargin: '320px' });
 
+  const [searchId, search, searching] = useSearchController();
+  // From a search too: it closes, or it would stay over the page it opened.
   const open = useCallback((c: Category) => {
+    search.close();
     nav.provideObject('creatorCategory', () => c, { global: true, scope: 'creator' });
     nav.push('creator_topics', { categoryId: c.topicCategoryId });
-  }, [nav]);
-
-  const [searchId, search, searching] = useSearchController();
-  const [found, setFound] = useState<SearchResult<Category>[]>([]);
-  const here = useCallback((text: string) => {
-    const all = held ? once([...held.yours, ...held.others]) : [], q = text.trim().toLowerCase();
-    return q ? all.filter((c) => c.topicCategoryIdentity.toLowerCase().includes(q)) : all;
-  }, [held]);
-  const find = useCallback(async (_: string | undefined, text: string) => {
-    if (!text.trim()) return { data: [] as Category[] };
-    const parts = await Promise.all((reviewing ? ['reviewer'] : [...MINE, 'creator']).map((k) => read(k, null, text.trim())));
-    return { data: once(parts.flatMap((x) => x ?? [])) };
-  }, [read, reviewing]);
+  }, [nav, search]);
 
   const me = userData?.usersId;
   const grid = (items: Category[]) => (
@@ -133,18 +122,10 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
         </div>
       </Scaffold>
 
-      <SearchViewer<Category, string>
-        historyRoute="search:creator-library" id={searchId} isOpen={searching} onClose={search.close} debounceMs={350} minQueryLength={1}
-        onInitialData={here} localDataDeps={[held]} queryData={find} onRemoveDuplicateBy={(c) => c.topicCategoryId} onResult={setFound}
-        searchProp={{ text: t('cl_find'), textColor: 'var(--ink)', autoFocus: true, background: 'var(--sunken)', padding: { l: '4px', r: '4px', t: '0px', b: '0px' } }}
-        loadingProp={{ view: <PageLoading /> }}
-        noResultProp={{ view: <NoResultsView text={t('cl_no_match')} /> }}
-        errorProp={{ view: <ErrorView text={t('cf_load_failed')} /> }}
-        layoutProp={{ gapBetweenSearchAndContent: '12px', searchBackground: 'var(--bg)', maxWidth: '1000px' }}
-        childrenDirection="vertical"
-      >
-        <div className={styles.found}>{grid(found.map((r) => r.data))}</div>
-      </SearchViewer>
+      <FindIn<Category> name="creator-library" id={searchId} isOpen={searching} onClose={search.close} held={held} words={nameOf} idOf={idOf} kinds={kinds} read={read}
+        label={t('cl_find')} none={t('cl_no_match')}>
+        {(found) => <div className={styles.found}>{grid(found)}</div>}
+      </FindIn>
     </>
   );
 }

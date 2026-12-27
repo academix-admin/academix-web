@@ -1,7 +1,7 @@
 'use client';
 
 import { useUserData } from '@/lib/stacks/user-stack';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,12 +18,16 @@ import styles from './practise.module.css';
 /**
  * Free practice for anyone (ACADEMIX_PLAN 5.4g items 6 and 8): topics with 3+ practice-bank questions
  * (`practice_public_topics`), each one tap into a round, each with a link to send a friend. No account,
- * nothing stored. Empty until the practice bank has questions, and it says so.
+ * nothing stored. Empty until the practice bank has questions, and it says so. The list comes in pages; once it is more than a screenful
+ * a topic can be found by name, among those already here at once and then by the server.
  */
 
 type Topic = { topics_id: string; topics_identity: string; topics_image: string | null; questions: number };
-type Loaded = { topics: Topic[] | null; error: boolean };
-const KEY = 'practise-public-topics';
+type Loaded = { topics: Topic[] | null; more: boolean; error: boolean };
+type Found = Loaded & { words: string };
+const KEY = 'practise-public-topics', PAGE = 30, FIND_FROM = 8;
+const none: Loaded = { topics: null, more: false, error: false };
+const add = (list: Topic[], next: Topic[]) => [...list, ...next.filter((n) => !list.some((x) => x.topics_id === n.topics_id))];
 
 export default function PractiseTopics() {
   const { theme } = useTheme();
@@ -31,16 +35,49 @@ export default function PractiseTopics() {
   const { t, lang } = useLanguage();
   const router = useRouter();
   const { hasValidSession } = useAuthContext();
-  const [state, demand] = useDemandState<Loaded>({ topics: null, error: false }, { key: KEY, scope: 'public_flow', deps: [KEY, lang] });
+  const [state, demand, setState] = useDemandState<Loaded>(none, { key: KEY, scope: 'public_flow', deps: [KEY, lang] });
+  const [found, , setFound] = useDemandState<Found>({ ...none, words: '' }, { key: `${KEY}:find`, scope: 'public_flow', deps: [lang] });
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+
+  const read = useCallback(async (skip: number, find?: string): Promise<Loaded | null> => {
+    const { data, error } = await supabaseBrowser.rpc('practice_public_topics', { p_locale: lang, ...(skip ? { p_skip: skip, p_limit_by: PAGE } : {}), ...(find ? { p_search_key: find } : {}) });
+    return error || data?.status !== 'Practice.topics' ? null : { topics: (data.topics ?? []) as Topic[], more: !!data.more, error: false };
+  }, [lang]);
 
   useEffect(() => {
     demand(async ({ set }) => {
-      const { data, error } = await supabaseBrowser.rpc('practice_public_topics', { p_locale: lang });
-      if (error || data?.status !== 'Practice.topics') { set({ topics: null, error: true }); return; }
-      set({ topics: (data.topics ?? []) as Topic[], error: false });
+      const got = await read(0);
+      set(got ?? { ...none, error: true });
     });
-  }, [lang, demand]);
+  }, [read, demand]);
+
+  // A name: what is already here at once, then the server's answer. Only the last words typed are answered.
+  const words = text.trim(), last = useRef('');
+  last.current = words;
+  useEffect(() => {
+    if (!words) return;
+    const wait = window.setTimeout(async () => {
+      const got = await read(0, words);
+      if (last.current === words) setFound({ ...(got ?? { ...none, error: true }), words });
+    }, 350);
+    return () => window.clearTimeout(wait);
+  }, [words, read, setFound]);
+  const here = (state.topics ?? []).filter((x) => x.topics_identity.toLowerCase().includes(words.toLowerCase()));
+  const answered = !!words && found.words === words;
+  const shown: Loaded = !words ? state : answered && !found.error ? found : { topics: here, more: false, error: false };
+  const asking = !!words && !answered;
+
+  const more = async () => {
+    if (busy || !shown.topics) return;
+    setBusy(true);
+    const at = words, got = await read(shown.topics.length, at || undefined);
+    setBusy(false);
+    if (!got || last.current !== at) return;
+    const next = { topics: add(shown.topics, got.topics ?? []), more: got.more, error: false };
+    if (at) setFound({ ...next, words: at }); else setState(next);
+  };
 
   const share = async (topic: Topic) => {
     const done = await shareLink(`/practise/${topic.topics_id}`, t('pp_share_text', { topic: topic.topics_identity }), userData?.usersUsername);
@@ -75,9 +112,15 @@ export default function PractiseTopics() {
             {!hasValidSession && <Link className={styles.primary} href="/signup">{t('pp_sign_up')}</Link>}
           </div>
         )}
-        {state.topics && state.topics.length > 0 && (
+        {state.topics && (state.more || state.topics.length >= FIND_FROM) && (
+          <input className={styles.find} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('pp_find')} aria-label={t('pp_find')} autoComplete="off" enterKeyHint="search" />
+        )}
+        {!!words && !shown.topics?.length && (
+          <p className={styles.state} role="status">{t(asking ? 'loading' : found.error ? 'pp_load_failed' : 'pp_no_match')}</p>
+        )}
+        {shown.topics && shown.topics.length > 0 && (
           <ul className={styles.list}>
-            {state.topics.map((topic) => (
+            {shown.topics.map((topic) => (
               <li key={topic.topics_id} className={styles.row}>
                 <Link className={styles.rowMain} href={`/practise/${topic.topics_id}`}>
                   <Avatar src={topic.topics_image} name={topic.topics_identity} size={44} shape="rounded" alt="" />
@@ -93,6 +136,7 @@ export default function PractiseTopics() {
             ))}
           </ul>
         )}
+        {shown.more && <button type="button" className={styles.share} onClick={() => void more()} disabled={busy}>{t(busy ? 'loading' : 'pp_more')}</button>}
       </div>
     </main>
   );
