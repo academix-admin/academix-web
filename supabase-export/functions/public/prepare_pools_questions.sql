@@ -32,6 +32,29 @@ BEGIN
         RETURN FALSE;
     END IF;
 
+    -- ── _translate_01: a question one of the players wrote, checked or translated (in any language) does not stay, whoever's draw
+    -- brought it in. Only when a game would be left short does one stay, and that is written to the log.
+    DECLARE
+        known UUID[]; spare INT;
+    BEGIN
+        SELECT COALESCE(array_agg(DISTINCT pqt.questions_id), '{}') INTO known
+          FROM pools_question_table pqt
+          JOIN questions_table qt ON qt.questions_id = pqt.questions_id
+          JOIN pools_members_table m ON m.pools_id = pqt.pools_id
+         WHERE pqt.pools_id = p_pool_id
+           AND (EXISTS (SELECT 1 FROM jsonb_each_text(qt.questions_created_by) x WHERE x.value = m.users_id::text)
+             OR EXISTS (SELECT 1 FROM jsonb_each_text(qt.questions_reviewed_by) x WHERE x.value = m.users_id::text));
+        known := known || public._questions_seen((SELECT array_agg(users_id) FROM pools_members_table WHERE pools_id = p_pool_id), (SELECT topics_id FROM pools_table WHERE pools_id = p_pool_id));
+        IF cardinality(known) > 0 THEN
+            SELECT question_count - COUNT(DISTINCT questions_id) INTO spare FROM pools_question_table WHERE pools_id = p_pool_id AND NOT (questions_id = ANY (known));
+            IF spare > 0 THEN
+                RAISE WARNING 'prepare_pools_questions: pool % keeps % question(s) a player has seen', p_pool_id, spare;
+                known := ARRAY(SELECT k FROM (SELECT DISTINCT unnest(known) AS k) z JOIN pools_question_table p ON p.pools_id = p_pool_id AND p.questions_id = z.k GROUP BY k ORDER BY RANDOM() OFFSET spare);
+            END IF;
+            DELETE FROM pools_question_table WHERE pools_id = p_pool_id AND questions_id = ANY (known);
+        END IF;
+    END;
+
     -- ── Step 2: Get total distinct users who contributed questions ────────────
     SELECT COUNT(DISTINCT users_id)
     INTO total_users

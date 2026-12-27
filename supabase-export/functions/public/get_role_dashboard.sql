@@ -22,6 +22,7 @@ DECLARE
   v_approved           int := 0;
   v_review_queue       int := 0;
   v_reviewed           int := 0;
+  v_translations       int := 0;
 BEGIN
   -- [gate] server-authoritative identity (never client-sent), via gate_check.
   SELECT users_id INTO v_user_id FROM public.gate_check(NULL, p_locale);
@@ -93,7 +94,14 @@ BEGIN
     ) allc;
   END IF;
 
+  -- _translate_01: translations into their language waiting for a checker.
+  IF v_can_review THEN
+    SELECT count(*) INTO v_translations FROM public.content_translation_table t
+     WHERE t.state = 'waiting' AND t.into_code = public._my_language(v_user_id) AND t.users_id <> v_user_id;
+  END IF;
+
   RETURN jsonb_build_object(
+    'translations_waiting',     v_translations,
     'roles_level',              v_level,
     'roles_checker',            v_checker,
     'roles_can_contribute',     v_can_contribute,

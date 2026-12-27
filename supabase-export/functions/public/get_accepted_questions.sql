@@ -70,6 +70,8 @@ BEGIN
         AND tr_identity.identity_translation IS NOT NULL
         AND tr_creator.creator_id  <> p_user_id
         AND tr_reviewer.reviewer_id <> p_user_id
+        -- _translate_01: nor one they translated, or were shown to translate or check, in any language.
+        AND NOT (qt.questions_id = ANY ((SELECT public._questions_seen(ARRAY[p_user_id], p_topic_id))::uuid[]))
         AND dc_lang.lang_ok       = true
         AND dc_country.country_ok = true
         AND dc_gender.gender_ok   = true

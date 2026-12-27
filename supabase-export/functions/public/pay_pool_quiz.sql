@@ -38,6 +38,8 @@ DECLARE
   role_key            TEXT;
   role_val            NUMERIC;
   contributors_paid   NUMERIC := 0;
+  -- _translate_01: what the first writer keeps of the writer's share when a translation of theirs is played.
+  writer_part         NUMERIC := LEAST(_translate_cfg('translate_writer_share', 20), 100) / 100.0;
 BEGIN
   SELECT *
   INTO pool_data
@@ -124,7 +126,8 @@ BEGIN
       SELECT
         (SELECT (translation)::UUID
          FROM translate(qt.questions_created_by, pt.pools_locale)) AS users_id,
-        'creator'::TEXT AS assign
+        'creator'::TEXT AS assign,
+        _question_writer(qt.questions_id, qt.questions_created_by, pt.pools_locale) AS writer
       FROM pools_question_table pqt
       JOIN pools_table pt ON pt.pools_id = pqt.pools_id
       JOIN questions_table qt ON qt.questions_id = pqt.questions_id
@@ -135,7 +138,8 @@ BEGIN
       SELECT
         (SELECT (translation)::UUID
          FROM translate(qt.questions_reviewed_by, pt.pools_locale)) AS users_id,
-        'reviewer'::TEXT AS assign
+        'reviewer'::TEXT AS assign,
+        NULL::UUID AS writer
       FROM pools_question_table pqt
       JOIN pools_table pt ON pt.pools_id = pqt.pools_id
       JOIN questions_table qt ON qt.questions_id = pqt.questions_id
@@ -145,6 +149,7 @@ BEGIN
       SELECT
         cr.users_id,
         cr.assign,
+        cr.writer,
         (
           (get_user_fields(cr.users_id, ARRAY['roles_checker']))->'roles_tables'
         )->>'roles_levels' AS member_type
@@ -155,6 +160,7 @@ BEGIN
       SELECT
         crr.users_id,
         crr.assign,
+        crr.writer,
         CASE crr.assign
           WHEN 'creator' THEN
             creator_share +
@@ -177,14 +183,29 @@ BEGIN
           ELSE 0
         END AS row_amount
       FROM contributor_rows_with_role crr
+    ),
+    -- _translate_01: a translation pays its translator and the question's first writer out of the one writer's
+    -- share, so the total is the same as for a question played in its first language.
+    split_rows AS (
+      SELECT ca.users_id, ca.assign,
+             CASE WHEN ca.writer IS NULL THEN ca.row_amount ELSE ca.row_amount * (1 - writer_part) END AS row_amount,
+             CASE WHEN ca.writer IS NULL THEN 0 ELSE ca.row_amount * (1 - writer_part) END AS as_translator,
+             0::NUMERIC AS as_writer
+      FROM contributor_amounts ca
+      UNION ALL
+      SELECT ca.writer, ca.assign, ca.row_amount * writer_part, 0, ca.row_amount * writer_part
+      FROM contributor_amounts ca
+      WHERE ca.writer IS NOT NULL
     )
     SELECT
       users_id,
+      COALESCE(SUM(as_translator), 0) AS translator_due,
+      COALESCE(SUM(as_writer), 0) AS writer_due,
       COALESCE(SUM(row_amount), 0) AS total_due,
       -- _earn_01: the split, for the earnings page.
       COALESCE(SUM(row_amount) FILTER (WHERE assign = 'creator'), 0) AS creator_due,
       COALESCE(SUM(row_amount) FILTER (WHERE assign = 'reviewer'), 0) AS reviewer_due
-    FROM contributor_amounts
+    FROM split_rows
     GROUP BY users_id
   LOOP
     member_id := member_record.users_id;
@@ -252,8 +273,8 @@ BEGIN
     IF response_status = 'Payment.success' AND transaction_id_text IS NOT NULL THEN
       contributors_paid := contributors_paid + already_paid_amount + remaining_amount;
       t_id := transaction_id_text::UUID;
-      INSERT INTO contributor_earning_table (pools_id, users_id, amount, creator_amount, reviewer_amount, transaction_id)
-      VALUES (p_pool_id, member_id, remaining_amount, member_record.creator_due, member_record.reviewer_due, t_id);
+      INSERT INTO contributor_earning_table (pools_id, users_id, amount, creator_amount, reviewer_amount, translator_amount, writer_amount, transaction_id)
+      VALUES (p_pool_id, member_id, remaining_amount, member_record.creator_due, member_record.reviewer_due, member_record.translator_due, member_record.writer_due, t_id);
 
       UPDATE transaction_table
       SET pools_id = p_pool_id

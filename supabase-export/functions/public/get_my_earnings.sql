@@ -28,6 +28,10 @@ BEGIN
     SELECT generate_series(date_trunc('week', now()) - (v_weeks - 1) * interval '1 week', date_trunc('week', now()), interval '1 week') AS wk
   )
   SELECT jsonb_build_object(
+    -- _translate_01: parts of 'questions': what they translated, and what others translated of theirs.
+    'translations', (SELECT round(coalesce(sum(translator_amount), 0), 2) FROM public.contributor_earning_table WHERE users_id = v_me),
+    'translated_by_others', (SELECT round(coalesce(sum(writer_amount), 0), 2) FROM public.contributor_earning_table WHERE users_id = v_me),
+    'writer_share', LEAST(public._translate_cfg('translate_writer_share', 20), 100),
     'total', (SELECT round(coalesce(sum(amount), 0), 2) FROM src),
     'month', (SELECT round(coalesce(sum(amount), 0), 2) FROM src WHERE at >= date_trunc('month', now())),
     'by_source', jsonb_build_object(
