@@ -12,7 +12,8 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { PaginateModel } from '@/models/paginate-model';
 import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { ApprovalChip, type CreatorTopic } from '../creator-topics/creator-topics';
-import MineOthers, { type Whose } from '../creator-topics/mine-others';
+import { recheck } from '@/lib/stacks/effects';
+import MineOthers, { readAgain, type Lists, type Whose } from '../creator-topics/mine-others';
 import { sentence } from '../creator-add-question/question-rules';
 import styles from '../creator-flow.module.css';
 
@@ -33,7 +34,7 @@ type CreatorQuestion = {
   sortCreatedId: string;
   sortUpdatedId: string;
 };
-type Sections = { yours: CreatorQuestion[]; others: CreatorQuestion[]; moreYours: boolean; moreOthers: boolean };
+type Sections = Lists<CreatorQuestion>;
 
 const PAGE = 20;
 
@@ -70,16 +71,15 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
 
   const load = useCallback(() => {
     setFailed(false);
-    demandQuestions(async ({ set }) => {
+    demandQuestions(async ({ get, set }) => {
       const [yours, others] = await Promise.all([page('private', null), page('creator', null)]);
       if (!yours || !others) { setFailed(true); return; }
-      set({ yours, others, moreYours: yours.length === PAGE, moreOthers: others.length === PAGE });
+      set(readAgain({ yours, others, moreYours: yours.length === PAGE, moreOthers: others.length === PAGE }, get(), (x) => x.id));
     });
   }, [demandQuestions, page]);
 
   useEffect(() => { if (userData) load(); }, [userData, load]);
-  // Back from adding a question: its list was marked stale, so this reads it again.
-  usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
+  usePageLifecycle(nav, { onResume: () => { if (userData) recheck(key); } }, [userData, key]);
 
   useEffect(() => {
     if (known || !userData) return;

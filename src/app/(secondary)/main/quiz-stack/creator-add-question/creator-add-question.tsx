@@ -292,7 +292,9 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
         <div className={styles.page}><div className={styles.skeleton} aria-hidden="true" /></div>
       ) : (
         <Steps steps={steps} at={Math.min(d.at, LAST)} onAt={(at) => put({ at })} preview={preview} lastTitle={t('aq3_l_title')} lastNote={t('aq2_audience')} error={problem}
-          finish={{ label: t('aq2_send'), run: () => void send() }} finishing={busy} blocked={saving > 0} />
+          finish={{ label: t('aq2_send'), run: () => void send() }} finishing={busy} blocked={saving > 0}>
+          <p className={form.translated}>{t('aq3_translated')}</p>
+        </Steps>
       )}
     </Scaffold>
   );

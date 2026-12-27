@@ -16,6 +16,8 @@ import CreatorQuestions from "./creator-questions/creator-questions";
 import CreatorAddQuestion from "./creator-add-question/creator-add-question";
 import CreatorAddTopic from "./creator-add-topic/creator-add-topic";
 import CreatorQuestionNote from "./creator-question-note/creator-question-note";
+import TranslatePage from './translate/translate-page';
+import CheckTranslations from './translate/check-translations';
 import { SHARED_PAGES } from '../shared/shared-pages';
 
 const quizStackNavLink = {
@@ -34,6 +36,8 @@ const quizStackNavLink = {
   creator_add_topic: CreatorAddTopic,
   creator_add_category: CreatorAddTopic,
   creator_question_note: CreatorQuestionNote,
+  translate_page: TranslatePage,
+  check_translations: CheckTranslations,
 };
 
 export const QuizStack = () => (

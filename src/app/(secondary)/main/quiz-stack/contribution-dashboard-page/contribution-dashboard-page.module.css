@@ -1,156 +1,39 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  position: relative;
-}
+/* Contribute: one moving picture, then what to do as picture tiles. Tokens only, but for the lime every picture card shares. */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; max-width: 1400px; margin: 0 auto; padding: 8px 16px 0; box-sizing: border-box; }
+@container page (min-width: 900px) { .page { padding: 20px 32px 0; } }
+.hero { position: relative; display: grid; align-content: space-between; gap: 40px; min-height: 230px; padding: 16px; overflow: hidden; border-radius: 26px; background: #0c2414; color: #fff; }
+@container page (min-width: 900px) { .hero { min-height: 280px; padding: 22px; } }
+.heroPicture { position: absolute; inset: 0; }
+.heroPicture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(6 20 12 / 0.88) 88%); }
+.role { position: relative; justify-self: start; padding: 6px 13px; border-radius: 999px; background: rgb(6 20 12 / 0.82); font-size: 13px; font-weight: 800; }
+.heroWords { position: relative; display: grid; gap: 2px; }
+.heroWords > span { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.heroWords > b { color: #c8ff4d; font-size: 44px; font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.heroWords > .heroStart { max-width: 14em; font-size: 28px; line-height: 1.15; }
+.heroWords small { font-size: 18px; font-weight: 800; letter-spacing: 0; }
 
-.container_light {
-  --text-color: var(--ink);
-  --text-secondary: var(--muted);
-  --border-color: var(--line);
-  --section-bg: var(--surface);
-  --hover-bg: rgba(0, 0, 0, 0.05);
-  --accent: #1c6b1e;
-  background: var(--bg);
-  color: var(--ink);
-}
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Three on a phone: the last takes the row. */
+@container page (max-width: 559px) { .tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 132px; } }
+@container page (min-width: 560px) { .tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+.tile { position: relative; display: block; min-height: 168px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: #0c2414; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform 0.12s; }
+.tile:active { transform: scale(0.97); }
+.tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tilePicture, .heroPicture > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tilePicture > svg { width: 100%; height: 100%; }
+.tileWords { position: absolute; inset: auto 0 0; display: grid; gap: 3px; padding: 48px 14px 14px; background: linear-gradient(transparent, rgb(6 20 12 / 0.92) 55%); }
+.tileWords b { font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.tileWords span { color: #c8ff4d; font-size: 13px; font-weight: 700; line-height: 1.3; }
 
-.container_dark {
-  --text-color: var(--ink);
-  --text-secondary: var(--muted);
-  --border-color: var(--line);
-  --section-bg: var(--surface);
-  --hover-bg: rgba(255, 255, 255, 0.1);
-  --accent: #34d399;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.content {
-  flex: 1;
-  max-width: 800px;
-  margin: 0 auto;
-  width: 100%;
-  padding: 1rem 2.5rem;
-  padding-top: 1rem;
-  /* Bottom-nav clearance on the content block, not the ColumnBody flex scroller (browsers drop a flex
-     scroll container's padding-bottom, leaving content under the nav bar). */
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-@container page (max-width: 500px) {
-  .content { padding: 16px; }
-}
-
-/* role header */
-.roleHeader { display: flex; flex-direction: column; gap: 4px; }
-.roleBadge {
-  align-self: flex-start;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  padding: 4px 12px;
-  border-radius: 999px;
-}
-.roleSub { font-size: 0.85rem; color: var(--text-secondary); }
-
-/* stat tiles */
-.statGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-@container page (max-width: 420px) {
-  .statGrid { grid-template-columns: repeat(2, 1fr); }
-}
-.statCard {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--section-bg);
-  border: 1px solid var(--border-color);
-}
-.statCard_accent {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-}
-.statNum { font-size: 1.5rem; font-weight: 800; color: var(--text-color); line-height: 1.1; }
-.statLabel { font-size: 0.72rem; color: var(--text-secondary); }
-
-/* menu */
-.menu { display: flex; flex-direction: column; gap: 12px; }
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: left;
-  background: var(--section-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  padding: 16px;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-.menuItem:hover { background: var(--hover-bg); border-color: var(--accent); }
-.menuIcon {
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.menuIcon svg { width: 22px; height: 22px; }
-.menuInfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.menuTitle { font-size: 0.95rem; font-weight: 600; color: var(--text-color); word-break: break-word; }
-.menuSub { font-size: 0.8rem; color: var(--text-secondary); word-break: break-word; white-space: normal; }
-.chevron { flex: 0 0 auto; color: var(--text-secondary); display: flex; }
-
-.locked {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 10px;
-  padding: 64px 24px;
-}
-.lockedIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  color: var(--text-secondary);
-  background: var(--section-bg);
-  border: 1px solid var(--border-color);
-  margin-bottom: 4px;
-}
-.lockedTitle { font-size: 1rem; font-weight: 700; color: var(--text-color); }
-.lockedSub { font-size: 0.85rem; color: var(--text-secondary); max-width: 340px; }
-
-/* Wide screens: two columns (page-columns.module.css), as wide as the roles page. */
-
-/* Wide pages (measured on the page, so the sidebar counts): up to 1400px with a 32px edge, as
-   JIMSteps' page scaffold. */
-@container page (min-width: 760px) {
-  .content {
-    max-width: 1400px;
-    padding-left: 32px;
-    padding-right: 32px;
-  }
-}
+.waits { display: grid; gap: 20px; }
+.waitHero, .wait { border-radius: 22px; background: var(--sunken); animation: wait 1s ease-in-out infinite alternate; }
+.waitHero { height: 230px; border-radius: 26px; }
+.wait { height: 168px; }
+@keyframes wait { to { opacity: 0.55; } }
+.lockedPicture { width: min(260px, 70%); aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; }
+.lockedPicture svg { width: 100%; height: 100%; }
+.lockedTitle { margin: 6px 0 0; color: var(--ink); font-size: 20px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .waitHero, .wait { animation: none; } }
+/* How a translated question pays both sides. */
+.split { display: flex; gap: 10px; align-items: center; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.split svg { flex: none; color: var(--accent); }

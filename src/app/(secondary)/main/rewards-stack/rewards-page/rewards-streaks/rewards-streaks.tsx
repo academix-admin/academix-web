@@ -11,6 +11,7 @@ import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
 
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useDemandState } from '@academix-admin/state-stack';
+import { recheck } from '@/lib/stacks/effects';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { BackendDailyStreaksModel } from '@/models/daily-streaks';
 import { DailyStreaksModel } from '@/models/daily-streaks';
@@ -306,10 +307,9 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
   useEffect(() => {
     if (!userData) return;
     demandDailyStreaks(async ({ get, set }) => {
-      onStateChange?.('loading');
+      const first = !get()?.length; // read again behind what is shown: only an empty section says it is loading, or failed
+      if (first) onStateChange?.('loading');
       try {
-
-
         const { data, error } = await supabaseBrowser.rpc("get_user_streaks", {
           p_locale: lang,
         });
@@ -324,20 +324,14 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
         }
       } catch (err) {
         console.error("[RewardsStreaks] demand error:", err);
-        onStateChange?.('error');
+        if (first) onStateChange?.('error');
       }
     });
   }, [lang, userData, demandDailyStreaks]);
 
   usePageLifecycle(nav, {
-    onResume: () => {
-      if (!userData) return;
-      demandDailyStreaks(async ({ set }) => {
-        const { data, error } = await supabaseBrowser.rpc('get_user_streaks', { p_locale: lang });
-        if (!error && !data?.error && (data || []).length > 0) set((data as BackendDailyStreaksModel[]).map((row) => new DailyStreaksModel(row)));
-      });
-    },
-  }, [userData, lang, demandDailyStreaks]);
+    onResume: () => { if (userData) recheck('dailyStreaks'); },
+  }, [userData]);
 
   useEffect(() => {
     if (dailyStreaks && dailyStreaks.length > 0) {

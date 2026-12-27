@@ -13,7 +13,8 @@ import { PaginateModel } from '@/models/paginate-model';
 import { ChevronRightIcon } from '@/components/Icons/Icons';
 import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useCategory } from './use-category';
-import MineOthers, { type Whose } from './mine-others';
+import { recheck } from '@/lib/stacks/effects';
+import MineOthers, { readAgain, type Lists, type Whose } from './mine-others';
 import styles from '../creator-flow.module.css';
 
 /**
@@ -31,7 +32,7 @@ export type CreatorTopic = {
   sortCreatedId: string;
   sortUpdatedId: string;
 };
-type Sections = { yours: CreatorTopic[]; others: CreatorTopic[]; moreYours: boolean; moreOthers: boolean };
+type Sections = Lists<CreatorTopic>;
 
 const PAGE = 20;
 const bucket = (a: string) => {
@@ -74,18 +75,18 @@ export default function CreatorTopics({ categoryId }: { categoryId: string }) {
 
   const load = useCallback(() => {
     setFailed(false);
-    demandTopics(async ({ set }) => {
+    demandTopics(async ({ get, set }) => {
       const [recent, favourite, older, others] = await Promise.all([page('recent', null), page('favourite', null), page('private', null), page('creator', null)]);
       if (!recent || !favourite || !older || !others) { setFailed(true); return; }
       const seen = new Set<string>();
       const yours = [...recent, ...favourite, ...older].filter((x) => (seen.has(x.topicsId) ? false : (seen.add(x.topicsId), true)));
-      set({ yours, others, moreYours: older.length === PAGE, moreOthers: others.length === PAGE });
+      set(readAgain({ yours, others, moreYours: older.length === PAGE, moreOthers: others.length === PAGE }, get(), (x) => x.topicsId));
     });
   }, [demandTopics, page]);
 
   useEffect(() => { if (userData) load(); }, [userData, load]);
 
-  usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
+  usePageLifecycle(nav, { onResume: () => { if (userData) recheck(key); } }, [userData, key]);
 
   const loadMore = async (which: 'yours' | 'others') => {
     if (!topics || busy) return;

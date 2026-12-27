@@ -91,7 +91,9 @@ describe('what a change changes, on every page at once', () => {
   it('a question added is first in its topic and counted on the topics page', () => {
     hold('creatorQuestions:t', { yours: [], others: [], moreYours: false, moreOthers: false });
     hold('creatorTopics:cat', { yours: [{ topicsId: 't', yours: 4 }], others: [{ topicsId: 'u', yours: 1 }] });
+    hold('get_my_work:me', { data: { made: 4, waiting: 1, live: 3 }, failed: false });
     questionAdded('t', { id: 'q', text: 'What?', type: 'One answer', seconds: 20 });
+    expect(see('get_my_work:me').data).toEqual({ made: 5, waiting: 2, live: 3 });
     expect(see('creatorQuestions:t').yours[0]).toMatchObject({ id: 'q', approval: 'Approval.pending' });
     expect(see('creatorTopics:cat').yours[0].yours).toBe(5);
     expect(see('creatorTopics:cat').others[0].yours).toBe(1);

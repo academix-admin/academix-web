@@ -171,9 +171,12 @@ export function iChanged(me: string, to: { username?: string; names?: string; im
   patchHeld(/^share-group/, (s) => walk(s, (o) => o.mine === true && o.host !== null && typeof o.host === 'object', (o) => ({ ...o, host: patch(o.host as Obj, ['users_username', 'users_names', 'users_image']) })));
 }
 /** A role taken: what it opens is the server's to say, so every page that depends on it asks. */
-export function roleChanged(): void { recheck('role_ladder', 'role_dashboard', 'play-credit'); }
+export function roleChanged(): void { recheck('role_ladder', 'play-credit', ...held(CONTRIBUTE)); }
 
 /* ---- questions, topics ---- */
+
+/** What Contribute shows: what the role may do, and how the work is doing. */
+const CONTRIBUTE = /^(contribute-role|get_my_work):/;
 
 export function questionAdded(topicsId: string, q: { id: string; text: string; type: string; seconds: number; image?: string | null }): void {
   patchHeld<{ yours: Obj[] }>(`creatorQuestions:${topicsId}`, (s) => (!s.yours || s.yours.some((x) => x.id === q.id) ? s
@@ -181,7 +184,8 @@ export function questionAdded(topicsId: string, q: { id: string; text: string; t
   patchHeld(/^creatorTopics:/, (s) => walk(s, (o) => o.topicsId === topicsId && 'yours' in o, (o) => ({ ...o, yours: n(o.yours) + 1 })));
   const inside = Object.entries(StateStack.core.dehydrate()[SCOPE] ?? {}).find(([k, v]) => k.startsWith('creatorTopics:') && JSON.stringify(v ?? '').includes(topicsId));
   if (inside) countOnCategory(inside[0].slice('creatorTopics:'.length), 'questionsCount');
-  recheck(`creatorQuestions:${topicsId}`, ...held(/^creatorTopics:/), 'role_dashboard');
+  patchHeld<{ data: Obj | null }>(/^get_my_work:/, (s) => (s.data ? { ...s, data: { ...s.data, made: n(s.data.made) + 1, waiting: n(s.data.waiting) + 1 } } : s));
+  recheck(`creatorQuestions:${topicsId}`, ...held(/^creatorTopics:/), ...held(CONTRIBUTE));
 }
 /** A topic is in, or its picture arrived after: on its category's page and in the library's counts at once. */
 export function topicAdded(categoryId: string, topic: { topicsId: string; image: string | null } & Partial<Obj>): void {
@@ -192,14 +196,14 @@ export function topicAdded(categoryId: string, topic: { topicsId: string; image:
     return { ...s, yours: fresh ? [topic, ...s.yours] : s.yours.map((x) => (x.topicsId === topic.topicsId ? { ...x, ...topic } : x)) };
   });
   if (fresh) countOnCategory(categoryId, 'topicsCount');
-  recheck(`creatorTopics:${categoryId}`, 'role_dashboard');
+  recheck(`creatorTopics:${categoryId}`);
 }
 /** A category is in, or its picture arrived after: first among yours in the library. */
 export function categoryAdded(category: { topicCategoryId: string; topicCategoryImageUrl: string | null }): void {
   patchHeld<{ yours: Obj[] }>('creatorCategories', (s) => ({ ...s, yours: s.yours.some((x) => x.topicCategoryId === category.topicCategoryId)
     ? s.yours.map((x) => (x.topicCategoryId === category.topicCategoryId ? { ...x, topicCategoryImageUrl: category.topicCategoryImageUrl } : x))
     : 'topicCategoryIdentity' in category ? [{ ...category }, ...s.yours] : s.yours }));
-  recheck('creatorCategories', 'role_dashboard');
+  recheck('creatorCategories');
 }
 /** What is yours in a category, on its picture in the library. */
 function countOnCategory(categoryId: string, of: 'topicsCount' | 'questionsCount'): void {

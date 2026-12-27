@@ -10,6 +10,7 @@ import AdvertisePage from './ads/advertise-page';
 import MyAdverts from './ads/my-adverts';
 import AdvertDetail from './ads/advert-detail';
 import GiftCodes from './ads/gift-codes';
+import GiftMake from './ads/gift-make';
 import CheckAnswers from './ads/check-answers';
 import PlayCredit from '../payment-stack/play-credit/play-credit';
 import QuizCommitment from '../quiz-stack/quiz-commitment/quiz-commitment';
@@ -25,6 +26,10 @@ import FeedSearch from '../quiz-stack/feed-search/feed-search';
 import FeedSaved from '../quiz-stack/feed-saved/feed-saved';
 import FeedMake from '../home-stack/share-maker/feed-make';
 import GetVerified from './get-verified/get-verified';
+import ShareMaker from '../home-stack/share-maker/share-maker';
+import ShareGroups from '../home-stack/share-groups/share-groups';
+import ShareGroupPage from '../home-stack/share-groups/share-group';
+import SharePreview from '../home-stack/share-preview/share-preview';
 import PinManagement from '../profile-stack/pin-management/pin-management';
 
 export const SHARED_PAGES = {
@@ -37,6 +42,7 @@ export const SHARED_PAGES = {
   my_adverts: MyAdverts,
   advert_detail: AdvertDetail,
   gift_codes: GiftCodes,
+  gift_make: GiftMake,
   check_answers: CheckAnswers,
   // 25 Dec 2026 (Part X): a game and everything joining one needs, so any tab can open it in place.
   play_credit: PlayCredit,
@@ -57,4 +63,9 @@ export const SHARED_PAGES = {
   feed_saved: FeedSaved,
   // The round seal: from Profile, or from the notification that answers it.
   get_verified: GetVerified,
+  // A class, a family, a team, and a quiz only they see: opened from Contribute (27 Dec 2026).
+  share_maker: ShareMaker,
+  share_groups: ShareGroups,
+  share_group: ShareGroupPage,
+  share_preview: SharePreview,
 };

@@ -19,7 +19,8 @@ import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import { ownPicture, topicScene } from '@/lib/feed/topic-scene';
 import { PaginateModel } from '@/models/paginate-model';
 import { UserQuizCreatorCategoryModel as Category, type BackendCreatorCategoryRow } from '@/models/user-quiz-creator-category-model';
-import MineOthers, { type Whose } from '../creator-topics/mine-others';
+import { recheck } from '@/lib/stacks/effects';
+import MineOthers, { readAgain, type Lists, type Whose } from '../creator-topics/mine-others';
 import flow from '../creator-flow.module.css';
 import styles from './creator-library.module.css';
 
@@ -29,7 +30,7 @@ import styles from './creator-library.module.css';
  * (`fetch_categories`); the category goes along as an object, its id in the push.
  */
 
-type Sections = { yours: Category[]; others: Category[]; moreYours: boolean; moreOthers: boolean };
+type Sections = Lists<Category>;
 const PAGE = 20;
 /** Yours come split by time: changed in 7 days, kept, the rest. Only the rest has more pages. */
 const MINE = ['recent', 'favourite', 'private'];
@@ -59,15 +60,15 @@ export default function CreatorLibrary({ pType = 'creator', reviewerTab = null }
 
   const load = useCallback(() => {
     setFailed(false);
-    demand(async ({ set }) => {
+    demand(async ({ get, set }) => {
       const parts = await Promise.all((reviewing ? ['reviewer'] : [...MINE, 'creator']).map((k) => read(k, null)));
       if (parts.some((x) => !x)) { setFailed(true); return; }
       const others = parts.pop()!;
-      set({ yours: once((parts as Category[][]).flat()), others, moreYours: (parts.at(-1)?.length ?? 0) === PAGE, moreOthers: others.length === PAGE });
+      set(readAgain({ yours: once((parts as Category[][]).flat()), others, moreYours: (parts.at(-1)?.length ?? 0) === PAGE, moreOthers: others.length === PAGE }, get(), (c) => c.topicCategoryId));
     });
   }, [demand, read, reviewing]);
   useEffect(() => { if (userData) load(); }, [userData, load]);
-  usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
+  usePageLifecycle(nav, { onResume: () => { if (userData) recheck(key); } }, [userData, key]);
 
   const which: Whose = reviewing ? 'others' : picked ?? (held && !held.yours.length && held.others.length ? 'others' : 'yours');
   const list = held?.[which] ?? [], more = !!held && (which === 'yours' ? held.moreYours : held.moreOthers);

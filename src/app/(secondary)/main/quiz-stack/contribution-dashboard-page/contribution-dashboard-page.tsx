@@ -1,206 +1,139 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useNav, usePageLifecycle, Scaffold } from '@academix-admin/navigation-stack';
+import { StateStack, useDemandState } from '@academix-admin/state-stack';
+import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import styles from './contribution-dashboard-page.module.css';
-import cols from '@/styles/page-columns.module.css';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { useNav, Scaffold } from '@academix-admin/navigation-stack';
-import { useDemandState } from '@academix-admin/state-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { Header } from '@academix-admin/header';
-import PageLoading from '@/components/Skeleton/PageLoading';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import { EarningsPanel, WorkPanel } from './earnings-work';
+import { recheck } from '@/lib/stacks/effects';
+import { TipIcon } from '@/components/Icons/Icons';
+import FeedScene from '@/components/FeedScene/FeedScene';
+import { displayRoleName } from '@/utils/roleLadder';
+import { topicScene } from '@/lib/feed/topic-scene';
+import cols from '@/styles/page-columns.module.css';
+import flow from '../creator-flow.module.css';
+import { EarningsPanel, WorkPanel, coins, questionText, type Earnings, type Work } from './earnings-work';
+import { jobsFor, kindOf, writesQuestions, type Job } from './contribute-kinds';
+import styles from './contribution-dashboard-page.module.css';
 
 /**
- * Role dashboard (Academix Engine — web equivalent of Flutter's `_openQuizLibrary` role dispatch, but a
- * professional per-role dashboard with stats + a menu). Opened from quiz-page-title's create action.
- *
- * Stats come from `get_role_dashboard` (server-authoritative — identity derived via gate_check, capability
- * flags mirror assert_can_contribute; the client never hard-codes role levels). From here the user opens
- * the creator library (contribute) and/or the review queue (reviewers). Waits for userData hydration so a
- * creator never sees a brief "locked" flash.
+ * Contribute (owner, 27 Dec 2026): what your work paid on a moving picture, what your kind of role does next as picture tiles
+ * (contribute-kinds.ts: a teacher's classes, a parent's family, a translator's questions), then how the work is doing and where the money came from. Three server reads for the caller, no user id sent: what the role may do
+ * (`get_role_dashboard`), `get_my_work`, `get_my_earnings`. Each shows what is held at once and is read again behind it.
  */
-interface RoleDashboard {
-  roles_level: number;
-  roles_checker: string;
-  roles_can_contribute: boolean;
-  roles_can_create_private: boolean;
-  roles_can_review: boolean;
-  categories_authored: number;
-  topics_authored: number;
-  questions_authored: number;
-  content_authored: number;
-  pending_approval: number;
-  approved: number;
-  review_queue: number;
-  reviewed: number;
+type Role = { roles_checker: string; roles_can_contribute: boolean; roles_can_review: boolean; review_queue: number; translations_waiting?: number };
+
+function useMine<T>(fn: string, args: Record<string, unknown>, key: string, on: boolean, deps: unknown[]) {
+  const [held, demand] = useDemandState<{ data: T | null; failed: boolean }>({ data: null, failed: false }, { key, persist: true, scope: 'secondary_flow', deps });
+  const load = useCallback(() => {
+    if (!on) return;
+    demand(async ({ get, set }) => {
+      const { data, error } = await supabaseBrowser.rpc(fn, args);
+      set(error || !data ? { data: get().data, failed: true } : { data: data as T, failed: false });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- args are the same for a key
+  }, [demand, fn, on]);
+  useEffect(() => { load(); }, [load]);
+  const again = useCallback(() => { StateStack.core.resetDemand('secondary_flow', key); load(); }, [key, load]);
+  return { data: held.data, failed: held.failed, again };
 }
 
 export default function ContributionDashboardPage() {
   const { theme } = useTheme();
-  const { t } = useLanguage();
-  const { userData, __meta } = useUserData();
+  const { t, lang } = useLanguage();
+  const { userData } = useUserData();
   const nav = useNav();
-  // Names the browser tab, the back/forward entry, and the slug in a path URL.
   nav.title(t('page_title_contribution_dashboard'));
 
+  const me = userData?.usersId ?? '', on = !!me;
+  const role = useMine<Role>('get_role_dashboard', { p_locale: lang }, `contribute-role:${me}`, on, [lang, me]);
+  const work = useMine<Work>('get_my_work', {}, `get_my_work:${me}`, on, [me]);
+  const pay = useMine<Earnings>('get_my_earnings', { p_weeks: 12 }, `get_my_earnings:${me}`, on, [me]);
+  usePageLifecycle(nav, { onResume: () => { if (me) recheck(`contribute-role:${me}`, `get_my_work:${me}`, `get_my_earnings:${me}`); } }, [me]);
+
+  const may = role.data, can = !!may?.roles_can_contribute, checks = !!may?.roles_can_review;
+  const kind = kindOf(may?.roles_checker ?? ''), writes = writesQuestions(may?.roles_checker ?? '', can), opens = can || checks;
+  const jobs = may ? jobsFor(may.roles_checker, { writes: can, checks, translations: may.translations_waiting }) : [];
+  const open: Record<Job, () => void> = {
+    write: () => nav.push('creator_library', { pType: 'creator' }), post: () => nav.push('feed_make'), check: () => nav.push('reviewer_library', { pType: 'reviewer', reviewerTab: 'Approval.open' }),
+    translate: () => nav.push('translate_page'), translations: () => nav.push('check_translations'), classes: () => nav.push('share_groups'), family: () => nav.push('share_groups'), team: () => nav.push('share_groups'), private: () => nav.push('share_maker'),
+    page: () => nav.push('host_page', { hostId: me }), treat: () => nav.push('gift_codes'), credit: () => nav.push('gift_codes'), advertise: () => nav.push('my_adverts'),
+  };
+  // How a translated question pays: told to both sides, in the server's own number.
+  const share = pay.data?.writer_share, split = share != null && (kind === 'translator' || writes) ? t(kind === 'translator' ? 'tr_pay' : 'cb_share', { p: String(share), q: String(100 - share) }) : null;
+  const top = questionText(work.data?.top[0]?.text, lang), scene = top ? topicScene(top) : HERO[kind] ?? 'money';
+  // Nothing earned yet: the work takes that side of a wide page.
+  const paid = !pay.data || pay.data.total > 0;
+  // A role whose work is elsewhere (a class, a family) sees this only once there is some.
+  const doing = writes || checks || (work.data && work.data.made + work.data.answers > 0) ? <WorkPanel work={work.data} failed={work.failed} again={work.again} writes={writes || !!work.data?.made} checks={checks} /> : null;
+
   return (
-    <Scaffold
-      bodyClassName={theme === 'dark' ? styles.container_dark : styles.container_light}
-      appBar={<div className={cols.appBar}><Header title={t('contribute_text')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
-    >
-      <div className={styles.content}>
-        {!__meta.isHydrated || !userData ? <PageLoading card /> : <DashboardBody />}
+    <Scaffold appBar={<div className={cols.appBar}><Header title={t('contribute_text')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}>
+      <div className={styles.page}>
+        {!may ? (
+          role.failed ? (
+            <div className={flow.state}><p>{t('cb_load_failed')}</p><button type="button" className={flow.quiet} onClick={role.again}>{t('try_again')}</button></div>
+          ) : (
+            <div className={styles.waits} aria-hidden="true"><div className={styles.waitHero} /><div className={styles.tiles}><div className={styles.wait} /><div className={styles.wait} /></div></div>
+          )
+        ) : !opens ? (
+          <div className={flow.state}>
+            <div className={styles.lockedPicture} aria-hidden="true"><FeedScene scene="words" live still /></div>
+            <h2 className={styles.lockedTitle}>{t('contribution_locked_title')}</h2>
+            <p>{t('contribution_locked_sub')}</p>
+          </div>
+        ) : (
+          <div className={cols.cols}>
+            <div className={cols.lead}>
+              <section className={styles.hero} aria-label={t('earn_title')}>
+                <div className={styles.heroPicture} aria-hidden="true"><FeedScene scene={scene} live still /></div>
+                <span className={styles.role}>{roleName(may.roles_checker, lang)}</span>
+                {pay.data && pay.data.total > 0 ? (
+                  <div className={styles.heroWords}>
+                    <span>{t('earn_this_month')}</span>
+                    <b>{coins(pay.data.month, lang)} <small>{t('vtx_coins')}</small></b>
+                    <span>{t('cb_in_all', { n: coins(pay.data.total, lang) })}</span>
+                  </div>
+                ) : (
+                  <div className={styles.heroWords}><b className={styles.heroStart}>{t(kind === 'writer' ? 'cb_start' : `cb_s_${kind}`)}</b><span>{t(kind === 'writer' ? 'cb_start_note' : `cb_s_${kind}_note`)}</span></div>
+                )}
+              </section>
+
+              <nav className={styles.tiles} aria-label={t('contribute_text')}>
+                {jobs.map((j) => (
+                  <Tile key={j} scene={LOOK[j][0]} title={t(LOOK[j][1])} onClick={open[j]}
+                    note={j === 'check' ? t(may.review_queue ? 'cb_waiting' : 'cb_none_waiting', { n: coins(may.review_queue, lang) }) : j === 'translations' ? t('cb_waiting', { n: coins(may.translations_waiting ?? 0, lang) }) : t(`${LOOK[j][1]}_note`)} />
+                ))}
+              </nav>
+              {split && <p className={styles.split}><TipIcon size={20} aria-hidden="true" />{split}</p>}
+              {paid && doing}
+            </div>
+            {(paid || doing) && <div className={cols.rest}>{paid ? <EarningsPanel earnings={pay.data} failed={pay.failed} again={pay.again} /> : doing}</div>}
+          </div>
+        )}
       </div>
     </Scaffold>
   );
 }
 
-function DashboardBody() {
-  const { t, lang } = useLanguage();
-  const { userData } = useUserData();
-  const nav = useNav();
+/** Each job's drawing and words (its note is the same key with _note). */
+const LOOK: Record<Job, [scene: string, words: string]> = {
+  write: ['words', 'cb_write'], post: ['music', 'cb_post'], check: ['science', 'review_queue_text'], translate: ['world', 'cb_translate'], translations: ['world', 'cb_translations'], classes: ['tech', 'cb_classes'], family: ['nature', 'cb_family'],
+  team: ['nigeria', 'cb_team'], private: ['words', 'cb_private'], page: ['world', 'cb_page'], treat: ['food', 'cb_treat'], credit: ['money', 'cb_credit'], advertise: ['world', 'cb_ads'],
+};
+const HERO: Partial<Record<ReturnType<typeof kindOf>, string>> = { translator: 'words', teacher: 'science', parent: 'world', star: 'football', company: 'tech', school: 'science' };
 
-  const [dash, demandDash] = useDemandState<RoleDashboard | null>(null, {
-    key: 'role_dashboard',
-    persist: true,
-    scope: 'secondary_flow',
-    deps: [lang],
-  });
-  const [status, setStatus] = useState<'loading' | 'data' | 'error'>('loading');
-
-  const load = (override = false) => {
-    setStatus('loading');
-    demandDash(async ({ set }) => {
-      try {
-        const { data, error } = await supabaseBrowser.rpc('get_role_dashboard', { p_locale: lang });
-        if (error) throw error;
-        set(data as RoleDashboard, override ? { override: true } : undefined);
-        setStatus('data');
-      } catch (e) {
-        console.error('[dashboard] get_role_dashboard error:', e);
-        setStatus('error');
-      }
-    });
-  };
-
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
-
-  useEffect(() => {
-    if (dash) setStatus('data');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dash]);
-
-  if (status === 'loading' && !dash) return <PageLoading card onRetry={() => load(true)} />;
-  if (status === 'error' && !dash)
-    return <ErrorView text={t('error_occurred')} buttonText={t('reload_text')} onButtonClick={() => load(true)} />;
-  if (!dash) return null;
-
-  const canContribute = dash.roles_can_contribute;
-  const canReview = dash.roles_can_review;
-
-  if (!canContribute && !canReview) {
-    return (
-      <div className={styles.locked}>
-        <span className={styles.lockedIcon} aria-hidden>
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-        </span>
-        <p className={styles.lockedTitle}>{t('contribution_locked_title')}</p>
-        <p className={styles.lockedSub}>{t('contribution_locked_sub')}</p>
-      </div>
-    );
-  }
-
-  const roleName = roleLabel(dash.roles_checker);
-
+function Tile({ scene, title, note, onClick }: { scene: string; title: string; note: string; onClick: () => void }) {
   return (
-    // On a laptop: your role and stats on the left, the libraries beside them.
-    <div className={cols.cols}>
-      <div className={cols.lead}>
-      <div className={styles.roleHeader}>
-        <span className={styles.roleBadge}>{roleName}</span>
-        <span className={styles.roleSub}>{t('contribution_dashboard_sub')}</span>
-      </div>
-
-      {/* What the work earns and how it is doing (Part VIII 11.3; _earn_01). */}
-      {userData?.usersId && <EarningsPanel usersId={userData.usersId} />}
-      {canContribute && userData?.usersId && <WorkPanel usersId={userData.usersId} />}
-
-      {/* Reviewer stats */}
-      {canReview && (
-        <div className={styles.statGrid}>
-          <Stat n={dash.review_queue} label={t('stat_review_queue')} accent />
-          <Stat n={dash.reviewed} label={t('stat_reviewed')} />
-        </div>
-      )}
-
-      </div>
-
-      {/* Menu */}
-      <div className={cols.rest}>
-      <div className={styles.menu}>
-        {canContribute && (
-          <MenuItem
-            title={t('creator_library_text')}
-            sub={t('create_public_sub')}
-            onClick={() => nav.push('creator_library', { pType: 'creator' })}
-            icon={<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z" />}
-          />
-        )}
-        {canReview && (
-          <MenuItem
-            title={t('review_queue_text')}
-            sub={t('review_sub')}
-            onClick={() => nav.push('reviewer_library', { pType: 'reviewer', reviewerTab: 'Approval.open' })}
-            icon={<><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>}
-          />
-        )}
-      </div>
-      </div>
-    </div>
-  );
-}
-
-function Stat({ n, label, accent = false }: { n: number; label: string; accent?: boolean }) {
-  return (
-    <div className={`${styles.statCard} ${accent ? styles.statCard_accent : ''}`}>
-      <span className={styles.statNum}>{n}</span>
-      <span className={styles.statLabel}>{label}</span>
-    </div>
-  );
-}
-
-function MenuItem({ title, sub, onClick, icon }: { title: string; sub: string; onClick: () => void; icon: React.ReactNode }) {
-  return (
-    <button className={styles.menuItem} onClick={onClick}>
-      <span className={styles.menuIcon}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
-      </span>
-      <span className={styles.menuInfo}>
-        <span className={styles.menuTitle}>{title}</span>
-        <span className={styles.menuSub}>{sub}</span>
-      </span>
-      <span className={styles.chevron}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-      </span>
+    <button type="button" className={styles.tile} onClick={onClick}>
+      <span className={styles.tilePicture} aria-hidden="true"><FeedScene scene={scene} still /></span>
+      <span className={styles.tileWords}><b>{title}</b><span>{note}</span></span>
     </button>
   );
 }
 
-// "Roles.creator" → "Creator" (server enum → display; no capability logic here, purely a label).
-function roleLabel(checker: string): string {
-  const name = (checker || '').split('.').pop() ?? '';
-  return name
-    .split('_')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
+/** "Roles.academix_reviewer" in words. A label only: what a role may do is the server's to say. */
+const roleName = (checker: string, lang: string) => displayRoleName((checker.split('.').pop() ?? '').replaceAll('_', ' ').toUpperCase(), lang);
