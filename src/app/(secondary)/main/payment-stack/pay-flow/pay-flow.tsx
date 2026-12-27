@@ -1,469 +1,248 @@
 'use client';
 
-// Top up and withdraw, one flow (ACADEMIX_PLAN 5.4b, redesigned 23 Dec 2026). The two pages were 800-line copies
-// of each other; their old versions are in _unused/academix-web/payment-v1/. What changed besides the look:
-//  - Methods that need no details (bank transfer to a one-time account, OPay) skip "choose an account": the
-//    account is got or created on Continue (submit_or_update_user_profile, safe to call twice since _pay_03).
-//  - One method or one account is chosen for the person; an account just added is chosen on return.
-//  - Loading and errors stay in the row they belong to; the page never stacks two states.
-//  - After Pay, the confirm sheet turns into what to do next: the one-time account with Copy and the time left,
-//    the USSD code with Copy and Dial, or the provider page opened from the tap (so no popup blocker).
-//    Closing it, or "I've sent it", opens the transaction, where the status updates.
-//  - Every message goes through t(); nothing in the flow is hard-coded English any more.
-
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Scaffold, useLocation, useNav, usePageLifecycle, useProvideObject } from '@academix-admin/navigation-stack';
+import { StateStack, useDemandState } from '@academix-admin/state-stack';
+import { Header } from '@academix-admin/header';
+import { TextInput } from '@academix-admin/forms';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { useNav, useLocation, useProvideObject, usePageLifecycle, Scaffold } from '@academix-admin/navigation-stack';
-import { StateStack } from '@academix-admin/state-stack';
-import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
-import { useDialog } from '@academix-admin/dialog-viewer';
-import { Header } from '@academix-admin/header';
-import { ensureSession } from '@/utils/checkers';
-import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { usePaymentMethodModel } from '@/lib/stacks/payment-method-stack';
-import { usePaymentProfileModel } from '@/lib/stacks/payment-profile-stack';
-import { useUserBalance } from '@/lib/stacks/user-balance-stack';
+import { useLiveBalance } from '@/lib/stacks/user-balance-stack';
+import { useHasLoginPin } from '@/lib/stacks/login-pin-stack';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
-import { useComponentState, getComponentStatus } from '@/hooks/use-component-state';
+import { transactionSubscriptionManager, type TransactionChangeEvent } from '@/lib/managers/TransactionSubscriptionManager';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { ensureSession } from '@/utils/checkers';
 import { PaymentWalletModel } from '@/models/payment-wallet-model';
-import { PaymentMethodModel } from '@/models/payment-method-model';
-import { BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
-import { PaginateModel } from '@/models/paginate-model';
+import { type BackendPaymentMethodModel, PaymentMethodModel } from '@/models/payment-method-model';
+import { PaymentProfileModel } from '@/models/payment-profile-model';
 import { TransactionModel } from '@/models/transaction-model';
 import { PaymentCompletionData } from '@/models/completion-data';
-import { PinData } from '@/models/pin-data';
-import LoadingView from '@/components/LoadingView/LoadingView';
-import PageLoading from '@/components/Skeleton/PageLoading';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import DialogCancel from '@/components/DialogCancel';
+import type { PinData } from '@/models/pin-data';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
-import { dialogLayout } from '@/styles/dialog-layout';
-import PaymentWallet from '../payment-wallet/payment-wallet';
-import PaymentMethod from '../payment-method/payment-method';
-import PaymentProfile, { describeProfile } from '../payment-profile/payment-profile';
-import { FinishRedirect, FinishTransfer, FinishUssd, MethodIcon, NO_DETAILS_DATA, NO_DETAILS_METHODS, money } from '../payment-ui/payment-ui';
+import PageLoading from '@/components/Skeleton/PageLoading';
+import Steps, { type Step } from '@/components/Steps/Steps';
+import { usePayWays } from '../../shared/new-profile-page/use-pay-ways';
+import { AddRow, BankBadge, Check, MethodIcon, NO_DETAILS_METHODS, describeProfile, methodNote, money } from '../payment-ui/payment-ui';
+import PayCard, { Coins, PictureCard, coinsText } from './pay-card';
+import PayFinish, { type Finish } from './pay-finish';
+import { amountOf, mostOut, quickAmounts, sumOf, typedAmount, type Terms } from './pay-money';
+import { accountWithoutDetails, usePayAccounts } from './use-pay-accounts';
 import styles from './pay-flow.module.css';
 
-type Kind = 'top_up' | 'withdraw';
+/**
+ * Add money and withdraw, one flow (owner, 27 Dec 2026), one question a screen: how much, how, and from or to which account when the way
+ * needs one. A question with one answer, or answered the same way last time, is passed by and opens from the last look. Then the PIN, and
+ * what is left to do on this same page. Opened in the middle of something (a game, an advert) it goes back there when it is done.
+ * Every sum here is the server's rule (pay-money.ts); what the server answers is what counts.
+ */
+type Draft = { at: number; typed: string | null; inCoins: boolean; walletId?: string; methodId?: string; accountId?: string; over?: string };
+type Last = { walletId?: string; methodId?: string; accountId?: string };
+type Answer = { status: string; error: string | null; transaction_details: ConstructorParameters<typeof TransactionModel>[0]; payment_completion_mode?: string; payment_completion_data?: ConstructorParameters<typeof PaymentCompletionData>[0]; not_set?: boolean | null; attempts_left?: number | null; locked_until?: string | null };
+const PAY_URL = 'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/make', START: Draft = { at: 0, typed: null, inCoins: false };
 
-interface PaymentResponse {
-  status: string;
-  error: string | null;
-  transaction_details: any;
-  payment_completion_mode?: string;
-  payment_completion_data?: any;
-  not_set?: boolean | null;
-  attempts_left?: number | null;
-  locked_until?: string | null;
-}
-
-type Finish = { mode: 'banktransfer' | 'ussd' | 'redirect'; data: PaymentCompletionData; transactionId: string };
-
-const PAY_URL = 'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/make';
-
-const feeFor = (w: PaymentWalletModel | null, amount: number) => {
-  if (!w) return 0;
-  const pct = (amount * (w.paymentWalletFee ?? 0)) / 100;
-  switch (w.paymentWalletRateType) {
-    case 'RateType.PERCENT': return pct;
-    case 'RateType.FEE': return w.paymentWalletFee ?? 0;
-    case 'RateType.FUNCTION': return Math.max(w.paymentWalletFeeFlat ?? 0, pct);
-    default: return 0;
-  }
-};
-const round2 = (n: number) => Math.round(n * 100) / 100;
-const coins = (n: number) => n.toLocaleString('en-NG', { maximumFractionDigits: 2 });
-
-export default function PayFlow({ kind }: { kind: Kind }) {
-  const { theme } = useTheme();
-  const { t, lang } = useLanguage();
-  const nav = useNav();
-  const buy = kind === 'top_up';
-  const scope = buy ? 'top-up-flow' : 'withdraw-flow';
-  const profileType = buy ? 'ProfileType.buy' : 'ProfileType.sell';
+export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
+  const { theme } = useTheme(), { t, lang } = useLanguage(), nav = useNav();
+  const buy = kind === 'top_up', heading = t(buy ? 'top_up_text' : 'withdraw_text');
   nav.title(t(buy ? 'page_title_top_up' : 'page_title_withdraw'));
-  const { userData } = useUserData();
-  const isTop = nav.isTop();
-  // A top up pushed from another page (an advert, a gift code) may say how many coins it needs.
-  const location = useLocation();
-  const needCoins = buy ? Number(location?.params?.amount ?? 0) || 0 : 0;
-
-  const [, , , { clear: clearMethods }] = usePaymentMethodModel(lang, scope);
-  const [, , , { clear: clearProfiles }] = usePaymentProfileModel(lang, scope);
-  const [userBalance] = useUserBalance(lang);
-  const [transactionModels, , setTransactionModels] = useTransactionModel(lang);
-
-  const [amount, setAmount] = useState(0);
-  const [wallet, setWallet] = useState<PaymentWalletModel | null>(null);
-  const [method, setMethod] = useState<PaymentMethodModel | null>(null);
-  const [account, setAccount] = useState<PaymentProfileModel | null>(null);
-  const [academix, setAcademix] = useState<PaymentProfileModel | null>(null);
-
-  const [sheetId, sheet, sheetOpen] = useBottomController();
-  const [sheetStep, setSheetStep] = useState<'preparing' | 'prepare_failed' | 'confirm' | 'paying' | 'finish'>('preparing');
+  const { userData } = useUserData(), me = userData?.usersId;
+  const need = buy ? Number(useLocation()?.params?.amount ?? 0) || 0 : 0;     // coins the page it was opened from is short of
+  const [scope] = useState(() => `pay-${kind}:${nav.id}:${nav.peek()?.uid ?? ''}`);     // this visit, in this tab
+  const [d, , setD] = useDemandState<Draft>(START, { key: 'draft', scope });
+  const [last, , setLast] = useDemandState<Last>({}, { key: `pay-last:${kind}:${me ?? ''}`, scope: 'secondary_flow', persist: true });
+  const [problem, setProblem] = useState<string | null>(null);
+  const [stage, setStage] = useState<'form' | 'preparing' | 'paying' | 'finish'>('form');
   const [finish, setFinish] = useState<Finish | null>(null);
-  const pinDialog = useDialog();
-  const errorDialog = useDialog();
-  const [pinErrorType, setPinErrorType] = useState<'not_set' | 'incorrect' | 'locked' | null>(null);
+  const [currencies, setCurrencies] = useState(false);     // the list of currencies is open
+  const [transactions, , setTransactions] = useTransactionModel(lang);
+  const { balance, load: loadBalance } = useLiveBalance(lang);
+  const { hasPin } = useHasLoginPin(me);
+  const put = useCallback((patch: Partial<Draft>) => { setD((was) => ({ ...was, ...patch })); setProblem(null); }, [setD]);
+  useEffect(() => { if (me) loadBalance(); }, [me, loadBalance]);
 
-  const needsAccount = !!method && !NO_DETAILS_METHODS.has(method.paymentMethodChecker);
-  const amountOk = !!wallet && amount > 0 && amount >= (wallet.paymentWalletMin || 0);
-  const showMethods = amountOk;
-  const showAccount = showMethods && needsAccount;
-  const ready = showMethods && !!method && (!needsAccount || !!account);
+  /* What is on offer: the currency, its terms, and its ways. */
+  const { data, failed, again } = usePayWays(buy, d.walletId ?? last.walletId);
+  const held = useRef(!!data);
+  useEffect(() => { if (held.current) again(); }, [again]);     // rates move: read behind what is shown
+  const raw = data?.wallets.find((w) => w.payment_wallet_id === (d.walletId ?? last.walletId ?? data.walletId)) ?? data?.wallets[0];
+  const wallet = raw ? new PaymentWalletModel(buy ? 'PaymentType.buy' : 'PaymentType.sell', raw as unknown as ConstructorParameters<typeof PaymentWalletModel>[1]) : null;
+  const currency = wallet?.paymentWalletCurrency ?? '', cash = (n: number) => money(currency, n, lang);
+  const terms: Terms = { rate: wallet?.paymentWalletRate ?? 0, min: wallet?.paymentWalletMin ?? 0, feeType: wallet?.paymentWalletRateType ?? '', fee: wallet?.paymentWalletFee ?? 0, flat: wallet?.paymentWalletFeeFlat ?? 0 };
+  const ways = (data?.ways ?? []).map((w) => new PaymentMethodModel(w as unknown as BackendPaymentMethodModel));
+  const usual = ways.find((w) => w.paymentMethodId === last.methodId), settled = ways.length === 1 || !!usual;
+  const way = ways.find((w) => w.paymentMethodId === d.methodId) ?? usual ?? (ways.length === 1 ? ways[0] : undefined);
+  const checker = way?.paymentMethodChecker ?? '', needsAccount = !!way && !NO_DETAILS_METHODS.has(checker);
 
-  // Fees and amounts, the same formulas the server uses (handle_user_payment / calculate_amount_with_fee).
-  const rate = wallet?.paymentWalletRate ?? 0;
-  const currency = wallet?.paymentWalletCurrency ?? '';
-  const fee = round2(feeFor(wallet, amount));                  // in the wallet's currency
-  const payTotal = round2(amount + fee);                        // top up: what leaves their bank
-  const getCoins = amount * rate;                               // top up: coins they get
-  const feeCoins = fee * rate;                                  // withdraw: the fee, in coins
-  const coinsUsed = amount * rate + feeCoins;                   // withdraw: coins taken from the balance
-  const balance = userBalance?.usersBalanceAmount ?? 0;
-  const enoughBalance = buy || balance >= coinsUsed;
+  const accountScope = `${scope}:${way?.paymentMethodId ?? ''}`, used = useRef(new Set<string>());
+  const { accounts, ready: accountsReady, failed: accountsFailed, again: accountsAgain } = usePayAccounts(buy, needsAccount ? way?.paymentMethodId : undefined, accountScope);
+  useEffect(() => { used.current.add(accountScope); }, [accountScope]);
+  // Exit also fires when the PIN page or Add account covers this one: only a page that has left the stack is over.
+  usePageLifecycle(nav, { onExit: (c: { stack: { uid: string }[]; previous?: { uid: string } }) => { if (!c.stack.some((e) => e.uid === c.previous?.uid)) for (const s of [scope, ...used.current]) StateStack.core.clearScope(s); } }, [scope]);
+  const added = d.over !== undefined && accounts[0] && accounts[0].paymentProfileId !== d.over ? accounts[0] : undefined;
+  const known = accounts.find((a) => a.paymentProfileId === last.accountId);
+  const account = needsAccount ? added ?? accounts.find((a) => a.paymentProfileId === d.accountId) ?? known ?? accounts[0] : undefined;
 
-  /* ── choices ── */
-  const onAmount = useCallback((n: number) => setAmount(n), []);
-  const onWallet = useCallback((w: PaymentWalletModel) => {
-    if (!w || !isTop || wallet?.paymentWalletId === w.paymentWalletId) return;
-    clearMethods(); clearProfiles();
-    setMethod(null); setAccount(null); setWallet(w);
-  }, [wallet, isTop, clearMethods, clearProfiles]);
-  const onMethod = useCallback((m: PaymentMethodModel) => {
-    if (!m || !isTop || method?.paymentMethodId === m.paymentMethodId) return;
-    clearProfiles(); setAccount(null); setMethod(m);
-  }, [method, isTop, clearProfiles]);
-  const onAccount = useCallback((p: PaymentProfileModel | null) => setAccount(p), []);
+  /* The sums. */
+  const least = need && terms.rate ? String(Math.ceil(Math.max(terms.min, need / terms.rate - 1e-6))) : '';
+  const typed = d.typed ?? least, amount = amountOf(terms, typed, d.inCoins, buy), sum = sumOf(terms, amount);
+  const mine = balance ? Number(balance.usersBalanceAmount) : null, short = !buy && mine !== null && sum.taken > mine + 1e-6 ? sum.taken - mine : 0;
+  const enough = amount > 0 && amount >= terms.min, most = buy || mine === null ? 0 : mostOut(terms, mine);
+  const amountProblem = !enough ? t('am_least', { min: cash(terms.min) }) : short ? t('payx_not_enough', { need: coinsText(short, lang) }) : undefined;
 
-  const addAccount = () => {
-    if (!wallet || !method) return;
-    nav.push('new_profile', { walletId: wallet.paymentWalletId, methodId: method.paymentMethodId, profileType, scopeKey: scope });
-  };
+  /* Paying. */
+  const pending = useRef<{ mine: PaymentProfileModel; academix: PaymentProfileModel } | null>(null), busy = useRef(false), alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const refuse = (say: string) => { pending.current = null; setProblem(say); setStage('form'); };
 
-  // This flow's choices live for this visit only, however the page is left.
-  usePageLifecycle(nav, { onExit: () => { StateStack.core.clearScope(scope); } });
-
-  /* ── the page's one state ── */
-  const { compState, handleStateChange, resetComponentState } = useComponentState();
-  const { loadedCount, errorCount, loadingCount } = useMemo(() => getComponentStatus(compState), [compState]);
-  useEffect(() => { if (!showMethods) resetComponentState('paymentMethod'); }, [showMethods, resetComponentState]);
-  useEffect(() => { if (!showAccount) resetComponentState('paymentProfile'); }, [showAccount, resetComponentState]);
-  const [retryToken, setRetryToken] = useState(0);
-  const retry = useCallback(() => { resetComponentState(); setRetryToken((n) => n + 1); }, [resetComponentState]);
-  const pageError = loadedCount === 0 && errorCount > 0;
-  const pageLoading = loadingCount > 0 && loadedCount === 0;
-
-  /* ── Continue: the accounts on both sides, then the check sheet ── */
-  const ensureNoDetailsAccount = async (m: PaymentMethodModel): Promise<PaymentProfileModel> => {
-    const { data, error } = await supabaseBrowser.rpc('submit_or_update_user_profile', {
-      p_locale: lang,
-      p_method_id: m.paymentMethodId,
-      p_profile_type: profileType,
-      p_profile_data: NO_DETAILS_DATA[m.paymentMethodChecker],
-      ...(buy ? { p_buy_status: true } : { p_sell_status: true }),
-    });
-    if (error) throw error;
-    if (data?.status === 'PaymentProfile.success' && data.payment_profile_details) return new PaymentProfileModel(data.payment_profile_details);
-    if (data?.status !== 'PaymentProfile.exists') throw new Error(data?.status || 'no account');
-    // Before _pay_03 an unchanged account answered "exists": read it back.
-    const list = await supabaseBrowser.rpc(buy ? 'fetch_top_up_profiles' : 'fetch_withdraw_profiles', {
-      p_locale: lang, p_limit_by: 1, p_method_id: m.paymentMethodId, p_after_profiles: new PaginateModel().toJson(),
-    });
-    const row = (list.data || [])[0] as BackendPaymentProfileModel | undefined;
-    if (list.error || !row) throw list.error || new Error('no account');
-    return new PaymentProfileModel(row);
-  };
-
-  const prepare = async () => {
-    if (!userData || !method || sheetStep === 'paying') return;
-    setFinish(null);
-    setSheetStep('preparing');
-    sheet.open();
+  const askPin = async () => {
+    if (stage !== 'form' || !userData || !way || !wallet || (needsAccount && !account)) return;
+    if (hasPin === false) { await nav.push('security_verification', { request: 'Pin', isNew: true }); return; }
+    setProblem(null); setStage('preparing');
     try {
-      const [mine, acx] = await Promise.all([
-        needsAccount ? Promise.resolve(account) : ensureNoDetailsAccount(method),
-        supabaseBrowser.rpc('create_or_get_academix_profile', { p_locale: lang }),
-      ]);
-      if (acx.error || (acx.data as any)?.error || !acx.data) throw acx.error || new Error('no academix profile');
-      setAccount(mine);
-      setAcademix(new PaymentProfileModel(acx.data, userData.usersId));
-      setSheetStep('confirm');
-    } catch (err) {
-      console.error('[PayFlow] prepare failed:', err);
-      setSheetStep('prepare_failed');
-    }
+      const [own, academix] = await Promise.all([account ?? accountWithoutDetails(buy, lang, way), supabaseBrowser.rpc('create_or_get_academix_profile', { p_locale: lang })]);
+      if (academix.error || !academix.data || (academix.data as { error?: string }).error) throw academix.error ?? new Error('no academix account');
+      pending.current = { mine: own, academix: new PaymentProfileModel(academix.data, userData.usersId) };
+      setStage('form');
+      if (alive.current) nav.pushWith('pin', { requireObjects: ['pin_controller'] });
+    } catch (e) { console.error('[PayFlow] prepare:', e); refuse(t('payx_prepare_failed')); }
   };
 
-  useProvideObject<PinData>('pin_controller', () => ({
-    inUse: sheetStep === 'confirm' && !!academix && !!account,
-    action: async (pin: string) => { sheet.open(); await pay(pin); },
-  }), { scope: 'pin_scope', dependencies: [sheetStep, academix, account, amount] });
-
-  const askPin = () => { sheet.close(); nav.pushWith('pin', { requireObjects: ['pin_controller'] }); };
-
-  const openTransaction = async (id: string) => {
-    await nav.pushAndPopUntil('view_transaction', (entry) => entry.key === 'payment_page', { transactionId: id });
-  };
-
-  const showError = (key: string) => {
-    errorDialog.open(<p className={styles.dialogText}>{t(key)}</p>);
-  };
+  const inPlace = !nav.getStack().some((e) => e.key === 'payment_page');
+  const leave = async (id: string) => { await (inPlace ? nav.pop() : nav.pushAndPopUntil('view_transaction', (e) => e.key === 'payment_page', { transactionId: id })); };
 
   const pay = async (pin: string) => {
-    if (!userData || !account || !academix) return;
-    setSheetStep('paying');
+    const p = pending.current;
+    if (!p || !way || busy.current) return;
+    busy.current = true; setStage('paying');
     try {
       const jwt = await ensureSession();
-      if (!jwt) { sheet.close(); setSheetStep('confirm'); return; }
+      if (!jwt) return refuse(t('payx_prepare_failed'));
       const res = await fetch(PAY_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          senderProfileId: buy ? account.paymentProfileId : academix.paymentProfileId,
-          receiverProfileId: buy ? academix.paymentProfileId : account.paymentProfileId,
-          amount,
-          type: buy ? 'TransactionType.top_up' : 'TransactionType.withdraw',
-          paymentSessionId: 'sessionId',
-          locale: lang,
-          userPin: pin,
+          senderProfileId: (buy ? p.mine : p.academix).paymentProfileId, receiverProfileId: (buy ? p.academix : p.mine).paymentProfileId,
+          amount, type: buy ? 'TransactionType.top_up' : 'TransactionType.withdraw', paymentSessionId: 'sessionId', locale: lang, userPin: pin,
         }),
       });
-      const payment: PaymentResponse = await res.json();
+      const a: Answer = await res.json();
+      if (a.status === 'Payment.pinError') return refuse(a.not_set ? t('payx_pin_not_set') : (a.attempts_left ?? 0) > 0 ? t('payx_pin_wrong', { n: String(a.attempts_left) })
+        : t('payx_pin_locked', { time: a.locked_until ? new Date(a.locked_until).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : '' }));
+      const why = ({ 'Feature.unavailable': 'payx_feature_off', 'Region.blocked': 'payx_region_blocked', 'Payment.nameMismatch': 'payx_name_mismatch_pay', 'Payment.nameUnchecked': 'payx_name_unchecked' } as Record<string, string>)[a.status];
+      if (why || a.status !== 'Payment.success' || !a.transaction_details) { if (!why) console.error('[PayFlow] refused:', a.status, a.error); return refuse(t(why ?? (buy ? 'payx_pay_failed' : 'payx_withdraw_failed'))); }
 
-      if (payment.status === 'Feature.unavailable' || payment.status === 'Region.blocked') {
-        sheet.close(); setSheetStep('confirm');
-        showError(payment.status === 'Region.blocked' ? 'region_blocked' : 'feature_unavailable');
-        return;
-      }
-      if (payment.status === 'Payment.pinError') {
-        sheet.close(); setSheetStep('confirm');
-        if (payment.not_set) {
-          setPinErrorType('not_set');
-          pinDialog.open(<p className={styles.dialogText}>{t('pin_not_set_message')}</p>);
-        } else if ((payment.attempts_left ?? 0) > 0) {
-          setPinErrorType('incorrect');
-          pinDialog.open(<p className={styles.dialogText}>{t('incorrect_pin_message')} <strong className={styles.danger}>{payment.attempts_left} {t('attempts_remaining')}</strong></p>);
-        } else if (payment.locked_until) {
-          setPinErrorType('locked');
-          pinDialog.open(<p className={styles.dialogText}>{t('pin_locked_message')} {t('locked_until')}: {new Date(payment.locked_until).toLocaleString()}</p>);
-        }
-        return;
-      }
-      if (payment.status === 'Payment.nameMismatch' || payment.status === 'Payment.nameUnchecked') {
-        // _pay_04: withdrawals only to an account in the person's own name; nothing was created.
-        sheet.close(); setSheetStep('confirm');
-        showError(payment.status === 'Payment.nameMismatch' ? 'payx_name_mismatch_pay' : 'payx_name_unchecked');
-        return;
-      }
-      if (payment.status !== 'Payment.success' || !payment.transaction_details) {
-        console.error('[PayFlow] payment refused:', payment.status, payment.error);
-        sheet.close(); setSheetStep('confirm');
-        showError(buy ? 'payx_pay_failed' : 'payx_withdraw_failed');
-        return;
-      }
-
-      const transaction = new TransactionModel(payment.transaction_details);
-      const updated = [transaction, ...transactionModels];
-      setTransactionModels(updated);
-      nav.provideObject('getTransactionById', () => (id: string) => updated.find((x) => x.transactionId === id), { global: true, scope: 'payment-transactions' });
-
-      const mode = (payment.payment_completion_mode || '').replace('PaymentCompletion.', '');
+      const made = new TransactionModel(a.transaction_details), list = [made, ...transactions.filter((x) => x.transactionId !== made.transactionId)];
+      setTransactions(list);
+      nav.provideObject('getTransactionById', () => (id: string) => list.find((x) => x.transactionId === id), { global: true, scope: 'payment-transactions' });
+      setLast({ walletId: wallet?.paymentWalletId, methodId: way.paymentMethodId, accountId: account?.paymentProfileId });
+      pending.current = null;
+      if (!alive.current) return;
+      const mode = (a.payment_completion_mode || '').replace('PaymentCompletion.', '');
       if (mode === 'banktransfer' || mode === 'ussd' || mode === 'redirect') {
-        setFinish({ mode, data: new PaymentCompletionData(payment.payment_completion_data), transactionId: transaction.transactionId });
-        setSheetStep('finish');
-        return;
-      }
-      sheet.close();
-      await openTransaction(transaction.transactionId);
-    } catch (err) {
-      console.error('[PayFlow] pay failed:', err);
-      sheet.close(); setSheetStep('confirm');
-      showError('payx_connection_failed');
-    }
+        setFinish({ mode, data: new PaymentCompletionData(a.payment_completion_data), transactionId: made.transactionId, total: sum.total, currency, coins: sum.coins, way: way.paymentMethodIdentity, checker });
+        setStage('finish');
+      } else await leave(made.transactionId);
+    } catch (e) { console.error('[PayFlow] pay:', e); refuse(t('payx_connection_failed')); }
+    finally { busy.current = false; }
   };
+  const payNow = useRef(pay);
+  payNow.current = pay;
+  // The PIN page may be handed an object made before the accounts were ready, so both answers are read when asked.
+  useProvideObject<PinData>('pin_controller', () => ({ get inUse() { return !!pending.current; }, action: (pin: string) => payNow.current(pin) }), { scope: 'pin_scope', dependencies: [stage] });
 
-  const closeSheet = () => {
-    sheet.close();
-    if (finish) { const id = finish.transactionId; setFinish(null); setSheetStep('confirm'); void openTransaction(id); }
+  // While they are paying, the money may land: this page says so itself.
+  const waitingFor = finish?.transactionId;
+  useEffect(() => {
+    if (!waitingFor) return;
+    const changed = ({ newRecord: x }: TransactionChangeEvent) => {
+      if (x?.transactionId === waitingFor) setTransactions((was) => was.map((m) => (m.transactionId === waitingFor ? TransactionModel.from(m).copyWith({ transactionReceiverStatus: x.transactionReceiverStatus, transactionSenderStatus: x.transactionSenderStatus }) : m)));
+    };
+    transactionSubscriptionManager.attachListener(changed);
+    if (transactionSubscriptionManager.addTransactionId(waitingFor, { override: false, update: false })) transactionSubscriptionManager.updateSubscription();
+    return () => transactionSubscriptionManager.removeListener(changed);
+  }, [waitingFor, setTransactions]);
+  const arrived = !!waitingFor && transactions.find((x) => x.transactionId === waitingFor)?.transactionReceiverStatus === 'TransactionStatus.success';
+
+  /* The questions. */
+  const flag = (w: { payment_wallet_image?: string | null; payment_wallet_currency: string }, size: number) =>
+    // eslint-disable-next-line @next/next/no-img-element -- a small flag from our own storage
+    w.payment_wallet_image ? <img src={w.payment_wallet_image} alt="" width={size} height={size} className={styles.flag} /> : <BankBadge name={w.payment_wallet_currency} size="sm" />;
+  const many = (data?.wallets.length ?? 0) > 1;
+  const quick = buy ? quickAmounts(terms.min) : quickAmounts(terms.min, most).slice(0, 3);     // and All
+  const set = (n: number) => put({ typed: String(n), inCoins: false });
+  const steps: Step[] = [{
+    id: 'amount', name: t('payx_amount'), title: t(buy ? 'am_how' : 'am_out'), note: need && buy ? t('am_need', { coins: coinsText(need, lang) }) : !buy && mine !== null ? t('am_have', { coins: coinsText(mine, lang) }) : undefined,
+    ready: enough && !short, problem: amountProblem, said: enough && !!short, summary: cash(amount),
+    body: <div className={styles.section}>
+      <div className={styles.box}>
+        <TextInput id="pay-amount" name="pay-amount" aria-label={t(buy ? 'am_how' : 'am_out')} hint="0" value={typed} onChange={(v) => put({ typed: typedAmount(v) })} inputMode="decimal" autoComplete="off"
+          classNames={{ root: styles.boxRoot, field: styles.boxField, input: styles.boxInput, prefix: styles.boxPrefix }}
+          prefix={d.inCoins ? <span className={styles.unit}><CurrencySymbol size={28} />{t('am_coins')}</span>
+            : many ? <button type="button" className={styles.unit} aria-expanded={currencies} aria-label={t('wallet_change')} onClick={() => setCurrencies(!currencies)}>{raw && flag(raw, 30)}{currency}<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 9h12l-6 7z" /></svg></button>
+            : <span className={styles.unit}>{raw && flag(raw, 30)}{currency}</span>} />
+      </div>
+      {currencies && !d.inCoins ? (
+        <ul className={styles.list}>{data!.wallets.map((w) => <li key={w.payment_wallet_id}><button type="button" aria-pressed={w === raw} onClick={() => { setCurrencies(false); if (w !== raw) put({ walletId: w.payment_wallet_id, methodId: undefined, accountId: undefined, over: undefined, typed: need ? null : '' }); }}>
+          {flag(w, 40)}<span><b>{w.payment_wallet_identity}</b><small>{w.payment_wallet_currency}</small></span>{w === raw && <Check />}</button></li>)}</ul>
+      ) : <>
+        {(quick.length > 0 || most >= terms.min) && <div className={styles.quick}>
+          {quick.map((n) => <button key={n} type="button" aria-pressed={!d.inCoins && amount === n} onClick={() => set(n)}>{cash(n)}</button>)}
+          {!buy && most > 0 && most >= terms.min && <button type="button" aria-pressed={amount === most} onClick={() => set(most)}>{t('am_all')}</button>}
+        </div>}
+        <div className={styles.live} aria-live="polite">
+          {amount > 0 && !enough ? <p className={styles.low}>{amountProblem}</p>
+            : short ? <p className={styles.low} role="alert">{amountProblem}</p>
+            : <><p>{t(buy ? (d.inCoins ? 'payx_you_pay' : 'payx_you_get') : d.inCoins ? 'payx_you_receive' : 'payx_coins_used')}<b>{d.inCoins ? cash(buy ? sum.total : amount) : <Coins n={buy ? sum.coins : sum.taken} size={30} />}</b></p>
+              <small>{amount > 0 && buy ? (d.inCoins ? t('am_with_fee', { amount: cash(amount), fee: cash(sum.fee) }) : t('am_pay_fee', { total: cash(sum.total), fee: cash(sum.fee) })) : t('wallet_rate_line', { cur: currency, rate: terms.rate.toLocaleString(lang, { maximumFractionDigits: 4 }) })}</small></>}
+        </div>
+        <button type="button" className={styles.quiet} onClick={() => put({ inCoins: !d.inCoins, typed: amount ? String(d.inCoins ? amount : sum.coins) : '' })}>{d.inCoins ? t('am_by_money', { cur: currency }) : t('am_by_coins')}</button>
+      </>}
+    </div>,
+  }];
+  if (data) steps.push({
+    id: 'way', name: t('pa_s_way'), title: t(buy ? 'pa_way_in' : 'pa_way_out'), ready: !!way, optional: settled, problem: ways.length ? t('pa_way_need') : t('payx_no_methods'), summary: way?.paymentMethodIdentity ?? '',
+    body: ways.length ? <ul className={styles.picks} role="radiogroup" aria-label={t(buy ? 'pa_way_in' : 'pa_way_out')}>{ways.map((w) => (
+      <li key={w.paymentMethodId}><button type="button" role="radio" aria-checked={w.paymentMethodId === way?.paymentMethodId} onClick={() => put({ methodId: w.paymentMethodId, ...(w.paymentMethodId === way?.paymentMethodId ? {} : { accountId: undefined, over: undefined }) })}>
+        <MethodIcon checker={w.paymentMethodChecker} /><span><b>{w.paymentMethodIdentity}</b><small>{methodNote(w.paymentMethodChecker, t)}</small></span>{w.paymentMethodId === way?.paymentMethodId && <Check />}</button></li>
+    ))}</ul> : <p className={styles.said}>{t('payx_no_methods')}</p>,
+  });
+  if (needsAccount && way) {
+    const add = () => { put({ over: accounts[0]?.paymentProfileId ?? '' }); void nav.push('new_profile', { walletId: way.paymentWalletId || wallet?.paymentWalletId, methodId: way.paymentMethodId, profileType: buy ? 'ProfileType.buy' : 'ProfileType.sell', scopeKey: accountScope }); };
+    const phone = checker === 'PaymentMethod.mobile_money', addText = t(phone ? 'payx_add_number' : checker === 'PaymentMethod.ussd' ? 'payx_add_your_bank' : 'payx_add_bank_account');
+    const shown = account && describeProfile(account, checker, t), none = accountsReady && !accounts.length, asks = t(!buy ? 'am_where' : phone ? 'am_from_number' : 'am_from_bank');
+    steps.push({
+      id: 'account', name: t(buy ? 'payx_paying_from' : 'payx_paid_to'), title: asks, note: buy ? undefined : t('payx_add_withdraw_lead'), ready: !!account, optional: !!known, problem: accountsReady ? t('am_account_need') : t(accountsFailed ? 'payx_load_failed' : 'loading'), summary: shown?.title ?? '',
+      ...(none ? { nextLabel: addText, onNext: () => { add(); return true; } } : {}),
+      body: accountsFailed ? <p className={styles.said} role="alert">{t('payx_load_failed')}<button type="button" className={styles.quiet} onClick={accountsAgain}>{t('try_again')}</button></p>
+        : !accountsReady ? <div className={styles.wait} role="status" aria-label={t('loading')}><i /><i /></div>
+        : none ? <div className={styles.onPhone}><PictureCard live><div className={styles.cardWords}><b className={styles.bigSum}>{cash(buy ? sum.total : amount)}</b><span className={styles.cardBank}>{t('payx_add_note')}</span></div></PictureCard></div>
+        : <><ul className={styles.picks} role="radiogroup" aria-label={asks}>{accounts.map((a) => { const one = describeProfile(a, checker, t), on = a.paymentProfileId === account?.paymentProfileId; return (
+            <li key={a.paymentProfileId}><button type="button" role="radio" aria-checked={on} onClick={() => put({ accountId: a.paymentProfileId, over: undefined })}>{one.icon}<span><b>{one.title}</b>{one.note && <small>{one.note}</small>}</span>{on && <Check />}</button></li>); })}</ul>
+          {(buy ? way.paymentMethodBuyMultiple : way.paymentMethodSellMultiple) && <AddRow text={addText} onClick={add} />}</>,
+    });
+  }
+
+  const at = Math.min(d.at, steps.length), card = <PayCard buy={buy} sum={sum} currency={currency} rate={terms.rate} live />;
+  const back = () => {
+    if (stage === 'paying') return;                                        // the money is being asked for: there is an answer coming
+    if (finish) { void leave(finish.transactionId); return; }
+    if (at === 0) { void nav.pop(); return; }
+    let to = at - 1;                                                       // over the questions that were passed by
+    while (to > 0 && steps[to].optional) to--;
+    put({ at: to });
   };
-
-  /* ── the check sheet ── */
-  const accountLine = account && method && needsAccount ? describeProfile(account, method.paymentMethodChecker, t) : null;
-
-  const confirm = (
-    <div className={styles.confirm}>
-      <h3 className={styles.sheetTitle}>{t(buy ? 'confirm_title_pay' : 'confirm_title_withdraw')}</h3>
-      <div className={styles.hero}>
-        <div className={styles.heroCell}>
-          <span className={styles.heroLabel}>{t(buy ? 'wallet_you_pay' : 'wallet_coins_used')}</span>
-          <span className={styles.heroValue}>
-            {buy ? money(currency, payTotal) : <><CurrencySymbol className={styles.coin} />{coins(coinsUsed)}</>}
-          </span>
-        </div>
-        <span className={styles.heroArrow} aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </span>
-        <div className={styles.heroCell}>
-          <span className={styles.heroLabel}>{t(buy ? 'wallet_you_get' : 'wallet_you_receive')}</span>
-          <span className={`${styles.heroValue} ${styles.heroGet}`}>
-            {buy ? <><CurrencySymbol className={styles.coin} />{coins(getCoins)}</> : money(currency, amount)}
-          </span>
-        </div>
-      </div>
-
-      <div className={styles.rows}>
-        <div className={styles.row}>
-          <MethodIcon checker={method?.paymentMethodChecker} />
-          <span className={styles.rowText}>
-            <span className={styles.rowLabel}>{t('method_text')}</span>
-            <span className={styles.rowValue}>{method?.paymentMethodIdentity}</span>
-          </span>
-        </div>
-        {accountLine && (
-          <div className={styles.row}>
-            {accountLine.icon}
-            <span className={styles.rowText}>
-              <span className={styles.rowLabel}>{t(buy ? 'confirm_from' : 'confirm_to')}</span>
-              <span className={styles.rowValue}>{accountLine.title}</span>
-              {accountLine.note && <span className={styles.rowNote}>{accountLine.note}</span>}
-            </span>
-          </div>
-        )}
-        <div className={styles.line}><span>{buy ? t('payx_amount') : t('payx_coins_for_amount')}</span><span>{buy ? money(currency, amount) : coins(amount * rate)}</span></div>
-        <div className={styles.line}><span>{t('fee_text')}</span><span>{buy ? money(currency, fee) : coins(feeCoins)}</span></div>
-        <div className={styles.line}><span>{t('rate_text')}</span><span>{t('wallet_rate_line', { cur: currency, rate: String(rate) })}</span></div>
-        {!buy && (
-          <div className={`${styles.line} ${enoughBalance ? '' : styles.lineDanger}`}>
-            <span>{t('payx_your_balance')}</span><span>{coins(balance)}</span>
-          </div>
-        )}
-      </div>
-      {!enoughBalance && <p className={styles.warn} role="alert">{t('payx_not_enough', { need: coins(coinsUsed - balance) })}</p>}
-
-      <button type="button" className={styles.primary} onClick={askPin} disabled={!enoughBalance}>
-        {buy ? t('payx_pay_amount', { amount: money(currency, payTotal) }) : t('payx_withdraw_amount', { amount: money(currency, amount) })}
-      </button>
-      <p className={styles.small}>{t('payx_pin_next')}</p>
-    </div>
-  );
-
   return (
-    <Scaffold
-      bodyClassName={styles.body}
-      appBar={<Header title={t(buy ? 'top_up_text' : 'withdraw_text')} theme={theme} onBack={() => nav.pop()} position="static" />}
-    >
-      <div className={styles.content}>
-        <PaymentWallet
-          profileType={profileType}
-          onWalletData={onWallet}
-          onWalletAmount={onAmount}
-          initialCoins={needCoins}
-          entryMode
-          scopeKey={scope}
-          onStateChange={(st) => handleStateChange('paymentWallet', st)}
-          retryToken={retryToken}
-        />
-
-        {pageLoading && <PageLoading rows={3} onRetry={retry} />}
-        {pageError && <ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />}
-
-        {wallet && !showMethods && !pageLoading && (
-          <p className={styles.hint}>
-            {t(buy ? 'pay_next_hint_topup' : 'pay_next_hint_withdraw', { cur: wallet.paymentWalletCurrency, min: String(wallet.paymentWalletMin ?? 0) })}
-          </p>
-        )}
-
-        {showMethods && wallet && (
-          <PaymentMethod
-            profileType={profileType}
-            walletId={wallet.paymentWalletId}
-            onMethodSelect={onMethod}
-            scopeKey={scope}
-            onStateChange={(st) => handleStateChange('paymentMethod', st)}
-          />
-        )}
-
-        {showAccount && method && (
-          <PaymentProfile
-            profileType={profileType}
-            methodId={method.paymentMethodId}
-            methodType={method.paymentMethodChecker}
-            onProfileSelect={onAccount}
-            onCreateProfile={addAccount}
-            canAdd={buy ? !!method.paymentMethodBuyMultiple : !!method.paymentMethodSellMultiple}
-            scopeKey={scope}
-            onStateChange={(st) => handleStateChange('paymentProfile', st)}
-          />
-        )}
-
-        {showMethods && (
-          <button type="button" className={styles.primary} onClick={prepare} disabled={!ready}>
-            {t('continue')}
-          </button>
-        )}
-      </div>
-
-      <BottomViewer
-        id={sheetId}
-        isOpen={sheetOpen}
-        onClose={closeSheet}
-        backDrop
-        ariaLabel={t(buy ? 'confirm_title_pay' : 'confirm_title_withdraw')}
-        cancelButton={{ position: 'right', onClick: closeSheet, view: <DialogCancel /> }}
-        layoutProp={{ backgroundColor: 'var(--bg)', handleColor: '#888', handleWidth: '48px', maxWidth: '640px' }}
-        disableDrag={sheetStep === 'paying'}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={styles.sheet}>
-          {sheetStep === 'preparing' && <LoadingView text={t('payx_getting_ready')} />}
-          {sheetStep === 'prepare_failed' && <ErrorView text={t('payx_prepare_failed')} buttonText={t('try_again')} onButtonClick={prepare} />}
-          {sheetStep === 'paying' && <LoadingView text={t(buy ? 'payx_starting_payment' : 'payx_sending')} />}
-          {sheetStep === 'confirm' && confirm}
-          {sheetStep === 'finish' && finish?.mode === 'banktransfer' && (
-            <FinishTransfer bank={finish.data.bank} account={finish.data.account} amount={Number(finish.data.amount ?? payTotal)}
-              currency={currency} expire={finish.data.expire} onDone={closeSheet} />
-          )}
-          {sheetStep === 'finish' && finish?.mode === 'ussd' && (
-            <FinishUssd instruction={finish.data.code} amount={payTotal} currency={currency} onDone={closeSheet} />
-          )}
-          {sheetStep === 'finish' && finish?.mode === 'redirect' && finish.data.link && (
-            <FinishRedirect link={finish.data.link} methodName={method?.paymentMethodIdentity || ''} checker={method?.paymentMethodChecker} onDone={closeSheet} />
-          )}
-        </div>
-      </BottomViewer>
-
-      <pinDialog.DialogViewer
-        historyRoute={`${scope}-pin-error`}
-        title={t('pin_error')}
-        buttons={[{
-          text: pinErrorType === 'not_set' ? t('payx_set_pin') : t('ok_text'),
-          variant: 'primary',
-          onClick: async () => {
-            pinDialog.close();
-            if (pinErrorType === 'not_set') {
-              setPinErrorType(null);
-              await nav.push('security_verification', { request: 'Pin', isNew: true });
-            }
-          },
-        }]}
-        showCancel={pinErrorType === 'not_set'}
-        cancelText={t('cancel_text')}
-        closeOnBackdrop={false}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
-
-      <errorDialog.DialogViewer
-        historyRoute={`${scope}-error`}
-        title={t(buy ? 'payx_pay_failed_title' : 'payx_withdraw_failed_title')}
-        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
-        showCancel={false}
-        closeOnBackdrop
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
+    <Scaffold appBar={<Header title={heading} theme={theme} onBack={back} position="static" />}>
+      {stage === 'paying' ? (
+        <div className={styles.finish} role="status"><h2>{t(buy ? 'payx_starting_payment' : 'payx_sending')}</h2><p>{t('am_keep_open')}</p><PictureCard live><p className={styles.arrived}><i className={styles.spinner} aria-hidden="true" />{cash(buy ? sum.total : amount)}</p></PictureCard></div>
+      ) : finish ? (
+        <PayFinish finish={finish} arrived={arrived} onDone={() => void leave(finish.transactionId)} onAgain={() => { setFinish(null); setStage('form'); put({ at: steps.length }); }} />
+      ) : !data || !wallet ? (
+        failed || data ? <div className={styles.failed}><p>{t(failed ? 'payx_load_failed' : 'payx_no_methods')}</p><button type="button" className={styles.quiet} onClick={again}>{t('try_again')}</button></div> : <div className={styles.waitPage}><PageLoading card /></div>
+      ) : (
+        <Steps steps={steps} at={at} onAt={(i) => put({ at: i })} preview={card} lastTitle={t(buy ? 'payx_check_pay' : 'payx_check_withdraw')} lastNote={hasPin === false ? t('payx_pin_not_set') : t('payx_pin_next')} error={problem}
+          finish={{ label: hasPin === false ? t('payx_set_pin') : buy ? t('payx_pay_amount', { amount: cash(sum.total) }) : t('payx_withdraw_amount', { amount: cash(amount) }), run: () => void askPin() }} finishing={stage === 'preparing'} />
+      )}
     </Scaffold>
   );
 }
