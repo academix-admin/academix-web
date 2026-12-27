@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
-import FeedScene from '@/components/FeedScene/FeedScene';
+import FeedScene, { type SceneKey } from '@/components/FeedScene/FeedScene';
 import { useLanguage } from '@/context/LanguageContext';
 import { money } from '../payment-ui/payment-ui';
 import type { Sum } from './pay-money';
@@ -9,9 +9,9 @@ import styles from './pay-flow.module.css';
 export const coinsText = (n: number, lang: string) => n.toLocaleString(lang, { maximumFractionDigits: 2 });
 export const Coins = ({ n, size = 26 }: { n: number; size?: number }) => { const { lang } = useLanguage(); return <><CurrencySymbol size={size} />{coinsText(n, lang)}</>; };
 
-/** The bright card every step of paying stands on. */
-export const PictureCard = ({ children, live = false }: { children: ReactNode; live?: boolean }) => (
-  <article className={styles.card}><div className={styles.cardPicture} aria-hidden="true"><FeedScene scene="money" live={live} still /></div>{children}</article>
+/** The bright card a page about money or safety stands on. */
+export const PictureCard = ({ children, live = false, scene = 'money' }: { children: ReactNode; live?: boolean; scene?: SceneKey }) => (
+  <article className={styles.card}><div className={styles.cardPicture} aria-hidden="true"><FeedScene scene={scene} live={live} still /></div>{children}</article>
 );
 
 /** What leaves and what arrives, the fee said where it is charged. */
