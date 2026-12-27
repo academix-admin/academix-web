@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { getSupportedLang } from '@/context/LanguageContext';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { publicList } from '@/lib/public-lists';
 import { PublicLadderRole, describeRoute, describeRules, displayRoleName } from '@/utils/roleLadder';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -114,11 +114,9 @@ export default function Instructions({ searchParams }: InstructionsPageProps) {
   useEffect(() => {
     async function fetchRoles() {
       try {
-        const { data, error } = await supabaseBrowser.rpc('fetch_role_ladder_public', {
-          p_locale: resolvedLang,
-        });
+        const { data, error } = await publicList<PublicLadderRole[]>('roles', { l: resolvedLang });
         if (error) throw error;
-        const list = ((data ?? []) as PublicLadderRole[]).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, resolvedLang) }));
+        const list = (data ?? []).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, resolvedLang) }));
         setRoles(list);
         // Open the picker on the first role a person works towards, not the one everyone has.
         const firstToReach = list.findIndex(r => r.role_route !== 'RoleRoute.signup');

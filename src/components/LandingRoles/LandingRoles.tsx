@@ -111,7 +111,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { publicList } from '@/lib/public-lists';
 import { useLanguage } from '@/context/LanguageContext';
 import { PublicLadderRole, describeRoute, displayRoleName } from '@/utils/roleLadder';
 
@@ -124,11 +124,9 @@ export default function LandingRoles() {
     async function load() {
       setState('loading');
       try {
-        const { data, error } = await supabaseBrowser.rpc('fetch_role_ladder_public', {
-          p_locale: lang,
-        });
+        const { data, error } = await publicList<PublicLadderRole[]>('roles', { l: lang });
         if (error) throw error;
-        setRoles(((data ?? []) as PublicLadderRole[]).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, lang) })));
+        setRoles((data ?? []).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, lang) })));
         setState('data');
       } catch {
         setState('error');

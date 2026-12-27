@@ -10,7 +10,7 @@ import { Avatar } from '@academix-admin/avatar';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { publicList } from '@/lib/public-lists';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { shareLink } from './share';
 import styles from './practise.module.css';
@@ -25,7 +25,7 @@ import styles from './practise.module.css';
 type Topic = { topics_id: string; topics_identity: string; topics_image: string | null; questions: number };
 type Loaded = { topics: Topic[] | null; more: boolean; error: boolean };
 type Found = Loaded & { words: string };
-const KEY = 'practise-public-topics', PAGE = 30, FIND_FROM = 8;
+const KEY = 'practise-public-topics', FIND_FROM = 8;
 const none: Loaded = { topics: null, more: false, error: false };
 const add = (list: Topic[], next: Topic[]) => [...list, ...next.filter((n) => !list.some((x) => x.topics_id === n.topics_id))];
 
@@ -35,15 +35,15 @@ export default function PractiseTopics() {
   const { t, lang } = useLanguage();
   const router = useRouter();
   const { hasValidSession } = useAuthContext();
-  const [state, demand, setState] = useDemandState<Loaded>(none, { key: KEY, scope: 'public_flow', deps: [KEY, lang] });
-  const [found, , setFound] = useDemandState<Found>({ ...none, words: '' }, { key: `${KEY}:find`, scope: 'public_flow', deps: [lang] });
+  const [state, demand, setState] = useDemandState<Loaded>(none, { key: `${KEY}:${lang}`, scope: 'public_flow', deps: [KEY, lang] });
+  const [found, , setFound] = useDemandState<Found>({ ...none, words: '' }, { key: `${KEY}:find:${lang}`, scope: 'public_flow', deps: [lang] });
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
   const read = useCallback(async (skip: number, find?: string): Promise<Loaded | null> => {
-    const { data, error } = await supabaseBrowser.rpc('practice_public_topics', { p_locale: lang, ...(skip ? { p_skip: skip, p_limit_by: PAGE } : {}), ...(find ? { p_search_key: find } : {}) });
-    return error || data?.status !== 'Practice.topics' ? null : { topics: (data.topics ?? []) as Topic[], more: !!data.more, error: false };
+    const { data, error } = await publicList<{ status: string; topics: Topic[] | null; more: boolean }>('practice-topics', { l: lang, skip, find: find?.slice(0, 60) });
+    return error || data?.status !== 'Practice.topics' ? null : { topics: data.topics ?? [], more: !!data.more, error: false };
   }, [lang]);
 
   useEffect(() => {

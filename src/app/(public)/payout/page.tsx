@@ -13,7 +13,7 @@ import 'swiper/css/navigation';
 import styles from './page.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
-import { supabaseBrowser } from '@/lib/supabase/client';
+import { publicList } from '@/lib/public-lists';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
 import { BackendChallengeConfig, ChallengeConfig, ChallengeOption } from '@/models/challenge-config';
@@ -890,10 +890,7 @@ export default function Payout({ searchParams }: PayoutPageProps) {
     if (payoutState !== 'initial') return;
     setPayoutState('loading');
     try {
-      const { data, error } = await supabaseBrowser.rpc('fetch_payout_data', {
-        p_challenge_id: challengeId,
-        p_locale: lang,
-      });
+      const { data, error } = await publicList<BackendChallengeConfig[]>('payouts', { l: lang, challenge: challengeId });
 
       if (error) {
         console.error('[ChallengeConfig] error:', error);

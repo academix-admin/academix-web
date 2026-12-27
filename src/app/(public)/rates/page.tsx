@@ -12,6 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAuthContext } from '@/providers/AuthProvider'
 import { TextInput } from '@academix-admin/forms';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { publicList } from '@/lib/public-lists';
 import { BackendBuyPaymentWalletModel } from '@/models/payment-wallet-model';
 import { BackendSellPaymentWalletModel } from '@/models/payment-wallet-model';
 import { PaymentWalletModel } from '@/models/payment-wallet-model';
@@ -365,13 +366,14 @@ export default function Rates({ searchParams }: RatesPageProps) {
     paginateModel: PaginateModel
   ): Promise<PaymentWalletModel[]> => {
     try {
-      const { data, error } = await supabaseBrowser.rpc(
+      // The first page is the same for everyone, so it comes from the copy kept near the visitor.
+      const { data, error } = paginateModel.sortId ? await supabaseBrowser.rpc(
         isBuyMode ? "fetch_top_up_wallets" : "fetch_withdraw_wallets",
         {
           p_limit_by: limitBy,
           p_after_wallets: paginateModel.toJson(),
         }
-      );
+      ) : await publicList<(BackendBuyPaymentWalletModel | BackendSellPaymentWalletModel)[]>(isBuyMode ? 'rates-in' : 'rates-out');
 
       if (error) {
         console.error("[PaymentWalletModel] error:", error);
@@ -435,7 +437,9 @@ export default function Rates({ searchParams }: RatesPageProps) {
   ): Promise<PaymentMethodModel[]> => {
 
     try {
-      const { data, error } = await supabaseBrowser.rpc(
+      // Someone signed in is asked by name (some ways to pay depend on age); a visitor gets the copy kept near them.
+      const shared = !paginateModel.sortId && !!walletData?.paymentWalletId && !(await supabaseBrowser.auth.getSession()).data.session;
+      const { data, error } = shared ? await publicList<BackendPaymentMethodModel[]>(isBuyMode ? 'ways-in' : 'ways-out', { l: resolvedLang, wallet: walletData?.paymentWalletId }) : await supabaseBrowser.rpc(
         isBuyMode ? "fetch_top_up_methods" : "fetch_withdraw_methods",
         {
           p_locale: resolvedLang,
