@@ -15,10 +15,16 @@ BEGIN
         RETURN FALSE;
     END IF;
 
+    -- _topic_01: only a picture this person stored themselves (it can never change after), or none.
+    IF p_image_path IS NOT NULL AND NOT public.picture_is_mine(p_image_path) THEN
+        RETURN FALSE;
+    END IF;
+
     UPDATE topics_table
     SET topics_image = p_image_path
     WHERE topics_id = p_topic_id
-      AND (SELECT translation::uuid FROM translate(topics_created_by, p_locale)) = v_user_id;
+      AND (SELECT translation::uuid FROM translate(topics_created_by, p_locale)) = v_user_id
+      AND NOT EXISTS (SELECT 1 FROM jsonb_each_text(approval_status) a WHERE a.value = 'Approval.approved');  -- what was checked stays
 
     GET DIAGNOSTICS update_count = ROW_COUNT;
     RETURN update_count > 0;

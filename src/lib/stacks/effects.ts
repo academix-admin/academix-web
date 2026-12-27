@@ -179,7 +179,31 @@ export function questionAdded(topicsId: string, q: { id: string; text: string; t
   patchHeld<{ yours: Obj[] }>(`creatorQuestions:${topicsId}`, (s) => (!s.yours || s.yours.some((x) => x.id === q.id) ? s
     : { ...s, yours: [{ ...q, image: q.image ?? null, approval: 'Approval.pending', sortCreatedId: '', sortUpdatedId: '' }, ...s.yours] }));
   patchHeld(/^creatorTopics:/, (s) => walk(s, (o) => o.topicsId === topicsId && 'yours' in o, (o) => ({ ...o, yours: n(o.yours) + 1 })));
+  const inside = Object.entries(StateStack.core.dehydrate()[SCOPE] ?? {}).find(([k, v]) => k.startsWith('creatorTopics:') && JSON.stringify(v ?? '').includes(topicsId));
+  if (inside) countOnCategory(inside[0].slice('creatorTopics:'.length), 'questionsCount');
   recheck(`creatorQuestions:${topicsId}`, ...held(/^creatorTopics:/), 'role_dashboard');
+}
+/** A topic is in, or its picture arrived after: on its category's page and in the library's counts at once. */
+export function topicAdded(categoryId: string, topic: { topicsId: string; image: string | null } & Partial<Obj>): void {
+  let fresh = false;
+  patchHeld<{ yours: Obj[] }>(`creatorTopics:${categoryId}`, (s) => {
+    if (!s.yours) return s;
+    fresh = !s.yours.some((x) => x.topicsId === topic.topicsId);
+    return { ...s, yours: fresh ? [topic, ...s.yours] : s.yours.map((x) => (x.topicsId === topic.topicsId ? { ...x, ...topic } : x)) };
+  });
+  if (fresh) countOnCategory(categoryId, 'topicsCount');
+  recheck(`creatorTopics:${categoryId}`, 'role_dashboard');
+}
+/** A category is in, or its picture arrived after: first among yours in the library. */
+export function categoryAdded(category: { topicCategoryId: string; topicCategoryImageUrl: string | null }): void {
+  patchHeld<{ yours: Obj[] }>('creatorCategories', (s) => ({ ...s, yours: s.yours.some((x) => x.topicCategoryId === category.topicCategoryId)
+    ? s.yours.map((x) => (x.topicCategoryId === category.topicCategoryId ? { ...x, topicCategoryImageUrl: category.topicCategoryImageUrl } : x))
+    : 'topicCategoryIdentity' in category ? [{ ...category }, ...s.yours] : s.yours }));
+  recheck('creatorCategories', 'role_dashboard');
+}
+/** What is yours in a category, on its picture in the library. */
+function countOnCategory(categoryId: string, of: 'topicsCount' | 'questionsCount'): void {
+  patchHeld(/^creatorCategories/, (s) => walk(s, (o) => o.topicCategoryId === categoryId && of in o, (o) => ({ ...o, [of]: n(o[of]) + 1 })));
 }
 export function questionNoteSaved(id: string, explanation: string, source: string): void {
   patchHeld<Obj>(`questionNote:${id}`, (o) => ({ ...o, explanation, source }));
@@ -187,7 +211,7 @@ export function questionNoteSaved(id: string, explanation: string, source: strin
 }
 /** Kept in "Just for you", or not: on every game of this topic. */
 export function topicKept(topicsId: string, on: boolean): void {
-  patchHeld(/quizModels$|^lib_/i, (s) => walk(s, (o) => o.topicsId === topicsId && 'topicIsPersonalised' in o, (o) => (o.topicIsPersonalised === on ? o : { ...o, topicIsPersonalised: on })));
+  patchHeld(/quizModels$/i, (s) => walk(s, (o) => o.topicsId === topicsId && 'topicIsPersonalised' in o, (o) => (o.topicIsPersonalised === on ? o : { ...o, topicIsPersonalised: on })));
 }
 
 /* ---- people ---- */

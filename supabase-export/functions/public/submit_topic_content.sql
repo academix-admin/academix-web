@@ -42,6 +42,16 @@ BEGIN
             RETURN result;
         END IF;
 
+        -- _topic_01: only what you wrote in this language yourself, or a language it is not in yet (a translation).
+        IF EXISTS (
+            SELECT 1 FROM topics_table
+            WHERE topics_id = p_topics_id AND topics_identity ? p_locale AND (topics_created_by ->> p_locale) IS DISTINCT FROM p_user_id::text
+        ) THEN
+            result := jsonb_set(result, '{status}', '"ContentSubmission.error"', false);
+            result := jsonb_set(result, '{error}', '"not_yours"', false);
+            RETURN result;
+        END IF;
+
         is_update := TRUE;
     END IF;
 
@@ -119,7 +129,7 @@ BEGIN
             gender_control_json,
             country_control_json,
             p_public,
-            jsonb_build_object(p_locale, 'Aprroval.open')
+            jsonb_build_object(p_locale, 'Approval.open')
         )
         RETURNING
             jsonb_build_object(

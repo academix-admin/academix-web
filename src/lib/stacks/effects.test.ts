@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { StateStack, getDefaultStorage } from '@academix-admin/state-stack';
-import { advertChanged, friendMoved, giftEnded, giftMade, groupLeft, groupMade, huntCodeFound, iChanged, moneyMoved, questionAdded, quizCommented, quizGone, quizMade, quizMarked, quizPlayed, topicKept, walk } from './effects';
+import { advertChanged, categoryAdded, friendMoved, giftEnded, giftMade, groupLeft, groupMade, huntCodeFound, iChanged, moneyMoved, questionAdded, quizCommented, quizGone, quizMade, quizMarked, quizPlayed, topicAdded, topicKept, walk } from './effects';
 import type { Friend } from '@/lib/friends/friends-service';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -117,6 +117,18 @@ describe('what a change changes, on every page at once', () => {
     hold('public_quizModels', [{ topicsId: 't', topicIsPersonalised: false }]);
     topicKept('t', true);
     expect(see('public_quizModels')[0].topicIsPersonalised).toBe(true);
+  });
+  it('a category, a topic and a question show in the library with nothing read again', () => {
+    const c = (id: string, over = {}) => ({ topicCategoryId: id, topicCategoryIdentity: id, topicCategoryImageUrl: null, topicsCount: 0, questionsCount: 0, ...over });
+    hold('creatorCategories', { yours: [c('old')], others: [], moreYours: false, moreOthers: false });
+    hold('creatorTopics:new', { yours: [], others: [], moreYours: false, moreOthers: false });
+    hold('creatorTopics:old', { yours: [], others: [], moreYours: false, moreOthers: false });
+    categoryAdded(c('new'));
+    categoryAdded({ topicCategoryId: 'new', topicCategoryImageUrl: 'https://x/p.jpg' });
+    topicAdded('new', { topicsId: 'tp', image: null, identity: 'Finals', yours: 0 });
+    questionAdded('tp', { id: 'q', text: 'Who?', type: 'one_choice', seconds: 20 });
+    expect(see('creatorCategories').yours).toEqual([c('new', { topicCategoryImageUrl: 'https://x/p.jpg', topicsCount: 1, questionsCount: 1 }), c('old')]);
+    expect(see('creatorTopics:new').yours[0].yours).toBe(1);
   });
   it('nothing to change is the same object, so nothing redraws', () => {
     const v = { a: [{ id: 1 }], b: null };

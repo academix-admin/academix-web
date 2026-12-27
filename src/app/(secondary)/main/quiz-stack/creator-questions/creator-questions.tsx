@@ -5,13 +5,15 @@ import { Scaffold, useNav, useObject, usePageLifecycle } from '@academix-admin/n
 import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 import { Header } from '@academix-admin/header';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
-import { Avatar } from '@academix-admin/avatar';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { PaginateModel } from '@/models/paginate-model';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { ApprovalChip, type CreatorTopic } from '../creator-topics/creator-topics';
+import MineOthers, { type Whose } from '../creator-topics/mine-others';
+import { sentence } from '../creator-add-question/question-rules';
 import styles from '../creator-flow.module.css';
 
 /**
@@ -43,13 +45,14 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
   nav.title(t('cf_questions_title'));
   const providedObj = useObject<CreatorTopic>('creatorTopic', { global: true, scope: 'creator' });
   const provided = providedObj.isProvided ? providedObj.getter() : null;
-  const [topic, setTopic] = useState<{ name: string; image: string | null } | null>(
-    provided?.topicsId === topicsId ? { name: provided.identity, image: provided.image } : null,
-  );
+  const [read, setRead] = useState<{ name: string; image: string | null } | null>(null);
+  const topic = read ?? (provided?.topicsId === topicsId ? { name: provided.identity, image: provided.image } : null);
+  const known = topic !== null;
   const key = `creatorQuestions:${topicsId}`;
   const [questions, demandQuestions, setQuestions] = useDemandState<Sections | null>(null, { key, scope: 'secondary_flow', deps: [lang] });
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<Whose | null>(null);
 
   // fetch_questions' types: `private` is yours, `creator` other people's (as the app's question library).
   const page = useCallback(async (type: string, after: string | null): Promise<CreatorQuestion[] | null> => {
@@ -79,12 +82,12 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
   usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
 
   useEffect(() => {
-    if (topic || !userData) return;
+    if (known || !userData) return;
     void (async () => {
       const { data } = await supabaseBrowser.rpc('get_topic_by_id', { p_locale: lang, p_topic_id: topicsId });
-      if (data) setTopic({ name: data.topics_identity ?? '', image: data.topics_image ?? null });
+      if (data) setRead({ name: data.topics_identity ?? '', image: data.topics_image ?? null });
     })();
-  }, [topic, userData, lang, topicsId]);
+  }, [known, userData, lang, topicsId]);
 
   const loadMore = async (which: 'yours' | 'others') => {
     if (!questions || busy) return;
@@ -100,9 +103,10 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
       : { ...questions, others: merged, moreOthers: next.length === PAGE });
   };
 
-  const section = (title: string, list: CreatorQuestion[], more: boolean, which: 'yours' | 'others') => list.length === 0 ? null : (
-    <section className={styles.section} aria-label={title}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
+  const which: Whose = picked ?? (questions && !questions.yours.length && questions.others.length ? 'others' : 'yours');
+  const list = questions?.[which] ?? [], more = questions ? (which === 'yours' ? questions.moreYours : questions.moreOthers) : false;
+  const rows = (
+    <>
       <ul className={styles.list}>
         {list.map((q) => {
           const inner = (
@@ -113,7 +117,7 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
               )}
               <span className={styles.words}>
                 <span className={styles.qtext}>{q.text}</span>
-                <span className={styles.sub}>{[q.type, q.seconds ? t('cf_seconds', { n: String(q.seconds) }) : null].filter(Boolean).join(' · ')}</span>
+                <span className={styles.sub}>{[q.type && sentence(q.type), q.seconds ? t('cf_seconds', { n: String(q.seconds) }) : null].filter(Boolean).join(' · ')}</span>
                 {which === 'yours' && <span className={styles.noteLink}>{t('cf_note_open')}</span>}
               </span>
               <ApprovalChip approval={q.approval} />
@@ -132,19 +136,20 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
         })}
       </ul>
       {more && <button type="button" className={styles.quiet} onClick={() => void loadMore(which)} disabled={busy}>{busy ? t('loading') : t('cf_more')}</button>}
-    </section>
+    </>
   );
 
   return (
     <Scaffold appBar={<Header title={t('cf_questions_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
         <div className={styles.lead}>
-          <Avatar src={topic?.image} name={topic?.name} size={56} shape="rounded" alt="" />
+          <TopicPicture topic={topic?.name ?? ''} image={topic?.image} size={64} />
           <div className={styles.leadWords}>
             <h1 className={styles.leadTitle}>{topic?.name ?? ' '}</h1>
             <p className={styles.leadSub}>{t('cf_questions_lead')}</p>
           </div>
         </div>
+        <MineOthers value={which} onPick={setPicked} />
 
         {failed && !questions ? (
           <div className={styles.state}>
@@ -153,16 +158,11 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
           </div>
         ) : questions === null ? (
           <div className={styles.skeleton} aria-hidden="true" />
-        ) : questions.yours.length + questions.others.length === 0 ? (
-          <div className={styles.state}><p>{t('cf_questions_empty')}</p></div>
-        ) : (
-          <>
-            {section(t('cf_yours'), questions.yours, questions.moreYours, 'yours')}
-            {section(t('cf_others'), questions.others, questions.moreOthers, 'others')}
-          </>
-        )}
+        ) : list.length === 0 ? (
+          <div className={styles.none}><TopicPicture topic={topic?.name ?? ''} image={topic?.image} size={120} /><h2>{t(which === 'yours' ? 'cf_questions_none' : 'cf_questions_empty')}</h2>{which === 'yours' && <p>{t('cf_questions_none_note')}</p>}</div>
+        ) : rows}
         <FloatingActionSpacer />
-        <FloatingAction label={t('cf_add_question')} onClick={() => nav.push('creator_add_question', { topicsId })} align="center" wide className={styles.fab} />
+        <FloatingAction label={t('cf_add_question')} onClick={() => nav.push('creator_add_question', { topicsId })} align="center" wide />
       </div>
     </Scaffold>
   );

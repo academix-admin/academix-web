@@ -437,7 +437,8 @@ function buildPrompt(categoryName, group, locale, isPublic) {
 
 ${
   isPublic
-    ? `1. **(R5) Educationally Related** - The term must be related to **"${group}"** irrespective of detected languages.`
+    // Groups are gone, so a name was being asked whether it is related to "undefined" (_topic_01, 26 Dec 2026).
+    ? `1. **(R5) Educational** - The term must name a subject area people learn about and can be asked questions on (for example "History", "Sport" or "Music").`
     : '1. **(R0) General** - The term must be appropriate and meaningful'
 }
 2. **(R1) Correct Language** - The term must actually be written in the language for locale **"${locale}"** — reject if it is written in any other language, even if otherwise valid. This is a hard gate: content must never be silently saved under the wrong locale.

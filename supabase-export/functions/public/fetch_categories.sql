@@ -66,7 +66,7 @@ BEGIN
             (SELECT translation::uuid FROM translate(tct.topic_category_created_by, v_locale)) AS users_creator_id,
             (SELECT translation::uuid FROM translate(tct.topic_category_reviewed_by, v_locale)) AS users_reviewer_id
         FROM topic_category_table tct
-        LEFT JOIN topic_settings_table tst ON tct.topic_category_id = tst.topic_category_id
+        LEFT JOIN topic_settings_table tst ON tct.topic_category_id = tst.topic_category_id AND tst.users_id = p_user_id
         WHERE
         ((SELECT translation FROM translate(tct.topic_category_identity, v_locale)) IS NOT NULL)
             AND (p_search_key IS NULL OR p_search_key = '' OR
@@ -100,7 +100,7 @@ BEGIN
             AND (p_type <> 'private' OR (p_type = 'private'
                 AND (SELECT translation::uuid FROM translate(tct.topic_category_created_by, v_locale)) = p_user_id
                 AND (sortID IS NULL OR tct.sort_created_id::text < sortID::text)
-                AND tst.topic_is_favourite::boolean <> true
+                AND tst.topic_is_favourite IS NOT TRUE
                 AND (tct.topic_category_updated_at::timestamptz <= NOW() - INTERVAL '7 days'
                     OR tct.topic_category_updated_at::timestamptz IS NULL)
             ))

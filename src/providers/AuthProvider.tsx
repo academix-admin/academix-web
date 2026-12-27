@@ -305,6 +305,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { signup$ } = useSignup();
   const { replaceAndWait } = useAwaitableRouter({ timeout: 8000, enableLogging: true });
   const resolveRef = useRef(false);
+  // Asked again when the PIN lock clears, the network returns, or a little after a failure: nothing on a page can load without a
+  // profile, so its own "Try again" can't help.
+  const [profileAsk, setProfileAsk] = useState(0);
+  const profileAskRef = useRef(0);
+  const profileFailsRef = useRef(0);
+  useEffect(() => {
+    const again = () => { profileFailsRef.current = 0; profileAskRef.current += 1; setProfileAsk(profileAskRef.current); };
+    window.addEventListener('ax:app-unlocked', again);
+    window.addEventListener('online', again);
+    return () => { window.removeEventListener('ax:app-unlocked', again); window.removeEventListener('online', again); };
+  }, []);
 
   // /practise: free practice for anyone (5.4g item 8).
   const publicRoutes:    RoutePattern[] = ['/rules', '/payout', '/rewards', '/rates', '/about', '/help', '/instructions', /^\/redirect(\/[a-f0-9-]+)?$/, SHARE_ROUTE, '/play', '/practise', /^\/practise\/[a-f0-9-]+$/, '/try/group', '/try/quiz', '/tonight', /^\/consent\/[A-Za-z0-9]+$/];
@@ -472,6 +483,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (matchesRoutePattern(pathname, publicRoutes)) return; // don't disrupt public browsing
 
     resolveRef.current = true;
+    const ask = profileAskRef.current;
     setResolving(true);
     (async () => {
       try {
@@ -511,12 +523,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         console.error('[AUTH] profile resolution error:', e);
         resolveRef.current = false;
+        const next = () => { profileAskRef.current += 1; setProfileAsk(profileAskRef.current); };
+        if (ask !== profileAskRef.current) next(); // the lock cleared while this was on its way
+        else if (!document.documentElement.dataset.axLocked && profileFailsRef.current < 4) window.setTimeout(next, 2000 * 2 ** profileFailsRef.current++);
       } finally {
         setResolving(false);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialized, session, userData, __meta.isHydrated, pathname]);
+  }, [initialized, session, userData, __meta.isHydrated, pathname, profileAsk]);
 
   // ─── Effect 2: redirect guard ─────────────────────────────────────────────
   useEffect(() => {

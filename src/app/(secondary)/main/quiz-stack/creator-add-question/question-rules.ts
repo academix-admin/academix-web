@@ -71,3 +71,6 @@ export function withType(d: QuestionDraft, type: QuestionType): QuestionDraft {
   const keep = listed(type) && listed(d.type) && type !== 'reverse' && d.type !== 'reverse' && (type === 'multiple_choice' || d.choices.filter((c) => c.right).length <= 1);
   return { ...d, type, choices: keep ? d.choices : d.choices.map((c) => ({ ...c, right: false })) };
 }
+
+/** The server writes the kinds of question in capitals. */
+export const sentence = (s: string) => (s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);

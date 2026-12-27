@@ -14,6 +14,7 @@ import CreatorLibrary from "./creator-library/creator-library";
 import CreatorTopics from "./creator-topics/creator-topics";
 import CreatorQuestions from "./creator-questions/creator-questions";
 import CreatorAddQuestion from "./creator-add-question/creator-add-question";
+import CreatorAddTopic from "./creator-add-topic/creator-add-topic";
 import CreatorQuestionNote from "./creator-question-note/creator-question-note";
 import { SHARED_PAGES } from '../shared/shared-pages';
 
@@ -30,6 +31,8 @@ const quizStackNavLink = {
   creator_topics: CreatorTopics,
   creator_questions: CreatorQuestions,
   creator_add_question: CreatorAddQuestion,
+  creator_add_topic: CreatorAddTopic,
+  creator_add_category: CreatorAddTopic,
   creator_question_note: CreatorQuestionNote,
 };
 

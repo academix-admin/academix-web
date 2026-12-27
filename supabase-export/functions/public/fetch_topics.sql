@@ -61,7 +61,7 @@ BEGIN
             (SELECT translation::uuid FROM translate(tt.topics_created_by, v_locale)) AS users_creator_id,
             (SELECT translation::uuid FROM translate(tt.topics_reviewed_by, v_locale)) AS users_reviewer_id
         FROM topics_table tt
-        LEFT JOIN topic_settings_table tst ON tt.topics_id = tst.topics_id
+        LEFT JOIN topic_settings_table tst ON tt.topics_id = tst.topics_id AND tst.users_id = p_user_id
         WHERE
             (SELECT * FROM fetch_general_content_check(
                 (SELECT translation::uuid FROM translate(tt.topics_created_by, v_locale)),
@@ -93,7 +93,7 @@ BEGIN
             AND (p_type <> 'private' OR (p_type = 'private'
                 AND (SELECT translation::uuid FROM translate(tt.topics_created_by, v_locale)) = p_user_id
                 AND (sortID IS NULL OR tt.sort_created_id::text < sortID::text)
-                AND tst.topic_is_favourite::boolean <> true
+                AND tst.topic_is_favourite IS NOT TRUE
                 AND (tt.topics_updated_at::timestamptz <= NOW() - INTERVAL '7 days'
                     OR tt.topics_updated_at::timestamptz IS NULL)
             ))

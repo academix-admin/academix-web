@@ -20,7 +20,7 @@ import { keepHeld, questionAdded } from '@/lib/stacks/effects';
 import styles from '../creator-flow.module.css';
 import form from './creator-add-question.module.css';
 import TypePicture from './TypePicture';
-import { answersProblem, builtOptions, EMPTY, listed, markRight, optionPictures, TYPES, whyProblem, withType, type Choice, type QuestionDraft, type QuestionType, type Unsaved } from './question-rules';
+import { answersProblem, builtOptions, EMPTY, listed, markRight, optionPictures, sentence, TYPES, whyProblem, withType, type Choice, type QuestionDraft, type QuestionType, type Unsaved } from './question-rules';
 
 /**
  * Write a question (owner, 22 Dec 2026; one question a screen, 26 Dec 2026): what you ask, its picture, how it is answered, the
@@ -38,8 +38,6 @@ type Setup = {
   types: { id: string; name: string; type: QuestionType }[]; times: { id: string; seconds: number }[];
 };
 type Idea = { question: string; options: { text: string; correct: boolean }[]; explanation: string; source_hint: string };
-/** The server writes these in capitals. */
-const sentence = (s: string) => (s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 const toOnline = (cs: Control[]) => cs.map((c) => ({ id: c.control_key, value: !!c.control_value }));
 // A tap on a button just below a focused field loses its click on phones (navigation-stack's keyboard handling; USAGE_PATTERN Gaps).
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();

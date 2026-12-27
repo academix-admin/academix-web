@@ -99,6 +99,9 @@ export function AppLock({ children }: { children: React.ReactNode }) {
     setError((prev) => (prev ? '' : prev));
   }, []);
 
+  // A lock belongs to the session it was raised for.
+  useEffect(() => { if (!hasValidSession) setLockedState(false); }, [hasValidSession, setLockedState]);
+
   // ─── Inactivity tracking ────────────────────────────────────────────────
   useEffect(() => {
     if (!active) { setLockedState(false); return; }
@@ -255,7 +258,8 @@ export function AppLock({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
-      {active && locked && (
+      {/* `hasValidSession`, not `active`: with no profile on this device yet, the profile is what the lock is refusing. */}
+      {hasValidSession && locked && (
         <div
           className={`${styles.overlay} ${theme === 'dark' ? styles.dark : styles.light}`}
           role="dialog"

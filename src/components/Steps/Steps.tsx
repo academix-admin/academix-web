@@ -14,6 +14,8 @@ export type Step = {
   title: string; note?: string;
   /** Enough is here to go on. `problem` says what is missing when they try anyway. */
   ready: boolean; problem?: string;
+  /** The field says `problem` itself, so it is not said again under it. */
+  said?: boolean;
   /** What they chose, in a few words, for the last look. */
   summary: ReactNode;
   body: ReactNode;
@@ -102,7 +104,7 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
               {children}
             </>
           )}
-          {step && tried && !step.ready && <p className={styles.problem} role="alert">{step.problem ?? t('steps_missing')}</p>}
+          {step && tried && !step.ready && !step.said && <p className={styles.problem} role="alert">{step.problem ?? t('steps_missing')}</p>}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
         <FloatingActionSpacer />

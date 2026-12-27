@@ -71,7 +71,7 @@ BEGIN
     )
     INTO result
     FROM topic_category_table tct
-    LEFT JOIN topic_settings_table tst ON tct.topic_category_id = tst.topic_category_id
+    LEFT JOIN topic_settings_table tst ON tct.topic_category_id = tst.topic_category_id AND tst.users_id = v_user_id
     CROSS JOIN LATERAL (
         SELECT
             (SELECT translation::uuid FROM translate(tct.topic_category_created_by, v_locale)) AS creator_id,

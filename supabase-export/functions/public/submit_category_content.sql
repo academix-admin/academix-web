@@ -41,6 +41,16 @@ BEGIN
             RETURN result;
         END IF;
 
+        -- _topic_01: only what you wrote in this language yourself, or a language it is not in yet (a translation).
+        IF EXISTS (
+            SELECT 1 FROM topic_category_table
+            WHERE topic_category_id = p_topic_category_id AND topic_category_identity ? p_locale AND (topic_category_created_by ->> p_locale) IS DISTINCT FROM p_user_id::text
+        ) THEN
+            result := jsonb_set(result, '{status}', '"ContentSubmission.error"', false);
+            result := jsonb_set(result, '{error}', '"not_yours"', false);
+            RETURN result;
+        END IF;
+
         is_update := TRUE;
     END IF;
 

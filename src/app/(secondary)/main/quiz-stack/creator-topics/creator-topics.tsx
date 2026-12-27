@@ -1,23 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Scaffold, useNav, useObject } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { useDemandState, StateStack } from '@academix-admin/state-stack';
-import { Avatar } from '@academix-admin/avatar';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { UserQuizCreatorCategoryModel } from '@/models/user-quiz-creator-category-model';
 import { PaginateModel } from '@/models/paginate-model';
+import { ChevronRightIcon } from '@/components/Icons/Icons';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
+import { useCategory } from './use-category';
+import MineOthers, { type Whose } from './mine-others';
 import styles from '../creator-flow.module.css';
 
 /**
- * A category's topics (owner, 22 Dec 2026: web reaches the app's creator flow), as the app's topic
- * library: each topic with its picture, how many questions it has and how many are yours, and where
- * it stands in review; a topic opens its questions. Category arrives as an id (and an object when the
- * library had it), read from the database otherwise.
+ * A category's topics (owner, 22 Dec 2026; one list at a time with pictures, 26 Dec 2026): each topic with its picture, how many
+ * questions it has and how many are yours, and where it stands in review. A topic opens its questions; "Add a topic" floats.
  */
 
 export type CreatorTopic = {
@@ -50,15 +51,12 @@ export default function CreatorTopics({ categoryId }: { categoryId: string }) {
   const { userData } = useUserData();
   const nav = useNav();
   nav.title(t('cf_topics_title'));
-  const providedObj = useObject<UserQuizCreatorCategoryModel>('creatorCategory', { global: true, scope: 'creator' });
-  const provided = providedObj.isProvided ? providedObj.getter() : null;
-  const [category, setCategory] = useState<{ name: string; image: string | null } | null>(
-    provided?.topicCategoryId === categoryId ? { name: provided.topicCategoryIdentity, image: provided.topicCategoryImageUrl } : null,
-  );
+  const { shown: category } = useCategory(categoryId);
   const key = `creatorTopics:${categoryId}`;
   const [topics, demandTopics, setTopics] = useDemandState<Sections | null>(null, { key, scope: 'secondary_flow', deps: [lang] });
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<Whose | null>(null);
 
   // fetch_topics' types: your own are split by time (recent: changed in 7 days; favourite; private: the
   // rest), and `creator` is other people's. The app's topic library shows the same sections.
@@ -87,15 +85,7 @@ export default function CreatorTopics({ categoryId }: { categoryId: string }) {
 
   useEffect(() => { if (userData) load(); }, [userData, load]);
 
-  // The category's name and picture, from the database when it did not come with the tap.
-  useEffect(() => {
-    if (category || !userData) return;
-    void (async () => {
-      const { data } = await supabaseBrowser.rpc('get_category_by_id', { p_locale: lang, p_category_id: categoryId });
-      const row = Array.isArray(data) ? data[0] : data;
-      if (row) setCategory({ name: row.topic_category_identity ?? '', image: row.topic_category_image ?? null });
-    })();
-  }, [category, userData, lang, categoryId]);
+  usePageLifecycle(nav, { onResume: () => { if (userData) load(); } }, [userData, load]);
 
   const loadMore = async (which: 'yours' | 'others') => {
     if (!topics || busy) return;
@@ -111,43 +101,24 @@ export default function CreatorTopics({ categoryId }: { categoryId: string }) {
       : { ...topics, others: merged, moreOthers: next.length === PAGE });
   };
 
-  const section = (title: string, list: CreatorTopic[], more: boolean, which: 'yours' | 'others') => list.length === 0 ? null : (
-    <section className={styles.section} aria-label={title}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
-      <ul className={styles.list}>
-        {list.map((tp) => (
-          <li key={tp.topicsId}>
-            <button type="button" className={styles.row} onClick={() => open(tp)}>
-              <Avatar src={tp.image} name={tp.identity} size={48} shape="rounded" alt="" />
-              <span className={styles.words}>
-                <span className={styles.title}>{tp.identity}</span>
-                <span className={styles.sub}>{t(tp.general === 1 ? 'cf_topic_counts_one' : 'cf_topic_counts', { n: String(tp.general), yours: String(tp.yours) })}</span>
-              </span>
-              <ApprovalChip approval={tp.approval} />
-              <svg className={styles.go} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {more && <button type="button" className={styles.quiet} onClick={() => void loadMore(which)} disabled={busy}>{busy ? t('loading') : t('cf_more')}</button>}
-    </section>
-  );
-
   const open = (topic: CreatorTopic) => {
     nav.provideObject('creatorTopic', () => topic, { global: true, scope: 'creator' });
     nav.push('creator_questions', { topicsId: topic.topicsId });
   };
+  const which: Whose = picked ?? (topics && !topics.yours.length && topics.others.length ? 'others' : 'yours');
+  const list = topics?.[which] ?? [], more = topics ? (which === 'yours' ? topics.moreYours : topics.moreOthers) : false;
 
   return (
     <Scaffold appBar={<Header title={t('cf_topics_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
         <div className={styles.lead}>
-          <Avatar src={category?.image} name={category?.name} size={56} shape="rounded" alt="" />
+          <TopicPicture topic={category?.name ?? ''} image={category?.image} size={64} />
           <div className={styles.leadWords}>
-            <h1 className={styles.leadTitle}>{category?.name ?? ' '}</h1>
+            <h1 className={styles.leadTitle}>{category?.name ?? ' '}</h1>
             <p className={styles.leadSub}>{t('cf_topics_lead')}</p>
           </div>
         </div>
+        <MineOthers value={which} onPick={setPicked} />
 
         {failed && !topics ? (
           <div className={styles.state}>
@@ -156,14 +127,30 @@ export default function CreatorTopics({ categoryId }: { categoryId: string }) {
           </div>
         ) : topics === null ? (
           <div className={styles.skeleton} aria-hidden="true" />
-        ) : topics.yours.length + topics.others.length === 0 ? (
-          <div className={styles.state}><p>{t('cf_topics_empty')}</p></div>
+        ) : list.length === 0 ? (
+          <div className={styles.none}><TopicPicture topic={category?.name ?? ''} size={120} /><h2>{t(which === 'yours' ? 'cf_topics_none' : 'cf_topics_empty')}</h2>{which === 'yours' && <p>{t('cf_topics_none_note')}</p>}</div>
         ) : (
           <>
-            {section(t('cf_yours'), topics.yours, topics.moreYours, 'yours')}
-            {section(t('cf_others'), topics.others, topics.moreOthers, 'others')}
+            <ul className={styles.list}>
+              {list.map((tp) => (
+                <li key={tp.topicsId}>
+                  <button type="button" className={styles.row} onClick={() => open(tp)}>
+                    <TopicPicture topic={tp.identity} image={tp.image} size={56} />
+                    <span className={styles.words}>
+                      <span className={styles.title}>{tp.identity}</span>
+                      <span className={styles.sub}>{t(tp.general === 1 ? 'cf_topic_counts_one' : 'cf_topic_counts', { n: String(tp.general), yours: String(tp.yours) })}</span>
+                    </span>
+                    <ApprovalChip approval={tp.approval} />
+                    <ChevronRightIcon className={styles.go} size={20} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {more && <button type="button" className={styles.quiet} onClick={() => void loadMore(which)} disabled={busy}>{busy ? t('loading') : t('cf_more')}</button>}
           </>
         )}
+        <FloatingActionSpacer />
+        <FloatingAction label={t('nt_title_topic')} onClick={() => nav.push('creator_add_topic', { categoryId })} align="center" wide />
       </div>
     </Scaffold>
   );
