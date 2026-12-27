@@ -1,41 +1,51 @@
-/* payment-page.module.css */
+/* Payment. Tokens only, but for the night and lime every picture card shares. */
+.page { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 1400px; margin: 0 auto; padding: 8px 16px 0; box-sizing: border-box; }
+@container page (min-width: 900px) { .page { padding: 20px 32px 0; } }
 
-.mainContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  max-width: 800px; /* Mobile-first design */
-  margin: 0 auto;
-  box-sizing: border-box;
-}
+.card { position: relative; display: grid; gap: 14px; padding: 14px 16px 16px; overflow: hidden; border-radius: 26px; background: #0c2414; color: #fff; }
+.cardPicture, .cardPicture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cardPicture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 20 12 / 0.9) 25%, rgb(6 20 12 / 0.35)), linear-gradient(transparent 30%, rgb(6 20 12 / 0.92) 85%); }
+.card > :not(.cardPicture) { position: relative; }
+.cardTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700; }
+.eye { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(6 20 12 / 0.6); color: #fff; cursor: pointer; }
+.coins { display: flex; align-items: center; gap: 2px; min-height: 52px; margin-top: -4px; font-size: clamp(34px, 11cqw, 46px); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.coinsWait { width: 60%; height: 40px; margin: 6px 0; border-radius: 12px; background: rgb(255 255 255 / 0.16); animation: wait 1s ease-in-out infinite alternate; }
+.cardFailed { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.add, .out { min-height: 52px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; transition: transform 0.12s; }
+.add { background: #c8ff4d; color: #0c2414; }
+.out { background: rgb(255 255 255 / 0.18); color: #fff; backdrop-filter: blur(8px); }
+.add:active, .out:active { transform: scale(0.97); }
+.credit { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 8px 10px 8px 14px; border: 0; border-radius: 16px; background: rgb(6 20 12 / 0.66); color: #fff; font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.credit > span { flex: 1; min-width: 0; }
+.credit small { display: block; color: rgb(255 255 255 / 0.8); font-size: 13px; font-weight: 600; }
+.credit b { display: inline-flex; align-items: center; color: #c8ff4d; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.credit > svg { flex: none; width: 22px; height: 22px; }
+.card button:focus-visible { outline: 3px solid #c8ff4d; outline-offset: 2px; }
 
-/* Responsive Styles */
-@container page (min-width: 801px) {
-    .mainContainer {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-}
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { display: grid; align-content: start; justify-items: start; gap: 2px; padding: 14px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.tile svg { box-sizing: border-box; width: 40px; height: 40px; margin-bottom: 8px; padding: 9px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.tile b { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.tile span { color: var(--muted); font-size: 14px; line-height: 1.35; }
+.tile:focus-visible, .find:focus-visible, .said button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-@container page (min-width: 500px) and (max-width: 800px) {
-    .mainContainer {
-        gap: 24px;
-      }
-}
-
-@container page (max-width: 500px) {
-  .mainContainer {
-        gap: 18px;
-    }
-}
-
-/* Wide pages: up to 1400px, as JIMSteps, in two columns (page-columns.module.css). */
-@container page (min-width: 900px) {
-  .mainContainer {
-    max-width: 1400px;
-    /* the sections pad themselves (28px), as JIMSteps' 32px page edge */
-    padding-left: 0;
-    padding-right: 0;
-  }
-}
+.history { min-width: 0; }
+.historyTop { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.historyTop h2 { margin: 0; color: var(--ink); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.find { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.day { margin-top: 14px; }
+.day h3 { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+.more { display: grid; place-items: center; min-height: 48px; }
+.spinner { width: 24px; height: 24px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.said { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.said button, .cardFailed button { flex: none; min-height: 44px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.none { display: grid; justify-items: center; gap: 6px; padding: 20px 16px; text-align: center; }
+.none > span { width: min(220px, 64%); aspect-ratio: 4 / 3; margin-bottom: 10px; overflow: hidden; border-radius: 24px; background: #0c2414; }
+.none > span svg { width: 100%; height: 100%; }
+.none h3 { margin: 0; color: var(--ink); font-size: 19px; font-weight: 800; }
+.none p { margin: 0; max-width: 32ch; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.found { padding: 0 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes wait { to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .coinsWait, .spinner { animation: none; } .add, .out { transition: none; } }

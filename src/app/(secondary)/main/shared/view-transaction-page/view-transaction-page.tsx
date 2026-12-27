@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { ensureSession } from '@/utils/checkers';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { txFacts } from '../../payment-stack/payment-ui/tx-words';
 import styles from './view-transaction-page.module.css';
 import { useNav, usePageLifecycle, useObject, Scaffold } from "@academix-admin/navigation-stack";
 import { TransactionModel } from '@/models/transaction-model';
@@ -256,25 +257,6 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
   /** back nav */
   const goBack = async () => {
     await nav.pop();
-  };
-
-  const getTransactionTypeText = (transactionType: string | undefined | null): string => {
-    switch (transactionType) {
-      case 'TransactionType.top_up':
-        return t('top_up_text');
-      case 'TransactionType.withdraw':
-        return t('withdraw_text');
-      case 'TransactionType.payment':
-        return t('payment_text');
-      case 'TransactionType.quiz':
-        return t('quiz_payment_text');
-      case 'TransactionType.participation':
-        return t('participation_fee_text');
-      case 'TransactionType.buy_in':
-        return t('buy_in_text');
-      default:
-        return t('transaction_text');
-    }
   };
 
   const getPaymentMethodName = (paymentMethod: string | undefined | null): string => {
@@ -678,7 +660,7 @@ export default function ViewTransactionPage(props: ViewTransactionProps) {
       <div className={styles.innerBody}>
         <section className={styles.summary}>
           <span className={styles.summaryIcon} aria-hidden="true">{getTransactionIcon(currentTransaction.transactionType)}</span>
-          <h2 className={styles.summaryTitle}>{getTransactionTypeText(currentTransaction.transactionType)}</h2>
+          <h2 className={styles.summaryTitle}>{t(txFacts(currentTransaction).name)}</h2>
           <p className={styles.summaryAmount}>
             {formatCurrency(currentTransaction.transactionSenderAmount, senderCurrency)}
           </p>

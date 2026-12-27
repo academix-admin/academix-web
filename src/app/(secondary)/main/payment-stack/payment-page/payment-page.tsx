@@ -1,49 +1,39 @@
 'use client';
 
-import TabScaffold from '@/components/TabScaffold/TabScaffold';
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { Scaffold, useNav } from '@academix-admin/navigation-stack';
+import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './payment-page.module.css';
+import { InfoIcon } from '@/components/HeaderIcons/HeaderIcons';
+import { BusinessIcon, MailIcon } from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
-import Link from 'next/link';
-import CachedLottie from '@/components/CachedLottie';
-import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useNav } from "@academix-admin/navigation-stack";
-import PaymentTitle from './payment-title/payment-title'
-import UserBalance from './user-balance/user-balance'
-import PaymentAction from './payment-action/payment-action'
-import PaymentTransactions from './payment-transactions/payment-transactions'
-import { useComponentState } from '@/hooks/use-component-state';
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
+import MoneyCard from './money-card';
+import MoneyHistory from './money-history';
+import styles from './payment-page.module.css';
 
+/**
+ * Payment (owner, 27 Dec 2026): what you have on one bright card with the two things people come for, the rest as two tiles, then
+ * everything that came in and went out, by day. On a laptop the history stands beside the card.
+ */
 export default function PaymentPage() {
-  const nav = useNav();
   const { theme } = useTheme();
   const { t } = useLanguage();
-  // Names the browser tab, the back/forward entry, and the slug in a path URL.
+  const nav = useNav();
   nav.title(t('page_title_payment'));
-
-    const { handleStateChange } = useComponentState();
-
-    // Each section shows its own shape while it loads, and its own message if it fails.
   return (
-    <TabScaffold frameClassName={styles.mainContainer} title={<PaymentTitle onStateChange={(state) => handleStateChange('paymentTitle', state)}/>}>
-
-     {/* On a laptop: the balance and actions on the left, the transactions beside them. */}
-     <div className={cols.cols}>
-       <div className={cols.lead}>
-         <UserBalance onStateChange={(state) => handleStateChange('userBalance', state)}/>
-         <PaymentAction onStateChange={(state) => handleStateChange('paymentAction', state)}/>
-       </div>
-       <div className={cols.rest}>
-         <PaymentTransactions onStateChange={(state) => handleStateChange('paymentTransactions', state)}/>
-       </div>
-     </div>
-
-
-    </TabScaffold>
+    <Scaffold appBar={<div className={cols.appBar}><Header variant="title" theme={theme} title={t('page_title_payment')} actions={[{ icon: <InfoIcon />, onClick: () => void nav.push('rates_page'), ariaLabel: t('page_title_rates') }]} /></div>}>
+      <div className={styles.page}>
+        <div className={cols.cols}>
+          <div className={cols.lead}>
+            <MoneyCard />
+            <div className={styles.tiles}>
+              <button type="button" className={styles.tile} onClick={() => void nav.push('new_profile', { scopeKey: 'new-profile-flow' })}><BusinessIcon /><b>{t('pm_account')}</b><span>{t('pm_account_note')}</span></button>
+              <button type="button" className={styles.tile} onClick={() => void nav.push('statements_page')}><MailIcon /><b>{t('statements_text')}</b><span>{t('pm_statement_note')}</span></button>
+            </div>
+          </div>
+          <div className={cols.rest}><MoneyHistory /></div>
+        </div>
+      </div>
+    </Scaffold>
   );
 }
