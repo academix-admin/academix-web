@@ -32,6 +32,10 @@ import ShareGroupPage from '../home-stack/share-groups/share-group';
 import SharePreview from '../home-stack/share-preview/share-preview';
 import WithdrawPage from '../payment-stack/withdraw-page/withdraw-page';
 import PinManagement from '../profile-stack/pin-management/pin-management';
+import EditProfile from '../profile-stack/edit-profile/edit-profile';
+import SecurityPage from '../profile-stack/security-page/security-page';
+import PasswordManagement from '../profile-stack/password-management/password-management';
+import DeviceSessions from '../profile-stack/device-sessions/device-sessions';
 
 export const SHARED_PAGES = {
   top_up_page: TopUpPage,
@@ -71,4 +75,9 @@ export const SHARED_PAGES = {
   share_preview: SharePreview,
   // A withdrawal that did not go through is tried again from its own page, wherever that was opened.
   withdraw_page: WithdrawPage,
+  // The notice that a PIN was reset opens Security, and what it leads to.
+  security_page: SecurityPage,
+  password_management: PasswordManagement,
+  device_sessions: DeviceSessions,
+  edit_profile: EditProfile,
 };

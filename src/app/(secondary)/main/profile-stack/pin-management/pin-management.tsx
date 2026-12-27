@@ -6,12 +6,13 @@ import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell'
 import { useNav } from '@academix-admin/navigation-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { momentWords } from '@/utils/moment-words';
 import { useHasLoginPin } from '@/lib/stacks/login-pin-stack';
 import { PictureCard } from '../../payment-stack/pay-flow/pay-card';
 import SecurityFrame from '../security-shared/SecurityFrame';
-import { savePin } from '../security-shared/security-service';
+import { resetPin, savePin } from '../security-shared/security-service';
 import secure from '../security-shared/security.module.css';
-import { anotherPin, backPin, pinAsks, refusedPin, savedPin, startPin, typePin, type PinFlow, type PinTrouble } from './pin-flow';
+import { anotherPin, backPin, forgotPin, pinAsks, refusedPin, savedPin, startPin, typePin, type PinFlow, type PinTrouble } from './pin-flow';
 import styles from './pin-management.module.css';
 
 const DeleteKeyIcon = () => (
@@ -23,7 +24,7 @@ const NOTE = { current: 'sec_pin_ask_current_note', new: 'signup_pin_help', agai
 
 /**
  * Create or change the PIN, after the code (owner, 27 Dec 2026): one PIN a screen on the lock's own keypad, and the sixth digit
- * moves on. Whatever is refused says why (tries left, locked until when) at the question it is about. The PINs stay in this
+ * moves on. A forgotten one is replaced without it, since the code was just typed; withdrawals then wait 24 hours. Whatever is refused says why (tries left, locked until when) at the question it is about. The PINs stay in this
  * page's memory only. The app's SecurityPinScreen is the same.
  */
 export default function PinManagement({ isNew }: { isNew: boolean }) {
@@ -44,11 +45,12 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
 
   const save = async (f: PinFlow) => {
     setBusy(true);
-    const result = await savePin(f.isNew, f.current, f.next);
+    const result = f.forgot ? await resetPin(f.next) : await savePin(f.isNew, f.current, f.next);
     setBusy(false);
-    if (result === 'done' || result.kind === 'exists') markSet();
+    const refused = typeof result === 'object' && 'kind' in result ? result : null;
+    if (!refused || refused.kind === 'exists') markSet();
     setShown(false);
-    ask(result === 'done' ? savedPin(f) : refusedPin(f, result));
+    ask(refused ? refusedPin(f, refused) : savedPin(f, typeof result === 'object' && 'hold' in result ? result.hold : null));
   };
   const type = (typed: string) => {
     if (busy) return;
@@ -62,7 +64,7 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
   const said = (x: PinTrouble) => {
     if (x.kind === 'wrong') return t(x.left === 1 ? 'sec_pin_wrong_one' : 'sec_pin_wrong', { n: x.left });
     if (x.kind === 'locked') return t('sec_pin_locked', { time: new Date(x.until).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) });
-    return t(({ weak: 'signup_pin_weak', same: 'sec_pin_same', differ: 'sec_pin_differ', exists: 'sec_pin_exists', session: 'sec_pin_session', failed: 'sec_pin_failed' } as const)[x.kind]);
+    return t(({ weak: 'signup_pin_weak', same: 'sec_pin_same', differ: 'sec_pin_differ', exists: 'sec_pin_exists', session: 'sec_pin_session', failed: 'sec_pin_failed', code: 'sec_pin_code_old' } as const)[x.kind]);
   };
 
   if (flow.at === 'done') return (
@@ -71,7 +73,7 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
         <PictureCard scene="tech" live>
           <div className={secure.lock} role="status">
             <h2>{t(isNew ? 'sec_card_on' : 'sec_pin_changed')}</h2>
-            <p>{t(isNew ? 'sec_card_on_note' : 'sec_pin_changed_note')}</p>
+            <p>{flow.hold ? t('sec_pin_reset_note', { when: momentWords(flow.hold, lang) }) : t(isNew ? 'sec_card_on_note' : 'sec_pin_changed_note')}</p>
           </div>
         </PictureCard>
         <FloatingActionSpacer /><FloatingAction label={t('steps_done')} onClick={() => void nav.pop()} align="center" wide />
@@ -89,7 +91,7 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
           </div>
           <div key={flow.at} className={styles.question}>
             <h2 aria-live="polite">{t(flow.at === 'new' && isNew ? 'sec_pin_ask_first' : TITLE[flow.at])}</h2>
-            <p>{t(NOTE[flow.at])}</p>
+            <p>{t(flow.at === 'new' && flow.forgot ? 'sec_pin_forgot_note' : NOTE[flow.at])}</p>
           </div>
           <PinInput
             key={turn}
@@ -100,7 +102,10 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
           <div className={styles.said}>
             {busy ? <span className={styles.saving} role="status"><i aria-hidden="true" />{t('sec_pin_saving')}</span>
               : flow.trouble ? <p role="alert">{said(flow.trouble)}</p> : null}
-            {!busy && full && flow.trouble && <button type="button" className={styles.again} onClick={() => void save(flow)}>{t('try_again')}</button>}
+            {!busy && full && flow.trouble && (flow.trouble.kind === 'code'
+              ? <button type="button" className={styles.again} onClick={() => void nav.pushAndPopUntil('security_verification', (e) => e.key !== 'pin_mangement', { request: 'Pin', isNew: false })}>{t('sec_pin_code_new')}</button>
+              : <button type="button" className={styles.again} onClick={() => void save(flow)}>{t('try_again')}</button>)}
+            {!busy && flow.at === 'current' && <button type="button" onClick={() => ask(forgotPin())}>{t('sec_pin_forgot')}</button>}
             {!busy && !full && flow.at === 'again' && <button type="button" onClick={() => ask(anotherPin(flow))}>{t('sec_pin_another')}</button>}
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PinInput, Keypad } from '@academix-admin/pin-input';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,6 +13,10 @@ import { fetchWithTimeout } from '@/utils/timeout';
 import { hardLocalSignOut } from '@/utils/checkers';
 import styles from './AppLock.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
+import type { LockContact } from './LockForgot';
+
+// The lock is on every page; what puts a forgotten PIN right is loaded when it is asked for.
+const LockForgot = dynamic(() => import('./LockForgot'), { ssr: false });
 
 /**
  * AppLock — fintech idle app-lock (Workstream G1).
@@ -46,6 +51,16 @@ export function AppLock({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const lockedRef = useRef(false);
+  // A forgotten PIN: where its code goes, while that is being put right on this screen (LockForgot).
+  const [forgot, setForgot] = useState<LockContact | null>(null);
+  const openForgot = useCallback(async () => {
+    const { data } = await supabaseBrowser.auth.getSession();
+    const { email, phone } = data.session?.user ?? {};
+    if (email) setForgot({ channel: 'UserLoginType.email', value: email });
+    else if (phone) setForgot({ channel: 'UserLoginType.phone', value: phone.startsWith('+') ? phone : `+${phone}` });
+    else setError(t('lock_generic_error'));
+    setValue('');
+  }, [t]);
   // A gate refusal that lands within UNLOCK_GRACE_MS of a successful PIN belongs to a request that
   // was already in flight when the lock cleared — re-raising the overlay for it would undo a
   // correct PIN. Safe to ignore: session_unlock has just pushed the server window a full idle
@@ -61,6 +76,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
       else delete document.documentElement.dataset.axLocked;
     } catch { /* ignore */ }
     setLocked(v);
+    if (!v) setForgot(null);
   }, []);
 
   const unlock = useCallback(() => {
@@ -267,14 +283,14 @@ export function AppLock({ children }: { children: React.ReactNode }) {
           aria-label="App locked"
         >
           <div className={styles.lockHeader}>
-            <Image
+            {forgot ? <button type="button" className={styles.lockBack} onClick={() => setForgot(null)}>{t('back')}</button> : <Image
               src="/assets/image/academix-logo.png"
               alt="Academix"
               width={36}
               height={36}
               className={styles.lockLogo}
               priority
-            />
+            />}
             <button
               type="button"
               className={styles.lockSignOut}
@@ -285,6 +301,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
+          {forgot ? <LockForgot contact={forgot} onOpen={unlock} /> : <>
           <div className={styles.top}>
             <h2 className={styles.title}>{t('lock_enter_pin')}</h2>
             <p className={styles.subtitle}>{t('lock_subtitle')}</p>
@@ -297,7 +314,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
               revealed={reveal}
               autoFocus={false}
               disabled={busy}
-              classNames={{ container: styles.pinContainer, input: styles.pinBox }}
+              classNames={{ container: `${styles.pinContainer} ${reveal ? '' : styles.hidden}`, input: styles.pinBox }}
             />
 
             <div className={styles.statusLine} aria-live="polite">
@@ -310,7 +327,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
                 <span className={`${styles.error} ${error ? '' : styles.errorHidden}`}>{error || ' '}</span>
               )}
             </div>
-
+            <button type="button" className={styles.link} disabled={busy} onClick={() => void openForgot()}>{t('sec_pin_forgot')}</button>
           </div>
 
           <div className={styles.keypadSection}>
@@ -331,6 +348,7 @@ export function AppLock({ children }: { children: React.ReactNode }) {
               }}
             />
           </div>
+          </>}
 
           {userData?.usersUsername && (
             <div className={styles.lockUsername}>{userData.usersUsername}</div>

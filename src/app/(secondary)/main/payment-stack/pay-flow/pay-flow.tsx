@@ -26,6 +26,7 @@ import Steps, { type Step } from '@/components/Steps/Steps';
 import { usePayWays } from '../../shared/new-profile-page/use-pay-ways';
 import { AddRow, BankBadge, Check, MethodIcon, NO_DETAILS_METHODS, describeProfile, methodNote, money } from '../payment-ui/payment-ui';
 import PayCard, { Coins, PictureCard, coinsText } from './pay-card';
+import { momentWords } from '@/utils/moment-words';
 import PayFinish, { type Finish } from './pay-finish';
 import { amountOf, mostOut, quickAmounts, sumOf, typedAmount, type Terms } from './pay-money';
 import { accountWithoutDetails, usePayAccounts } from './use-pay-accounts';
@@ -39,7 +40,7 @@ import styles from './pay-flow.module.css';
  */
 type Draft = { at: number; typed: string | null; inCoins: boolean; walletId?: string; methodId?: string; accountId?: string; over?: string };
 type Last = { walletId?: string; methodId?: string; accountId?: string };
-type Answer = { status: string; error: string | null; transaction_details: ConstructorParameters<typeof TransactionModel>[0]; payment_completion_mode?: string; payment_completion_data?: ConstructorParameters<typeof PaymentCompletionData>[0]; not_set?: boolean | null; attempts_left?: number | null; locked_until?: string | null };
+type Answer = { status: string; error: string | null; transaction_details: ConstructorParameters<typeof TransactionModel>[0]; payment_completion_mode?: string; payment_completion_data?: ConstructorParameters<typeof PaymentCompletionData>[0]; not_set?: boolean | null; attempts_left?: number | null; locked_until?: string | null; hold_until?: string | null };
 const PAY_URL = 'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/make', START: Draft = { at: 0, typed: null, inCoins: false };
 
 export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
@@ -128,6 +129,7 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
       const a: Answer = await res.json();
       if (a.status === 'Payment.pinError') return refuse(a.not_set ? t('payx_pin_not_set') : (a.attempts_left ?? 0) > 0 ? t('payx_pin_wrong', { n: String(a.attempts_left) })
         : t('payx_pin_locked', { time: a.locked_until ? new Date(a.locked_until).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : '' }));
+      if (a.status === 'Payment.pinReset') return refuse(t('payx_pin_reset', { when: momentWords(a.hold_until, lang) }));
       const why = ({ 'Feature.unavailable': 'payx_feature_off', 'Region.blocked': 'payx_region_blocked', 'Payment.nameMismatch': 'payx_name_mismatch_pay', 'Payment.nameUnchecked': 'payx_name_unchecked' } as Record<string, string>)[a.status];
       if (why || a.status !== 'Payment.success' || !a.transaction_details) { if (!why) console.error('[PayFlow] refused:', a.status, a.error); return refuse(t(why ?? (buy ? 'payx_pay_failed' : 'payx_withdraw_failed'))); }
 

@@ -11,9 +11,24 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+const answer = (statusCode, body) => ({ statusCode, body: JSON.stringify(body) });
+
+async function resetPin(userId, sessionId, newPin) {
+  if (!userId || !sessionId) return answer(401, { success: false, code: "AX_SESSION_REVOKED", message: "Sign in again" });
+  const problem = pinProblem(String(newPin ?? ""));
+  if (problem) return answer(400, { success: false, code: problem, message: problem === "PIN_WEAK" ? "PIN too easy to guess" : "PIN must be 6 digits" });
+  const { data, error } = await supabase.rpc("reset_login_pin", { p_user_id: userId, p_session_id: sessionId, p_pin_hash: await bcrypt.hash(String(newPin), 10) });
+  if (error) {
+    console.error("reset_login_pin failed:", error.message || error);
+    return answer(500, { success: false, message: "Could not reset the PIN" });
+  }
+  if (!data?.ok) return answer(403, { success: false, code: data?.code || "PIN_RESET_REFUSED", message: "A new code is needed" });
+  return answer(200, { success: true, withdraw_hold_until: data.withdraw_hold_until ?? null });
+}
+
 const innerHandler = async (event) => {
   try {
-    const { oldPin, newPin } = JSON.parse(event.body);
+    const { oldPin, newPin, reset } = JSON.parse(event.body);
     // Identity from the VERIFIED JWT (API Gateway authorizer), never the client body.
     const userId = event.requestContext?.authorizer?.user_id;
     // Revocation check (ACADEMIX_PLAN Part VI, Q3). The API Gateway authorizer verifies only the
@@ -48,6 +63,10 @@ const innerHandler = async (event) => {
         console.error("session_is_live threw (allowing):", e?.message || e);
       }
     }
+
+    // A forgotten PIN (_pin_01): no old PIN is asked, because the database checks that this sign-in was proved by a code in the
+    // last 10 minutes. It also clears a lockout, stops withdrawals for 24 hours and tells the person.
+    if (reset === true) return await resetPin(userId, sessionId, newPin);
 
     if (!userId || !oldPin || !newPin) {
       return { statusCode: 400, body: "userId, oldPin & newPin required" };

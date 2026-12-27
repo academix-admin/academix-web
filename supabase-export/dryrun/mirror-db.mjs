@@ -16,6 +16,7 @@ CREATE SCHEMA auth; CREATE SCHEMA extensions; CREATE SCHEMA vault; CREATE SCHEMA
 GRANT USAGE ON SCHEMA public, auth, extensions, cron, net TO anon, authenticated, service_role;
 CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb, raw_app_meta_data jsonb, is_anonymous boolean DEFAULT false, created_at timestamptz DEFAULT now(), last_sign_in_at timestamptz);
 CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid, created_at timestamptz DEFAULT now(), updated_at timestamptz, ip inet, user_agent text, refreshed_at timestamp, not_after timestamptz, aal text);
+CREATE TABLE auth.mfa_amr_claims (id uuid PRIMARY KEY, session_id uuid NOT NULL, created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL, authentication_method text NOT NULL, UNIQUE (session_id, authentication_method));
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ select auth.jwt() ->> 'role' $$;
