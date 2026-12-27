@@ -1,95 +1,38 @@
-/* A transaction in words (ACADEMIX_PLAN 5.4b, 21 Dec). Tokens only; the old stylesheet is in
-   _unused/academix-web/payment-v1/. The app's ViewTransactionScreen draws the same. */
+/* One payment. Tokens only, but for the lime of the card (pay-flow.module.css draws it). */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; width: 100%; max-width: 1400px; margin: 0 auto; padding: 12px 16px 16px; box-sizing: border-box; }
+@container page (min-width: 900px) { .page { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; padding: 24px 32px; } }
+.lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.words h2 { margin: 0; color: var(--ink); font-size: clamp(26px, 7cqw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.words p { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
 
-.body,
-.container,
-.container_light,
-.container_dark { background: var(--bg); color: var(--ink); }
+.state { position: relative; align-self: flex-start; padding: 6px 13px; border-radius: 999px; background: rgb(6 20 12 / 0.82); font-size: 15px; font-weight: 800; }
+.state[data-state='done'] { background: #c8ff4d; color: #0c2414; }
+.state[data-state='failed'], .state[data-state='cancelled'] { background: #fff; color: #a11313; }
+.moved { position: relative; display: grid; gap: 4px; margin-top: auto; }
+.moved b { display: flex; align-items: center; color: #c8ff4d; font-size: clamp(36px, 12cqw, 54px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* It did not move: said by the words and by the colour. */
+.moved[data-still='true'] b { margin-left: -8px; color: rgb(255 255 255 / 0.82); }
+.moved time { color: rgb(255 255 255 / 0.86); font-size: 15px; font-weight: 700; }
 
-.innerBody {
-  width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box;
-  padding: 16px 16px 16px;
-  display: grid; gap: 16px;
-}
-.loading { padding: 32px 0; text-align: center; color: var(--muted); }
+.check { display: flex; align-items: center; gap: 14px; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.check button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 12px; background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.check button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.check i { width: 16px; height: 16px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
 
-.summary {
-  display: grid; justify-items: center; gap: 6px; text-align: center;
-  padding: 24px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
-}
-.summaryIcon {
-  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--accent-soft); color: var(--accent);
-}
-.summaryIcon svg { width: 22px; height: 22px; }
-.summaryTitle { margin: 6px 0 0; font-size: 18px; font-weight: 700; color: var(--ink); }
-.summaryAmount { margin: 0; font-size: 32px; font-weight: 800; color: var(--ink); }
-.summaryOther { margin: 0; font-size: 15px; color: var(--muted); }
-
-.chip { margin-top: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.chipDone { background: var(--accent-soft); color: var(--accent); }
-.chipPending { background: var(--bg); color: var(--wait); border: 1px solid var(--line); }
-.chipFailed { background: var(--bg); color: var(--danger); border: 1px solid var(--line); }
-.chipQuiet { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-
-.card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.cardTitle { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
-
-/* The two steps, one under the other, joined by a line */
-.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; position: relative; }
-.step { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px; position: relative; }
-.step + .step::before {
-  content: ''; position: absolute; left: 6px; top: -14px; height: 14px; width: 2px; background: var(--line);
-}
-.stepDot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); }
-.stepName { font-size: 15px; color: var(--ink); }
-.stepStatus { font-size: 14px; font-weight: 700; }
-.stepDone .stepDot { background: var(--accent-fill); }
-.stepDone .stepStatus { color: var(--accent); }
-.stepFailed .stepDot { background: var(--danger); }
-.stepFailed .stepStatus { color: var(--danger); }
-.stepPending .stepDot { background: var(--wait); }
-.stepPending .stepStatus { color: var(--wait); }
-.stepQuiet .stepStatus { color: var(--muted); }
-
-/* Label and value rows */
-.rows { margin: 0; display: grid; }
-.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-.rows .row:first-child { border-top: 0; }
-.row dt { color: var(--muted); font-size: 15px; }
-.row dd { margin: 0; color: var(--ink); font-size: 15px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-.reference { display: inline-flex; align-items: center; gap: 10px; }
-.copy { white-space: nowrap; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--accent); padding: 4px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-
-/* The account a payment came from or went to (buildProfileView) */
-.profileItem { display: inline-flex; }
-.profileItemRight { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
-.profileValue { font-weight: 600; }
-.chevron, .infoIcon { width: 16px; height: 16px; color: var(--muted); flex: 0 0 auto; }
-.bankDetails { display: grid; justify-items: end; gap: 2px; }
-.bankDetailRow { font-weight: 600; }
-
-.poolButton {
-  min-height: 48px; border-radius: 12px; border: 1px solid var(--accent); background: transparent;
-  color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
-}
-.poolButton:hover { background: var(--accent-soft); }
-
-/* Kept for the status icon helpers still in the page (not drawn by the new layout). */
-.statusIcon { width: 16px; height: 16px; }
-.iconSuccess, .statusCompleted { color: var(--accent); }
-.statusFailed, .iconFailed { color: var(--danger); }
-.statusPending, .iconPending { color: var(--wait); }
-.statusCancelled, .statusUnknown, .iconCancelled, .iconUnknown, .iconCompleted { color: var(--muted); }
-.transactionIcon { width: 20px; height: 20px; }
-
-/* The account row opens the full details (owner, 21 Dec). */
-.accountButton {
-  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
-  color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-align: right;
-}
-.accountButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.accountList { margin: 0; display: grid; min-width: min(320px, 80vw); }
-.accountList .row { flex-direction: column; align-items: stretch; gap: 2px; }
-.accountList .row dd { text-align: left; }
-.accountList .reference { justify-content: space-between; }
+.facts { min-width: 0; }
+.account { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.account small { color: var(--muted); font-size: 15px; }
+.account > div { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.account > div > span:not([aria-hidden]):not([class]) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.account b { color: var(--ink); font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.account .number { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; user-select: all; }
+.account span span { color: var(--muted); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.facts dl { margin: 0; }
+.facts dl > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; border-bottom: 1px solid var(--line); }
+.facts dt { flex: none; color: var(--muted); font-size: 16px; }
+.facts dd { display: flex; align-items: center; justify-content: flex-end; min-width: 0; margin: 0; color: var(--ink); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.facts .way { gap: 10px; }
+.facts .reference { gap: 12px; font-size: 15px; }
+.reference span { min-width: 0; overflow-wrap: anywhere; user-select: all; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .check i { animation: none; } }

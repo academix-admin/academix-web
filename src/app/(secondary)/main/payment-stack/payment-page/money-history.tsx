@@ -30,7 +30,7 @@ export default function MoneyHistory() {
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const nav = useNav();
-  const [list, demand, setList, { isHydrated }] = useTransactionModel(lang);
+  const [list, demand, setList] = useTransactionModel(lang);  // the page a row opens reads it from here too
   const [balance] = useUserBalance(lang);
   const [read, setRead] = useState(false), [failed, setFailed] = useState(false), [more, setMore] = useState<'no' | 'yes' | 'failed'>('no'), [ended, setEnded] = useState(false);
   const me = userData?.usersId;
@@ -55,9 +55,6 @@ export default function MoneyHistory() {
     had.current = now;
     if (was !== null && now !== null && was !== now) void newest();
   }, [balance, newest]);
-
-  // The page a row opens, and the ones above it, read the record from here.
-  useEffect(() => (isHydrated ? nav.provideObject('getTransactionById', () => (id: string) => list.find((x) => x.transactionId === id), { global: true, scope: 'payment-transactions' }) : undefined), [isHydrated, list, nav]);
 
   // One still on its way is watched until it settles; a deleted quiz takes its rows with it.
   useEffect(() => {

@@ -30,6 +30,7 @@ import ShareMaker from '../home-stack/share-maker/share-maker';
 import ShareGroups from '../home-stack/share-groups/share-groups';
 import ShareGroupPage from '../home-stack/share-groups/share-group';
 import SharePreview from '../home-stack/share-preview/share-preview';
+import WithdrawPage from '../payment-stack/withdraw-page/withdraw-page';
 import PinManagement from '../profile-stack/pin-management/pin-management';
 
 export const SHARED_PAGES = {
@@ -68,4 +69,6 @@ export const SHARED_PAGES = {
   share_groups: ShareGroups,
   share_group: ShareGroupPage,
   share_preview: SharePreview,
+  // A withdrawal that did not go through is tried again from its own page, wherever that was opened.
+  withdraw_page: WithdrawPage,
 };

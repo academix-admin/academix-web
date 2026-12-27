@@ -1,4 +1,5 @@
 // What one transaction is, in plain facts, apart from how it is drawn (tx-words.test.ts). The words are keys: the row translates them.
+import type { PaymentDetails } from '@/models/payment-details';
 import type { TransactionModel } from '@/models/transaction-model';
 
 export type TxState = 'done' | 'pending' | 'returned' | 'failed' | 'cancelled' | 'unknown';
@@ -12,18 +13,18 @@ const ends = (n?: string | null) => (n && n.length >= 4 ? `\u00a0••••\u0
 /**
  * `participation` is money coming IN: with a quiz it is a prize or a writer's pay, without one a reward, an invite or something returned.
  * `quiz` is money going OUT: with a quiz its entry, without one an advert, a gift code or a prize someone put up. An entry given back is
- * marked failed by the server (_quiz_02) and reads Returned.
+ * marked failed by the server (_quiz_02) and reads Returned. A withdrawal's amount is everything that leaves the balance, the fee too.
  */
 export function txFacts(x: TransactionModel): TxFacts {
   const from = x.paymentProfileSenderDetails, to = x.paymentProfileReceiverDetails, inQuiz = !!x.poolsId;
-  const sent = Math.abs(Number(x.transactionSenderAmount) || 0), got = Math.abs(Number(x.transactionReceiverAmount) || 0);
+  const sent = Math.abs(Number(x.transactionSenderAmount) || 0), got = Math.abs(Number(x.transactionReceiverAmount) || 0), fee = Math.abs(Number(x.transactionFee) || 0);
   const facts = (name: string, picture: TxPicture, way: 1 | -1, amount: number, state: TxState, via: string | null = null): TxFacts =>
     ({ name, picture, sign: state === 'done' || state === 'pending' ? way : 0, amount, state, via });
   switch (x.transactionType) {
     case 'TransactionType.top_up': return facts('tx_type_top_up', 'top_up', 1, got, stateOf(x.transactionSenderStatus), from?.paymentMethodDetails?.paymentMethodIdentity || null);
     case 'TransactionType.withdraw': {
       const d = to?.userDetails?.paymentDetails;
-      return facts('tx_type_withdraw', 'withdraw', -1, sent, stateOf(x.transactionReceiverStatus), d?.bankName ? d.bankName + ends(d.accountNumber) : to?.paymentMethodDetails?.paymentMethodIdentity || null);
+      return facts('tx_type_withdraw', 'withdraw', -1, sent + fee, stateOf(x.transactionReceiverStatus), d?.bankName ? d.bankName + ends(d.accountNumber) : to?.paymentMethodDetails?.paymentMethodIdentity || null);
     }
     case 'TransactionType.quiz': {
       const s = stateOf(x.transactionReceiverStatus), entry = inQuiz || s === 'failed';
@@ -34,6 +35,21 @@ export function txFacts(x: TransactionModel): TxFacts {
     case 'TransactionType.payment': return facts('tx_type_payment', 'spent', -1, sent, stateOf(x.transactionSenderStatus));
     default: return facts('tx_type_other', 'spent', -1, sent, 'unknown');
   }
+}
+
+/** The cash side of a payment that has one. A top up: they pay the amount and its fee in their currency. A withdrawal: they get the amount, and
+ *  the fee is in coins. The rate is always how many coins one unit of the currency is. */
+export type TxCash = { out: boolean; currency: string; cash: number; fee: number; rate: number; way: string; checker: string; account: PaymentDetails | null };
+export function txCash(x: TransactionModel): TxCash | null {
+  const out = x.transactionType === 'TransactionType.withdraw';
+  if (!out && x.transactionType !== 'TransactionType.top_up' && x.transactionType !== 'TransactionType.buy_in') return null;
+  const side = out ? x.paymentProfileReceiverDetails : x.paymentProfileSenderDetails, fee = Math.abs(Number(x.transactionFee) || 0);
+  if (!side) return null;
+  return {
+    out, fee, currency: side.paymentWalletDetails?.paymentWalletCurrency ?? '', rate: Number(x.transactionSenderRate) || 0,
+    cash: out ? Math.abs(Number(x.transactionReceiverAmount) || 0) : Math.abs(Number(x.transactionSenderAmount) || 0) + fee,
+    way: side.paymentMethodDetails?.paymentMethodIdentity ?? '', checker: side.paymentMethodDetails?.paymentMethodChecker ?? '', account: side.userDetails?.paymentDetails ?? null,
+  };
 }
 
 const dayOf = (iso: string) => { const d = new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };

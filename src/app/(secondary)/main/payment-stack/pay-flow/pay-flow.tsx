@@ -131,9 +131,8 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
       const why = ({ 'Feature.unavailable': 'payx_feature_off', 'Region.blocked': 'payx_region_blocked', 'Payment.nameMismatch': 'payx_name_mismatch_pay', 'Payment.nameUnchecked': 'payx_name_unchecked' } as Record<string, string>)[a.status];
       if (why || a.status !== 'Payment.success' || !a.transaction_details) { if (!why) console.error('[PayFlow] refused:', a.status, a.error); return refuse(t(why ?? (buy ? 'payx_pay_failed' : 'payx_withdraw_failed'))); }
 
-      const made = new TransactionModel(a.transaction_details), list = [made, ...transactions.filter((x) => x.transactionId !== made.transactionId)];
-      setTransactions(list);
-      nav.provideObject('getTransactionById', () => (id: string) => list.find((x) => x.transactionId === id), { global: true, scope: 'payment-transactions' });
+      const made = new TransactionModel(a.transaction_details);
+      setTransactions([made, ...transactions.filter((x) => x.transactionId !== made.transactionId)]);  // its page reads it from here
       setLast({ walletId: wallet?.paymentWalletId, methodId: way.paymentMethodId, accountId: account?.paymentProfileId });
       pending.current = null;
       if (!alive.current) return;

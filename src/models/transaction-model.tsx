@@ -23,7 +23,8 @@ export class UserDetails {
     return new UserDetails({
       users_id: data.usersId,
       users_names: data.usersNames,
-      payment_details: data.paymentDetails?.toBackend?.() ?? null,
+      // A held row comes back from storage as a plain object: without this its bank account was lost on the first change.
+      payment_details: data.paymentDetails ? PaymentDetails.from(data.paymentDetails).toBackend() : null,
     });
   }
 
