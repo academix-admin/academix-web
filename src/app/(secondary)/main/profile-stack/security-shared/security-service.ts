@@ -38,6 +38,3 @@ async function send(path: 'new' | 'change', body: object): Promise<Saved | PinTr
     return { kind: 'failed' };
   }
 }
-
-/** GoTrue's answers that mean "verify again" when setting a password (see password-management). */
-export const REVERIFY_CODES = ['reauthentication_needed', 'current_password_required', 'current_password_invalid'];

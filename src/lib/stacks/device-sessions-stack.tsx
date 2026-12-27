@@ -91,5 +91,11 @@ export function useDeviceSessions() {
     return true;
   }, [set, reload]);
 
-  return { state, reload, revokeOne, revokeOthers };
+  /** The server just signed out everywhere else by itself (a new password). The code made a new sign-in, so the rest is read again. */
+  const onlyHere = useCallback(() => {
+    set((prev) => ({ ...prev, sessions: prev.sessions?.filter((s) => s.is_current) ?? null }));
+    void reload();
+  }, [set, reload]);
+
+  return { state, reload, revokeOne, revokeOthers, onlyHere };
 }
