@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import { readTonight } from './read-tonight';
 import TonightInvite from './TonightInvite';
 
@@ -10,7 +11,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const g = await readTonight('en', one((await searchParams).ref));
   const title = g?.topic ? (g.from ? `${g.from.name} is playing ${g.topic} tonight` : `Tonight's game: ${g.topic}`) : "Tonight's game on Academix";
   const description = 'A live quiz for coins, every evening at 8pm. Join in.';
-  return { title: `${title} | Academix`, description, openGraph: { title, description, type: 'website' }, twitter: { card: 'summary', title, description } };
+  return pageMeta({ title, description, path: '/tonight' });
 }
 
 export default async function Page({ searchParams }: Props) {

@@ -1,46 +1,26 @@
-'use client';
+import { pageMeta } from '@/lib/seo';
+import { getSiteUrl } from '@/lib/site-url';
+import LandingPage from './LandingPage';
 
-import CachedSuspense from '@/components/CachedSuspense';
-import styles from './page.module.css';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import LandingHeader from '@/components/LandingHeader/LandingHeader';
-import LandingFooter from '@/components/LandingFooter/LandingFooter';
-import PracticeFab from '@/components/PracticeFab/PracticeFab';
-import RefCapture from '@/components/RefCapture/RefCapture';
-import LandingHero from '@/components/LandingHero/LandingHero';
-import IntroPanels from '@/components/IntroPanels/IntroPanels';
-import LandingRoles from '@/components/LandingRoles/LandingRoles';
-import LandingFeatures from '@/components/LandingFeatures/LandingFeatures';
-import Instructions from './(public)/instructions/page';
-import Payout from './(public)/payout/page';
-import Rates from './(public)/rates/page';
-import { resolvedParams } from '@/utils/resolved-params';
+export const metadata = pageMeta({ title: 'Academix: live quizzes on what you know', description: 'Play live quizzes against real people, practise free, and make quizzes your friends can answer. Try one now, no account needed.', path: '/' });
 
-export default function LandingPage() {
-  const { theme, applyTheme } = useTheme();
-  const { t } = useLanguage();
+/** Who runs the site, in the form search engines read. */
+const about = () => {
+  const url = getSiteUrl(), id = `${url}/#organization`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Organization', '@id': id, name: 'Academix', legalName: 'Jimstech Innovations Nigeria Limited', url, logo: `${url}/icon-512.png` },
+      { '@type': 'WebSite', '@id': `${url}/#website`, name: 'Academix', url, inLanguage: ['en', 'fr'], publisher: { '@id': id } },
+    ],
+  };
+};
 
+export default function Page() {
   return (
-    <div className={`${applyTheme(styles, 'landingContainer')}`}>
-      <LandingHeader />
-      {/* The app's three intro slides, in the same order (ACADEMIX_PLAN 5.4, pair E1). */}
-      <LandingHero />
-      <IntroPanels />
-      <LandingRoles />
-      <CachedSuspense cached={true}>
-        <Instructions searchParams={resolvedParams({ req: 'landing' })} />
-      </CachedSuspense>
-      <LandingFeatures />
-      <CachedSuspense cached={true}>
-        <Payout searchParams={resolvedParams({ req: 'landing' })} />
-        <Rates searchParams={resolvedParams({ req: 'landing'})} />
-      </CachedSuspense>
-      <LandingFooter />
-      <PracticeFab />
-      <RefCapture />
-    </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about()).replace(/</g, '\\u003c') }} />
+      <LandingPage />
+    </>
   );
 }
-
-

@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import { drawnOnServer } from '@/lib/first-paint';
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import en from '@/i18n/en.json';
 import fr from '@/i18n/fr.json';
@@ -82,6 +84,7 @@ const LanguageContext = createContext<LanguageContextProps>({
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [lang, setLangState] = useState<SupportedLang>('en');
   const [isInitialized, setIsInitialized] = useState(false);
+  const early = drawnOnServer(usePathname());
 
   // Initialize from localStorage
   useEffect(() => {
@@ -105,6 +108,9 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
     initializeLanguage();
   }, []);
+
+  // The saved language and theme are drawn now, so a held first paint may show.
+  useEffect(() => { if (isInitialized) document.documentElement.removeAttribute('data-wait'); }, [isInitialized]);
 
   const setLang = (newLang: SupportedLang) => {
     setLangState(newLang);
@@ -187,8 +193,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   };
 
 
-  // Don't render children until language is initialized
-  if (!isInitialized) {
+  // Don't render children until language is initialized (public pages: first-paint.ts)
+  if (!isInitialized && !early) {
     return null;
   }
 

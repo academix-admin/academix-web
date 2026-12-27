@@ -8,6 +8,8 @@ import React, {
   useEffect,
   useCallback,
 } from 'react';
+import { usePathname } from 'next/navigation';
+import { drawnOnServer } from '@/lib/first-paint';
 
 const STORED_THEMES = ['light', 'dark', 'system'] as const;
 type StoredTheme = (typeof STORED_THEMES)[number];
@@ -52,6 +54,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [storedTheme, setStoredTheme] = useState<StoredTheme>('system');
   const [resolvedTheme, setResolvedTheme] = useState<Theme>('light');
   const [isInitialized, setIsInitialized] = useState(false);
+  const early = drawnOnServer(usePathname());
 
   // Initialize from localStorage and apply immediately
   useEffect(() => {
@@ -150,8 +153,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     [resolvedTheme]
   );
 
-  // Don't render children until theme is initialized to prevent flash
-  if (!isInitialized) {
+  // Don't render children until theme is initialized to prevent flash (public pages: first-paint.ts)
+  if (!isInitialized && !early) {
     return null;
   }
 

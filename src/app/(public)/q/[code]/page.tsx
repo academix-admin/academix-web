@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import SharePlay from './SharePlay';
 import { readPublicFeed, readPublicQuiz } from '@/lib/feed/public-feed';
 import { readQuiz, readSharedQuiz } from './read-quiz';
@@ -13,16 +14,11 @@ type Props = { params: Promise<{ code: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const q = await readQuiz(code);
-  if (!q) return { title: 'Academix quiz' };
+  if (!q) return { title: 'Quiz', robots: { index: false } };
   const description = q.owner
     ? `${q.owner}'s challenge on Academix. ${q.plays} played so far. Can you top the board?`
     : 'A quiz on Academix.';
-  return {
-    title: `${q.title} | Academix`,
-    description,
-    openGraph: { title: q.title, description, type: 'website' },
-    twitter: { card: 'summary_large_image', title: q.title, description },
-  };
+  return pageMeta({ title: q.title, description, path: `/q/${code.toLowerCase()}`, ownPicture: true });
 }
 
 export default async function Page({ params }: Props) {

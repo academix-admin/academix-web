@@ -112,6 +112,7 @@ export default function Help({ searchParams }: HelpPageProps) {
           <div className={styles.contactSection}>
             <h3 className={styles.contactTitle}>{t('need_more_help', resolvedLang)}</h3>
             <p className={styles.paragraph}>{t('contact_support_desc', resolvedLang)}</p>
+            <a className={styles.contactLink} href="mailto:academix.tech4u@gmail.com?subject=Academix%20help">academix.tech4u@gmail.com</a>
           </div>
         </div>
       </div>

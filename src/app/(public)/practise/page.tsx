@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import PractiseTopics from './PractiseTopics';
 
-export const metadata: Metadata = {
-  title: 'Practise free | Academix',
-  description: 'Practise a topic on Academix for free: no account, nothing to pay. Right or wrong after each question.',
-  openGraph: { title: 'Practise free on Academix', description: 'No account, nothing to pay. Right or wrong after each question.', type: 'website' },
-};
+export const metadata = pageMeta({ title: 'Practise free', description: 'Practise a topic for free: no account, nothing to pay. Right or wrong after each question.', path: '/practise' });
 
 export default function Page() {
   return <PractiseTopics />;

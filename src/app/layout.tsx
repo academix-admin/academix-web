@@ -7,9 +7,11 @@ import { AuthProvider } from '@/providers/AuthProvider'
 import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
 import GuardianGate from '@/components/GuardianGate/GuardianGate'
+import { getSiteUrl } from '@/lib/site-url';
+import { FIRST_PAINT } from '@/lib/first-paint';
 import ErrorWatcher from '@/components/ErrorWatcher';
 import AppToasts from '@/providers/AppToasts'
-import { NavigationDevtools } from "@academix-admin/navigation-stack/devtools";
+import NavDevtools from '@/components/NavDevtools';
 
 // The app's font (academix-app sets Almarai through google_fonts), so a screen reads the same on
 // both platforms (ACADEMIX_PLAN Part VIII 5.4). next/font self-hosts it at build time.
@@ -21,8 +23,9 @@ const almarai = Almarai({
 })
 
 export const metadata: Metadata = {
-  title: 'Academix',
-  description: 'Gamified educational quiz platform.',
+  metadataBase: new URL(getSiteUrl()),
+  title: { default: 'Academix: live quizzes on what you know', template: '%s | Academix' },
+  description: 'Play live quizzes against real people, practise free, and make quizzes your friends can answer.',
 };
 
 export const viewport: Viewport = {
@@ -32,8 +35,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={almarai.variable}>
-      <body>
+    // The script below adds the theme class before React arrives.
+    <html lang="en" className={almarai.variable} suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} />
         <ErrorWatcher />
         <ThemeProvider>
           <LanguageProvider>
@@ -45,13 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     own scroller (the auth body, a page), as on a native screen. */}
                 <ViewportInsetsProvider revealFocusedField>
                   {children}
-                  {/*
-                    Navigation devtools. Renders null in production builds (the dev branch is
-                    stripped at build time via process.env.NODE_ENV), so this is safe to leave
-                    mounted permanently rather than guarding it here. Alt+N toggles the panel.
-                    Playwright forces it on against prod builds via window.__NAV_STACK_DEVTOOLS__.
-                  */}
-                  <NavigationDevtools />
+                  <NavDevtools />
                 </ViewportInsetsProvider>
               </GuardianGate>
               </AppLock>

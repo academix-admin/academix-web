@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ConsentPage from './ConsentPage';
 
 export const metadata: Metadata = {
-  title: 'Approve an Academix account | Academix',
+  title: 'Approve an account',
   robots: { index: false, follow: false },
 };
 

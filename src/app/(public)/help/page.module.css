@@ -213,6 +213,15 @@
     background-color: var(--surface);
 }
 
+.contactLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 .contactTitle {
     font-size: 1.3rem;
     font-weight: 600;

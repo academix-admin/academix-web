@@ -112,6 +112,9 @@ button, input, select, textarea {
   font-family: inherit;
 }
 
+/* Held until the saved theme and language are drawn (src/lib/first-paint.ts). */
+html[data-wait] body { visibility: hidden; }
+
 body.light,
 body.dark {
   background: var(--bg);
