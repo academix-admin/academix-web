@@ -1,8 +1,8 @@
 -- schema:   public
--- function: fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid, p_reviewer_tab text)
+-- function: fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid, p_reviewer_tab text, p_search_key text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid DEFAULT NULL::uuid, p_reviewer_tab text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.fetch_topics(p_locale text, p_limit_by integer, p_after_topics jsonb, p_type text, p_category_id uuid DEFAULT NULL::uuid, p_reviewer_tab text DEFAULT NULL::text, p_search_key text DEFAULT NULL::text)
  RETURNS SETOF jsonb
  LANGUAGE plpgsql
  SET search_path TO 'public', 'extensions', 'personal'
@@ -77,6 +77,10 @@ BEGIN
             )) = true
 
             AND (p_category_id = tt.topic_category_id::uuid OR p_type = 'reviewer')
+
+            -- [_search_01] by name; the words are matched as typed, so % and _ mean themselves.
+            AND (NULLIF(btrim(p_search_key), '') IS NULL
+                OR strpos(lower((SELECT translation FROM translate(tt.topics_identity, v_locale))), lower(btrim(p_search_key))) > 0)
 
             AND (p_type <> 'reviewer' OR (p_type = 'reviewer'
                 AND p_reviewer_tab IS NOT NULL
