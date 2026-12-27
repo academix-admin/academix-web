@@ -11,7 +11,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { recheck } from '@/lib/stacks/effects';
 import { TipIcon } from '@/components/Icons/Icons';
 import FeedScene from '@/components/FeedScene/FeedScene';
-import { displayRoleName } from '@/utils/roleLadder';
+import { roleName } from '@/utils/roleLadder';
 import { topicScene } from '@/lib/feed/topic-scene';
 import cols from '@/styles/page-columns.module.css';
 import flow from '../creator-flow.module.css';
@@ -90,7 +90,7 @@ export default function ContributionDashboardPage() {
             <div className={cols.lead}>
               <section className={styles.hero} aria-label={t('earn_title')}>
                 <div className={styles.heroPicture} aria-hidden="true"><FeedScene scene={scene} live still /></div>
-                <span className={styles.role}>{roleName(may.roles_checker, lang)}</span>
+                <span className={styles.role}>{roleName(may.roles_checker, t, lang)}</span>
                 {pay.data && pay.data.total > 0 ? (
                   <div className={styles.heroWords}>
                     <span>{t('earn_this_month')}</span>
@@ -136,4 +136,3 @@ function Tile({ scene, title, note, onClick }: { scene: string; title: string; n
 }
 
 /** "Roles.academix_reviewer" in words. A label only: what a role may do is the server's to say. */
-const roleName = (checker: string, lang: string) => displayRoleName((checker.split('.').pop() ?? '').replaceAll('_', ' ').toUpperCase(), lang);

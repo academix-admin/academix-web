@@ -20,17 +20,12 @@ import actions from '@/styles/actions.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
 import bright from '@/styles/bright.module.css';
 import styles from './rewards-friends.module.css';
+import { inviteUrl } from '@/lib/share/share-link';
 import { friendMoved } from '@/lib/stacks/effects';
 
 const TABS: FriendTab[] = ['friends', 'requests', 'suggested'];
 const TAB_KEY: Record<FriendTab, string> = { friends: 'fr_tab_friends', requests: 'fr_tab_requests', suggested: 'fr_tab_suggested' };
 const EMPTY_KEY: Record<FriendTab, string> = { friends: 'fr_empty_friends', requests: 'fr_empty_requests', suggested: 'fr_empty_suggested' };
-
-/** The link that brings a friend in: sign-up opens with you filled in as who invited them. */
-export function inviteUrl(username: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://academix-web.vercel.app';
-  return `${origin}/signup?invite=${encodeURIComponent(username.replace(/^@/, ''))}`;
-}
 
 /**
  * Friends on the Reward tab (ACADEMIX_PLAN Part VIII growth; _friends_01): two-way friends, seen by

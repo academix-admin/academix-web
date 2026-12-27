@@ -42,6 +42,14 @@ export function describeRoute(role: PublicLadderRole, t: Translate): string {
   }
 }
 
+/** What a person's role is called, from its code ('Roles.translator'). One made after this was written is still named, from the code itself. */
+export function roleName(checker: string | null | undefined, t: Translate, locale?: string): string {
+  const code = (checker ?? '').split('.').pop() ?? '';
+  if (!code) return '';
+  const key = `role_${code}`, said = t(key);
+  return said === key ? displayRoleName(code.replaceAll('_', ' ').toUpperCase(), locale) : said;
+}
+
 /** Role names are stored in capitals ("ACADEMIC INSTITUTION"); show them in sentence case
  *  ("Academic institution"). A name that is not all capitals is left as written. */
 export function displayRoleName(name: string | null | undefined, locale?: string): string {

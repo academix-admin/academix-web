@@ -26,6 +26,7 @@ export default function PickerSheet({
   onSearch,
   state,
   onRetry,
+  short = false,
   children,
 }: {
   id: string;
@@ -37,6 +38,8 @@ export default function PickerSheet({
   onSearch?: (query: string) => void;
   state: SelectionState;
   onRetry: () => void;
+  /** Two or three choices: a low sheet. */
+  short?: boolean;
   children: React.ReactNode;
 }) {
   const { t } = useLanguage();
@@ -75,8 +78,8 @@ export default function PickerSheet({
       childrenDirection="vertical"
       snapPoints={[0, 1]}
       initialSnap={1}
-      minHeight="65dvh"
-      maxHeight="90dvh"
+      minHeight={short ? '34dvh' : '65dvh'}
+      maxHeight={short ? '60dvh' : '90dvh'}
       closeThreshold={0.2}
       selectionState={state}
       zIndex={1000}

@@ -1,77 +1,76 @@
 'use client';
 
-import TabScaffold from '@/components/TabScaffold/TabScaffold';
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { useState, type ComponentType } from 'react';
+import { Scaffold, useNav } from '@academix-admin/navigation-stack';
+import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import Image from 'next/image';
-import styles from './profile-page.module.css';
+import { useUserData } from '@/lib/stacks/user-stack';
+import { useFeedTopics } from '@/lib/stacks/feed-stack';
+import type { SealKind } from '@/components/Seal/Seal';
+import {
+  AboutIcon, BookmarkIcon, CashIcon, ClipboardIcon, ComputerIcon, DocumentIcon, FlagIcon, GiftBoxIcon, HelpIcon, LockIcon, MegaphoneIcon,
+  PlayIcon, SchoolIcon, ShieldIcon, TicketIcon, TrendingUpIcon, TrophyIcon, VerifiedIcon,
+} from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
-import Link from 'next/link';
-import CachedLottie from '@/components/CachedLottie';
-import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useNav } from "@academix-admin/navigation-stack";
-import { useComponentState, ComponentStateProps, getComponentStatus, useSettledReveal } from '@/hooks/use-component-state';
-import ProfileTitle from './profile-title/profile-title'
-import ProfileOverview from './profile-overview/profile-overview'
-import ProfileAccounts from './profile-accounts/profile-accounts'
-import ProfileContacts from './profile-contacts/profile-contacts'
-import ProfileLegal from './profile-legal/profile-legal'
-import ProfileLinks from './profile-links/profile-links'
-import { PageSkeleton } from '@/components/Skeleton/Skeleton';
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
-import ErrorView from '@/components/ErrorView/ErrorView';
+import ProfileMenu from './profile-menu/ProfileMenu';
+import ProfileCard from './profile-card';
+import Preferences, { SignOut } from './preferences';
+import { groupsFor, tilesFor } from './places';
+import styles from './profile-page.module.css';
 
+const ICONS: Record<string, ComponentType<{ size?: number | string }>> = {
+  about: AboutIcon, cash: CashIcon, device: ComputerIcon, document: DocumentIcon, flag: FlagIcon, gift: GiftBoxIcon, help: HelpIcon, lock: LockIcon,
+  megaphone: MegaphoneIcon, play: PlayIcon, rules: ClipboardIcon, saved: BookmarkIcon, school: SchoolIcon, seal: VerifiedIcon, shield: ShieldIcon,
+  ticket: TicketIcon, trend: TrendingUpIcon, trophy: TrophyIcon,
+};
+const icon = (name: string, size?: number) => { const I = ICONS[name]; return <I size={size} />; };
 
+/**
+ * Profile (owner, 27 Dec 2026): who you are on one bright card, what is yours as four tiles, then the account, the preferences and the
+ * places to read, each group named in plain words. On a laptop you and what is yours stand beside the rest.
+ */
 export default function ProfilePage() {
-  const nav = useNav();
   const { theme } = useTheme();
-  const { t } = useLanguage();
-  // Names the browser tab, the back/forward entry, and the slug in a path URL.
+  const { t, lang } = useLanguage();
+  const { userData } = useUserData();
+  const nav = useNav();
+  const [seal, setSeal] = useState<SealKind>(null);
   nav.title(t('page_title_profile'));
 
-      const { compState, handleStateChange, getComponentState, resetComponentState, retryToken, retry } = useComponentState();
-
-      const { loadedCount, errorCount, noneCount, loadingCount } = useMemo(
-        () => getComponentStatus(compState),
-        [compState]
-      );
-
-
-    // we have an error but not all loaded yet
-    // Page-level error ONLY on total failure (nothing loaded) — never stack an error over loaded content.
-    const error = loadedCount === 0 && errorCount > 0;
-
-    // Reveal the body sections together once loads settle. Sections stay mounted (fetching)
-    // while hidden — the previous `{show && ...}` gating UNMOUNTED them, so they never
-    // fetched while hidden.
-    const revealed = useSettledReveal(loadedCount);
-
+  const feed = useFeedTopics(userData?.usersId, lang).topics.state === 'ready';
+  const groups = groupsFor({ feed, administrator: userData?.usersRole?.rolesType === 'Roles.administrator' });
+  const menu = (g: (typeof groups)[number]) => (
+    <ProfileMenu
+      key={g.id}
+      flush
+      title={t(g.title)}
+      onSelect={(page) => void nav.push(page)}
+      items={g.places.map((p) => ({
+        id: p.page, label: t(p.page === 'get_verified' && seal ? 'pf_verified' : p.label), icon: icon(p.icon), detail: p.note && t(p.note),
+      }))}
+    />
+  );
   return (
-    <TabScaffold frameClassName={styles.mainContainer} title={<ProfileTitle onStateChange={(state) => handleStateChange('profileTitle', state)}/>}>
-
-
-      <div key={retryToken} style={{ display: revealed ? 'contents' : 'none' }}>
-        {/* On a laptop: who you are and your account on the left, the links beside them. */}
+    <Scaffold appBar={<div className={cols.appBar}><Header variant="title" theme={theme} title={t('page_title_profile')} position="static" /></div>}>
+      <div className={styles.page}>
         <div className={cols.cols}>
           <div className={cols.lead}>
-            <ProfileOverview onStateChange={(state) => handleStateChange('profileOverview', state)}/>
-            <ProfileAccounts onStateChange={(state) => handleStateChange('profileAccounts', state)}/>
+            <ProfileCard onSeal={setSeal} />
+            <section className={styles.tiles} aria-label={t('pf_yours')}>
+              {tilesFor({ feed }).map((p) => (
+                <button key={p.page} type="button" className={styles.tile} data-tone={p.tone} onClick={() => void nav.push(p.page)}>{icon(p.icon, 30)}<b>{t(p.label)}</b></button>
+              ))}
+            </section>
           </div>
           <div className={cols.rest}>
-            <ProfileLinks onStateChange={(state) => handleStateChange('profileLinks', state)}/>
-            <ProfileContacts onStateChange={(state) => handleStateChange('profileContacts', state)}/>
-            <ProfileLegal onStateChange={(state) => handleStateChange('profileLegal', state)}/>
+            {menu(groups[0])}
+            <Preferences />
+            {groups.slice(1).map(menu)}
+            <SignOut />
           </div>
         </div>
       </div>
-
-                 <div>
-                 {revealed && error && (<ErrorView text={t('error_occurred')} buttonText={t('try_again')} onButtonClick={retry} />)}
-                       {!revealed && <PageSkeleton label={t('loading')} rows={4} />}
-                 </div>
-
-    </TabScaffold>
+    </Scaffold>
   );
 }

@@ -1,21 +1,18 @@
 'use client';
 
 import { withRef } from '@/lib/share/share-link';
-import { useCallback, useEffect } from 'react';
-import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { Avatar } from '@academix-admin/avatar';
 import { useToast } from '@academix-admin/toast';
-import { useDemandState, StateStack } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import Seal, { type SealKind } from '@/components/Seal/Seal';
+import Seal from '@/components/Seal/Seal';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import { useFeedList, useFollow } from '@/lib/stacks/feed-stack';
 import styles from './host-page.module.css';
-import { keepHeld } from '@/lib/stacks/effects';
+import { useHost, type HostTopic } from '@/lib/stacks/host-stack';
 
 /**
  * A host's page (ACADEMIX_PLAN 5.4j steps 3-4, owner 23 Dec 2026: "owning a topic... the badge"): who they
@@ -23,42 +20,22 @@ import { keepHeld } from '@/lib/stacks/effects';
  * the topic's free practice link). Badges come from their record on the server (`host_page`).
  */
 
-type Topic = { topics_id: string; topics_identity: string; topics_image: string | null; questions: number; practice: number };
-type Host = {
-  status: string; you: boolean; seal?: SealKind; followers: number; you_follow: boolean; approved_questions: number; plays: number;
-  host: { users_id: string; users_names?: string; users_username?: string; users_image?: string | null } | null;
-  topics: Topic[]; badges: string[];
-};
-const SCOPE = 'secondary_flow';
-
 export default function HostPage({ hostId }: { hostId: string }) {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const nav = useNav();
   const toast = useToast();
-  const key = `host-page:${hostId}`;
-  const [host, demand] = useDemandState<Host | 'failed' | null>(null, { key, scope: SCOPE, deps: [lang] });
+  const { host, reload } = useHost(userData ? hostId : undefined, lang);
   // Their quizzes in the feed (Part XI); nothing shows where there is no feed yet.
   const { list: quizzes, more } = useFeedList(lang, 'maker', hostId, Boolean(userData));
   const h = host && host !== 'failed' ? host : null;
   const [following, follow] = useFollow(hostId, h?.you_follow ?? false);
   nav.title(h?.host?.users_username ?? t('hp_title'));
 
-  const load = useCallback(() => {
-    demand(async ({ get, set }) => {
-      const { data, error } = await supabaseBrowser.rpc('host_page', { p_locale: lang, p_host_id: hostId });
-      if (error) { set(keepHeld(get())); return; }
-      set(data?.status === 'Host.ok' ? (data as Host) : 'failed');
-    });
-  }, [demand, lang, hostId]);
-  const reload = useCallback(() => { StateStack.core.resetDemand(SCOPE, key); load(); }, [load, key]);
-  useEffect(() => { if (userData) load(); }, [userData, load]);
-  usePageLifecycle(nav, { onResume: () => { if (userData) reload(); } }, [userData, reload]);
-
   const followers = h ? Math.max(0, h.followers + (following === h.you_follow ? 0 : following ? 1 : -1)) : 0;
 
-  const share = async (topic: Topic) => {
+  const share = async (topic: HostTopic) => {
     const url = withRef(`${window.location.origin}/practise/${topic.topics_id}`, h?.host?.users_username);
     try {
       if (navigator.share) await navigator.share({ title: topic.topics_identity, url });
