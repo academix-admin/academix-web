@@ -1,493 +1,120 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import styles from './statements-page.module.css';
+import { useCallback, useRef, useState } from 'react';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
+import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
 import { TextInput } from '@academix-admin/forms';
-import { useNav } from "@academix-admin/navigation-stack";
+import { Header } from '@academix-admin/header';
+import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
+import CustomScrollDatePicker from '@academix-admin/scroll-date-picker';
+import { StateStack, useDemandState } from '@academix-admin/state-stack';
+import DialogCancel from '@/components/DialogCancel';
+import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
+import { useLanguage } from '@/context/LanguageContext';
+import { useTheme } from '@/context/ThemeContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { ensureSession } from '@/utils/checkers';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { useDialog } from '@academix-admin/dialog-viewer';
-import { BottomViewer, useBottomController } from "@academix-admin/bottom-viewer";
-import CustomScrollDatePicker from "@academix-admin/scroll-date-picker";
-import DialogCancel from '@/components/DialogCancel';
-import { Header } from '@academix-admin/header';
-import { dialogLayout } from '@/styles/dialog-layout';
+import { PictureCard } from '../pay-flow/pay-card';
+import { Check } from '../payment-ui/payment-ui';
+import { MOST_DAYS, dayOf, daysIn, daysOf, isEmail, sayDay, sayDays, ymd, type Period } from './statement-days';
+import styles from './statements-page.module.css';
 
-type StatementFormat = 'pdf' | 'csv';
-type StatementPeriod = 'custom' | '7d' | '30d' | '90d' | '180d' | '365d';
+const URL = 'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/statements/request';
+const PERIODS: [Period, string][] = [['month', 'sm_month'], ['last', 'sm_last_month'], ['m3', 'st_p_90d'], ['m6', 'st_p_180d'], ['m12', 'st_p_365d'], ['own', 'st_p_custom']];
+type Draft = { at: number; period: Period | null; from?: string; to?: string; format: 'pdf' | 'csv'; other: boolean; email: string };
+const START: Draft = { at: 0, period: null, format: 'pdf', other: false, email: '' };
 
-interface PeriodOption {
-  value: StatementPeriod;
-  label: string;
-}
+const Mail = () => <span className={styles.mark} aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 5h16a2 2 0 0 1 2 1.7l-10 5.8L2 6.7A2 2 0 0 1 4 5Zm-2 4 9.5 5.5a1 1 0 0 0 1 0L22 9v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9Z" /></svg></span>;
+const Day = () => <span className={styles.mark} aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v3H3V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" /></svg></span>;
+/** The file itself, small: a sheet of paper, or a grid. */
+const File = ({ kind }: { kind: 'pdf' | 'csv' }) => <span className={styles.file} data-kind={kind}><span>{Array.from({ length: kind === 'pdf' ? 5 : 12 }, (_, i) => <i key={i} />)}</span></span>;
 
-const PERIOD_OPTIONS: PeriodOption[] = [
-  { value: '7d', label: 'st_p_7d' },
-  { value: '30d', label: 'st_p_30d' },
-  { value: '90d', label: 'st_p_90d' },
-  { value: '180d', label: 'st_p_180d' },
-  { value: '365d', label: 'st_p_365d' },
-  { value: 'custom', label: 'st_p_custom' },
-];
-
-function getDateRangeFromPeriod(period: StatementPeriod): { from: string; to: string } {
-  const to = new Date();
-  const from = new Date();
-
-  switch (period) {
-    case '7d': from.setDate(to.getDate() - 7); break;
-    case '30d': from.setDate(to.getDate() - 30); break;
-    case '90d': from.setDate(to.getDate() - 90); break;
-    case '180d': from.setDate(to.getDate() - 180); break;
-    case '365d': from.setDate(to.getDate() - 365); break;
-    default: return { from: '', to: '' };
-  }
-
-  return {
-    from: from.toISOString().split('T')[0],
-    to: to.toISOString().split('T')[0],
-  };
-}
-
+/**
+ * A statement (owner, 27 Dec 2026), one question a screen: which days. How it comes (PDF) and where to (their own email) are answered already
+ * and open from the last look; then it is sent, and the page says where it went. academix-app's statements_payment_screen.dart is its twin.
+ */
 export default function StatementsPage() {
-  const { theme, applyTheme } = useTheme();
-  const { t, lang } = useLanguage();
-  const nav = useNav();
-  // Names the browser tab, the back/forward entry, and the slug in a path URL.
+  const { theme } = useTheme(), { t, lang } = useLanguage(), nav = useNav();
   nav.title(t('page_title_statements'));
-  const { userData } = useUserData();
+  const { userData } = useUserData(), mine = userData?.usersEmail ?? '';
+  const [scope] = useState(() => `statement:${nav.id}:${nav.peek()?.uid ?? ''}`);
+  const [d, , setD] = useDemandState<Draft>(START, { key: 'draft', scope });
+  const [problem, setProblem] = useState<string | null>(null), [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<{ to: string; count: number | null } | null>(null);
+  const [which, setWhich] = useState<'from' | 'to'>('from');
+  const [sheetId, sheet, sheetOpen] = useBottomController();
+  const put = useCallback((patch: Partial<Draft>) => { setD((was) => ({ ...was, ...patch })); setProblem(null); }, [setD]);
+  usePageLifecycle(nav, { onExit: (c: { stack: { uid: string }[]; previous?: { uid: string } }) => { if (!c.stack.some((e) => e.uid === c.previous?.uid)) StateStack.core.clearScope(scope); } }, [scope]);
 
-  const [selectedPeriod, setSelectedPeriod] = useState<StatementPeriod>('30d');
-  const [customFrom, setCustomFrom] = useState('');
-  const [customTo, setCustomTo] = useState('');
-  const [selectedFormat, setSelectedFormat] = useState<StatementFormat>('pdf');
-  const [emailOverride, setEmailOverride] = useState('');
-  const [useCustomEmail, setUseCustomEmail] = useState(false);
-  const [submitState, setSubmitState] = useState<'initial' | 'loading' | 'success'>('initial');
+  const days = daysOf(d.period, d), other = d.other || !mine, to = (other ? d.email : mine).trim(), good = isEmail(to);
+  const long = d.period === 'own' && d.from && d.to && d.from <= d.to && daysIn({ from: d.from, to: d.to }) > MOST_DAYS;
 
-  const errorDialog = useDialog();
-  const successDialog = useDialog();
-
-  const [fromDateBottomViewerId, fromDateViewerController, fromDateViewerIsOpen] = useBottomController();
-  const [toDateBottomViewerId, toDateViewerController, toDateViewerIsOpen] = useBottomController();
-
-  const goBack = async () => { await nav.pop(); };
-
-  const formatDate = (date: Date | string | null) => {
-    if (!date) return '';
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(dateObj.getTime())) return '';
-    const day = dateObj.getDate();
-    const month = dateObj.getMonth();
-    const year = dateObj.getFullYear();
-    const shortMonthsMap: { [key: number]: string } = {
-      0: 'Jan', 1: 'Feb', 2: 'Mar', 3: 'Apr',
-      4: 'May', 5: 'Jun', 6: 'Jul', 7: 'Aug',
-      8: 'Sep', 9: 'Oct', 10: 'Nov', 11: 'Dec'
-    };
-    return `${day} - ${shortMonthsMap[month]} - ${year}`;
-  };
-
-  const handleFromDateChange = (date: Date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    setCustomFrom(`${year}-${month}-${day}`);
-  };
-
-  const handleToDateChange = (date: Date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    setCustomTo(`${year}-${month}-${day}`);
-  };
-
-  const resolvedEmail = useCustomEmail
-    ? emailOverride.trim()
-    : (userData?.usersEmail ?? '');
-
-  const isEmailValid = (email: string) =>
-    /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
-
-  const resolvedDateRange = selectedPeriod === 'custom'
-    ? { from: customFrom, to: customTo }
-    : getDateRangeFromPeriod(selectedPeriod);
-
-  const isFormValid = (() => {
-    if (!isEmailValid(resolvedEmail)) return false;
-    if (selectedPeriod === 'custom') {
-      if (!customFrom || !customTo) return false;
-      if (new Date(customFrom) > new Date(customTo)) return false;
-    }
-    return true;
-  })();
-
-  const handleSubmit = useCallback(async () => {
-    if (!userData || !isFormValid || submitState === 'loading') return;
-
-    setSubmitState('loading');
-
+  const busy = useRef(false);
+  const send = async () => {
+    if (busy.current || !days || !good) return;
+    busy.current = true; setSending(true); setProblem(null);
     try {
-
       const jwt = await ensureSession();
-      if (!jwt) {
-        setSubmitState('initial');
-        errorDialog.open(
-          <div style={{ textAlign: 'center' }}>
-            <p>{t('error_occurred')}</p>
-          </div>
-        );
-        return;
-      }
-
-      const response = await fetch('https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/statements/request', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${jwt}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          locale: lang,
-          email: resolvedEmail,
-          fromDate: resolvedDateRange.from,
-          toDate: resolvedDateRange.to,
-          format: selectedFormat,
-        }),
+      if (!jwt) throw new Error('no session');
+      const r = await fetch(URL, {
+        method: 'POST', headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify({ locale: lang, email: to, fromDate: days.from, toDate: days.to, format: d.format, minutesAhead: -new Date().getTimezoneOffset() }),
       });
+      const a = await r.json().catch(() => ({}));
+      if (r.status === 429) return setProblem(t('sm_enough'));
+      if (!r.ok || a.status !== 'success') throw new Error(`${r.status} ${a.error ?? a.message ?? ''}`);
+      setSent({ to, count: typeof a.count === 'number' ? a.count : null });
+    } catch (e) { console.error('[statement]', e); setProblem(t('sm_failed')); }
+    finally { busy.current = false; setSending(false); }
+  };
 
-      const data = await response.json();
+  const pick = (end: 'from' | 'to') => { setWhich(end); if (!d[end]) put({ [end]: ymd(new Date()) }); sheet.open(); };
+  const steps: Step[] = [{
+    id: 'days', name: t('sm_days'), title: t('sm_which'), ready: !!days, summary: days ? sayDays(days, lang) : '',
+    problem: t(d.period !== 'own' ? 'sm_days_need' : long ? 'sm_long' : d.from && d.to ? 'sm_order' : 'sm_both'),
+    body: <ul className={styles.picks} role="radiogroup" aria-label={t('sm_which')}>{PERIODS.map(([p, word]) => { const on = d.period === p, x = p === 'own' ? null : daysOf(p, {}); return (
+      <li key={p}><button type="button" role="radio" aria-checked={on} onClick={() => put({ period: p })}><Day /><span><b>{t(word)}</b>{x && <small>{sayDays(x, lang)}</small>}</span>{on && <Check />}</button>
+        {on && p === 'own' && <div className={styles.ends}>{(['from', 'to'] as const).map((end) => <button key={end} type="button" onClick={() => pick(end)}><small>{t(end === 'from' ? 'sm_first' : 'sm_last')}</small><b data-empty={!d[end]}>{d[end] ? sayDay(d[end]!, lang) : t('select_text')}</b></button>)}</div>}
+      </li>); })}</ul>,
+  }, {
+    id: 'file', name: t('sm_file'), title: t('sm_how'), ready: true, optional: true, summary: d.format === 'pdf' ? 'PDF' : t('sm_sheet'),
+    body: <ChoiceTiles label={t('sm_how')} value={d.format} onPick={(format) => put({ format })} options={[
+      { value: 'pdf', label: 'PDF', note: t('sm_pdf_note'), picture: <File kind="pdf" /> }, { value: 'csv', label: t('sm_sheet'), note: t('sm_sheet_note'), picture: <File kind="csv" /> }]} />,
+  }, {
+    id: 'to', name: t('sm_to'), title: t('sm_where'), ready: good, optional: !!mine, problem: t('sm_bad_email'), summary: to,
+    body: <>
+      {mine && <ul className={styles.picks} role="radiogroup" aria-label={t('sm_where')}>{[false, true].map((o) => <li key={String(o)}><button type="button" role="radio" aria-checked={d.other === o} onClick={() => put({ other: o })}><Mail /><span><b>{o ? t('sm_other') : t('sm_mine')}</b><small>{o ? t('sm_other_note') : mine}</small></span>{d.other === o && <Check />}</button></li>)}</ul>}
+      {other && <TextInput id="statement-email" name="statement-email" type="email" inputMode="email" autoComplete="email" aria-label={t('email_placeholder')} hint="name@example.com" value={d.email} onChange={(v) => put({ email: v })} classNames={{ root: styles.boxRoot, input: styles.boxInput }} />}
+    </>,
+  }];
 
-      if (!response.ok || data.status === 'error') {
-        setSubmitState('initial');
-        errorDialog.open(
-          <div style={{ textAlign: 'center' }}>
-            <p>{data.message ?? t('error_occurred')}</p>
-          </div>
-        );
-        return;
-      }
-
-      setSubmitState('success');
-      successDialog.open(
-        <div style={{ textAlign: 'center' }}>
-          <p>{t('statement_sent_message', { email: resolvedEmail })}</p>
-        </div>
-      );
-    } catch (err: any) {
-      console.error('[StatementsPage] error:', err);
-      setSubmitState('initial');
-      errorDialog.open(
-        <div style={{ textAlign: 'center' }}>
-          <p>{t('error_occurred')}</p>
-          {err?.message && (
-            <p style={{ fontSize: '14px', marginTop: '8px', opacity: 0.8 }}>
-              {err.message}
-            </p>
-          )}
-        </div>
-      );
-    }
-  }, [userData, isFormValid, submitState, lang, resolvedEmail, resolvedDateRange, selectedFormat]);
-
+  const at = Math.min(d.at, steps.length), paper = (
+    <PictureCard live><div className={styles.paper}>
+      <span className={styles.kind}>{d.format === 'pdf' ? 'PDF' : t('sm_sheet')}</span>
+      <b>{userData?.usersNames || t('statements_text')}</b><small>{days ? sayDays(days, lang) : t('sm_days_wait')}</small>
+      {d.format === 'pdf' ? <span className={styles.lines} aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} />)}</span> : <span className={styles.cells} aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>}
+    </div></PictureCard>
+  );
+  const back = () => { if (sent || at === 0) { void nav.pop(); return; } if (!sending) put({ at: 0 }); };
   return (
-    <main className={`${applyTheme(styles, 'container')}`}>
-
-      <Header title={t('statements_text')} theme={theme} onBack={goBack} />
-
-      <div className={styles.innerBody}>
-        <p className={styles.intro}>{t('st_intro')}</p>
-
-        {/* ── Period selector ── */}
-        <section className={styles.section}>
-          <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('st_period')}
-          </h2>
-          <div className={styles.periodGrid}>
-            {PERIOD_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                className={`${applyTheme(styles, 'periodChip')} ${selectedPeriod === opt.value ? styles.periodChipActive : ''}`}
-                onClick={() => setSelectedPeriod(opt.value)}
-              >
-                {t(opt.label)}
-              </button>
-            ))}
-          </div>
-
-          {selectedPeriod === 'custom' && (
-            <div className={styles.customRangeRow}>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>{t('from_date_text')}</label>
-                <button onClick={() => fromDateViewerController.open()} className={styles.select}>
-                  {formatDate(customFrom) || t('select_text')}
-                </button>
-              </div>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>{t('to_date_text')}</label>
-                <button onClick={() => toDateViewerController.open()} className={styles.select}>
-                  {formatDate(customTo) || t('select_text')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Summary pill */}
-          {(resolvedDateRange.from && resolvedDateRange.to) && (
-            <div className={`${applyTheme(styles, 'summaryPill')}`}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              <span>{resolvedDateRange.from} → {resolvedDateRange.to}</span>
-            </div>
-          )}
-        </section>
-
-        {/* ── Format selector ── */}
-        <section className={styles.section}>
-          <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('st_format')}
-          </h2>
-          <div className={styles.formatRow}>
-            {(['pdf', 'csv'] as StatementFormat[]).map((fmt) => (
-              <button
-                key={fmt}
-                className={`${applyTheme(styles, 'formatCard')} ${selectedFormat === fmt ? styles.formatCardActive : ''}`}
-                onClick={() => setSelectedFormat(fmt)}
-              >
-                <div className={`${styles.formatIcon} ${selectedFormat === fmt ? styles.formatIconActive : ''}`}>
-                  {fmt === 'pdf' ? (
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="9" y1="15" x2="15" y2="15" />
-                      <line x1="9" y1="11" x2="15" y2="11" />
-                    </svg>
-                  ) : (
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="8" y1="13" x2="8" y2="17" />
-                      <line x1="16" y1="13" x2="16" y2="17" />
-                      <line x1="12" y1="11" x2="12" y2="17" />
-                    </svg>
-                  )}
-                </div>
-                <span className={styles.formatLabel}>{fmt.toUpperCase()}</span>
-                <span className={`${applyTheme(styles, 'formatDesc')}`}>
-                  {fmt === 'pdf' ? t('pdf_desc_text') : t('csv_desc_text')}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Delivery email ── */}
-        <section className={styles.section}>
-          <h2 className={`${applyTheme(styles, 'sectionTitle')}`}>
-            {t('st_email')}
-          </h2>
-
-          {/* Toggle for custom email */}
-          <button
-            className={`${applyTheme(styles, 'toggleRow')}`}
-            onClick={() => {
-              setUseCustomEmail((prev) => !prev);
-              if (useCustomEmail) setEmailOverride('');
-            }}
-          >
-            <div className={styles.toggleLeft}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                <polyline points="22,6 12,13 2,6" />
-              </svg>
-              <span className={styles.toggleLabel}>{t('st_other_email')}</span>
-            </div>
-            <div className={`${applyTheme(styles, 'switch')} ${useCustomEmail ? styles.switch_active : ''}`}>
-              <div className={`${applyTheme(styles, 'switchHandle')} ${useCustomEmail ? styles.switchHandle_active : ''}`} />
-            </div>
-          </button>
-
-          <div className={styles.emailBox}>
-            {useCustomEmail ? (
-              <TextInput
-                type="email"
-                label={t('email_label')}
-                hint={t('email_placeholder')}
-                value={emailOverride}
-                onChange={(v) => setEmailOverride(v)}
-                status={emailOverride && !isEmailValid(emailOverride) ? 'error' : 'default'}
-                helperText={emailOverride && !isEmailValid(emailOverride) ? t('invalid_email_text') : undefined}
-                classNames={{
-                  root: styles.formGroup,
-                  label: styles.label,
-                  input: applyTheme(styles, 'input'),
-                  helper: applyTheme(styles, 'errorText'),
-                }}
-              />
-            ) : (
-              <div className={`${applyTheme(styles, 'emailDisplay')}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <polyline points="22,6 12,13 2,6" />
-                </svg>
-                <span>{userData?.usersEmail ?? '—'}</span>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ── Submit ── */}
-        <button
-          className={styles.submitButton}
-          disabled={!isFormValid || submitState === 'loading'}
-          onClick={handleSubmit}
-        >
-          {submitState === 'loading' ? (
-            <span className={styles.spinner} />
-          ) : (
-            <>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-              {t('st_send')}
-            </>
-          )}
-        </button>
-
-      </div>
-
-      <errorDialog.DialogViewer
-        historyRoute="statements-error"
-        title={t('error_text')}
-        buttons={[
-          {
-            text: t('ok_text'),
-            variant: 'primary',
-            onClick: () => errorDialog.close()
-          }
-        ]}
-        showCancel={false}
-        closeOnBackdrop={true}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
-
-      <successDialog.DialogViewer
-        title={t('success_text')}
-        buttons={[
-          {
-            text: t('ok_text'),
-            variant: 'primary',
-            onClick: async () => {
-              successDialog.close();
-            }
-          }
-        ]}
-        showCancel={false}
-        closeOnBackdrop={false}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
-
-      <BottomViewer
-        historyRoute="statements-from-date"
-        id={fromDateBottomViewerId}
-        isOpen={fromDateViewerIsOpen}
-        onClose={fromDateViewerController.close}
-        cancelButton={{
-          position: "right",
-          onClick: fromDateViewerController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('st_from_title')}</h3>
-          </div>
-          <CustomScrollDatePicker
-            key={`from-date-${customTo || 'no-to'}`}
-            onChange={handleFromDateChange}
-            defaultDate={true}
-            quickDate={true}
-            opacity={0.5}
-            itemExtent={30}
-            useMagnifier={true}
-            magnification={1.5}
-            textSize={18}
-            height={150}
-            maxDate={customTo ? new Date(customTo) : new Date()}
-            startFromDate={customFrom ? new Date(customFrom) : null}
-            backgroundColor={theme === "light" ? "#f8f9fa" : "#1a1a1a"}
-            primaryTextColor={theme === "light" ? "#2c3e50" : "#ecf0f1"}
-            secondaryTextColor={theme === "light" ? "#7f8c8d" : "#bdc3c7"}
-            todayText={t('today_text')}
-            yesterdayText={t('yesterday_text')}
-          />
-          <div className={`${applyTheme(styles, 'dialogBottomContainer')}`}>
-            <button className={`${applyTheme(styles, 'selectButton')}`} onClick={fromDateViewerController.close}>{t('select_date_text')}</button>
-          </div>
+    <Scaffold appBar={<Header title={t('statements_text')} theme={theme} onBack={back} position="static" />}>
+      {sent ? (
+        <div className={styles.sent} role="status">
+          <h2>{t('sm_sent')}</h2><p>{t(sent.count === 0 ? 'sm_sent_empty' : 'sm_sent_note', { email: sent.to })}</p>
+          {paper}<FloatingActionSpacer /><FloatingAction label={t('steps_done')} onClick={() => void nav.pop()} align="center" wide />
+        </div>
+      ) : (
+        <Steps steps={steps} at={at} onAt={(i) => put({ at: i })} preview={paper} lastTitle={t('sm_ready')} lastNote={t('sm_ready_note')} error={problem} finish={{ label: t('st_send'), run: () => void send() }} finishing={sending} />
+      )}
+      <BottomViewer historyRoute="statement-day" id={sheetId} isOpen={sheetOpen} onClose={sheet.close} ariaLabel={t(which === 'from' ? 'sm_first' : 'sm_last')} closeThreshold={0.2} zIndex={1000}
+        cancelButton={{ position: 'right', onClick: sheet.close, view: <DialogCancel /> }} layoutProp={{ backgroundColor: 'var(--bg)', handleColor: 'var(--line)', handleWidth: '48px', maxWidth: '520px' }}>
+        <div className={styles.sheet}>
+          <h2>{t(which === 'from' ? 'sm_first' : 'sm_last')}</h2>
+          <CustomScrollDatePicker key={which} onChange={(x: Date) => put({ [which]: ymd(x) })} quickDate={false} opacity={0.5} itemExtent={36} useMagnifier magnification={1.3} textSize={18} height={180}
+            startFromDate={dayOf(d[which] ?? ymd(new Date()))} maxDate={new Date()} backgroundColor="var(--bg)" primaryTextColor="var(--ink)" secondaryTextColor="var(--muted)" todayText={t('today_text')} yesterdayText={t('yesterday_text')} />
+          <button type="button" className={styles.done} onClick={sheet.close}>{t('steps_done')}</button>
         </div>
       </BottomViewer>
-
-      <BottomViewer
-        historyRoute="statements-to-date"
-        id={toDateBottomViewerId}
-        isOpen={toDateViewerIsOpen}
-        onClose={toDateViewerController.close}
-        cancelButton={{
-          position: "right",
-          onClick: toDateViewerController.close,
-          view: <DialogCancel />
-        }}
-        layoutProp={{
-          backgroundColor: 'var(--bg)',
-          handleColor: "#888",
-          handleWidth: "48px",
-        }}
-        closeThreshold={0.2}
-        zIndex={1000}
-      >
-        <div className={`${applyTheme(styles, 'dialogContainer')}`}>
-          <div className={`${applyTheme(styles, 'dialogHeaderContainer')}`}>
-            <h3 className={`${applyTheme(styles, 'dialogTitle')}`}>{t('st_to_title')}</h3>
-          </div>
-          <CustomScrollDatePicker
-            key={`to-date-${customFrom || 'no-from'}`}
-            onChange={handleToDateChange}
-            defaultDate={true}
-            quickDate={true}
-            opacity={0.5}
-            itemExtent={30}
-            useMagnifier={true}
-            magnification={1.5}
-            textSize={18}
-            height={100}
-            startFromDate={customTo ? new Date(customTo) : null}
-            minDate={customFrom ? new Date(customFrom) : undefined}
-            maxDate={new Date()}
-            backgroundColor={theme === "light" ? "#f8f9fa" : "#1a1a1a"}
-            primaryTextColor={theme === "light" ? "#2c3e50" : "#ecf0f1"}
-            secondaryTextColor={theme === "light" ? "#7f8c8d" : "#bdc3c7"}
-            todayText={t('today_text')}
-            yesterdayText={t('yesterday_text')}
-          />
-          <div className={`${applyTheme(styles, 'dialogBottomContainer')}`}>
-            <button className={`${applyTheme(styles, 'selectButton')}`} onClick={toDateViewerController.close}>{t('select_date_text')}</button>
-          </div>
-        </div>
-      </BottomViewer>
-    </main>
+    </Scaffold>
   );
 }
