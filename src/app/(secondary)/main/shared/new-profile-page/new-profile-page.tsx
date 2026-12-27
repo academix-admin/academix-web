@@ -1,439 +1,209 @@
 'use client';
 
-// Add a payment account (ACADEMIX_PLAN 5.4b, redesigned 23 Dec 2026; old page: _unused/academix-web/payment-v1/).
-//  - From top up or withdraw it knows the wallet, the method and the direction: it asks only for the details
-//    (the bank, the account number). Opened on its own (Payment page), it asks what the account is for first.
-//  - The Top up / Withdraw switches are gone: an account is saved for the flow it was added from.
-//  - The account name is looked up by itself once the number is complete; no Search button, the result is a
-//    card with the name, and a wrong number says so in the field.
-//  - Banks show a badge, never their code.
-//  - Saved: back to the flow, which chooses the new account (it comes first in the list). Saving an account that
-//    already exists is not an error (_pay_03).
-
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Scaffold, useNav } from '@academix-admin/navigation-stack';
+import { Header } from '@academix-admin/header';
+import { TextInput } from '@academix-admin/forms';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
+import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { TextInput } from '@academix-admin/forms';
-import { useNav, Scaffold } from '@academix-admin/navigation-stack';
-import { useDemandState } from '@academix-admin/state-stack';
-import { SelectionViewer, useSelectionController } from '@academix-admin/selection-viewer';
-import { useDialog } from '@academix-admin/dialog-viewer';
-import { Header } from '@academix-admin/header';
-import { ensureSession } from '@/utils/checkers';
-import { supabaseBrowser } from '@/lib/supabase/client';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { usePaymentProfileModel } from '@/lib/stacks/payment-profile-stack';
-import PaymentWallet from '../../payment-stack/payment-wallet/payment-wallet';
-import PaymentMethod from '../../payment-stack/payment-method/payment-method';
-import PaymentNetwork from '../../payment-stack/payment-network/payment-network';
-import { PaymentWalletModel } from '@/models/payment-wallet-model';
-import { PaymentMethodModel, PaymentNetworkModel } from '@/models/payment-method-model';
-import { BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
+import { supabaseBrowser } from '@/lib/supabase/client';
+import { type BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { ProfileModel } from '@/models/profile-model';
-import PageLoading from '@/components/Skeleton/PageLoading';
-import ErrorView from '@/components/ErrorView/ErrorView';
-import NoResultsView from '@/components/NoResultsView/NoResultsView';
-import DialogCancel from '@/components/DialogCancel';
-import { dialogLayout } from '@/styles/dialog-layout';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
-import { BankBadge, Check, ChoiceRow, MethodIcon, NO_DETAILS_DATA, NO_DETAILS_METHODS, SheetHeading, SheetRow } from '../../payment-stack/payment-ui/payment-ui';
+import FeedScene from '@/components/FeedScene/FeedScene';
+import PageLoading from '@/components/Skeleton/PageLoading';
+import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
+import { BankBadge, Check, NO_DETAILS_METHODS, methodNote } from '../../payment-stack/payment-ui/payment-ui';
+import AccountCard from './account-card';
+import { NUBAN, findBanks, holderKey, popular, type Bank, type Wallet, type Way } from './pay-account';
+import { postJson, useBanks, usePayWays } from './use-pay-ways';
 import styles from './new-profile-page.module.css';
 
-interface BankModel { id: number; code: string; name: string }
-interface NewProfileProps { walletId?: string; methodId?: string; profileType?: string; scopeKey: string }
-type Direction = 'ProfileType.buy' | 'ProfileType.sell';
+/**
+ * Add a payment account (owner, 27 Dec 2026), one question a screen: what it is for, the bank, the number, then "Is this you?".
+ * Opened from top up or withdraw it knows the way already and starts at the bank, and saving goes back there with the account chosen.
+ * The holder's name is asked for by itself once the number is whole; the server refuses an account in another name (_pay_04). Ways that
+ * need nothing typed (a one-time account, OPay) are not offered here: top up makes those itself. What was typed is kept for this visit only.
+ */
+interface NewProfileProps { walletId?: string; methodId?: string; profileType?: string; scopeKey?: string }
+type Draft = { at: number; buy: boolean | null; walletId?: string; methodId?: string; network: string | null; bank: Bank | null; number: string; holder: { key: string; name: string } | null };
+const digits = (v: string, most: number) => v.replace(/\D/g, '').slice(0, most);
 
-const NUBAN = 10;
-const POPULAR = [/^opay/i, /^moniepoint/i, /^palmpay/i, /^kuda/i, /^access bank$/i, /^guaranty trust|^gtbank/i, /^zenith/i, /^first bank/i, /^united bank for africa|^uba$/i, /^wema/i];
-
-async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const jwt = await ensureSession();
-  if (!jwt) throw new Error('no session');
-  const res = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  return res.json();
-}
-
-/* ── The bank picker ───────────────────────────────────────────────────── */
-
-function BankField({ methodId, bank, onBank }: { methodId: string; bank: BankModel | null; onBank: (b: BankModel) => void }) {
-  const { theme } = useTheme();
-  const { t, lang } = useLanguage();
-  const [banks, demandBanks] = useDemandState<BankModel[]>([], { key: 'banksModel', persist: true, scope: 'payment_flow', deps: [lang] });
-  const [sheetId, sheet, sheetOpen, sheetState] = useSelectionController();
-  const [query, setQuery] = useState('');
-
-  const load = useCallback(() => {
-    demandBanks(async ({ set }) => {
-      sheet.setSelectionState('loading');
-      try {
-        const r = await postJson<{ status: string; banks: BankModel[] }>('/api/banks', { methodId });
-        if (r.status !== 'BankStatus.success') throw new Error(r.status);
-        const list = [...(r.banks || [])].sort((a, b) => a.name.localeCompare(b.name));
-        set(list);
-        sheet.setSelectionState(list.length ? 'data' : 'empty');
-      } catch (err) {
-        console.error('[BankField] load failed:', err);
-        sheet.setSelectionState('error');
-      }
-    });
-  }, [demandBanks, methodId, sheet]);
-
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? banks.filter((b) => b.name.toLowerCase().includes(q)) : banks;
-  }, [banks, query]);
-  // The banks most people use, first, while nothing is typed (Flutterwave lists 700+ alphabetically).
-  const popular = useMemo(() => (query.trim() ? [] : POPULAR.map((re) => banks.find((b) => re.test(b.name))).filter((b): b is BankModel => !!b)), [banks, query]);
-  const rest = popular.length ? shown.filter((b) => !popular.includes(b)) : shown;
-
-  const open = () => {
-    setQuery('');
-    sheet.setSelectionState(banks.length ? 'data' : 'loading');
-    sheet.open();
-    if (!banks.length) load();
-  };
-
-  return (
-    <>
-      <ChoiceRow
-        title={t('bank_label')}
-        icon={bank ? <BankBadge name={bank.name} /> : <MethodIcon checker="PaymentMethod.bank_transfer" />}
-        value={bank?.name}
-        placeholder={t('select_banks')}
-        onClick={open}
-      />
-      <SelectionViewer
-        historyRoute="new-profile-bank"
-        id={sheetId}
-        isOpen={sheetOpen}
-        onClose={sheet.close}
-        titleProp={{ text: t('select_banks'), textColor: theme === 'light' ? '#000' : '#fff' }}
-        cancelButton={{ position: 'right', onClick: sheet.close, view: <DialogCancel /> }}
-        searchProp={{
-          text: t('payx_search_banks'),
-          onChange: setQuery,
-          background: 'var(--sunken)',
-          textColor: theme === 'light' ? '#000' : '#fff',
-          padding: { l: '4px', r: '4px', t: '0px', b: '0px' },
-          autoFocus: false,
-        }}
-        loadingProp={{ view: <PageLoading /> }}
-        noResultProp={{ view: <NoResultsView text={t('payx_no_bank_match')} buttonText={t('try_again')} onButtonClick={load} /> }}
-        errorProp={{ view: <ErrorView text={t('payx_load_failed')} buttonText={t('try_again')} onButtonClick={load} /> }}
-        layoutProp={{ gapBetweenHandleAndTitle: '16px', gapBetweenTitleAndSearch: '8px', gapBetweenSearchAndContent: '12px', backgroundColor: 'var(--bg)', handleColor: '#888', handleWidth: '48px', maxWidth: '640px' }}
-        childrenDirection="vertical"
-        snapPoints={[0, 1]}
-        initialSnap={1}
-        closeThreshold={0.2}
-        selectionState={banks.length && !shown.length ? 'empty' : sheetState}
-        zIndex={1000}
-      >
-        {popular.length > 0 && <SheetHeading key="h-popular" text={t('payx_popular_banks')} />}
-        {popular.map((b) => (
-          <SheetRow key={`p-${b.id}-${b.code}`} icon={<BankBadge name={b.name} />} title={b.name} selected={bank?.code === b.code}
-            onClick={() => { onBank(b); sheet.close(); }} />
-        ))}
-        {popular.length > 0 && <SheetHeading key="h-all" text={t('payx_all_banks')} />}
-        {rest.map((b) => (
-          <SheetRow key={`${b.id}-${b.code}`} icon={<BankBadge name={b.name} />} title={b.name} selected={bank?.code === b.code}
-            onClick={() => { onBank(b); sheet.close(); }} />
-        ))}
-      </SelectionViewer>
-    </>
-  );
-}
-
-/* ── Bank account: bank, number, the name found by itself ─────────────── */
-
-type Lookup = { state: 'idle' } | { state: 'checking' } | { state: 'found'; name: string } | { state: 'not_found' } | { state: 'failed' };
-
-function BankAccountFields({ methodId, onChange }: { methodId: string; onChange: (v: { bank: BankModel; number: string; name: string } | null) => void }) {
-  const { t } = useLanguage();
-  const [bank, setBank] = useState<BankModel | null>(null);
-  const [number, setNumber] = useState('');
-  const [lookup, setLookup] = useState<Lookup>({ state: 'idle' });
-  const ask = useRef(0);
-
-  const check = useCallback(async (b: BankModel, n: string) => {
-    const mine = ++ask.current;
-    setLookup({ state: 'checking' });
-    try {
-      const r = await postJson<{ status: string; details?: { account_number: string; account_name: string } }>('/api/account-verification', { accountNumber: n, bankCode: b.code });
-      if (mine !== ask.current) return;   // an older answer; the number or bank changed since
-      if (r.status === 'AccountStatus.success' && r.details?.account_name) setLookup({ state: 'found', name: r.details.account_name });
-      else setLookup({ state: 'not_found' });
-    } catch (err) {
-      if (mine !== ask.current) return;
-      console.error('[BankAccount] lookup failed:', err);
-      setLookup({ state: 'failed' });
-    }
-  }, []);
-
-  useEffect(() => {
-    if (bank && number.length === NUBAN) void check(bank, number);
-    else { ask.current++; setLookup({ state: 'idle' }); }
-  }, [bank, number, check]);
-
-  useEffect(() => {
-    onChange(bank && lookup.state === 'found' ? { bank, number, name: lookup.name } : null);
-  }, [bank, number, lookup]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const status = lookup.state === 'found' ? 'valid' : lookup.state === 'not_found' || lookup.state === 'failed' ? 'error' : 'default';
-  const helper =
-    lookup.state === 'not_found' ? t('payx_account_not_found')
-    : lookup.state === 'failed' ? t('payx_lookup_failed')
-    : lookup.state === 'checking' ? t('payx_checking_account')
-    : number && number.length < NUBAN ? t('payx_digits_left', { n: String(NUBAN - number.length) })
-    : undefined;
-
-  return (
-    <>
-      <BankField methodId={methodId} bank={bank} onBank={(b) => setBank(b)} />
-      {bank && (
-        <section className={styles.group}>
-          <TextInput
-            id="accountNumber"
-            name="accountNumber"
-            label={t('account_number_label')}
-            hint={t('payx_account_number_hint')}
-            value={number}
-            onChange={(v) => setNumber(v.replace(/\D/g, '').slice(0, NUBAN))}
-            keyboardType="numeric"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={NUBAN}
-            autoComplete="off"
-            status={status}
-            helperText={helper}
-            suffix={lookup.state === 'checking' ? <span className={styles.spinner} aria-hidden="true" /> : lookup.state === 'found' ? <Check /> : undefined}
-            classNames={authFieldClasses(status)}
-          />
-          {lookup.state === 'failed' && (
-            <button type="button" className={styles.textButton} onClick={() => bank && check(bank, number)}>{t('try_again')}</button>
-          )}
-          {lookup.state === 'found' && (
-            <div className={styles.found} role="status">
-              <BankBadge name={bank.name} />
-              <span className={styles.foundText}>
-                <span className={styles.foundLabel}>{t('payx_account_holder')}</span>
-                <span className={styles.foundName}>{lookup.name}</span>
-                <span className={styles.foundNote}>{bank.name}  •••• {number.slice(-4)}</span>
-              </span>
-              <Check />
-            </div>
-          )}
-        </section>
-      )}
-    </>
-  );
-}
-
-/* ── Mobile money number ───────────────────────────────────────────────── */
-
-function PhoneField({ prefix, length, onPhone }: { prefix: string; length: number; onPhone: (p: string | null) => void }) {
-  const { t } = useLanguage();
-  const [v, setV] = useState('');
-  const done = v.length === length;
-  return (
-    <TextInput
-      id="phoneNumber"
-      name="phoneNumber"
-      label={t('phone_number_label')}
-      hint={t('phone_number_placeholder')}
-      value={v}
-      onChange={(x) => { const d = x.replace(/\D/g, '').slice(0, length); setV(d); onPhone(d.length === length ? `${prefix}${d}`.replace('+', '') : null); }}
-      prefix={`${prefix} `}
-      keyboardType="numeric"
-      inputMode="numeric"
-      maxLength={length}
-      status={done ? 'valid' : 'default'}
-      helperText={v && !done ? t('payx_digits_left', { n: String(length - v.length) }) : undefined}
-      classNames={authFieldClasses(done ? 'valid' : 'default')}
-    />
-  );
-}
-
-/* ── The page ──────────────────────────────────────────────────────────── */
-
-export default function NewProfilePage(props: NewProfileProps) {
+export default function NewProfilePage({ walletId, methodId, profileType, scopeKey = 'payment_flow' }: NewProfileProps) {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
   nav.title(t('page_title_new_profile'));
   const { userData } = useUserData();
-  const { walletId, methodId, profileType: fromFlow, scopeKey } = props;
-  const inFlow = !!fromFlow && !!methodId;
-
-  const [direction, setDirection] = useState<Direction>((fromFlow as Direction) || 'ProfileType.sell');
-  const buy = direction === 'ProfileType.buy';
+  const me = userData?.usersId ?? '', inFlow = !!profileType && !!methodId;
+  const EMPTY: Draft = { at: 0, buy: inFlow ? profileType === 'ProfileType.buy' : null, walletId, methodId, network: null, bank: null, number: '', holder: null };
+  const [d, , setD] = useDemandState<Draft>(EMPTY, { key: `pay-account:${me}:${profileType ?? ''}:${methodId ?? ''}`, scope: 'secondary_flow', deps: [me] });
   const [profiles, , setProfiles] = usePaymentProfileModel(lang, scopeKey);
-  const [wallet, setWallet] = useState<PaymentWalletModel | null>(null);
-  const [method, setMethod] = useState<PaymentMethodModel | null>(null);
-  const [network, setNetwork] = useState<PaymentNetworkModel | null>(null);
-  const [details, setDetails] = useState<ProfileModel | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [nameRefused, setNameRefused] = useState(false);   // _pay_04: the account is in another name
-  const errorDialog = useDialog();
-  const savedDialog = useDialog();
+  const [typed, setTyped] = useState('');
+  const [looking, setLooking] = useState<'no' | 'yes' | 'not_found' | 'failed'>('no');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [currencies, setCurrencies] = useState(false);     // the list of currencies is open
+  const put = useCallback((patch: Partial<Draft>) => { setD((was) => ({ ...was, ...patch })); setProblem(null); }, [setD]);
 
-  const checker = method?.paymentMethodChecker || '';
-  const noDetails = NO_DETAILS_METHODS.has(checker);
-  const needsNetwork = checker === 'PaymentMethod.mobile_money' && (method?.paymentMethodNetwork?.length ?? 0) > 0;
+  const buy = d.buy ?? false;
+  const { data, failed, again } = usePayWays(buy, d.walletId);
+  const ways = (data?.ways ?? []).filter((w) => !NO_DETAILS_METHODS.has(w.payment_method_checker));
+  const way: Way | undefined = ways.find((w) => w.payment_method_id === d.methodId) ?? (ways.length === 1 ? ways[0] : undefined);
+  const checker = way?.payment_method_checker ?? '', byBank = checker === 'PaymentMethod.bank_transfer' || checker === 'PaymentMethod.ussd', numbered = checker === 'PaymentMethod.bank_transfer';
+  const networks = checker === 'PaymentMethod.mobile_money' ? way?.payment_method_network ?? [] : [];
+  const { banks, failed: banksFailed, again: banksAgain } = useBanks(way?.payment_method_id, byBank);
+  const phoneLength = way?.country_phone_digit ?? 10, key = numbered ? holderKey(d.bank, d.number) : '', holder = key && d.holder?.key === key ? d.holder.name : null;
 
-  const pickDirection = (d: Direction) => {
-    if (d === direction) return;
-    setDirection(d); setWallet(null); setMethod(null); setNetwork(null); setDetails(null);
-  };
-  const onWallet = useCallback((w: PaymentWalletModel) => {
-    if (wallet?.paymentWalletId === w.paymentWalletId) return;
-    setWallet(w); if (!methodId) { setMethod(null); setDetails(null); }
-  }, [wallet, methodId]);
-  const onMethod = useCallback((m: PaymentMethodModel) => {
-    if (method?.paymentMethodId === m.paymentMethodId) return;
-    setMethod(m); setNetwork(null); setDetails(null);
-  }, [method]);
-
-  // What gets saved, by method.
+  // The name, once the number is whole. An answer for an older number is dropped.
+  const ask = useRef(0);
+  const find = useCallback(async (bankCode: string, number: string, forKey: string) => {
+    const mine = ++ask.current;
+    setLooking('yes');
+    const r = await postJson<{ status: string; details?: { account_name?: string } }>('/api/account-verification', { accountNumber: number, bankCode }).catch(() => null);
+    if (mine !== ask.current) return;
+    const name = r?.status === 'AccountStatus.success' ? r.details?.account_name : null;
+    if (name) put({ holder: { key: forKey, name } });
+    setLooking(name ? 'no' : r ? 'not_found' : 'failed');
+  }, [put]);
   useEffect(() => {
-    if (!method || !userData) return;
-    if (noDetails) setDetails(new ProfileModel().copyWith({ phone: userData.usersPhone, ...{
-      'PaymentMethod.private_account': { privateAccount: true },
-      'PaymentMethod.opay': { opay: true },
-      'PaymentMethod.e_naira': { eNaira: true },
-      'PaymentMethod.direct_debit': { directDebit: true },
-    }[checker] }));
-  }, [method, noDetails, checker, userData]);
-
-  const ready = !!method && !!details && (!needsNetwork || !!network) && !nameRefused;
-  useEffect(() => { setNameRefused(false); }, [details]);
-
-  const readBack = async (): Promise<PaymentProfileModel | null> => {
-    const { data } = await supabaseBrowser.rpc(buy ? 'fetch_top_up_profiles' : 'fetch_withdraw_profiles', {
-      p_locale: lang, p_limit_by: 100, p_method_id: method!.paymentMethodId, p_after_profiles: new PaginateModel().toJson(),
-    });
-    const rows = ((data || []) as BackendPaymentProfileModel[]).map((r) => new PaymentProfileModel(r));
-    return rows[rows.length - 1] ?? null;
-  };
+    if (!key || holder) { ask.current++; setLooking('no'); return; }
+    void find(key.split('|')[0], key.split('|')[1], key);
+  }, [key, holder, find]);
 
   const save = async () => {
-    if (!userData || !method || !details || saving) return;
-    setSaving(true);
+    if (busy || !way || !userData) return;
+    setBusy(true); setProblem(null);
+    const details = new ProfileModel().copyWith(byBank
+      ? { phone: userData.usersPhone, bankCode: d.bank?.code, bankName: d.bank?.name, ...(numbered ? { accountNumber: d.number, fullname: holder } : {}) }
+      : { phone: `${way.country_phone_code ?? ''}${d.number}`.replace('+', ''), network: d.network });
     try {
-      const { data, error } = await supabaseBrowser.rpc('submit_or_update_user_profile', {
-        p_locale: lang,
-        p_method_id: method.paymentMethodId,
-        p_profile_type: direction,
-        p_profile_data: noDetails ? NO_DETAILS_DATA[checker] : details.toJson(),
-        ...(buy ? { p_buy_status: true } : { p_sell_status: true }),
+      const { data: r, error } = await supabaseBrowser.rpc('submit_or_update_user_profile', {
+        p_locale: lang, p_method_id: way.payment_method_id, p_profile_type: buy ? 'ProfileType.buy' : 'ProfileType.sell', p_profile_data: details.toJson(), ...(buy ? { p_buy_status: true } : { p_sell_status: true }),
       });
       if (error) throw error;
-      if (data?.status === 'PaymentProfile.name_mismatch') { setNameRefused(true); setSaving(false); return; }
-      let saved: PaymentProfileModel | null = null;
-      if (data?.status === 'PaymentProfile.success' && data.payment_profile_details) saved = new PaymentProfileModel(data.payment_profile_details);
-      else if (data?.status === 'PaymentProfile.exists') saved = await readBack();
-      if (!saved) throw new Error(data?.status || 'not saved');
-
-      // Newest first, the same order the flow reads: it chooses this account when the person returns.
-      setProfiles([saved, ...profiles.filter((p) => p.paymentProfileId !== saved!.paymentProfileId)]);
-      setSaving(false);
-      if (inFlow) await nav.pop();
-      else savedDialog.open(<p className={styles.dialogText}>{t('payx_account_saved')}</p>);
-    } catch (err) {
-      console.error('[NewProfile] save failed:', err);
-      setSaving(false);
-      errorDialog.open(<p className={styles.dialogText}>{t('payx_save_failed')}</p>);
+      if (r?.status === 'PaymentProfile.name_mismatch') { setProblem(t('payx_name_mismatch')); setBusy(false); return; }
+      let row = r?.status === 'PaymentProfile.success' ? r.payment_profile_details as BackendPaymentProfileModel : null;
+      if (r?.status === 'PaymentProfile.exists') {
+        const { data: list } = await supabaseBrowser.rpc(buy ? 'fetch_top_up_profiles' : 'fetch_withdraw_profiles', { p_locale: lang, p_limit_by: 100, p_method_id: way.payment_method_id, p_after_profiles: new PaginateModel().toJson() });
+        const rows = (list ?? []) as BackendPaymentProfileModel[];
+        row = rows.find((x) => !numbered || x.payment_details?.account_number === d.number) ?? rows.at(-1) ?? null;
+      }
+      if (!row) throw new Error(r?.status ?? 'not saved');
+      if (inFlow) {
+        // First in the list the flow holds: it chooses this account when the person is back.
+        const made = new PaymentProfileModel(row);
+        setProfiles([made, ...profiles.filter((p) => p.paymentProfileId !== made.paymentProfileId)]);
+        setD(EMPTY);
+        await nav.pop();
+        return;
+      }
+      setSaved(true);
+    } catch (e) {
+      console.error('[PaymentAccount] save failed:', e);
+      setProblem(t('payx_save_failed'));
     }
+    setBusy(false);
   };
 
-  const heading = inFlow
-    ? (checker === 'PaymentMethod.ussd' ? t('payx_add_your_bank') : checker === 'PaymentMethod.mobile_money' ? t('payx_add_number') : t('payx_add_bank_account'))
-    : t('new_profile_text');
-  const lead = inFlow
-    ? (buy ? (checker === 'PaymentMethod.ussd' ? t('payx_add_ussd_lead') : t('payx_add_topup_lead')) : t('payx_add_withdraw_lead'))
-    : t('payment_account_intro');
+  const use = t(buy ? 'pa_in' : 'pa_out');
+  const card = (live: boolean) => byBank || !way
+    ? <AccountCard bank={d.bank?.name} number={checker === 'PaymentMethod.ussd' ? undefined : d.number} holder={checker === 'PaymentMethod.ussd' ? undefined : holder} use={use} live={live} />
+    : <AccountCard bank={d.network ?? way.payment_method_identity} number={d.number} places={phoneLength} use={use} live={live} />;
+  const scene = (s: string) => <FeedScene scene={s} still />;
+  const steps: Step[] = [];
+  const next = (i: number) => i + 1;
+  if (!inFlow) steps.push({ id: 'for', name: t('pa_s_for'), title: t('pa_for'), ready: d.buy !== null, problem: t('pa_for_need'), summary: use,
+    body: <ChoiceTiles label={t('pa_for')} value={d.buy === null ? null : d.buy ? 'in' : 'out'} onPick={(v) => put({ ...EMPTY, buy: v === 'in', at: 1 })}
+      options={[{ value: 'out', label: t('pa_out'), note: t('pa_out_note'), picture: scene('money') }, { value: 'in', label: t('pa_in'), note: t('pa_in_note'), picture: scene('world') }]} /> });
+  // One way in their own currency needs no question: it stands after the rest, and the last look opens it.
+  const wallet = data?.wallets.find((w) => w.payment_wallet_id === (d.walletId ?? data.walletId)), settled = ways.length === 1;
+  const wayStep: Step = { id: 'way', name: t('pa_s_way'), title: t(buy ? 'pa_way_in' : 'pa_way_out'), ready: !!way, optional: settled, problem: t('pa_way_need'), summary: [way?.payment_method_identity, wallet?.payment_wallet_currency].filter(Boolean).join(', '),
+    body: <div className={styles.section}>
+      {ways.length ? <ChoiceTiles label={t(buy ? 'pa_way_in' : 'pa_way_out')} value={way?.payment_method_id ?? null} onPick={(id) => put({ methodId: id, ...(id === way?.payment_method_id ? {} : { network: null, bank: null, number: '' }) })}
+        options={ways.map((w) => ({ value: w.payment_method_id, label: w.payment_method_identity, note: methodNote(w.payment_method_checker, t), picture: scene(w.payment_method_checker === 'PaymentMethod.bank_transfer' ? 'money' : 'tech') }))} /> : <p className={styles.said}>{t('payx_no_methods')}</p>}
+      {(data?.wallets.length ?? 0) > 1 && <>
+        <h3 className={styles.sub}>{t('pa_currency')}</h3>
+        <ul className={styles.rows}>{data!.wallets.filter((w) => currencies || w === wallet).map((w) => (
+          <li key={w.payment_wallet_id}><button type="button" className={styles.row} aria-expanded={currencies} onClick={() => { if (currencies && w !== wallet) put({ at: 1, walletId: w.payment_wallet_id, methodId: undefined, network: null, bank: null, number: '' }); setCurrencies(!currencies); }}>
+            <WalletMark wallet={w} /><span>{w.payment_wallet_identity}<small>{w.payment_wallet_currency}</small></span>{w === wallet && (currencies ? <Check /> : <em>{t('tr_change')}</em>)}</button></li>
+        ))}</ul>
+      </>}
+    </div> };
+  const asksWay = !inFlow && d.buy !== null && !!data;
+  if (asksWay && !settled) steps.push(wayStep);
+  if (networks.length > 0) steps.push({ id: 'network', name: t('pa_s_network'), title: t('pa_network'), ready: !!d.network, problem: t('pa_network_need'), summary: d.network ?? '',
+    body: <div className={styles.banks}>{networks.map((n) => <button key={n.identity} type="button" className={styles.bank} aria-pressed={d.network === n.identity} onClick={() => put({ network: n.identity, at: next(d.at) })}><BankBadge name={n.identity} /><span>{n.identity}</span></button>)}</div> });
+  if (byBank) {
+    const matches = findBanks(banks, typed), usual = popular(banks), at = steps.length;
+    const pick = (b: Bank) => { setTyped(''); put({ bank: b, at: next(at) }); };
+    steps.push({ id: 'bank', name: t('bank_label'), title: t('pa_bank'), note: t(checker === 'PaymentMethod.ussd' ? 'payx_add_ussd_lead' : 'pa_bank_note'), ready: !!d.bank, problem: t('pa_bank_need'), summary: d.bank?.name ?? '',
+      body: <div className={styles.section}>
+        <TextInput id="pay-bank" name="pay-bank" label={t('pa_find')} hint={t('pa_find_hint')} value={typed} onChange={setTyped} autoComplete="off" disabled={!banks.length} classNames={authFieldClasses('default')} />
+        {!banks.length ? (banksFailed ? <p className={styles.said} role="alert">{t('payx_load_failed')}<button type="button" className={styles.quiet} onClick={banksAgain}>{t('try_again')}</button></p>
+          : <div className={styles.skeletons} aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} />)}</div>)
+        : typed.trim() ? (matches.length ? <ul className={styles.rows}>{matches.map((b) => <li key={`${b.id}-${b.code}`}><button type="button" className={styles.row} onClick={() => pick(b)}><BankBadge name={b.name} />{b.name}</button></li>)}</ul>
+          : <p className={styles.said} role="status">{t('payx_no_bank_match')}</p>)
+        : <>
+          {d.bank && !usual.some((b) => b.code === d.bank!.code) && <div className={styles.banks}><button type="button" className={styles.bank} aria-pressed onClick={() => pick(d.bank!)}><BankBadge name={d.bank.name} /><span>{d.bank.name}</span></button></div>}
+          {usual.length > 0 && <h3 className={styles.sub}>{t('payx_popular_banks')}</h3>}
+          <div className={styles.banks}>{(usual.length ? usual : banks.slice(0, 12)).map((b) => <button key={b.code} type="button" className={styles.bank} aria-pressed={d.bank?.code === b.code} onClick={() => pick(b)}><BankBadge name={b.name} /><span>{b.name}</span></button>)}</div>
+        </>}
+      </div> });
+  }
+  if (numbered) {
+    const left = NUBAN - d.number.length, wrong = looking === 'not_found' || looking === 'failed';
+    const says = looking === 'yes' ? t('payx_checking_account') : looking === 'not_found' ? t('payx_account_not_found') : looking === 'failed' ? t('payx_lookup_failed') : d.number && left > 0 ? t('payx_digits_left', { n: String(left) }) : null;
+    steps.push({ id: 'number', name: t('payx_account_number'), title: t('pa_number'), note: t('pa_number_note'), ready: !!holder, said: !!says, problem: t('pa_number_need'), summary: d.number,
+      body: <div className={styles.section}>
+        <TextInput id="pay-number" name="pay-number" label={t('payx_account_number')} hint={t('payx_account_number_hint')} value={d.number} onChange={(v) => put({ number: digits(v, NUBAN) })} inputMode="numeric" maxLength={NUBAN} autoFocus autoComplete="off" classNames={authFieldClasses(wrong ? 'error' : holder ? 'valid' : 'default')} />
+        {says && <p className={styles.said} role={wrong ? 'alert' : 'status'}>{looking === 'yes' && <i className={styles.spinner} aria-hidden="true" />}{says}{looking === 'failed' && d.bank && <button type="button" className={styles.quiet} onClick={() => void find(d.bank!.code, d.number, key)}>{t('try_again')}</button>}</p>}
+        {card(false)}
+      </div> });
+  }
+  if (way && !byBank) steps.push({ id: 'phone', name: t('phone_number_label'), title: t('pa_phone'), ready: d.number.length === phoneLength, problem: t('payx_digits_left', { n: String(phoneLength - d.number.length) }), summary: `${way.country_phone_code ?? ''} ${d.number}`,
+    body: <div className={styles.section}>
+      <TextInput id="pay-phone" name="pay-phone" label={t('phone_number_label')} hint={t('phone_number_placeholder')} prefix={`${way.country_phone_code ?? ''} `} value={d.number} onChange={(v) => put({ number: digits(v, phoneLength) })} inputMode="numeric" maxLength={phoneLength} autoFocus classNames={authFieldClasses(d.number.length === phoneLength ? 'valid' : 'default')} />
+      {card(false)}
+    </div> });
+
+  if (asksWay && settled && data.wallets.length > 1) steps.push(wayStep);
+
+  const at = Math.min(d.at, steps.length), choosing = d.buy !== null || inFlow;
+  const back = () => { if (saved || at === 0) void nav.pop(); else put({ at: at - 1 }); };
+  // Past the first question everything rests on the ways this person has.
+  const waiting = choosing && at > 0 && !data || inFlow && !data;
+  const nothing = !!data && choosing && !ways.length && (data.wallets.length < 2 || data.ways.length > 0) && (inFlow || at > 0);
+  const heading = inFlow ? t(checker === 'PaymentMethod.ussd' ? 'payx_add_your_bank' : checker === 'PaymentMethod.mobile_money' ? 'payx_add_number' : 'payx_add_bank_account') : t('new_profile_text');
 
   return (
-    <Scaffold
-      bodyClassName={styles.body}
-      appBar={<Header title={heading} theme={theme} onBack={() => nav.pop()} position="static" />}
-    >
-      <div className={styles.content}>
-        <header className={styles.intro}>
-          <MethodIcon checker={method?.paymentMethodChecker || 'PaymentMethod.bank_transfer'} size="lg" />
-          <p className={styles.lead}>{lead}</p>
-        </header>
-
-        {!inFlow && (
-          <section className={styles.group}>
-            <h2 className={styles.groupTitle}>{t('payx_use_it_to')}</h2>
-            <div className={styles.segment} role="radiogroup" aria-label={t('payx_use_it_to')}>
-              {(['ProfileType.sell', 'ProfileType.buy'] as Direction[]).map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={direction === d}
-                  className={`${styles.segmentOption} ${direction === d ? styles.segmentOn : ''}`} onClick={() => pickDirection(d)}>
-                  <span className={styles.segmentTitle}>{t(d === 'ProfileType.sell' ? 'payx_receive_withdrawals' : 'payx_pay_top_ups')}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* In a flow the wallet and method are known; they are still mounted (hidden) so the method's details load. */}
-        <div className={inFlow ? styles.hidden : styles.stack}>
-          <PaymentWallet key={direction} profileType={direction} onWalletData={onWallet} paymentWalletId={walletId} modify={!inFlow} scopeKey={scopeKey} />
-          {wallet && (
-            <PaymentMethod key={`${direction}-${wallet.paymentWalletId}`} profileType={direction} walletId={wallet.paymentWalletId}
-              onMethodSelect={onMethod} paymentMethodId={methodId} modify={!inFlow} scopeKey={scopeKey} />
-          )}
+    <Scaffold appBar={<Header title={heading} theme={theme} onBack={back} position="static" />}>
+      {saved ? (
+        <div className={styles.done}>
+          <h2>{t('pa_saved')}</h2><p>{t(buy ? 'pa_saved_in' : 'pa_saved_out')}</p>
+          {card(true)}
+          <FloatingActionSpacer /><FloatingAction label={t('steps_done')} onClick={() => { setD(EMPTY); void nav.pop(); }} align="center" wide />
         </div>
-
-        {method && needsNetwork && (
-          <PaymentNetwork key={`network-${method.paymentMethodId}`} paymentMethodId={method.paymentMethodId} onNetworkSelect={setNetwork} scopeKey={scopeKey} />
-        )}
-
-        {method && userData && checker === 'PaymentMethod.bank_transfer' && (
-          <BankAccountFields key={method.paymentMethodId} methodId={method.paymentMethodId}
-            onChange={(v) => setDetails(v ? new ProfileModel().copyWith({ phone: userData.usersPhone, bankCode: v.bank.code, bankName: v.bank.name, accountNumber: v.number, fullname: v.name }) : null)} />
-        )}
-        {method && userData && checker === 'PaymentMethod.ussd' && (
-          <UssdBank methodId={method.paymentMethodId} onBank={(b) => setDetails(new ProfileModel().copyWith({ phone: userData.usersPhone, bankCode: b.code, bankName: b.name }))} />
-        )}
-        {method && userData && checker === 'PaymentMethod.mobile_money' && (!needsNetwork || network) && (
-          <section className={styles.group}>
-            <PhoneField prefix={method.countryPhoneCode} length={method.countryPhoneDigits}
-              onPhone={(p) => setDetails(p ? new ProfileModel().copyWith({ phone: p, network: network?.identity }) : null)} />
-          </section>
-        )}
-        {method && noDetails && <p className={styles.note}>{t('payx_nothing_to_fill')}</p>}
-        {nameRefused && <p className={styles.refused} role="alert">{t('payx_name_mismatch')}</p>}
-
-        {method && (
-          <button type="button" className={styles.primary} onClick={save} disabled={!ready || saving} aria-busy={saving}>
-            {saving ? <span className={styles.spinnerOnAccent} aria-hidden="true" /> : t('payx_save_account')}
-          </button>
-        )}
-      </div>
-
-      <errorDialog.DialogViewer
-        historyRoute="new-profile-error"
-        title={t('error_saving_profile')}
-        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
-        showCancel={false}
-        closeOnBackdrop
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
-      <savedDialog.DialogViewer
-        title={t('success_text')}
-        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: async () => { savedDialog.close(); await nav.pop(); } }]}
-        showCancel={false}
-        closeOnBackdrop={false}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
+      ) : waiting ? (
+        failed ? <div className={styles.failed}><p>{t('payx_load_failed')}</p><button type="button" className={styles.quiet} onClick={again}>{t('try_again')}</button></div> : <div className={styles.wait}><PageLoading card /></div>
+      ) : nothing ? (
+        <div className={styles.failed}><Check /><h2>{t('pa_nothing')}</h2><p>{t(buy ? 'pa_nothing_in' : 'payx_no_methods')}</p>{!inFlow && <button type="button" className={styles.quiet} onClick={() => put({ at: 0 })}>{t('pa_again')}</button>}</div>
+      ) : (
+        <Steps steps={steps} at={at} onAt={(i) => put({ at: i })} preview={card(true)} lastTitle={t(numbered ? 'pa_l_title' : 'pa_l_ready')} lastNote={t(buy ? 'payx_add_topup_lead' : 'payx_add_withdraw_lead')} error={problem}
+          finish={{ label: t('payx_save_account'), run: () => void save() }} finishing={busy} />
+      )}
     </Scaffold>
   );
 }
 
-function UssdBank({ methodId, onBank }: { methodId: string; onBank: (b: BankModel) => void }) {
-  const [bank, setBank] = useState<BankModel | null>(null);
-  return <BankField methodId={methodId} bank={bank} onBank={(b) => { setBank(b); onBank(b); }} />;
+/** A currency's flag, or its letters. */
+function WalletMark({ wallet: w }: { wallet: Wallet }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a small flag from our own storage
+  return w.payment_wallet_image ? <img src={w.payment_wallet_image} alt="" width={40} height={40} className={styles.flag} /> : <BankBadge name={w.payment_wallet_currency} />;
 }
