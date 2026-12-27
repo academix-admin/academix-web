@@ -158,7 +158,7 @@ export function useJoinGame(game: GameToJoin | null, on: { joined: (quiz: UserDi
     dismissProblem: () => setProblem(null),
     pay: () => { void send(null); },
     topUp,
-    playCredit: () => away('play_credit'),
+    playCredit: () => away('play_credit', { joining: true }),
     money: { price, balance, credit, split, short, known },
     sheet: { id: sheetId, ref: sheetRef, isOpen: sheetOpen, close: sheet.close },
   };
