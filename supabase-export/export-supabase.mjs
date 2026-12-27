@@ -102,7 +102,16 @@ async function schemaList() {
   return rows.map((r) => r.nspname);
 }
 
-async function q(sql) { try { return await runSQL(sql); } catch (e) { console.warn("  (section skipped) " + e.message.split("\n")[0]); return []; } }
+// A read that fails is tried again, then stops the export: a copy with a section missing reads as if the live database had lost it.
+async function q(sql) {
+  for (let i = 1; ; i++) {
+    try { return await runSQL(sql); } catch (e) {
+      console.warn(`  (read failed, try ${i}) ` + e.message.split("\n")[0]);
+      if (i === 4) throw e;
+      await new Promise((r) => setTimeout(r, i * 2000));
+    }
+  }
+}
 
 async function exportSchemaDDL(schemas) {
   console.log("Exporting schema DDL...");
