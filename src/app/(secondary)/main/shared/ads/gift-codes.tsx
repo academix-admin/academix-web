@@ -1,5 +1,6 @@
 'use client';
 
+import { getSiteUrl } from '@/lib/site-url';
 import { useState } from 'react';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
@@ -46,7 +47,7 @@ export default function GiftCodes() {
 
   const copy = async (text: string) => { try { await navigator.clipboard.writeText(text); toast.show({ id: 'gift-copied', tone: 'success', message: t('gift_copied') }); } catch { /* no clipboard */ } };
   const share = async (g: Gift) => {
-    const text = t('gift_share_text', { amount: naira(g.unit, lang), code: g.code }), url = withRef(`${window.location.origin}/`, userData?.usersUsername);
+    const text = t('gift_share_text', { amount: naira(g.unit, lang), code: g.code }), url = withRef(`${getSiteUrl()}/`, userData?.usersUsername);
     if (!navigator.share) { await copy(`${text} ${url}`); return; }
     try { await navigator.share({ text, url }); } catch { /* they changed their mind */ }
   };

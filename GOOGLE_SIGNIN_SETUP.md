@@ -9,7 +9,7 @@ APIs & Services → **Credentials** → your OAuth 2.0 Client ID:
 - **Authorized JavaScript origins:**
   - `https://academix-web.vercel.app`
   - `http://localhost:3000`
-  - (later) `https://academix.com`
+  - (later) `https://academix4u.com`
 - **Authorized redirect URIs** — this is **Supabase's** callback, not the app's:
   - `https://<YOUR-PROJECT-REF>.supabase.co/auth/v1/callback`
     (find the exact value in Supabase → Authentication → Providers → Google → "Callback URL")
@@ -20,11 +20,11 @@ APIs & Services → **Credentials** → your OAuth 2.0 Client ID:
 - **Authentication → Providers → Google → Enable.** Paste `GOOGLE_CLIENT_ID` and
   `GOOGLE_CLIENT_SECRET` (the values already in `.env.local`). Save.
 - **Authentication → URL Configuration:**
-  - **Site URL:** `https://academix-web.vercel.app` (change to `https://academix.com` later).
+  - **Site URL:** `https://academix-web.vercel.app` (change to `https://academix4u.com` later).
   - **Redirect URLs (allow-list)** — add each:
     - `https://academix-web.vercel.app/auth/callback`
     - `http://localhost:3000/auth/callback`
-    - (later) `https://academix.com/auth/callback`
+    - (later) `https://academix4u.com/auth/callback`
 - **Account linking (merge):** Supabase automatically links a Google identity to an
   existing email/password user **when the email is verified** (Google verifies it) — same
   `user.id`, one person. Keep email confirmations enabled; no extra setting needed for the
@@ -32,8 +32,8 @@ APIs & Services → **Credentials** → your OAuth 2.0 Client ID:
 
 ## 3. App env (optional, for the domain swap)
 - `NEXT_PUBLIC_SITE_URL` — leave unset and the app uses the current browser origin (works on
-  vercel + previews + localhost). When `academix.com` goes live, set it to
-  `https://academix.com` (Vercel env) and every OAuth redirect follows — no code change.
+  vercel + previews + localhost). When `academix4u.com` goes live, set it to
+  `https://academix4u.com` (Vercel env) and every OAuth redirect follows — no code change.
 
 ---
 

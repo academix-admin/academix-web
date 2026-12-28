@@ -1,3 +1,4 @@
+import { getSiteUrl } from '@/lib/site-url';
 import type { SealKind } from '@/components/Seal/Seal';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { reportError } from '@/lib/report-error';
@@ -170,6 +171,5 @@ export function joinQuizChannel(
 
 /** The public link of a quiz. */
 export function quizUrl(code: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://academix-web.vercel.app';
-  return `${origin}/q/${code}`;
+  return `${getSiteUrl()}/q/${code}`;
 }

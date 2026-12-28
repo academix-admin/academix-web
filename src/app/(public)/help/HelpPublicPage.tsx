@@ -27,7 +27,9 @@ export default function HelpPublicPage({ first, slug, write = false }: { first: 
   const [canBack, setCanBack] = useState(false);
   useEffect(() => setCanBack(window.history.length > 1), []);
   const shown = data ?? first, a = slug ? shown?.articles.find((x) => x.slug === slug) : undefined, me = hasValidSession ? userData : null;
-  const article = (x: { slug: string }) => router.push(`/help/${x.slug}`), writeTo = (from: string, text?: string) => router.push(`/help/write?from=${encodeURIComponent(from)}${text ? `&q=${encodeURIComponent(text)}` : ''}`);
+  // In the app's web view the next page has no header of its own either.
+  const go = (path: string, ask: Record<string, string> = {}) => { const s = new URLSearchParams({ ...(inApp && { req: q.get('req') ?? '' }), ...ask }).toString(); router.push(path + (s && `?${s}`)); };
+  const article = (x: { slug: string }) => go(`/help/${x.slug}`), writeTo = (from: string, text?: string) => go('/help/write', { from, ...(text && { q: text }) });
   return (
     <main className={styles.main} data-bare={inApp}>
       {!inApp && <PinnedHeader title={t('help_text')} theme={theme} showBack={canBack || !!slug || write} onBack={() => (canBack ? router.back() : router.replace(slug || write ? '/help' : '/'))}

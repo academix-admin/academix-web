@@ -10,7 +10,7 @@ import styles from './SocialAuthButtons.module.css';
  *
  * Provider-extensible: add facebook/github/apple to PROVIDERS + the `providers` prop and
  * they render with no other change. The redirect base is env-swappable via
- * `authRedirectUrl` (vercel today, academix.com later). One button component shared by
+ * `authRedirectUrl` (the address the person is on). One button component shared by
  * /login and /signup so both stay in sync.
  */
 

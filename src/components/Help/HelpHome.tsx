@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { Avatar } from '@academix-admin/avatar';
-import { CheckCircleIcon, ChevronRightIcon, CommentIcon, EditNoteIcon, FindIcon, WarningIcon } from '@/components/Icons/Icons';
+import { CheckCircleIcon, ChevronRightIcon, CommentIcon, FindIcon, WarningIcon } from '@/components/Icons/Icons';
 import { useLanguage } from '@/context/LanguageContext';
 import { findArticles, TOPICS, waitWords, type Article, type HelpMe, type HelpPublic, type TalkRow } from '@/lib/help/help-rules';
 import { momentWords } from '@/utils/moment-words';
+import MessageFab from './MessageFab';
 import TalkRows from './TalkRows';
 import styles from './Help.module.css';
 
@@ -23,17 +24,16 @@ export default function HelpHome({ data, failed, name, me, onRetry, onArticle, o
   const articles = data?.articles ?? [], team = data?.team ?? [], found = find.trim() ? findArticles(articles, find) : null, wait = waitWords(data?.minutes);
   const row = (a: Article) => <li key={a.slug}><button type="button" className={styles.row} onClick={() => onArticle(a)}><span>{a.title}</span><ChevronRightIcon size={20} /></button></li>;
   return (
-    <div className={styles.home}><div className={styles.homeGrid}>
+    <><div className={styles.home}><div className={styles.homeGrid}>
       <div className={styles.column}>
         {team.length > 0 && <ul className={styles.faces} aria-label={t('hc_team')}>{team.map((a, i) => <li key={`${a.name}${i}`} className={a.on ? styles.on : undefined}><Avatar src={a.image} name={a.name} size={48} /></li>)}</ul>}
         <header><h2 className={styles.hello}>{name && <span>{t('hc_hi', { name })}</span>}{t('hc_how')}</h2>{wait && <p className={styles.wait}>{t(wait[0], { n: wait[1] })}</p>}</header>
         {data?.status.map((s) => (
           <p key={s.id} className={styles.trouble} data-over={!!s.ended} role="status">{s.ended ? <CheckCircleIcon size={22} /> : <WarningIcon size={22} />}<span>{s.ended ? `${t('hc_fixed')} ${s.words}` : s.words}<small>{momentWords(s.ended ?? s.at, lang)}</small></span></p>
         ))}
-        <ul className={styles.card}>
-          {onMessages && <li><button type="button" className={styles.row} onClick={onMessages}><span className={styles.tile}><CommentIcon size={22} /></span><span>{t('hc_messages')}</span>{!!me?.new && <span className={styles.badge} aria-label={t('hc_new_n', { n: me.new })}>{me.new}</span>}<ChevronRightIcon size={20} /></button></li>}
-          <li><button type="button" className={styles.row} onClick={() => onWrite()}><span className={styles.tile}><EditNoteIcon size={22} /></span><span>{t('hc_write')}</span><ChevronRightIcon size={20} /></button></li>
-        </ul>
+        {onMessages && <ul className={styles.card}>
+          <li><button type="button" className={styles.row} onClick={onMessages}><span className={styles.tile}><CommentIcon size={22} /></span><span>{t('hc_messages')}</span>{!!me?.new && <span className={styles.badge} aria-label={t('hc_new_n', { n: me.new })}>{me.new}</span>}<ChevronRightIcon size={20} /></button></li>
+        </ul>}
         {me?.last && onTalk && <section className={styles.card}><h3 className={styles.cardTitle}>{t('hc_last')}</h3><TalkRows rows={[me.last]} onOpen={onTalk} /></section>}
       </div>
       <div className={styles.column}>
@@ -46,5 +46,6 @@ export default function HelpHome({ data, failed, name, me, onRetry, onArticle, o
         </section>
       </div>
     </div></div>
+    <MessageFab onWrite={() => onWrite()} /></>
   );
 }

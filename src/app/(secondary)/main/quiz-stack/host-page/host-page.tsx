@@ -1,5 +1,6 @@
 'use client';
 
+import { getSiteUrl } from '@/lib/site-url';
 import { withRef } from '@/lib/share/share-link';
 import { Scaffold, useNav } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
@@ -36,7 +37,7 @@ export default function HostPage({ hostId }: { hostId: string }) {
   const followers = h ? Math.max(0, h.followers + (following === h.you_follow ? 0 : following ? 1 : -1)) : 0;
 
   const share = async (topic: HostTopic) => {
-    const url = withRef(`${window.location.origin}/practise/${topic.topics_id}`, h?.host?.users_username);
+    const url = withRef(`${getSiteUrl()}/practise/${topic.topics_id}`, h?.host?.users_username);
     try {
       if (navigator.share) await navigator.share({ title: topic.topics_identity, url });
       else { await navigator.clipboard.writeText(url); toast.show({ id: 'hp-copied', tone: 'success', message: t('share_copied') }); }

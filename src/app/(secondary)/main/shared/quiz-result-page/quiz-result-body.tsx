@@ -1,5 +1,6 @@
 'use client';
 
+import { getSiteUrl } from '@/lib/site-url';
 import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
@@ -137,7 +138,7 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
           {slot}
           {/* Owner, 23 Dec: growth through sharing. Your result, with a link that brings friends in as yours. */}
           <button type="button" className={styles.challenge} onClick={async () => {
-            const url = withRef(`${window.location.origin}/signup`, userData?.usersUsername);
+            const url = withRef(`${getSiteUrl()}/signup`, userData?.usersUsername);
             const text = t('qr_challenge_text', { place: place(r.me.poolsMembersRank), right: String(r.me.poolsCompletedQuestionTrackerSize), total: String(r.me.challengeQuestionCount) });
             try {
               if (navigator.share) await navigator.share({ text, url });

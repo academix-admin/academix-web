@@ -63,7 +63,18 @@ const cspHeaderName = process.env.CSP_ENFORCE === 'true'
   ? 'Content-Security-Policy'
   : 'Content-Security-Policy-Report-Only';
 
+/**
+ * The first address keeps working after the move to our own (NEXT_PUBLIC_SITE_URL): its pages go to the same page there. Not /api
+ * (the apps already installed call it), nor /.well-known (what lets those apps open our links).
+ */
+const OLD_HOST = 'academix-web.vercel.app';
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/+$/, '');
+const moved = SITE !== '' && !SITE.endsWith(OLD_HOST);
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return moved ? [{ source: '/:path((?!api/|_next/|\\.well-known/).*)', has: [{ type: 'host' as const, value: OLD_HOST }], destination: `${SITE}/:path`, permanent: false }] : [];
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

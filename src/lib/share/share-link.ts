@@ -1,7 +1,8 @@
+import { getSiteUrl } from '@/lib/site-url';
+
 /** The link that brings a friend in: sign-up opens with you filled in as who invited them. The code on Profile holds the same link. */
 export function inviteUrl(username: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://academix-web.vercel.app';
-  return `${origin}/signup?invite=${encodeURIComponent(username.replace(/^@/, ''))}`;
+  return `${getSiteUrl()}/signup?invite=${encodeURIComponent(username.replace(/^@/, ''))}`;
 }
 
 /**

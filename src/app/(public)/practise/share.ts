@@ -1,3 +1,4 @@
+import { getSiteUrl } from '@/lib/site-url';
 import { withRef } from '@/lib/share/share-link';
 
 /**
@@ -6,7 +7,7 @@ import { withRef } from '@/lib/share/share-link';
  */
 export async function shareLink(path: string, text: string, username?: string | null): Promise<'shared' | 'copied' | 'failed'> {
   // Owner, 23 Dec: every shared link carries who sent it.
-  const url = withRef(`${window.location.origin}${path}`, username);
+  const url = withRef(`${getSiteUrl()}${path}`, username);
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ text, url });
