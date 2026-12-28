@@ -1,17 +1,14 @@
-// The feed's pictures, drawn here once for web and app: `node scripts/feed-scenes.mjs`.
-//   web: src/components/FeedScene/scenes.json, one SVG string per scene, moved by CSS classes (m-*).
-//   app: ../academix-app/assets/scenes/<scene>.json, the same scene as layers, moved by AnimatedBuilder.
-// One subject each, in the top 60% (the question covers the rest); transform-only motion. `@` marks an id made unique per card.
+// The quiz pictures, drawn here once for web and app: `node scripts/feed-scenes.mjs`.
+// A picture is put together from parts: a subject, a backdrop, a colour set, sometimes mirrored (scene-parts.mjs). The first twelve
+// subjects are whole scenes of their own and take only the colours. Each part is one small file, loaded when it is first shown.
+//   web: public/scenes/<part>.svg, moved by CSS classes (m-*), and src/lib/pictures/parts.json (words, colours).
+//   app: ../academix-app/assets/scenes/<part>.json as layers, moved by a painter, and lib/features/feed/scene_parts.dart.
+// Transform-only motion. `@` marks an id made unique per card.
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
+import { BACKS, FAMILY_WORDS, NAMES, SCENE_WORDS, SETS, SUBJECTS, WEAR } from './scene-parts.mjs';
 
-const LOOK = {
-  football: ['#04343a', '#0a5c4a', '#c8ff4d'], music: ['#4a0b45', '#a3195b', '#ffd23e'], food: ['#7a1f06', '#e2571a', '#ffe29a'],
-  nigeria: ['#123f2b', '#c98524', '#fff1b8'], science: ['#160f45', '#3a2fb0', '#7df3ff'], skills: ['#06415f', '#1f8fae', '#ffcf3f'],
-  nature: ['#6b3a05', '#e0a021', '#fff6d6'], money: ['#0b3b1c', '#1f7a35', '#ffd65a'], maths: ['#10254f', '#2456a8', '#ffd23e'],
-  words: ['#4a1230', '#b3405a', '#ffe0a3'], tech: ['#062b3a', '#0c7c86', '#8dffd9'], world: ['#0b2a63', '#2f7fd6', '#fff3a8'],
-};
 const R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const SCENES = {
   football: () => `<g class="beam"><path d="M30 60 230 470H-60Z" fill="#d9fff0" opacity=".13"/><path d="M370 60 170 470H460Z" fill="#d9fff0" opacity=".13"/></g>
@@ -33,7 +30,7 @@ const SCENES = {
     <path d="M320 462V150" stroke="#f3efe2" stroke-width="8" stroke-linecap="round"/><g class="flag" style="transform-origin:320px 190px"><path d="M316 156q-22 10-42 0v68q20 10 42 0Z" fill="#118a45"/><path d="M274 156q-20-10-42 0v68q22-10 42 0Z" fill="#fff"/><path d="M232 156q-22 10-42 0v68q20 10 42 0Z" fill="#118a45"/></g>
     <g class="drift" fill="none" stroke="#3a2510" stroke-width="5" stroke-linecap="round"><path d="M70 130q12-14 24 0 12-14 24 0"/><path d="M120 100q9-11 18 0 9-11 18 0"/></g>`,
   science: () => `${R(60, (i) => `<circle class="${i % 12 ? '' : 'twinkle'}" cx="${(i * 71) % 400}" cy="${(i * 113) % 520}" r="${i % 7 ? 1.6 : 3}" fill="#fff" opacity=".8"/>`)}
-    <ellipse cx="200" cy="300" rx="190" ry="54" fill="none" stroke="#7df3ff" stroke-width="3" opacity=".5" transform="rotate(-18 200 300)"/><circle cx="200" cy="300" r="112" fill="#ffb347"/><clipPath id="pl"><circle cx="200" cy="300" r="112"/></clipPath><g clip-path="url(#pl)"><g class="slide">${R(7, (i) => `<path d="M-100 ${200 + i * 34}q60-22 130 0t130 0 130 0 130 0v16q-60 18-130 0t-130 0-130 0-130 0Z" fill="${i % 2 ? '#ff7a45' : '#ffd38a'}" opacity=".75"/>`)}</g><path d="M200 188A112 112 0 0 1 200 412 170 170 0 0 0 200 188Z" fill="#5a1f4f" opacity=".5"/></g>
+    <ellipse cx="200" cy="300" rx="190" ry="54" fill="none" stroke="#7df3ff" stroke-width="3" opacity=".5" transform="rotate(-18 200 300)"/><circle cx="200" cy="300" r="112" fill="#ffb347"/><clipPath id="pl"><circle cx="200" cy="300" r="112"/></clipPath><g clip-path="url(#pl)"><g class="slide">${R(7, (i) => `<path d="M-100 ${200 + i * 34}q60-22 130 0t130 0 130 0 130 0 130 0v16q-60 18-130 0t-130 0-130 0-130 0-130 0Z" fill="${i % 2 ? '#ff7a45' : '#ffd38a'}" opacity=".75"/>`)}</g><path d="M200 188A112 112 0 0 1 200 412 170 170 0 0 0 200 188Z" fill="#5a1f4f" opacity=".5"/></g>
     <g class="orbit" style="transform-origin:200px 300px"><circle cx="374" cy="244" r="20" fill="#7df3ff"/><circle cx="380" cy="238" r="7" fill="#d9fbff"/></g>`,
   skills: () => `<circle cx="306" cy="150" r="52" fill="#ffcf3f"/><path d="M-10 330 70 250 140 312 230 220 410 340V420H-10Z" fill="#0b5877"/><path d="M-10 360H410V800H-10Z" fill="#2f9e74"/><path d="M160 360H240L420 800H-20Z" fill="#2b3a45"/><g class="road">${R(8, (i) => `<path d="M${198 - i * 1.6} ${330 + i * 62}h${4 + i * 3}l${1 + i} ${30 + i * 3}h${-6 - i * 5}Z" fill="#fff"/>`)}</g>
     <g class="hum"><ellipse cx="200" cy="458" rx="112" ry="14" fill="#14202a"/><path d="M110 372Q124 300 148 296H252Q276 300 290 372Z" fill="#e23b2e"/><path d="M134 366Q142 316 156 314H244Q258 316 266 366Z" fill="#bfeaf7"/><path d="M200 314H244Q258 316 266 366H222Z" fill="#8fcfe4"/><rect x="92" y="364" width="216" height="70" rx="22" fill="#e23b2e"/><rect x="92" y="402" width="216" height="32" rx="14" fill="#b3271d"/><rect x="104" y="378" width="38" height="18" rx="8" fill="#ffe27a"/><rect x="258" y="378" width="38" height="18" rx="8" fill="#ffe27a"/><rect x="164" y="404" width="72" height="20" rx="4" fill="#f5f5f0"/><rect x="106" y="428" width="38" height="30" rx="8" fill="#121a20"/><rect x="256" y="428" width="38" height="30" rx="8" fill="#121a20"/></g>
@@ -59,12 +56,16 @@ const SCENES = {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const tidy = (svg) => svg.replace(/\s*\n\s*/g, '').replace(/ class=""/g, '').replace(/id="(fb|pl)"/g, 'id="@$1"').replace(/#(fb|pl)\b/g, '#@$1');
-const web = {};
-for (const [key, draw] of Object.entries(SCENES)) {
-  const [from, to, hot] = LOOK[key];
-  web[key] = { from, to, hot, svg: tidy(draw()).replace(/class="([a-z ]+)"/g, (_, c) => `class="${c.split(' ').map((x) => `m-${x}`).join(' ')}"`) };
-}
-writeFileSync(join(HERE, '../src/components/FeedScene/scenes.json'), JSON.stringify(web, null, 1) + '\n');
+const WEB = join(HERE, '../public/scenes'), LIB = join(HERE, '../src/lib/pictures');
+const parts = Object.fromEntries([...Object.entries(SCENES), ...Object.entries(SUBJECTS).map(([k, v]) => [k, v.svg]), ...BACKS.map((f, i) => [`back${i}`, f])].map(([k, f]) => [k, tidy(f())]));
+for (const k of Object.keys(parts)) if (!/^[a-z]{2,20}$/.test(k.replace(/^back\d$/, 'back'))) throw new Error(`part name: ${k}`);
+mkdirSync(WEB, { recursive: true }); mkdirSync(LIB, { recursive: true });
+for (const [key, svg] of Object.entries(parts))
+  writeFileSync(join(WEB, `${key}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800">${svg.replace(/class="([a-z ]+)"/g, (_, c) => `class="${c.split(' ').map((x) => `m-${x}`).join(' ')}"`)}</svg>\n`);
+// The first twelve are their family's own scene: they come with their background, and none can be mirrored (flags, letters).
+const index = { sets: SETS, wear: WEAR, families: FAMILY_WORDS, backs: BACKS.length,
+  subjects: Object.fromEntries([...Object.keys(SCENES).map((k) => [k, { name: NAMES[k], of: k, words: SCENE_WORDS[k], whole: true }]), ...Object.entries(SUBJECTS).map(([k, v]) => [k, { name: NAMES[k], of: v.of, words: v.words, ...(v.turn === false ? { turn: false } : {}) }])]) };
+writeFileSync(join(LIB, 'parts.json'), JSON.stringify(index, null, 1) + '\n');
 
 // ---- the app: flutter_svg draws but does not move, so each moving group becomes its own layer.
 const MOVES = /^(spin|slow|bounce|shade|eq|arm|sway|stir|steam|rise|drift|twinkle|slide|orbit|road|hum|breathe|blink|fall|flag|beam|grow|pop|bead|late|later)$/;
@@ -91,10 +92,10 @@ function layers(nodes, look = '') {
     // A clipped or transformed parent keeps its moving child still: the clip matters more than the drift inside it.
     if (!c && /clip-path|transform=/.test(n.attrs)) { run += still(n); continue; }
     flush();
-    const o = /transform-origin:\s*(-?[\d.]+)(?:px)? (-?[\d.]+)px/.exec(style), d = /animation-delay:(-?[\d.]+)s/.exec(style);
+    const o = /transform-origin:\s*(-?[\d.]+)(?:px)? (-?[\d.]+)px/.exec(style), d = /animation-delay:(-?[\d.]+)s/.exec(style), long = /animation-duration:([\d.]+)s/.exec(style);
     const bare = { ...n, attrs: n.attrs.replace(/ class="[^"]*"/, '').replace(/ style="[^"]*"/, '') };
     const inner = n.kids.some(anyMove) ? { layers: layers(n.kids, look + (n.attrs.match(/ (?:fill|stroke|opacity)[a-z-]*="[^"]*"/g) ?? []).join('')) } : { svg: dress(still(bare)) };
-    out.push(c ? { move: c[0], ...(c[1] ? { mod: c[1] } : {}), ...(o ? { x: +o[1], y: +o[2] } : {}), ...(d ? { delay: +d[1] } : {}), ...inner } : { move: 'none', ...inner });
+    out.push(c ? { move: c[0], ...(c[1] ? { mod: c[1] } : {}), ...(o ? { x: +o[1], y: +o[2] } : {}), ...(d ? { delay: +d[1] } : {}), ...(long ? { dur: +long[1] } : {}), ...inner } : { move: 'none', ...inner });
   }
   flush();
   return out;
@@ -102,9 +103,29 @@ function layers(nodes, look = '') {
 const APP = join(HERE, '../../academix-app');
 if (existsSync(APP)) {
   mkdirSync(join(APP, 'assets/scenes'), { recursive: true });
-  for (const [key, draw] of Object.entries(SCENES)) {
-    const [from, to, hot] = LOOK[key];
-    writeFileSync(join(APP, `assets/scenes/${key}.json`), JSON.stringify({ from, to, hot, layers: layers(parse(tidy(draw()).replace(/@/g, ''))) }) + '\n');
-  }
+  for (const [key, svg] of Object.entries(parts)) writeFileSync(join(APP, `assets/scenes/${key}.json`), JSON.stringify({ layers: layers(parse(svg.replace(/@/g, ''))) }) + '\n');
+  const colour = (h) => `Color(0xff${h.slice(1)})`, words = (w) => `r'${w}'`;
+  writeFileSync(join(APP, 'lib/features/feed/scene_parts.dart'), `// Written by academix-web/scripts/feed-scenes.mjs: change it there, never here.
+import 'dart:ui';
+
+typedef ScenePart = ({String en, String fr, String of, String words, bool whole, bool turn});
+const int sceneBacks = ${BACKS.length};
+
+/// [top, bottom, bright].
+const Map<String, List<Color>> sceneSets = {
+${Object.entries(SETS).map(([k, v]) => `  '${k}': [${v.map(colour).join(', ')}],`).join('\n')}
+};
+const Map<String, List<String>> sceneWear = {
+${Object.entries(WEAR).map(([k, v]) => `  '${k}': [${v.map((x) => `'${x}'`).join(', ')}],`).join('\n')}
+};
+
+/// A topic's name to its family: the first line that matches wins.
+const List<(String, String)> sceneFamilies = [
+${FAMILY_WORDS.map(([k, w]) => `  ('${k}', ${words(w)}),`).join('\n')}
+];
+const Map<String, ScenePart> sceneParts = {
+${Object.entries(index.subjects).map(([k, v]) => `  '${k}': (en: ${JSON.stringify(v.name[0])}, fr: ${JSON.stringify(v.name[1])}, of: '${v.of}', words: ${words(v.words)}, whole: ${!!v.whole}, turn: ${!v.whole && v.turn !== false}),`).join('\n')}
+};
+`);
 }
-console.log(Object.keys(SCENES).length, 'scenes');
+console.log(Object.keys(index.subjects).length, 'subjects,', BACKS.length, 'backdrops,', Math.round(Object.values(parts).join('').length / 1024), 'KB');

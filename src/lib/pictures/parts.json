@@ -1,0 +1,768 @@
+{
+ "sets": {
+  "pitch": [
+   "#04343a",
+   "#0a5c4a",
+   "#c8ff4d"
+  ],
+  "plum": [
+   "#4a0b45",
+   "#a3195b",
+   "#ffd23e"
+  ],
+  "ember": [
+   "#7a1f06",
+   "#c9480f",
+   "#ffe29a"
+  ],
+  "olive": [
+   "#123f2b",
+   "#7d6a1c",
+   "#fff1b8"
+  ],
+  "night": [
+   "#160f45",
+   "#3a2fb0",
+   "#7df3ff"
+  ],
+  "sea": [
+   "#06415f",
+   "#17768f",
+   "#ffcf3f"
+  ],
+  "honey": [
+   "#6b3a05",
+   "#b57a10",
+   "#fff6d6"
+  ],
+  "leaf": [
+   "#0b3b1c",
+   "#1f7a35",
+   "#ffd65a"
+  ],
+  "ink": [
+   "#10254f",
+   "#2456a8",
+   "#ffd23e"
+  ],
+  "rose": [
+   "#4a1230",
+   "#b3405a",
+   "#ffe0a3"
+  ],
+  "teal": [
+   "#062b3a",
+   "#0c7c86",
+   "#8dffd9"
+  ],
+  "sky": [
+   "#0b2a63",
+   "#2568b4",
+   "#fff3a8"
+  ]
+ },
+ "wear": {
+  "football": [
+   "pitch",
+   "ink",
+   "leaf",
+   "plum"
+  ],
+  "music": [
+   "plum",
+   "night",
+   "ember",
+   "teal"
+  ],
+  "food": [
+   "ember",
+   "leaf",
+   "plum",
+   "teal"
+  ],
+  "nigeria": [
+   "olive",
+   "leaf",
+   "ink",
+   "ember"
+  ],
+  "science": [
+   "night",
+   "teal",
+   "plum",
+   "ink"
+  ],
+  "skills": [
+   "sea",
+   "ink",
+   "ember",
+   "night"
+  ],
+  "nature": [
+   "honey",
+   "leaf",
+   "sea",
+   "night"
+  ],
+  "money": [
+   "leaf",
+   "ink",
+   "plum",
+   "olive"
+  ],
+  "maths": [
+   "ink",
+   "plum",
+   "teal",
+   "ember"
+  ],
+  "words": [
+   "rose",
+   "ink",
+   "olive",
+   "sea"
+  ],
+  "tech": [
+   "teal",
+   "night",
+   "ink",
+   "plum"
+  ],
+  "world": [
+   "sky",
+   "pitch",
+   "plum",
+   "honey"
+  ]
+ },
+ "families": [
+  [
+   "football",
+   "football|soccer|ball|league|afcon|world cup|sport|athlet|olympic|basketball|champion|foot|joueur|jump|swim|natation|tennis|cricket|rugby|gymnas|wrestl|boxing|chess|echecs|board game"
+  ],
+  [
+   "music",
+   "music|musique|song|afrobeat|artist|album|singer|chanson|guitar|danc"
+  ],
+  [
+   "food",
+   "food|cook|kitchen|jollof|recipe|cuisine|nutrition|soup|aliment"
+  ],
+  [
+   "maths",
+   "math|algebra|geometr|number|calcul|arithm|statisti|nombre"
+  ],
+  [
+   "tech",
+   "tech|comput|phone|telephone|internet|software|coding|program|ordinateur|digital|numerique|recursi|algorithm|byte|3d|print|robot|engineer|ingenieur|machine|aviat|aircraft|avion|ai\\b|apps?\\b"
+  ],
+  [
+   "money",
+   "money|naira|business|bank|banque|econom|commerc|account|market|financ|price|prix|argent|invest|trad(e|ing)"
+  ],
+  [
+   "science",
+   "scien|biolog|chemi|chimie|physi|space|espace|planet|health|sante|medic|body|anatom|nurs|electric|energy|energie|astro|atom|magnet|conductor|gravit|molecul|acid|volt"
+  ],
+  [
+   "words",
+   "english|anglais|languag|langue|literatur|litterature|book|livre|grammar|spelling|vocab|poe(m|t)|novel|univers|school|ecole|educat|student|bible|testament|quran|coran|scriptur|relig|christ|islam|gospel"
+  ],
+  [
+   "nature",
+   "natur|animal|plant|farm|ferme|agri|bird|wildlife|environ|crop|marine|aquat|ocean|sea\\b|mer\\b|fish|poisson|river|forest|weather|climat|garden|insect"
+  ],
+  [
+   "skills",
+   "skill|cars?\\b|driv|road|home|safety|repair|life|vie\\b|conduite|vehicle|cloth|fashion|beauty"
+  ],
+  [
+   "world",
+   "americ|united states|etats-unis|europe|asia|asie|britain|british|china|chine|india|inde\\b"
+  ],
+  [
+   "nigeria",
+   "nigeria|naija|lagos|abuja|states?\\b|civic|govern|yoruba|igbo|hausa|independ|constitut|politi|cultur"
+  ],
+  [
+   "world",
+   "world|monde|geograph|africa|afrique|countr|pays\\b|capital|continent|travel|map|carte"
+  ],
+  [
+   "words",
+   "histor|histoire"
+  ]
+ ],
+ "backs": 8,
+ "subjects": {
+  "football": {
+   "name": [
+    "Football",
+    "Ballon de foot"
+   ],
+   "of": "football",
+   "words": "football|soccer|ballon\\b|ball\\b",
+   "whole": true
+  },
+  "music": {
+   "name": [
+    "Record player",
+    "Tourne-disque"
+   ],
+   "of": "music",
+   "words": "music|musique|vinyl|record player|turntable",
+   "whole": true
+  },
+  "food": {
+   "name": [
+    "Pot of jollof",
+    "Marmite de jollof"
+   ],
+   "of": "food",
+   "words": "food|cook|cuisine|kitchen|pot\\b|jollof",
+   "whole": true
+  },
+  "nigeria": {
+   "name": [
+    "Rock and flag",
+    "Rocher et drapeau"
+   ],
+   "of": "nigeria",
+   "words": "nigeria|naija|flag\\b|zuma|olumo",
+   "whole": true
+  },
+  "science": {
+   "name": [
+    "Planet",
+    "Planète"
+   ],
+   "of": "science",
+   "words": "science|planet|saturn|jupiter|astro",
+   "whole": true
+  },
+  "skills": {
+   "name": [
+    "Car on a road",
+    "Voiture"
+   ],
+   "of": "skills",
+   "words": "cars?\\b|driv|voiture|vehicle|road sign|conduite",
+   "whole": true
+  },
+  "nature": {
+   "name": [
+    "Lion",
+    "Lion"
+   ],
+   "of": "nature",
+   "words": "animal|lion|wildlife|zoo|mane\\b|jungle|safari",
+   "whole": true
+  },
+  "money": {
+   "name": [
+    "Coins",
+    "Pièces"
+   ],
+   "of": "money",
+   "words": "money|argent|coin|rich|wealth",
+   "whole": true
+  },
+  "maths": {
+   "name": [
+    "Abacus",
+    "Boulier"
+   ],
+   "of": "maths",
+   "words": "maths?\\b|abacus|count",
+   "whole": true
+  },
+  "words": {
+   "name": [
+    "Open book",
+    "Livre ouvert"
+   ],
+   "of": "words",
+   "words": "book|livre|read|lire|library|alphabet|letter",
+   "whole": true
+  },
+  "tech": {
+   "name": [
+    "Robot",
+    "Robot"
+   ],
+   "of": "tech",
+   "words": "robot|technolog",
+   "whole": true
+  },
+  "world": {
+   "name": [
+    "Globe",
+    "Globe"
+   ],
+   "of": "world",
+   "words": "world|monde|earth|terre|globe|geograph",
+   "whole": true
+  },
+  "trophy": {
+   "name": [
+    "Trophy",
+    "Trophée"
+   ],
+   "of": "football",
+   "words": "trophy|cup\\b|champion|winner|won\\b|win\\b|trophee|coupe|gagn|vainqueur|record|award"
+  },
+  "boots": {
+   "name": [
+    "Football boot",
+    "Chaussure de foot"
+   ],
+   "of": "football",
+   "words": "boot|goal|scor|striker|messi|ronaldo|osimhen|player|joueur|buts\\b|buteur|marqu|midfield|kick|transfer"
+  },
+  "goalnet": {
+   "name": [
+    "Goal",
+    "But"
+   ],
+   "of": "football",
+   "words": "goalkeep|keeper|penalt|gardien|net\\b|save|score|match"
+  },
+  "whistle": {
+   "name": [
+    "Whistle",
+    "Sifflet"
+   ],
+   "of": "football",
+   "words": "referee|foul\\b|offside|yellow card|red card|arbitre|coach|entraineur|var\\b|manager"
+  },
+  "jersey": {
+   "name": [
+    "Team shirt",
+    "Maillot"
+   ],
+   "of": "football",
+   "words": "jersey|shirt|club|team|squad|equipe|maillot|super eagles|arsenal|chelsea|barcelona|madrid|npfl|liga|captain",
+   "turn": false
+  },
+  "hoop": {
+   "name": [
+    "Basketball",
+    "Basket-ball"
+   ],
+   "of": "football",
+   "words": "basketball|nba|hoop|dunk|panier|basket"
+  },
+  "medal": {
+   "name": [
+    "Medal",
+    "Médaille"
+   ],
+   "of": "football",
+   "words": "medal|olympi|athlet|gold\\b|silver|bronze|medaille|race|course|running|swim|natation|commonwealth games|marathon"
+  },
+  "drum": {
+   "name": [
+    "Talking drum",
+    "Tambour parlant"
+   ],
+   "of": "music",
+   "words": "drum|percuss|tambour|djembe|talking drum|rhythm|rythme|beat\\b|highlife|juju|fuji|apala"
+  },
+  "mic": {
+   "name": [
+    "Microphone",
+    "Micro"
+   ],
+   "of": "music",
+   "words": "sing(s|er|ers|ing)?\\b|song|chant|vocal|lyric|album|artist|rapper|burna|wizkid|davido|tiwa|fela|grammy|concert|karaoke|microphone|podcast|radio"
+  },
+  "guitar": {
+   "name": [
+    "Guitar",
+    "Guitare"
+   ],
+   "of": "music",
+   "words": "guitar|guitare|string|corde|instrument|band\\b|rock music|country music|orchestr|violin|kora"
+  },
+  "headphones": {
+   "name": [
+    "Headphones",
+    "Casque audio"
+   ],
+   "of": "music",
+   "words": "listen|audio|sound|playlist|stream|dj\\b|headphone|ecout|afrobeats|genre|hip hop|amapiano|reggae"
+  },
+  "piano": {
+   "name": [
+    "Piano",
+    "Piano"
+   ],
+   "of": "music",
+   "words": "piano|keyboard|notes?\\b|classical|mozart|beethoven|compos|melod|scale\\b|choir|gospel|church music|hymn"
+  },
+  "plate": {
+   "name": [
+    "Plate of rice",
+    "Assiette de riz"
+   ],
+   "of": "food",
+   "words": "jollof|rice|riz\\b|meal|plate|repas|plat\\b|dish|eat|manger|restaurant|chicken|poulet|protein|fried"
+  },
+  "pineapple": {
+   "name": [
+    "Pineapple",
+    "Ananas"
+   ],
+   "of": "food",
+   "words": "fruit|pineapple|ananas|mango|orange|banana|vitamin|juice|jus\\b|sweet|sucre|healthy"
+  },
+  "pepper": {
+   "name": [
+    "Pepper",
+    "Piment"
+   ],
+   "of": "food",
+   "words": "pepper|piment|spice|epice|hot\\b|stew|soup|soupe|egusi|sauce|ingredient|tomato|onion|vegetable|legume"
+  },
+  "cake": {
+   "name": [
+    "Cake",
+    "Gâteau"
+   ],
+   "of": "food",
+   "words": "cake|birthday|bak(e|er|ing)|bread|patisserie|gateau|snack|puff|dessert|flour|party"
+  },
+  "eagle": {
+   "name": [
+    "Eagle",
+    "Aigle"
+   ],
+   "of": "nigeria",
+   "words": "eagle|aigle|coat of arms|symbol|nation|national|independ|unity|flag|drapeau|anthem|patriot|president|head of state"
+  },
+  "mask": {
+   "name": [
+    "Mask",
+    "Masque"
+   ],
+   "of": "nigeria",
+   "words": "cultur|tradition|benin|festival|festac|art\\b|artefact|tribe|yoruba|igbo|hausa|edo\\b|masquerade|dance|heritage|patrimoine|carnival|oba\\b|ancien"
+  },
+  "bridge": {
+   "name": [
+    "Bridge",
+    "Pont"
+   ],
+   "of": "nigeria",
+   "words": "lagos|bridge|pont\\b|abuja|city|ville|state\\b|kano|ibadan|port harcourt|transport|road|niger\\b|benue|river"
+  },
+  "ballot": {
+   "name": [
+    "Ballot box",
+    "Urne"
+   ],
+   "of": "nigeria",
+   "words": "vote|elect|govern|gouvern|politi|democra|senat|constitut|minist|law\\b|loi\\b|civic|rights\\b|citizen|political party|parliament"
+  },
+  "atom": {
+   "name": [
+    "Atom",
+    "Atome"
+   ],
+   "of": "science",
+   "words": "atom|electron|physi|nuclear|energy|energie|particle|newton|einstein|quantum|force|matter|matiere|element|periodic"
+  },
+  "flask": {
+   "name": [
+    "Flask",
+    "Fiole"
+   ],
+   "of": "science",
+   "words": "chemi|chimie|acid|laborator|reaction|mixture|experiment|compound|molecul|gas\\b|gaz\\b|liquid|salt"
+  },
+  "heart": {
+   "name": [
+    "Heart",
+    "Cœur"
+   ],
+   "of": "science",
+   "words": "heart|coeur|blood|body|corps|health|sante|organs?\\b|organe|muscle|medic|doctor|disease|maladie|anatom|biolog|hospital|human"
+  },
+  "rocket": {
+   "name": [
+    "Rocket",
+    "Fusée"
+   ],
+   "of": "science",
+   "words": "space|espace|rocket|fusee|moon|lune\\b|mars\\b|nasa|astronaut|planet|star\\b|solar|orbit|galax|universe"
+  },
+  "bulb": {
+   "name": [
+    "Light bulb",
+    "Ampoule"
+   ],
+   "of": "science",
+   "words": "light|lumiere|electri|bulb|idea|invent|edison|discover|decouv|volt|current\\b|circuit|power\\b|scientist|general knowledge|facts?\\b"
+  },
+  "microscope": {
+   "name": [
+    "Microscope",
+    "Microscope"
+   ],
+   "of": "science",
+   "words": "microscop|cells?\\b|cellule|bacteri|virus|germ|microb|gene|dna\\b|adn\\b|research|lab\\b|tissue|nurs"
+  },
+  "tools": {
+   "name": [
+    "Tools",
+    "Outils"
+   ],
+   "of": "skills",
+   "words": "repair|tool|outil|fix\\b|build|constru|mechanic|engineer|carpent|plumb|craft|metier|job\\b|work\\b|vocation|trade\\b|skill"
+  },
+  "house": {
+   "name": [
+    "House",
+    "Maison"
+   ],
+   "of": "skills",
+   "words": "home|house|maison|safety|securite|fire\\b|clean|family|famille|build|estate|rent|daily|quotidien|life\\b|vie\\b"
+  },
+  "needle": {
+   "name": [
+    "Needle and thread",
+    "Aiguille et fil"
+   ],
+   "of": "skills",
+   "words": "fashion|cloth|sew|tailor|fabric|ankara|tissu|couture|mode\\b|design|dress|beauty|hair|makeup|barb"
+  },
+  "bicycle": {
+   "name": [
+    "Bicycle",
+    "Vélo"
+   ],
+   "of": "skills",
+   "words": "bicycl|velo\\b|cycl|ride|motor|okada|keke|wheel|roue|travel|traffic|exercise|fitness|sport|drive|licen"
+  },
+  "firstaid": {
+   "name": [
+    "First aid box",
+    "Trousse de secours"
+   ],
+   "of": "skills",
+   "words": "first aid|secour|emergency|urgence|nurse|infirm|injur|bandage|hygien|accident|medicine|treat"
+  },
+  "fish": {
+   "name": [
+    "Fish",
+    "Poisson"
+   ],
+   "of": "nature",
+   "words": "fish|poisson|ocean|sea\\b|mer\\b|marine|aquat|whale|shark|requin|water|eau\\b|swim|lake|river"
+  },
+  "butterfly": {
+   "name": [
+    "Butterfly",
+    "Papillon"
+   ],
+   "of": "nature",
+   "words": "insect|butterfl|papillon|bee\\b|abeille|metamorph|pollin|garden|jardin|season|saison|mosquito"
+  },
+  "tree": {
+   "name": [
+    "Tree",
+    "Arbre"
+   ],
+   "of": "nature",
+   "words": "tree|arbre|forest|foret|plant|farm|agric|crop|leaf|feuille|soil|environ|baobab|cocoa|palm"
+  },
+  "storm": {
+   "name": [
+    "Storm",
+    "Orage"
+   ],
+   "of": "nature",
+   "words": "weather|climat|rain|pluie|storm|orage|cloud|nuage|thunder|temperature|wind\\b|harmattan|flood|meteo"
+  },
+  "flower": {
+   "name": [
+    "Flower",
+    "Fleur"
+   ],
+   "of": "nature",
+   "words": "flower|fleur|bloom|botan|petal|photosynth|seed|graine|spring|grow|rose\\b|hibiscus"
+  },
+  "wallet": {
+   "name": [
+    "Wallet",
+    "Portefeuille"
+   ],
+   "of": "money",
+   "words": "wallet|cash|spend|save|saving|epargne|budget|naira|dollar|currency|monnaie|pay\\b|payment|salary|debt"
+  },
+  "stall": {
+   "name": [
+    "Market stall",
+    "Étal de marché"
+   ],
+   "of": "money",
+   "words": "market|marche|shop|boutique|sell|vend(eur|re)|buy|achet|commerc|trade|retail|customer|business|goods|store"
+  },
+  "chart": {
+   "name": [
+    "Chart",
+    "Graphique"
+   ],
+   "of": "money",
+   "words": "econom|stock|invest|profit|growth|croissance|inflation|gdp\\b|pib\\b|percent|finance|graph|statisti|rate\\b|market share|entrepreneur|marketing",
+   "turn": false
+  },
+  "piggy": {
+   "name": [
+    "Piggy bank",
+    "Tirelire"
+   ],
+   "of": "money",
+   "words": "bank|banque|save|epargne|deposit|interest|interet|loan|pret\\b|account|compte|insurance|child"
+  },
+  "shapes": {
+   "name": [
+    "Shapes",
+    "Formes"
+   ],
+   "of": "maths",
+   "words": "geometr|shape|forme|triang|angle|circle|cercle|square|carre|area|perimeter|volume|polygon|trigono"
+  },
+  "dice": {
+   "name": [
+    "Dice",
+    "Dés"
+   ],
+   "of": "maths",
+   "words": "dice|probab|chance|random|odds|combin|permut|hasard|game|jeu\\b|logic|puzzle|chess|ludo"
+  },
+  "clock": {
+   "name": [
+    "Clock",
+    "Horloge"
+   ],
+   "of": "maths",
+   "words": "time|temps|clock|horloge|hour|heure|minute|speed|vitesse|date\\b|calendar|year|annee|century|fraction|when\\b",
+   "turn": false
+  },
+  "calculator": {
+   "name": [
+    "Calculator",
+    "Calculatrice"
+   ],
+   "of": "maths",
+   "words": "calcul|arithm|add\\b|multipl|divi|sum\\b|equation|algebra|number|nombre|subtract|mental|percent|maths?\\b|mathemat",
+   "turn": false
+  },
+  "pencil": {
+   "name": [
+    "Pencil and paper",
+    "Crayon et papier"
+   ],
+   "of": "words",
+   "words": "write|ecri|spell|orthograph|grammar|grammaire|essay|pencil|crayon|school|ecole|exam|draw|dessin|noun|verb|punctuat|poem|poet"
+  },
+  "bubble": {
+   "name": [
+    "Speech bubbles",
+    "Bulles"
+   ],
+   "of": "words",
+   "words": "languag|langue|speak|parl|english|anglais|french|francais|proverb|idiom|vocab|pidgin|translat|tradu|greet|slang|convers"
+  },
+  "gradcap": {
+   "name": [
+    "Graduation cap",
+    "Toque de diplômé"
+   ],
+   "of": "words",
+   "words": "graduat|universit|student|etudiant|educat|teacher|professeur|enseign|degree|diplom|waec|jamb|bac\\b|scholar|class|college|learn"
+  },
+  "scroll": {
+   "name": [
+    "Old scroll",
+    "Parchemin"
+   ],
+   "of": "words",
+   "words": "histor|bible|quran|coran|islam|christ|relig|scriptur|ancient|story|conte|literatur|novel|author|auteur|war\\b|guerre|colon|empire|moses|prophet|legend|treaty"
+  },
+  "phone": {
+   "name": [
+    "Phone",
+    "Téléphone"
+   ],
+   "of": "tech",
+   "words": "phone|telephone|mobile|app\\b|apps\\b|android|iphone|social|whatsapp|facebook|tiktok|instagram|media|message|network|5g\\b|data\\b"
+  },
+  "laptop": {
+   "name": [
+    "Laptop",
+    "Ordinateur"
+   ],
+   "of": "tech",
+   "words": "comput|ordinateur|software|coding|code\\b|program|website|internet|web\\b|email|data|excel|windows|cyber|hack|digital|online|algorithm|virus informat|google",
+   "turn": false
+  },
+  "gear": {
+   "name": [
+    "Gears",
+    "Engrenages"
+   ],
+   "of": "tech",
+   "words": "machine|engine|moteur|robot|mechanic|industr|invent|technolog|electronic|battery|3d|printer|artificial|ai\\b|ia\\b|automat|hardware|recursi"
+  },
+  "plane": {
+   "name": [
+    "Plane",
+    "Avion"
+   ],
+   "of": "tech",
+   "words": "plane|aviat|aircraft|avion|airport|airline|flight|fly\\b|vol\\b|wright|pilot|aeroport|drone"
+  },
+  "mountain": {
+   "name": [
+    "Mountain",
+    "Montagne"
+   ],
+   "of": "world",
+   "words": "mountain|montagne|everest|kilimanjaro|geograph|volcan|desert|sahara|hills?\\b|rocks?\\b|olumo|zuma|highest|landscape|valley"
+  },
+  "compass": {
+   "name": [
+    "Compass",
+    "Boussole"
+   ],
+   "of": "world",
+   "words": "compass|boussole|direction|north|nord\\b|south|explor|map|carte|continent|navig|travel|voyage|latitud|where\\b|distance|border"
+  },
+  "pyramids": {
+   "name": [
+    "Pyramids",
+    "Pyramides"
+   ],
+   "of": "world",
+   "words": "egypt|pyramid|pharao|nile|nil\\b|africa|afrique|cairo|wonder|merveille|monument|unesco|civili|landmark"
+  },
+  "ship": {
+   "name": [
+    "Ship",
+    "Voilier"
+   ],
+   "of": "world",
+   "words": "ship|bateau|port\\b|sail|voyage|sea\\b|trade route|slave|columbus|navy|import|export|atlantic|pacific|island|ile\\b"
+  },
+  "pin": {
+   "name": [
+    "Place on a map",
+    "Lieu sur la carte"
+   ],
+   "of": "world",
+   "words": "capital|country|countr|pays\\b|city|place|lieu|locat|located|town|address|region|nation|state\\b|where"
+  }
+ }
+}

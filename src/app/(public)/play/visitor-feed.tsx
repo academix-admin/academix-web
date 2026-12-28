@@ -22,7 +22,8 @@ import { usePublicFeed } from '@/lib/stacks/public-feed-stack';
 import { settle as holdTap } from '@/lib/settle';
 import FeedCard from '@/app/(secondary)/main/quiz-stack/quiz-feed/feed-card';
 import { CheckedSheet, CommentsSheet } from '@/app/(secondary)/main/quiz-stack/quiz-feed/feed-sheets';
-import { answered, useFeedStage, useSoundOn, useWide } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
+import { shareDevice } from '@/lib/share/share-service';
+import { answered, useFeedStage, useNear, useSoundOn, useWide } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
 import { End } from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
 import styles from './visitor-feed.module.css';
@@ -42,7 +43,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   const toast = useToast();
   const { userData } = useUserData();
   const member = Boolean(userData?.usersId);
-  const { feed: f, load, answer, patch } = usePublicFeed(lang, place, first[lang] ?? first.en);
+  const { feed: f, load, answer, patch, ready } = usePublicFeed(lang, place, first[lang] ?? first.en);
   const items = useMemo(() => visitorItems(f.cards, Boolean(lead), member), [f.cards, Boolean(lead), member]);
   const [at, setAt] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -59,7 +60,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     if (n >= 0 && n < itemsRef.current.length) setAt(n);
     if (needsMore(itemsRef.current.length, n) && fRef.current.more && fRef.current.status === 'ready') load();
   }, [load]);
-  const { scroller, step } = useFeedStage({ visible: true, at, list: items, front: `${items.length > 0}`, beat: card?.beat ?? (item?.kind === 'lead' ? lead!.beat : undefined), combo, goTo });
+  const { scroller, step } = useFeedStage({ visible: true, at, list: items.length, front: `${items.length > 0}`, beat: card?.beat ?? (item?.kind === 'lead' ? lead!.beat : undefined), combo, goTo });
 
   const picked = useRef(f.picked); picked.current = f.picked;
   const onAnswer = useCallback((c: Card, option: string) => {
@@ -89,13 +90,14 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     if (what === 'why' || !cardRef.current) return;
     setAsk(null); setShow({ what, card: cardRef.current }); sheet.open();
   }, [sheet]);
-  const onPlay = useCallback((quizId: string) => { const c = fRef.current.cards.find((x) => x.id === quizId); if (c) router.push(`/q/${c.code}?go=1`); }, [router]);
+  const onPlay = useCallback((quizId: string) => { const c = fRef.current.cards.find((x) => x.id === quizId); if (c) { shareDevice.go(c.code); router.push(`/q/${c.code}?go=1`); } }, [router]);
   const onMaker = useCallback((c: Card) => (member ? router.push('/main') : askFor('maker', c)), [member, router, askFor]);
   const onVisitorFollow = useCallback((c: Card) => askFor('follow', c), [askFor]);
   useEffect(() => { router.prefetch('/signup'); }, [router]);
   const onLead = item?.kind === 'lead';
   useEffect(() => { lead?.onHere(onLead); }, [onLead]);
 
+  const near = useNear(at, items.map((x) => (x.kind === 'card' ? x.card.scene : 'nigeria')));
   const total = Object.keys(f.picked).length;
   const right = f.cards.filter((c) => f.picked[c.question.id] === c.question.correct).length;
   const waiting = f.status === 'loading' || (f.status === 'ready' && f.more);
@@ -110,7 +112,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   return (
     <KeyboardSafeFrame>
     <div className={styles.frame}>
-      <div className={feed.root}>
+      <div className={feed.root} data-waiting={ready || lead ? undefined : ''}>
         <div className={feed.stage} style={{ ['--hot' as string]: hotOf(scene) }}>
           {!lead?.locked && (
             <div className={feed.top}>
@@ -125,9 +127,9 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
             {items.map((x, i) => (
               <section key={x.kind === 'card' ? x.card.question.id : `${x.kind}-${x.kind === 'join' ? x.n : 0}`} data-at={i} className={feed.snap} aria-hidden={i === at ? undefined : true} inert={i !== at}>
                 {x.kind === 'lead' ? lead!.draw(i === at, () => step(1))
-                  : Math.abs(i - at) > 1 ? null
+                  : !near(i) ? null
                   : x.kind === 'join' ? <Join live={i === at} right={right} total={total} onLater={() => step(1)} />
-                  : <FeedCard card={x.card} live={i === at} picked={f.picked[x.card.question.id] ?? null} combo={i === at ? combo : 0} hint={!lead && i === 0 && total === 0}
+                  : <FeedCard card={x.card} live={i === at} picked={f.picked[x.card.question.id] ?? null} combo={i === at ? combo : 0} hint={total <= 3}
                       onAnswer={onAnswer} onToggle={onToggle} onShare={onShare} onOpen={onOpen} onPlay={onPlay} onMaker={onMaker} onVisitorFollow={member ? undefined : onVisitorFollow} />}
               </section>
             ))}

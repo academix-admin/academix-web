@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { CheckIcon, ClockIcon, CloseIcon, SoundOffIcon, SoundOnIcon, WarningIcon } from '@/components/Icons/Icons';
 import { feedSound } from '@/lib/feed/feed-sound';
 import { topicScene } from '@/lib/feed/topic-scene';
+import { questionLook, topicBeat } from '@/lib/pictures/looks';
 import { useSoundOn } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
 import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
+import { Between } from './Moment';
 import styles from './PlayStage.module.css';
 
 /** By question: right, wrong, or taken but not told. Missing: not reached. */
@@ -26,9 +28,13 @@ export function runOf(log: StageLog): number {
  * game, practice, and practice with no account. The topic picks the picture and its beat; every right answer in a row brings in more
  * of the beat, and the last four seconds hurry.
  */
-export default function PlayStage({ topic, title, badge, playing, total = 0, at = -1, log = {}, clock, endsAt, onLeave, leaveLabel, children }: {
+export default function PlayStage({ topic, question, between, title, badge, playing, total = 0, at = -1, log = {}, clock, endsAt, onLeave, leaveLabel, children }: {
   /** The topic's name; null while it isn't known (the picture waits). */
   topic: string | null;
+  /** The open question: each has another picture, the same one for everybody playing, and never one that shows an answer. */
+  question?: { id: string; answers: string[] | null } | null;
+  /** Which question is coming, while the card between two questions is up; the picture stays as it was. */
+  between?: { n: number; total: number } | null;
   title: string;
   badge?: string;
   /** The beat runs while questions are being answered. */
@@ -46,12 +52,15 @@ export default function PlayStage({ topic, title, badge, playing, total = 0, at 
 }) {
   const { t } = useLanguage();
   const sound = useSoundOn();
-  const scene = topic === null ? null : topicScene(topic);
+  const held = useRef<string | null>(null);
+  const scene = between && held.current ? held.current : topic === null ? null : question ? questionLook(topic, question.id, question.answers) : topicScene(topic);
+  const beat = topic === null ? null : topicBeat(topic);
   const run = runOf(log);
+  useEffect(() => { held.current = scene; }, [scene]);
 
   useEffect(() => {
-    if (!playing || !scene) return;
-    feedSound.init(); feedSound.play(scene);
+    if (!playing || !beat) return;
+    feedSound.init(); feedSound.play(beat);
     const start = () => feedSound.init();
     const hide = () => feedSound.sleep(document.hidden);
     window.addEventListener('pointerdown', start, { capture: true });
@@ -61,7 +70,7 @@ export default function PlayStage({ topic, title, badge, playing, total = 0, at 
       window.removeEventListener('pointerdown', start, { capture: true });
       document.removeEventListener('visibilitychange', hide);
     };
-  }, [playing, scene]);
+  }, [playing, beat]);
   useEffect(() => { feedSound.combo(Math.min(3, run + 1)); }, [run]);
   useEffect(() => {
     if (!endsAt) return;
@@ -101,7 +110,7 @@ export default function PlayStage({ topic, title, badge, playing, total = 0, at 
           </div>
         )}
       </header>
-      <div className={styles.body}>{children}</div>
+      <div className={styles.body}>{between ? <Between {...between} /> : children}</div>
     </main>
   );
 }

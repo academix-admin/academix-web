@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import { feedDevice } from '@/lib/feed/feed-service';
 import { mergeCards, type FeedCard } from '@/lib/feed/feed-rules';
@@ -15,7 +15,9 @@ const busy = new Set<string>();
 export function usePublicFeed(lang: string, place: string, first: PublicFeed | null) {
   const key = `public-feed:${place}:${lang}`;
   const start: State = first?.cards.length ? { cards: first.cards, picked: {}, page: 1, more: first.more, status: 'ready' } : { cards: [], picked: {}, page: 0, more: true, status: 'loading' };
-  const [feed, demand, set] = useDemandState<State>(start, { key, scope: SCOPE, persist: false, deps: [key] });
+  const [held, demand, set] = useDemandState<State>(start, { key, scope: SCOPE, persist: false, deps: [key] });
+  // The web server keeps held state between visitors: it would draw the first one's cards for everyone after, and the browser would swap them.
+  const feed = typeof window === 'undefined' ? start : held;
   const ref = useRef(feed); ref.current = feed;
 
   const load = useCallback(() => {
@@ -37,8 +39,11 @@ export function usePublicFeed(lang: string, place: string, first: PublicFeed | n
     });
   }, [key, lang, demand]);
 
-  // Someone who has been here before starts on questions they have not answered.
+  // Someone who has been here before starts on questions they have not answered. Until that is done (`ready`) the page's early script
+  // keeps the first cards hidden for them (layout.tsx), so none is shown and taken away.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
+    setReady(true);
     const s = ref.current;
     if (Object.keys(s.picked).length) return;
     const known = new Set(feedDevice.answered());
@@ -55,5 +60,5 @@ export function usePublicFeed(lang: string, place: string, first: PublicFeed | n
     set((s) => ({ ...s, cards: s.cards.map((c) => (c.id === quizId ? change(c) : c)) }));
   }, [set]);
 
-  return { feed, load, answer, patch };
+  return { feed, load, answer, patch, ready };
 }

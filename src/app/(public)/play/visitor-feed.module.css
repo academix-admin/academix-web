@@ -1,5 +1,7 @@
 /* The visitor's feed fills the screen with no tab bar under it, so the cards' foot is the phone's own. */
 .frame { --nav-height: env(safe-area-inset-bottom, 0px); position: absolute; inset: 0; container: page / inline-size; background: #000; }
+/* Someone who has answered here before: the first card comes with the page and may be one of theirs, so it waits for the right one. */
+:global(html[data-been]) .frame [data-waiting] [role='feed'] { visibility: hidden; }
 .locked { overflow: hidden; }
 .brand { flex: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; font-size: 17px; text-decoration: none; text-shadow: 0 1px 5px #000a; }
 .join { flex: none; display: inline-flex; align-items: center; min-height: 40px; margin-right: 6px; padding: 0 16px; border-radius: 20px; background: #fff; color: #0c2413; font-size: 15px; font-weight: 800; text-decoration: none; }

@@ -105,6 +105,8 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Our drawings: kept a day by the browser, a week at the edge while a new copy is fetched.
+      { source: '/:kind(scenes|pictures)/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
     ];
   },
 };

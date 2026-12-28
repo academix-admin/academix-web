@@ -21,7 +21,7 @@ import { useFeed, useFeedIntent, useFeedSearch, type QuizTab } from '@/lib/stack
 import { sendQuiz } from '@/lib/feed/feed-share';
 import ActiveQuizTopic from '../quiz-page/active-quiz-topic/active-quiz-topic';
 import FeedCard from './feed-card';
-import { answered, useFeedStage, useWide } from './use-feed-stage';
+import { answered, useFeedStage, useNear, useWide } from './use-feed-stage';
 import { CheckedSheet, CommentsSheet, ReportSheet, WhySheet } from './feed-sheets';
 import styles from './quiz-feed.module.css';
 import { quizGone, quizMarked } from '@/lib/stacks/effects';
@@ -70,7 +70,10 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     onPause: flush,
   }, [feed.cards.length, feed.status, load, flush]);
 
-  const { scroller, step } = useFeedStage({ visible, at: feed.at, list: feed.cards, front: feed.cards[0]?.question.id, beat: card?.beat, combo, goTo, onHide: flush });
+  const { scroller, step } = useFeedStage({ visible, at: feed.at, list: feed.cards.length, front: feed.cards[0]?.question.id, beat: card?.beat, combo, goTo, onHide: flush });
+
+  const near = useNear(feed.at, feed.cards.map((c) => c.scene));
+  const picks = Object.keys(feed.picked).length;
 
   // ---- what they thought of it: gone in a blink, or read
   const cardId = card?.question.id;
@@ -141,8 +144,8 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
         <div ref={scroller} className={styles.scroller} role="feed" aria-label={t('page_title_quiz')} aria-busy={feed.status === 'loading'} tabIndex={-1}>
           {feed.cards.map((c, i) => (
             <section key={c.question.id} data-at={i} className={styles.snap} aria-hidden={i === feed.at ? undefined : true} inert={i !== feed.at}>
-              {Math.abs(i - feed.at) <= 1 && (
-                <FeedCard card={c} live={visible && i === feed.at} picked={feed.picked[c.question.id] ?? null} combo={i === feed.at ? combo : 0} hint={i === 0 && Object.keys(feed.picked).length === 0} {...handlers} />
+              {near(i) && (
+                <FeedCard card={c} live={visible && i === feed.at} picked={feed.picked[c.question.id] ?? null} combo={i === feed.at ? combo : 0} hint={picks <= 3} {...handlers} />
               )}
             </section>
           ))}

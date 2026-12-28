@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useSharePlayModel } from '@/app/(public)/q/[code]/useSharePlayModel';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
-import PageLoading from '@/components/Skeleton/PageLoading';
+import { Between } from '@/components/PlayStage/Moment';
 import { CheckIcon, CloseIcon, ShieldIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import { feedService } from '@/lib/feed/feed-service';
@@ -26,7 +26,7 @@ export default function FeedPlay({ quizId }: { quizId: string }) {
   const nav = useNav();
   const { opened, reload } = useFeedQuiz(quizId, lang);
   useNavTitle(opened.data?.quiz.title ?? t('page_title_quiz'));
-  if (opened.state === 'loading') return <PageLoading card onRetry={reload} />;
+  if (opened.state === 'loading') return <div className={styles.game1}><div className={styles.stage}><div className={styles.wait} role="status" aria-label={t('loading')}><i /><i /><i /></div></div></div>;
   if (!opened.data) {
     return (
       <div className={styles.game1}><div className={styles.stage}><div className={styles.end}>
@@ -99,7 +99,7 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
         <RoundCard m={m} r={r} hot={hot} />
         {nothing && (m.error || m.quiz.error
           ? <div className={styles.end}><h2>{t(m.error ?? 'fd_failed')}</h2><div><button type="button" className={actions.primary} onClick={() => { began.current = false; m.clearError(); m.refresh(); }}>{t('try_again')}</button></div></div>
-          : <div className={styles.wait} role="status" aria-label={t('loading')}><i /><i /><i /></div>)}
+          : <Between n={total + 1} total={total} />)}
         {(result || (mine && !step)) && (
           <div className={`${styles.card} ${styles.cardResult}`}>
             {result && result.correct === result.total && <Burst hot={hot} />}

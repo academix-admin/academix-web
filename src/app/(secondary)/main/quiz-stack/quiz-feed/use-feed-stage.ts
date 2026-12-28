@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { prepareScene } from '@/components/FeedScene/FeedScene';
 import { feedSound } from '@/lib/feed/feed-sound';
 
 const onSound = (f: () => void) => feedSound.subscribe(f);
@@ -14,6 +15,16 @@ export function useWide() {
 }
 
 /**
+ * Which cards are drawn: the one in view and its neighbours at once, and one more ahead when the phone has a moment, so a swipe never
+ * waits for a card to be built. The pictures of the next few are fetched.
+ */
+export function useNear(at: number, scenes: string[]) {
+  const later = useDeferredValue(at);
+  useEffect(() => { scenes.slice(later + 1, later + 5).forEach(prepareScene); }, [later, scenes.length]);
+  return (i: number) => Math.abs(i - at) <= 1 || (i >= later - 1 && i <= later + 2);
+}
+
+/**
  * One screen at a time, for the Quiz tab's feed and the visitor's (/play, /q): which one is in view, moving to the next by hand,
  * arrow key or button, and the beat that goes with it. `list` changes when the screens do; `front` when the first one does.
  */
@@ -25,28 +36,39 @@ export function useFeedStage({ visible, at, list, front, beat, combo, goTo, onHi
   const aim = useRef(at);   // where they are heading: two quick taps go two on, even while the first is still moving
   useEffect(() => { aim.current = at; }, [at]);
   const seen = useRef(visible); seen.current = visible;
+  // A card's own place, not `at` times the height: a height with a fraction adds up to a jump further down.
+  const place = (i: number) => (scroller.current?.children[i] as HTMLElement | undefined)?.offsetTop ?? 0;
   const settle = useCallback(() => {
     const el = scroller.current;
-    if (el && el.clientHeight) el.scrollTo({ top: atRef.current * el.clientHeight, behavior: 'instant' as ScrollBehavior });
+    if (el && el.clientHeight) el.scrollTo({ top: place(atRef.current), behavior: 'instant' as ScrollBehavior });
   }, []);
   useLayoutEffect(() => { if (visible) settle(); }, [visible, front, settle]);
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const size = new ResizeObserver(settle);
-    size.observe(el);
     const view = new IntersectionObserver((entries) => {
       if (!seen.current) return;
       for (const e of entries) if (e.isIntersecting) goTo(Number((e.target as HTMLElement).dataset.at));
     }, { root: el, threshold: 0.6 });
     el.querySelectorAll('[data-at]').forEach((x) => view.observe(x));
-    return () => { size.disconnect(); view.disconnect(); };
-  }, [goTo, settle, list]);
+    return () => view.disconnect();
+  }, [goTo, list]);
+  // Only a new height moves the page back to its card, and never under a finger: some browsers change the height as they scroll.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let tall = el.clientHeight, moving = 0;
+    const calm = () => { window.clearTimeout(moving); moving = window.setTimeout(() => { moving = 0; if (el.clientHeight !== tall) { tall = el.clientHeight; settle(); } }, 160); };
+    const size = new ResizeObserver(() => { if (el.clientHeight === tall) return; if (moving || !tall) calm(); else { tall = el.clientHeight; settle(); } });
+    size.observe(el);
+    el.addEventListener('scroll', calm, { passive: true });
+    return () => { size.disconnect(); el.removeEventListener('scroll', calm); window.clearTimeout(moving); };
+  }, [settle]);
   const step = useCallback((by: number) => {
     const el = scroller.current;
     if (!el || !el.clientHeight) return;
-    aim.current = Math.min(Math.max(0, aim.current + by), Math.round(el.scrollHeight / el.clientHeight) - 1);
-    el.scrollTo({ top: aim.current * el.clientHeight, behavior: 'smooth' });
+    aim.current = Math.min(Math.max(0, aim.current + by), el.children.length - 1);
+    el.scrollTo({ top: place(aim.current), behavior: 'smooth' });
   }, []);
 
   useEffect(() => {

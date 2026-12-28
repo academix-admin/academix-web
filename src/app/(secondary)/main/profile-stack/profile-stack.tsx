@@ -9,6 +9,8 @@ import FeedCheck from './feed-check/feed-check';
 import VerifyChecks from './verify-checks/verify-checks';
 import MoneyRewards from './money-rewards/money-rewards';
 import AdvertReview from './advert-review/advert-review';
+import PictureDesk from './picture-desk/picture-desk';
+import PictureChoice from './picture-desk/picture-choice';
 import styles from './profile-stack.module.css';
 import { useNav } from "@academix-admin/navigation-stack";
 import NavigationStack from "@academix-admin/navigation-stack";
@@ -67,6 +69,8 @@ const profileStackNavLink = {
   question_bank_review: QuestionBankReview,
   money_rewards: MoneyRewards,
   advert_review: AdvertReview,
+  picture_desk: PictureDesk,
+  picture_choice: PictureChoice,
   feed_check: FeedCheck,
   verify_checks: VerifyChecks,
 };

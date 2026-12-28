@@ -5,7 +5,7 @@
 .root { position: relative; height: 100%; min-height: 0; background: var(--bg); }
 .stage { position: relative; height: 100%; overflow: hidden; background: #000; color: #fff; }
 .scroller { position: absolute; inset: 0; overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain; outline: 0; }
-.snap { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #0b1511; }
+.snap { position: relative; contain: strict; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #0b1511; }
 
 /* ---- over the picture */
 .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 2px; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 20px; background: linear-gradient(#0009, transparent); pointer-events: none; }
@@ -35,14 +35,30 @@
 .answers .wrong { background: #c62828; border-color: #ff9d92; animation: shake 0.35s; }
 .answers .dim { opacity: 0.55; }
 .answers .taken { background: #fff; border-color: #fff; color: #0c2413; text-shadow: none; }
-.note { min-height: 66px; margin-top: 10px; font-size: 15px; line-height: 21px; }
+.note { min-height: 66px; margin-top: 2px; transition: min-height 0.32s 0.42s; font-size: 15px; line-height: 21px; }
 .note p { margin: 0; }
 .note b { color: var(--hot); }
 .note button { padding: 0; border: 0; background: none; color: #fff; font: inherit; text-align: start; text-shadow: inherit; cursor: pointer; }
-.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.playAll { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; background: #fff; color: #0c2413; font: inherit; font-weight: 800; text-align: start; text-shadow: none; cursor: pointer; }
-.playAll > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.playAll > svg { flex: none; }
+.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.playAll { display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: #fff; color: #0c2413; font: inherit; font-weight: 800; text-align: start; text-shadow: none; cursor: pointer; }
+/* Answered: what they didn't choose folds away, and the quiz it comes from opens up. The mark is seen first. */
+.folds { gap: 0; }
+.folds > div { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.32s 0.42s, opacity 0.24s 0.36s, visibility 0s 0.74s; }
+.folds > div > div { min-height: 0; }
+.folds button { width: 100%; margin-bottom: 8px; }
+.folds .gone { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+.folds .gone > div { overflow: hidden; }
+.full { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s 0.42s; }
+.full b { min-height: 0; overflow: hidden; font-size: 20px; line-height: 1.22; overflow-wrap: anywhere; }
+.act { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 14px; transition: background 0.24s 0.5s, color 0.24s 0.5s, margin 0.32s 0.42s; }
+.act svg { flex: none; }
+.done .playAll { border-radius: 20px; }
+.done .full { grid-template-rows: 1fr; }
+.done .full b { margin: 14px 16px 12px; }
+.done .act { justify-content: center; margin: 0 8px 8px; background: #1c6b1e; color: #fff; }
+.done .note { min-height: 0; margin: 4px 0 14px; }
+.onward { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 15px; font-weight: 700; animation: nudge 1.6s ease-in-out 0.8s 3; }
+.enter { animation: enter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .rail { display: grid; gap: 8px; justify-items: center; }
 .rail button { display: grid; justify-items: center; gap: 1px; width: 52px; min-height: 48px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 700; text-shadow: inherit; cursor: pointer; filter: drop-shadow(0 1px 3px #0009); }
 .rail .liked svg { color: #ff4766; animation: pop 0.35s; }
@@ -51,7 +67,7 @@
 
 .combo { position: absolute; z-index: 4; top: calc(66px + env(safe-area-inset-top, 0px)); left: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: #000a; font-size: 15px; font-weight: 800; }
 .stage:has(.game > *) .combo { top: calc(128px + env(safe-area-inset-top, 0px)); }
-.combo span { display: flex; align-items: end; gap: 3px; }
+.combo span { display: flex; align-items: flex-end; gap: 3px; }
 .combo i { width: 6px; height: 12px; border-radius: 3px; background: #fff4; }
 .combo .lit { height: 17px; background: var(--hot); }
 .burst { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -122,6 +138,8 @@
 .reasons li { display: flex; align-items: center; gap: 10px; }
 .reasons svg, .bigShield { flex: none; color: var(--accent); }
 
+@keyframes nudge { 50% { transform: translateY(-5px); } }
+@keyframes enter { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pop { 40% { transform: scale(1.07); } }
 @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 @keyframes heart { 0% { transform: scale(0) rotate(-14deg); } 35% { transform: scale(1.15); } 100% { transform: scale(1) translateY(-50px); opacity: 0; } }

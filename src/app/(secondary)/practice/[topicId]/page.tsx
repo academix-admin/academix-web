@@ -7,6 +7,7 @@ import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
+import { CARD_MS, TimeUp, wait } from '@/components/PlayStage/Moment';
 import actions from '@/styles/actions.module.css';
 import AnswerArea, { QUESTION_TYPE, type AnswerData, type AnswerOption } from '../../quiz/answer-area';
 import WhyNote from '../../quiz/why-note';
@@ -40,6 +41,7 @@ type Stats = {
   strongest: { topic: { topics_id: string; topics_identity: string }; answered: number; accuracy: number }[];
 };
 type Phase =
+  | { kind: 'between'; n: number; total: number }
   | { kind: 'loading' }
   | { kind: 'not_enough' }
   | { kind: 'answering'; q: Question; position: number; total: number; endsAt: number }
@@ -82,10 +84,12 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
     setPhase({ kind: 'finished', result: f as Finished, stats: stats?.status === 'PracticeStats.success' ? (stats as Stats) : null });
   }, [lang]);
 
-  const next = useCallback(async () => {
+  const next = useCallback(async (after?: { position: number; total: number }) => {
     if (busy.current || !round.current) return;
     busy.current = true;
     try {
+      // The clock starts when the question is asked for: after its card.
+      if (after && after.position < after.total) { setPhase({ kind: 'between', n: after.position + 1, total: after.total }); await wait(CARD_MS); }
       setPicked([]); setText('');
       signals.current = { left_app: 0, blur: 0, copy: 0, paste: 0 };
       const { data, error } = await supabaseBrowser.rpc('practice_next', { p_locale: lang, p_round_id: round.current });
@@ -173,8 +177,9 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
 
   // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────
   const open = phase.kind === 'answering' || phase.kind === 'sending' || phase.kind === 'reveal' ? phase : null;
+  const between = phase.kind === 'between' ? phase : null;
   let content: React.ReactNode;
-  if (phase.kind === 'loading') content = <StageWait words={t('pr_loading')} />;
+  if (phase.kind === 'loading' || phase.kind === 'between') content = <StageWait words={t('pr_loading')} />;
   else if (phase.kind === 'error') content = <StageEnd title={t('pr_error')}><button type="button" className={stageLook.go} onClick={() => void start()}>{t('try_again')}</button></StageEnd>;
   else if (phase.kind === 'not_enough') {
     content = (
@@ -195,7 +200,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
             reveal={reveal ? { correct: reveal.correct, correctText: reveal.correctText } : null} t={t} />
           {reveal && (
             <WhyNote right={reveal.right} words={words} explanation={reveal.explanation} source={reveal.source} t={t}>
-              <button type="button" className={stageLook.go} onClick={() => void next()} autoFocus>
+              <button type="button" className={stageLook.go} onClick={() => void next(phase)} autoFocus>
                 {phase.position < phase.total ? t('pr_next') : t('pr_see_score')}
               </button>
               {reported.includes(q.question_data.questions_id)
@@ -209,6 +214,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
           )}
         </StageQuestion>
         {reveal && <StageSaid mark={reveal.right ? 'right' : 'wrong'} words={null} topic={topicName} />}
+        {reveal && !reveal.right && (reveal.late || nothing) && <TimeUp brief />}
       </>
     );
   } else {
@@ -266,7 +272,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
       <reportDialog.DialogViewer historyRoute="report-answer" buttons={[]} showCancel={false} closeOnBackdrop
         layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '460px', borderRadius: '16px' }} />
       <PlayStage
-        topic={topicName} title={topicName || t('pr_title')} badge={t('pr_badge')} playing={Boolean(open)} total={open?.total} at={open ? open.position - 1 : -1} log={log}
+        topic={topicName} question={open && { id: open.q.question_data.questions_id, answers: open.q.options_data.map((o) => o.options_identity) }} title={topicName || t('pr_title')} badge={t('pr_badge')} between={between} playing={Boolean(open ?? between)} total={(open ?? between)?.total} at={open ? open.position - 1 : between ? between.n - 1 : -1} log={log}
         clock={open && open.kind !== 'reveal' ? { left: Math.max(0, open.endsAt - now), total: open.q.question_time_data.question_time_value * 1000 } : null}
         endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={() => void leave()} leaveLabel={t('pr_leave')}
       >

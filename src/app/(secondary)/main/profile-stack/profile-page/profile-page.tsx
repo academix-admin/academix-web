@@ -10,7 +10,7 @@ import { useFeedTopics } from '@/lib/stacks/feed-stack';
 import type { SealKind } from '@/components/Seal/Seal';
 import {
   AboutIcon, BookmarkIcon, CashIcon, ClipboardIcon, ComputerIcon, DocumentIcon, FlagIcon, GiftBoxIcon, HelpIcon, LockIcon, MegaphoneIcon,
-  PlayIcon, SchoolIcon, ShieldIcon, TicketIcon, TrendingUpIcon, TrophyIcon, VerifiedIcon,
+  AddPhotoIcon, PlayIcon, SchoolIcon, ShieldIcon, TicketIcon, TrendingUpIcon, TrophyIcon, VerifiedIcon,
 } from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
 import ProfileMenu from './profile-menu/ProfileMenu';
@@ -21,7 +21,7 @@ import styles from './profile-page.module.css';
 
 const ICONS: Record<string, ComponentType<{ size?: number | string }>> = {
   about: AboutIcon, cash: CashIcon, device: ComputerIcon, document: DocumentIcon, flag: FlagIcon, gift: GiftBoxIcon, help: HelpIcon, lock: LockIcon,
-  megaphone: MegaphoneIcon, play: PlayIcon, rules: ClipboardIcon, saved: BookmarkIcon, school: SchoolIcon, seal: VerifiedIcon, shield: ShieldIcon,
+  megaphone: MegaphoneIcon, picture: AddPhotoIcon, play: PlayIcon, rules: ClipboardIcon, saved: BookmarkIcon, school: SchoolIcon, seal: VerifiedIcon, shield: ShieldIcon,
   ticket: TicketIcon, trend: TrendingUpIcon, trophy: TrophyIcon,
 };
 const icon = (name: string, size?: number) => { const I = ICONS[name]; return <I size={size} />; };

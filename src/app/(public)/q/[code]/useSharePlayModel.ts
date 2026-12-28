@@ -50,7 +50,12 @@ export function useSharePlayModel(code: string) {
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [live, setLive] = useState(true);
+  // A question comes with its clock (`clock`), and runs from when the screen opens it (`begin`, then `deadline`): never more than the server allows.
+  const [clock, setClock] = useState<{ from: number; ms: number } | null>(null);
   const [deadline, setDeadline] = useState<number | null>(null);
+  const [resuming, setResuming] = useState(false);
+  /** Right or not, for the questions already behind them when this started (a feed quiz says so). */
+  const [past, setPast] = useState<boolean[]>([]);
   const [people, setPeople] = useState<SharePresence[]>([]);
   const resumed = useRef(false);
   const channelRef = useRef<ReturnType<typeof joinQuizChannel> | null>(null);
@@ -83,16 +88,19 @@ export function useSharePlayModel(code: string) {
 
   const showStep = useCallback((step: ShareStep, seconds: number, attemptId: string, guest: boolean) => {
     setPlay((p) => ({ ...p, phase: 'playing', step, seconds, attemptId, guest, result: null }));
-    setDeadline(Date.now() + seconds * 1000);
+    setDeadline(null);
+    setClock({ from: Date.now() + (step.starts_in_ms ?? 0), ms: step.left_ms ?? seconds * 1000 });
   }, [setPlay]);
+  const begin = useCallback(() => { if (clock) setDeadline(Math.min(Date.now(), clock.from) + clock.ms); }, [clock]);
 
   const start = useCallback(async (guestName: string | null) => {
     setBusy(true);
     setError(null);
     const r = await shareService.start(code, guestName);
     setBusy(false);
-    if (!r.ok) { setError(errorKey(r.error)); if (r.error === 'share_already_played') reloadQuiz(); return; }
+    if (!r.ok) { setError(errorKey(r.error)); if (r.error === 'share_already_played') { resumed.current = false; reloadQuiz(); } return; }
     const guest = (await sessionKind()) === 'guest';
+    setPast(r.data.log ?? []);
     showStep(r.data, r.data.seconds ?? 20, r.data.attempt_id!, guest);
   }, [code, reloadQuiz, showStep]);
 
@@ -109,6 +117,9 @@ export function useSharePlayModel(code: string) {
       void start(null);
     }
   }, [quiz.data, board.data?.players, setPlay, start]);
+
+  /** An answer that didn't get through: ask the server where they are, and go on from there. */
+  const resume = useCallback(async () => { setResuming(true); await start(null); setResuming(false); }, [start]);
 
   const startAs = useCallback(async (guestName: string) => {
     setBusy(true);
@@ -135,7 +146,7 @@ export function useSharePlayModel(code: string) {
   const answer = useCallback(async (optionId: string | null) => {
     if (!play.attemptId || busy) return;
     setBusy(true);
-    setDeadline(null);
+    setDeadline(null); setClock(null);
     const r = await shareService.answer(play.attemptId, optionId);
     setBusy(false);
     if (!r.ok) { setError(errorKey(r.error)); return; }
@@ -167,7 +178,7 @@ export function useSharePlayModel(code: string) {
   }, [code, setPlay]);
 
   return {
-    quiz, board, comments, people, play, busy, error, name, live, deadline,
+    quiz, board, comments, people, play, busy, error, name, live, deadline, ready: clock !== null && !busy, resuming, begin, resume, past,
     reloadComments, moreComments,
     setName, setWatching, pressPlay, submitName, answer, openReview,
     backToResult: () => setPlay((p) => ({ ...p, phase: p.result ? 'result' : 'card' })),

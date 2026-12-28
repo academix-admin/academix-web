@@ -1,8 +1,8 @@
 -- schema:   public
--- function: share_start(p_code text, p_name text)
+-- function: share_start(p_code text, p_name text, p_first jsonb)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.share_start(p_code text, p_name text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.share_start(p_code text, p_name text DEFAULT NULL::text, p_first jsonb DEFAULT NULL::jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -14,6 +14,12 @@ DECLARE
   v_quiz public.share_quiz_table;
   v_attempt public.share_attempt_table;
   v_name text;
+  v_past int;
+  v_feed boolean;
+  v_first uuid;
+  v_first_option uuid;
+  v_first_right boolean;
+  v_first_ms int;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'share_sign_up_required';
@@ -26,6 +32,8 @@ BEGIN
   IF v_quiz.share_quiz_owner = v_uid THEN
     RAISE EXCEPTION 'share_own_quiz';
   END IF;
+
+  v_feed := EXISTS (SELECT 1 FROM public.feed_quiz_table WHERE share_quiz_id = v_quiz.share_quiz_id AND hidden_at IS NULL);
 
   SELECT * INTO v_attempt FROM public.share_attempt_table
    WHERE share_quiz_id = v_quiz.share_quiz_id AND share_attempt_player = v_uid
@@ -51,14 +59,29 @@ BEGIN
       END IF;
     END IF;
 
+    IF v_feed AND p_first IS NOT NULL THEN
+      SELECT q.share_question_id, o.share_option_id, o.share_option_is_correct INTO v_first, v_first_option, v_first_right
+        FROM public.share_question_table q JOIN public.share_option_table o ON o.share_question_id = q.share_question_id
+       WHERE q.share_quiz_id = v_quiz.share_quiz_id AND q.share_question_id::text = p_first ->> 'q' AND o.share_option_id::text = p_first ->> 'o'
+         AND (SELECT count(*) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id) > 1;
+      -- No time given counts as all of it.
+      v_first_ms := least(v_quiz.share_quiz_seconds * 1000, CASE WHEN p_first ->> 'ms' ~ '^[0-9]{1,7}$' THEN (p_first ->> 'ms')::int ELSE v_quiz.share_quiz_seconds * 1000 END);
+    END IF;
+
     INSERT INTO public.share_attempt_table
       (share_quiz_id, share_attempt_player, share_attempt_name, share_attempt_guest, share_attempt_order, share_attempt_served)
     VALUES (
       v_quiz.share_quiz_id, v_uid, v_name, v_guest,
-      (SELECT array_agg(share_question_id ORDER BY random()) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id),
-      now())
+      (SELECT array_agg(share_question_id ORDER BY (share_question_id = v_first) IS TRUE DESC, random()) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id),
+      now() + interval '1 second')   -- _pace_01: the first card is up
     RETURNING * INTO v_attempt;
     UPDATE public.share_quiz_table SET share_quiz_plays = share_quiz_plays + 1 WHERE share_quiz_id = v_quiz.share_quiz_id;
+    IF v_first IS NOT NULL THEN
+      INSERT INTO public.share_answer_table (share_attempt_id, share_question_id, share_option_id, share_answer_right, share_answer_ms)
+      VALUES (v_attempt.share_attempt_id, v_first, v_first_option, v_first_right, v_first_ms);
+      UPDATE public.share_attempt_table SET share_attempt_index = 1, share_attempt_correct = v_first_right::int, share_attempt_ms = v_first_ms
+       WHERE share_attempt_id = v_attempt.share_attempt_id RETURNING * INTO v_attempt;
+    END IF;
     -- _hosts_01: playing a group's quiz makes you a member of the group.
     IF v_quiz.share_group_id IS NOT NULL THEN
       INSERT INTO public.share_group_member_table (share_group_id, users_id) VALUES (v_quiz.share_group_id, v_uid)
@@ -66,7 +89,12 @@ BEGIN
     END IF;
   END IF;
 
+  v_past := floor(extract(epoch FROM now() - v_attempt.share_attempt_served) * 1000)::int;
   RETURN jsonb_build_object(
+    'starts_in_ms', greatest(0, -v_past),
+    'left_ms', greatest(0, v_quiz.share_quiz_seconds * 1000 - greatest(0, v_past)),
+    'log', CASE WHEN v_feed THEN (SELECT coalesce(jsonb_agg(a.share_answer_right ORDER BY array_position(v_attempt.share_attempt_order, a.share_question_id)), '[]')
+                                    FROM public.share_answer_table a WHERE a.share_attempt_id = v_attempt.share_attempt_id) END,
     'attempt_id', v_attempt.share_attempt_id,
     'index', v_attempt.share_attempt_index,
     'total', cardinality(v_attempt.share_attempt_order),

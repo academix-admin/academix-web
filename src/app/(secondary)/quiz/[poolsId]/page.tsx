@@ -9,6 +9,7 @@ import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { dialogLayout } from '@/styles/dialog-layout';
 import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog, type StageMark } from '@/components/PlayStage/PlayStage';
+import { CARD_MS, wait } from '@/components/PlayStage/Moment';
 import actions from '@/styles/actions.module.css';
 import { QuizResultBody } from '../../main/shared/quiz-result-page/quiz-result-body';
 import { usePlayAgainIntent } from '@/lib/stacks/quiz-intent-stack';
@@ -39,6 +40,7 @@ type Question = {
 /** What became of an answer: 'saved' = the server has it but its mark was lost on the way. */
 type Mark = StageMark;
 type Phase =
+  | { kind: 'between'; n: number; total: number }
   | { kind: 'loading' }
   | { kind: 'reading'; q: Question; position: number; total: number }
   | { kind: 'answering'; q: Question; position: number; total: number; options: Option[]; endsAt: number }
@@ -108,10 +110,12 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   }, [pool?.poolsCompletedAt, phase.kind]);
 
   // ── One question at a time ───────────────────────────────────────────────────────────────────────
-  const next = useCallback(async () => {
+  const next = useCallback(async (after?: { position: number; total: number }) => {
     if (busy.current) return;
     busy.current = true;
     try {
+      // The question is only asked for after its card, so no reading or answering time is spent on it.
+      if (after && after.position < after.total) { setPhase({ kind: 'between', n: after.position + 1, total: after.total }); await wait(CARD_MS); }
       setPicked([]); setText('');
       signals.current = { left_app: 0, blur: 0, copy: 0, paste: 0 };
       const data = await askQuestion<NextQuestion>('quiz_next_question', { p_locale: lang, p_pool_id: poolsId });
@@ -167,7 +171,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
       setPhase({ kind: 'feedback', mark: 'timeUp', q, position, total, options });
       setLog((l) => ({ ...l, [position - 1]: false }));
       stageMarked('timeUp', 0);
-      window.setTimeout(() => { void next(); }, 3500);
+      window.setTimeout(() => { void next({ position, total }); }, 3500 - CARD_MS);
     }
   }, [now, phase, next]);
 
@@ -211,7 +215,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
     setLog(marks);
     stageMarked(mark, runOf(marks));
     setPhase({ kind: 'feedback', mark, q, position, total, options });
-    window.setTimeout(() => { void next(); }, mark === 'notSent' ? 2500 : 900);
+    window.setTimeout(() => { void next({ position, total }); }, mark === 'notSent' ? 2500 : 900);
   }, [phase, lang, next, log]);
 
   // ── Leaving ──────────────────────────────────────────────────────────────────────────────────────
@@ -239,9 +243,9 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   }, [phase.kind]);
 
   const topic = topicName ?? (phase.kind === 'loading' ? null : '');
-  const open = 'q' in phase ? phase : null;
+  const open = 'q' in phase ? phase : null, between = phase.kind === 'between' ? phase : null;
   let content: React.ReactNode;
-  if (phase.kind === 'loading') content = <StageWait words={t('loading_quiz')} />;
+  if (phase.kind === 'loading' || phase.kind === 'between') content = <StageWait words={t('loading_quiz')} />;
   else if (phase.kind === 'error') {
     content = <StageEnd title={t('quiz_loading_error')}><button type="button" className={stageLook.go} onClick={() => { setPhase({ kind: 'loading' }); void next(); }}>{t('try_again')}</button></StageEnd>;
   } else if (phase.kind === 'done' || phase.kind === 'closed') {
@@ -293,7 +297,7 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   return (
     <>
       <PlayStage
-        topic={topic} title={topicName ?? t('qp_title')} playing={Boolean(open)} total={open?.total} at={open ? open.position - 1 : -1} log={log}
+        topic={topic} question={open && { id: open.q.question_data.questions_id, answers: null }} title={topicName ?? t('qp_title')} between={between} playing={Boolean(open ?? between)} total={(open ?? between)?.total} at={open ? open.position - 1 : between ? between.n - 1 : -1} log={log}
         clock={!open || open.kind === 'feedback' ? null : { left: open.kind === 'reading' ? limit : Math.max(0, open.endsAt - now), total: limit }}
         endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={onBack} leaveLabel={t('qp_leave')}
       >

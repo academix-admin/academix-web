@@ -1,0 +1,23 @@
+/* Between two questions, over the moving picture. */
+.moment { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; color: #fff; text-align: center; background: #0006; }
+.tile { display: grid; justify-items: center; gap: 2px; min-width: 176px; padding: 20px 30px 24px; border-radius: 30px; background: #000b; animation: in 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.tile span { font-size: 18px; font-weight: 700; }
+.tile strong { font-size: 104px; font-weight: 800; line-height: 1; color: var(--hot, #ffd23e); font-variant-numeric: tabular-nums; }
+.moment p { margin: 0; max-width: 300px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.again { min-height: 52px; padding: 0 28px; border: 0; border-radius: 16px; background: #fff; color: #0c2413; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.again:focus-visible { outline: 3px solid #ffd23e; outline-offset: 2px; }
+.dots { display: flex; gap: 10px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: bob 0.9s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+
+.up { position: absolute; z-index: 5; top: 17%; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 10px; color: #fff; pointer-events: none; animation: in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.up span { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: #2f3a35; box-shadow: 0 10px 34px #0008; }
+.up strong { padding: 6px 16px; border-radius: 20px; background: #000b; font-size: 20px; font-weight: 800; white-space: nowrap; }
+@media (max-height: 720px) { .up { top: 12%; } .up span { width: 72px; height: 72px; } .tile strong { font-size: 80px; } }
+
+.brief { animation: brief 1.7s ease-out both; }
+@keyframes brief { 0% { opacity: 0; transform: scale(0.7); } 18%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes in { from { opacity: 0; transform: scale(0.7); } }
+@keyframes bob { 50% { transform: translateY(-9px); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .tile, .up, .dots i { animation: none; } }

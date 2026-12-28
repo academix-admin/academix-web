@@ -20,6 +20,8 @@ import Steps, { type Step } from '@/components/Steps/Steps';
 import { feedTitle } from '@/lib/feed/feed-rules';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useFeedIntent, useFeedTopics } from '@/lib/stacks/feed-stack';
+import { topicScene } from '@/lib/feed/topic-scene';
+import { readBeat } from '@/lib/pictures/looks';
 import { FeedDressing, FeedLook, TopicTiles } from './feed-dressing';
 import QuestionCard from './question-card';
 import styles from './share-maker.module.css';
@@ -63,7 +65,7 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
   const added = m.draft.questions.length, count = added + (blank ? 0 : 1);
   const used = new Set([...m.draft.questions.map((q) => q.body.trim()), b.body.trim()]);
   const ideas = feed ? [] : IDEAS.map((k) => t(k)).filter((idea) => !used.has(idea)).slice(0, 4);
-  const scene = feed ? m.dress.scene ?? 'world' : 'world';
+  const scene = feed ? m.dress.scene ?? 'world' : topicScene(m.draft.title);
   const name = m.draft.title.trim(), nameOk = name.length >= 3 && name.length <= 80;
   const seconds = t('share_seconds_each', { s: m.draft.seconds });
 
@@ -89,8 +91,8 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
     },
     ...(feed ? [{
       id: 'look', name: t('mk_look'), title: t('mk_s_look'), optional: true, ready: !!m.dress.scene && !!m.dress.beat,
-      summary: m.dress.beat ? t(`fd_beat_${m.dress.beat}`) : '',
-      body: <><FeedLook text={m.draft.questions[0]?.body ?? t('fd_look_hint')} scene={m.dress.scene} /><FeedDressing dress={m.dress} onScene={m.setScene} onBeat={m.setBeat} /></>,
+      summary: m.dress.beat ? t(`fd_beat_${readBeat(m.dress.beat).song}`) : '',
+      body: <><FeedLook text={m.draft.questions[0]?.body ?? t('fd_look_hint')} scene={m.dress.scene} /><FeedDressing dress={m.dress} pictures={m.offer?.pictures ?? []} beats={m.offer?.beats ?? []} onScene={m.setScene} onBeat={m.setBeat} onMore={m.another} /></>,
     }] : []),
     {
       id: 'name', name: t('mk_name'), title: t('mk_s_name'), optional: true, ready: feed ? !name || nameOk : nameOk, problem: t('share_problem_title'),

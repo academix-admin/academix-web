@@ -4,7 +4,10 @@
 .look p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .set { min-width: 0; margin: 0; padding: 0; border: 0; }
 .set legend { padding: 0; margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--ink); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.more button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.more button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .beats { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 5px; border: 1.5px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 .pill b { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
@@ -14,4 +17,5 @@
 .tile em { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; display: none; place-items: center; border-radius: 50%; background: #fff; color: #1c6b1e; }
 .tile[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--accent); }
 .tile[aria-pressed='true'] em { display: grid; }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(6, 1fr); } }
 .pill:focus-visible, .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

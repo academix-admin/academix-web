@@ -50,7 +50,7 @@ BEGIN
     share_attempt_correct = share_attempt_correct + CASE WHEN v_right THEN 1 ELSE 0 END,
     share_attempt_ms = share_attempt_ms + least(v_elapsed, v_limit_ms),
     share_attempt_index = share_attempt_index + 1,
-    share_attempt_served = now(),
+    share_attempt_served = now() + interval '2300 milliseconds',   -- _pace_01
     share_attempt_done = CASE WHEN share_attempt_index + 1 >= cardinality(share_attempt_order) THEN now() END
    WHERE share_attempt_id = v_attempt.share_attempt_id
   RETURNING * INTO v_attempt;
@@ -58,6 +58,8 @@ BEGIN
   IF v_attempt.share_attempt_done IS NULL THEN
     RETURN jsonb_build_object(
       'done', false,
+      'starts_in_ms', 2300,
+      'left_ms', v_limit_ms,
       'index', v_attempt.share_attempt_index,
       'total', cardinality(v_attempt.share_attempt_order),
       'served_at', v_attempt.share_attempt_served,

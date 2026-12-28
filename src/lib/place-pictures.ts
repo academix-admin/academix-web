@@ -1,6 +1,6 @@
 /**
- * Which picture stands where. A page names its place, never a file, so a place can be given another picture here (and, later, from the
- * management page) without touching the page. The pictures are drawn by scripts/place-pictures.mjs: about 3 KB each, moving on their own.
+ * Which picture stands where. A page names its place, never a file, so a place can be given another picture here, or by staff on
+ * the "Pictures and sounds" page (components/PlacePicture), without touching the page. The pictures are drawn by scripts/place-pictures.mjs: about 3 KB each, moving on their own.
  */
 const DRAWN = ['answer', 'exchange', 'gift', 'group', 'podium', 'practise', 'scales', 'send', 'steps', 'write'] as const;
 type Drawn = (typeof DRAWN)[number];
@@ -11,4 +11,5 @@ const PLACES = {
   roles: 'steps',
 } satisfies Record<string, Drawn>;
 export type Place = keyof typeof PLACES;
+export const PLACE_KEYS = Object.keys(PLACES) as Place[];
 export const placePicture = (place: Place) => `/pictures/${PLACES[place]}.svg`;

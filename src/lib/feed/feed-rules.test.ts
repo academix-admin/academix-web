@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, needsMore, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
-import { SCENE_KEYS, sceneOf } from '@/components/FeedScene/FeedScene';
-import { BEATS } from './feed-sound';
+import { FAMILIES } from '@/lib/pictures/looks';
+import { SONGS } from './feed-sound';
 
 const q = (id: string, percent: number | null = null): FeedQuestion => ({ id, body: id, note: null, percent, correct: `${id}a`, options: [] });
 const card = (id: string) => ({ id: `z${id}`, question: q(id) }) as FeedCard;
@@ -59,8 +59,7 @@ describe('the feed', () => {
     expect(feedMissing('42501')).toBe(false);
   });
   it('has a picture and a beat for every topic', () => {
-    expect([...BEATS].sort()).toEqual([...SCENE_KEYS].sort());
-    expect(sceneOf('not-one')).toBe('world');
+    expect(Object.keys(SONGS).sort()).toEqual([...FAMILIES].sort());
   });
 });
 

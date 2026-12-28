@@ -16,7 +16,8 @@ export type ShareQuiz = {
   owner: ShareOwner | null; me: ShareMine | null;
 };
 export type ShareQuestion = { id: string; body: string; options: { id: string; body: string }[] };
-export type ShareStep = { attempt_id?: string; index: number; total: number; seconds?: number; served_at: string; question: ShareQuestion };
+/** `starts_in_ms`: the question's clock waits this long, for the pause before it (_pace_01). `left_ms`: what its clock still has then. */
+export type ShareStep = { attempt_id?: string; index: number; total: number; seconds?: number; served_at: string; starts_in_ms?: number; left_ms?: number; log?: boolean[] | null; question: ShareQuestion };
 export type ShareResult = { done: true; correct: number; total: number; ms: number; rank: number; players: number };
 export type ShareAnswer = ({ done: false } & ShareStep) | ShareResult;
 export type ShareRow = { rank: number; name: string; guest: boolean; image: string | null; correct: number; total: number; ms: number; is_me: boolean };
@@ -50,7 +51,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<
 export const shareService = {
   getQuiz: (code: string) => call<ShareQuiz>('share_get_quiz', { p_code: code }),
   leaderboard: (code: string, limit = 20) => call<ShareBoard>('share_leaderboard', { p_code: code, p_limit: limit }),
-  start: (code: string, name: string | null) => call<ShareStep>('share_start', { p_code: code, p_name: name }),
+  start: (code: string, name: string | null) => call<ShareStep>('share_start', { p_code: code, p_name: name, ...(shareDevice.first(code) ? { p_first: shareDevice.first(code) } : {}) }),
   answer: (attemptId: string, optionId: string | null) => call<ShareAnswer>('share_answer', { p_attempt: attemptId, p_option: optionId }),
   review: (code: string) => call<ShareReviewItem[]>('share_review', { p_code: code }),
   create: (d: DraftQuiz, groupId?: string | null) =>
@@ -95,11 +96,19 @@ export async function ensureGuestSession(): Promise<Outcome<null>> {
  */
 const TICKET_KEY = 'ax:share-claim';
 const NAME_KEY = 'ax:guest-name';
+let goingTo: string | null = null;
+const firsts = new Map<string, { q: string; o: string; ms: number }>();
 export const shareDevice = {
   saveTicket(ticket: string) { try { localStorage.setItem(TICKET_KEY, ticket); } catch { /* storage off */ } },
   ticket(): string | null { try { return localStorage.getItem(TICKET_KEY); } catch { return null; } },
   clearTicket() { try { localStorage.removeItem(TICKET_KEY); } catch { /* storage off */ } },
   saveName(name: string) { try { localStorage.setItem(NAME_KEY, name); } catch { /* storage off */ } },
+  /** The quiz whose Play was just pressed on a card: its page opens on the first question. */
+  go(code: string | null) { goingTo = code; },
+  /** What they answered on the quiz's card in the feed: it counts, so playing the quiz goes on from the next question. */
+  keepFirst(code: string, a: { q: string; o: string; ms: number }) { firsts.set(code, a); },
+  first: (code: string) => firsts.get(code),
+  isGoing: (code: string) => goingTo === code,
   name(): string { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } },
 };
 

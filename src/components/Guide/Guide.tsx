@@ -7,7 +7,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
-import { placePicture, type Place } from '@/lib/place-pictures';
+import PlacePicture from '@/components/PlacePicture/PlacePicture';
+import type { Place } from '@/lib/place-pictures';
 import { useAuthContext } from '@/providers/AuthProvider';
 import styles from './Guide.module.css';
 
@@ -70,8 +71,7 @@ export default function Guide({ view, title, line, place, action, sections, numb
       <div className={styles.inner}>
         <div className={styles.lead}>
           <article className={styles.card}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- our own drawing, 3 KB, nothing to resize */}
-            <div className={styles.picture} aria-hidden="true"><img src={placePicture(place)} alt="" /></div>
+            <div className={styles.picture} aria-hidden="true"><PlacePicture place={place} eager /></div>
             <Title>{title}</Title>
             <p>{line}</p>
             {action && !hasValidSession && view.req !== 'ios' && view.req !== 'android' && <Link href={action.href}>{action.label}</Link>}

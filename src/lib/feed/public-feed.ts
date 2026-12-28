@@ -4,6 +4,7 @@
  * null: it could not be read.
  */
 import type { FeedAnswer, FeedCard } from './feed-rules';
+import { dressedCard } from '@/lib/pictures/dressed';
 
 export type PublicFeed = { cards: FeedCard[]; more: boolean };
 export type PublicQuiz = { card: FeedCard; answers: FeedAnswer[] };
@@ -26,6 +27,12 @@ async function ask<T extends { status: string }>(fn: string, args: Record<string
   } catch { return null; }
 }
 
-export const readPublicFeed = (lang: string, page: number) => ask<PublicFeed & { status: string }>('feed_public', { p_locale: feedLang(lang), p_page: page });
+export const readPublicFeed = async (lang: string, page: number) => {
+  const r = await ask<PublicFeed & { status: string }>('feed_public', { p_locale: feedLang(lang), p_page: page });
+  return r && { ...r, cards: r.cards.map(dressedCard) };
+};
 /** A shared quiz that is also in the feed: its picture, its beat and its answers. null for a challenge between friends. */
-export const readPublicQuiz = (code: string, lang: string) => ask<PublicQuiz & { status: string }>('feed_public_quiz', { p_code: code, p_locale: feedLang(lang) });
+export const readPublicQuiz = async (code: string, lang: string) => {
+  const r = await ask<PublicQuiz & { status: string }>('feed_public_quiz', { p_code: code, p_locale: feedLang(lang) });
+  return r && { ...r, card: dressedCard(r.card) };
+};

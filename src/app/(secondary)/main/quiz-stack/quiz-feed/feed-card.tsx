@@ -1,12 +1,13 @@
 'use client';
 
-import { memo, useRef, useState, type MouseEvent } from 'react';
+import { memo, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Avatar } from '@academix-admin/avatar';
 import Seal from '@/components/Seal/Seal';
 import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
-import { BookmarkIcon, CheckIcon, ChevronRightIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, ShieldIcon } from '@/components/Icons/Icons';
+import { BookmarkIcon, CheckIcon, ChevronRightIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, PlayIcon, ShieldIcon } from '@/components/Icons/Icons';
 import { short, verdict, type FeedCard as Card } from '@/lib/feed/feed-rules';
+import { shareDevice } from '@/lib/share/share-service';
 import { useFollow } from '@/lib/stacks/feed-stack';
 import Burst from './burst';
 import styles from './quiz-feed.module.css';
@@ -23,7 +24,10 @@ type Props = {
   onVisitorFollow?: (c: Card) => void;
 };
 
-/** One question, filling the screen. The room for its explanation is kept from the start, so the answers never move under a thumb. */
+/**
+ * One question, filling the screen. Once answered (owner, 28 Dec 2026) the answers not chosen fold away, the reason has the room, and
+ * the whole quiz it comes from opens up with its full title and Play: one tap starts it, one swipe is the next question.
+ */
 function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onShare, onOpen, onPlay, onMaker, onVisitorFollow }: Props) {
   const { t, lang } = useLanguage();
   const q = c.question;
@@ -31,7 +35,8 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
   const [following, follow] = useFollow(c.maker.id, c.maker.following);
   const [heart, setHeart] = useState<{ x: number; y: number; n: number } | null>(null);
   const [justRight, setJustRight] = useState(false);
-  const tapAt = useRef(0);
+  const tapAt = useRef(0), pickedAt = useRef(0), shownAt = useRef(0);
+  useEffect(() => { if (live) shownAt.current = Date.now(); }, [live]);
 
   const tap = (e: MouseEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -50,7 +55,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
     : c.plays > 0 ? t('fd_plays', { n: short(c.plays, lang) }) : t('fd_new');
 
   return (
-    <article className={styles.card} style={{ ['--hot' as string]: hot }} onClick={tap} aria-label={q.body}>
+    <article className={`${styles.card} ${picked ? styles.done : ''}`} style={{ ['--hot' as string]: hot }} onClick={tap} aria-label={q.body}>
       <div className={styles.pic}><FeedScene scene={c.scene} live={live} flip={q.id.charCodeAt(0) % 2 === 1} /></div>
       {combo > 0 && (
         <div className={styles.combo} role="status">
@@ -78,26 +83,30 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
             <span>{c.topic_name}</span>
           </div>
           <h2 className={`${styles.question} ${q.body.length > 90 ? styles.long : ''}`}>{q.body}</h2>
-          <div className={styles.answers}>
+          <div className={`${styles.answers} ${styles.folds}`}>
             {q.options.map((o) => {
-              const right = picked && o.id === q.correct, wrong = picked === o.id && !right;
+              const right = picked && o.id === q.correct, wrong = picked === o.id && !right, gone = Boolean(picked) && !right && !wrong;
               return (
-                <button key={o.id} type="button" disabled={Boolean(picked)} className={right ? styles.right : wrong ? styles.wrong : picked ? styles.dim : undefined}
-                  onClick={() => { setJustRight(o.id === q.correct); onAnswer(c, o.id); }}>
+                <div key={o.id} className={gone ? styles.gone : undefined} aria-hidden={gone || undefined}><div>
+                <button type="button" disabled={Boolean(picked)} className={right ? styles.right : wrong ? styles.wrong : picked ? styles.dim : undefined}
+                  onClick={() => { pickedAt.current = Date.now(); shareDevice.keepFirst(c.code, { q: q.id, o: o.id, ms: Date.now() - shownAt.current }); setJustRight(o.id === q.correct); onAnswer(c, o.id); }}>
                   <span>{o.body}</span>
                   {right && <CheckIcon size={22} label={t('fd_is_right')} />}
                   {wrong && <CloseIcon size={22} label={t('fd_is_wrong')} />}
                 </button>
+                </div></div>
               );
             })}
           </div>
           <Note key={picked ?? ''} line={line} strong={said ? t(said.key, { n: said.n ?? '' }) : null} note={said ? q.note : null} />
           {c.questions > 1 && (
-            <button type="button" className={styles.playAll} onClick={() => onPlay(c.id)}>
-              <span>{c.played ? t('fd_your_score') : t('fd_play_all', { n: String(c.questions), title: c.title })}</span>
-              <ChevronRightIcon size={22} />
+            // The tap that answered may still be bouncing when this opens under it.
+            <button type="button" className={styles.playAll} onClick={() => { if (Date.now() - pickedAt.current > 600) onPlay(c.id); }}>
+              <span className={styles.full} aria-hidden={!picked || undefined}><b>{c.title}</b></span>
+              <span className={styles.act}>{picked && !c.played && <PlayIcon size={22} />}{c.played ? t('fd_your_score') : !picked ? t('fd_play_all', { n: String(c.questions) }) : c.questions === 2 ? t('fd_play_last') : t('fd_play_rest', { n: String(c.questions - 1) })}{(!picked || c.played) && <ChevronRightIcon size={22} />}</span>
             </button>
           )}
+          {picked && hint && <p className={styles.onward}><ChevronUpIcon size={20} />{t('fd_swipe')}</p>}
         </div>
         <div className={styles.rail}>
           <button type="button" aria-pressed={c.liked} className={c.liked ? styles.liked : undefined} onClick={() => onToggle(c, 'like')}><HeartIcon size={30} label={t('fd_like')} /><span>{c.likes ? short(c.likes, lang) : t('fd_like')}</span></button>
@@ -112,10 +121,10 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
 }
 export default memo(FeedCard);
 
-/** Three lines are always there; a longer explanation opens with a tap. */
+/** Six lines at most; a longer explanation opens with a tap. */
 function Note({ line, strong, note }: { line: string | null; strong: string | null; note: string | null }) {
   const [open, setOpen] = useState(false);
-  const long = (note?.length ?? 0) > 95;
+  const long = (note?.length ?? 0) > 210;
   return (
     <div className={styles.note} aria-live="polite">
       {strong ? (

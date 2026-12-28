@@ -1,29 +1,32 @@
-/* The scenes' motion: transforms and opacity only, and only on the card being looked at. */
+/* The scenes' motion: transforms and opacity only, and running only on the card being looked at. */
 .scene { display: block; width: 100%; height: 100%; }
-.zoom { transform-origin: 200px 300px; }
-.live .zoom { animation: zoom 14s ease-out both; }
+.arrive { transform-origin: 200px 310px; animation: arrive 0.24s ease-out both; }
+@keyframes arrive { from { opacity: 0; transform: scale(0.94); } }
+/* The whole picture eases in as one layer. Until a card is looked at, everything waits on its first frame, so nothing jumps when it starts. */
+.moves { transform-origin: 50% 38%; animation: zoom 14s ease-out both; }
+.moves:not(.live), .moves:not(.live) :global([class*='m-']) { animation-play-state: paused !important; }
 
-.live :global(.m-spin) { animation: spin 7s linear infinite; }
-.live :global(.m-slow) { animation-duration: 5s; }
-.live :global(.m-bounce) { animation: bounce 1.07s ease-in-out infinite; }
-.live :global(.m-shade) { animation: shade 1.07s ease-in-out infinite; transform-origin: 200px 452px; }
-.live :global(.m-eq) { animation: eq 0.53s ease-in-out infinite; }
-.live :global(.m-steam) { animation: steam 2.7s linear infinite; }
-.live :global(.m-stir), .live :global(.m-arm), .live :global(.m-sway) { animation: sway 2s ease-in-out infinite; }
-.live :global(.m-rise) { animation: rise 3s ease-out both; }
-.live :global(.m-drift) { animation: drift 14s linear infinite; }
-.live :global(.m-twinkle) { animation: twinkle 1.4s infinite; }
-.live :global(.m-slide) { animation: slide 5s linear infinite; }
-.live :global(.m-orbit) { animation: orbit 6s ease-in-out infinite; }
-.live :global(.m-road) { animation: road 0.42s linear infinite; }
-.live :global(.m-hum) { animation: hum 0.6s infinite; }
-.live :global(.m-breathe) { animation: breathe 2.3s ease-in-out infinite; }
-.live :global(.m-blink) { animation: blink 4s infinite; }
-.live :global(.m-fall) { animation: fall 4s linear infinite; }
-.live :global(.m-flag) { animation: flag 1.4s ease-in-out infinite; }
-.live :global(.m-bead) { animation: bead 2.1s ease-in-out infinite; }
-.live :global(.m-late) { animation-delay: -0.9s; }
-.live :global(.m-later) { animation-delay: -1.8s; }
+.moves :global(.m-spin) { animation: spin 7s linear infinite; }
+.moves :global(.m-slow) { animation-duration: 5s; }
+.moves :global(.m-bounce) { animation: bounce 1.07s ease-in-out infinite; }
+.moves :global(.m-shade) { animation: shade 1.07s ease-in-out infinite; transform-origin: 200px 452px; }
+.moves :global(.m-eq) { animation: eq 0.53s ease-in-out infinite; }
+.moves :global(.m-steam) { animation: steam 2.7s linear infinite; }
+.moves :global(.m-stir), .moves :global(.m-arm), .moves :global(.m-sway) { animation: sway 2s ease-in-out infinite; }
+.moves :global(.m-rise) { animation: rise 3s ease-out both; }
+.moves :global(.m-drift) { animation: drift 14s linear infinite; }
+.moves :global(.m-twinkle) { animation: twinkle 1.4s infinite; }
+.moves :global(.m-slide) { animation: slide 5s linear infinite; }
+.moves :global(.m-orbit) { animation: orbit 6s ease-in-out infinite; }
+.moves :global(.m-road) { animation: road 0.42s linear infinite; }
+.moves :global(.m-hum) { animation: hum 0.6s infinite; }
+.moves :global(.m-breathe) { animation: breathe 2.3s ease-in-out infinite; }
+.moves :global(.m-blink) { animation: blink 4s infinite; }
+.moves :global(.m-fall) { animation: fall 4s linear infinite; }
+.moves :global(.m-flag) { animation: flag 1.4s ease-in-out infinite; }
+.moves :global(.m-bead) { animation: bead 2.1s ease-in-out infinite; }
+.moves :global(.m-late) { animation-delay: -0.9s; }
+.moves :global(.m-later) { animation-delay: -1.8s; }
 
 @keyframes zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
 @keyframes spin { to { transform: rotate(1turn); } }
@@ -45,4 +48,4 @@
 @keyframes flag { 50% { transform: skewY(4deg) scaleX(0.96); } }
 @keyframes bead { 50% { transform: translateX(34px); } }
 
-@media (prefers-reduced-motion: reduce) { .live *, .live { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .moves *, .moves, .arrive { animation: none !important; } }

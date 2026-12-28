@@ -30,6 +30,7 @@ export const groupsFor = ({ feed, administrator }: { feed: boolean; administrato
       { page: 'answer_reports', label: 'ar_title', icon: 'flag' },
       { page: 'question_bank', label: 'bk_title', icon: 'school' },
       { page: 'advert_review', label: 'ar2_title', icon: 'megaphone' },
+      { page: 'picture_desk', label: 'pd_title', icon: 'picture' },
       { page: 'money_rewards', label: 'mr_title', icon: 'cash' },
       { page: 'growth_stats', label: 'gr_title', icon: 'trend' },
     ],

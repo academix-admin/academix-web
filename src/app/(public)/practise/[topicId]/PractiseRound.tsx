@@ -8,6 +8,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
+import { CARD_MS, TimeUp, wait } from '@/components/PlayStage/Moment';
 import actions from '@/styles/actions.module.css';
 import AnswerArea, { type AnswerData, type AnswerOption } from '../../../(secondary)/quiz/answer-area';
 import WhyNote from '../../../(secondary)/quiz/why-note';
@@ -35,6 +36,7 @@ type Phase =
   | { kind: 'error' }
   | { kind: 'not_enough' }
   | { kind: 'answering'; i: number; endsAt: number }
+  | { kind: 'between'; n: number; total: number }
   | { kind: 'reveal'; i: number; right: boolean; late: boolean }
   | { kind: 'done' };
 
@@ -92,12 +94,14 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
     if (phase.kind === 'answering' && now >= phase.endsAt) answer([]);
   }, [now, phase, answer]);
 
-  const next = () => {
+  const next = async () => {
     if (phase.kind !== 'reveal' || !round) return;
     setPicked([]); setText('');
     const i = phase.i + 1;
     if (i >= round.questions.length) { setPhase({ kind: 'done' }); return; }
     setSlider(Number(round.questions[i].options_data[0]?.options_min ?? 0));
+    setPhase({ kind: 'between', n: i + 1, total: round.questions.length });
+    await wait(CARD_MS);
     setPhase({ kind: 'answering', i, endsAt: Date.now() + round.questions[i].question_time_data.question_time_value * 1000 });
   };
 
@@ -111,11 +115,12 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
   const leave = () => (window.history.length > 1 ? router.back() : router.replace('/practise'));
   const total = round?.questions.length ?? 0;
   const topic = round?.topic ?? null;
+  const between = phase.kind === 'between' ? phase : null;
   const open = phase.kind === 'answering' || phase.kind === 'reveal' ? phase : null;
   const q = open ? round?.questions[open.i] : undefined;
 
   let content: React.ReactNode;
-  if (phase.kind === 'loading') content = <StageWait words={t('pr_loading')} />;
+  if (phase.kind === 'loading' || between) content = <StageWait words={t('pr_loading')} />;
   else if (phase.kind === 'error') content = <StageEnd title={t('pr_error')}><button type="button" className={stageLook.go} onClick={() => void start()}>{t('try_again')}</button></StageEnd>;
   else if (phase.kind === 'not_enough') {
     content = (
@@ -135,11 +140,12 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
             reveal={reveal ? { correct: q.correct_options, correctText: null } : null} t={t} />
           {reveal && (
             <WhyNote right={reveal.right} words={words} explanation={q.explanation} source={q.source} t={t}>
-              <button type="button" className={stageLook.go} onClick={next} autoFocus>{open.i + 1 < total ? t('pr_next') : t('pr_see_score')}</button>
+              <button type="button" className={stageLook.go} onClick={() => void next()} autoFocus>{open.i + 1 < total ? t('pr_next') : t('pr_see_score')}</button>
             </WhyNote>
           )}
         </StageQuestion>
         {reveal && <StageSaid mark={reveal.right ? 'right' : 'wrong'} words={null} topic={topic} />}
+        {reveal?.late && <TimeUp brief />}
       </>
     );
   } else {
@@ -159,7 +165,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
 
   return (
     <PlayStage
-      topic={topic} title={topic || t('pp_title')} badge={t('pr_badge')} playing={Boolean(open)} total={total} at={open ? open.i : -1} log={log}
+      topic={topic} question={q && { id: q.question_data.questions_id, answers: q.options_data.map((o) => o.options_identity) }} title={topic || t('pp_title')} badge={t('pr_badge')} between={between} playing={Boolean(open ?? between)} total={total} at={between ? between.n - 1 : open ? open.i : -1} log={log}
       clock={phase.kind === 'answering' && q ? { left: Math.max(0, phase.endsAt - now), total: q.question_time_data.question_time_value * 1000 } : null}
       endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={leave} leaveLabel={t('pr_leave')}
     >

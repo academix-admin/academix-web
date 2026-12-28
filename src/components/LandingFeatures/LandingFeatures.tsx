@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { placePicture, type Place } from '@/lib/place-pictures';
+import PlacePicture from '@/components/PlacePicture/PlacePicture';
+import type { Place } from '@/lib/place-pictures';
 import styles from './LandingFeatures.module.css';
 
 /** What a visitor can do here, each on its own picture and one tap away. Everything on this list works today. */
@@ -20,8 +21,7 @@ export default function LandingFeatures() {
         {CARDS.map(([key, place, href]) => (
           <li key={key}>
             <Link href={href}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- our own drawing, 3 KB, nothing to resize */}
-              <img src={placePicture(place)} alt="" width={400} height={400} loading="lazy" decoding="async" />
+              <PlacePicture place={place} />
               <b>{t(`lf_${key}`)}</b><span>{t(`lf_${key}_line`)}</span>
             </Link>
           </li>

@@ -1,0 +1,22 @@
+/* Pictures and sounds (staff). The whole width, reflowing with the page. */
+.page { display: grid; gap: 16px; align-content: start; width: 100%; max-width: 1400px; margin: 0 auto; padding: 8px 16px 24px; box-sizing: border-box; }
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 12px; margin: 0; padding: 0; list-style: none; }
+.places button { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.3; text-align: start; cursor: pointer; }
+.shot { display: block; aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: #10231a; }
+.shot img, .big img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: #10231a; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.need { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chips button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.choice { display: grid; gap: 20px; }
+.now, .pick { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.big { aspect-ratio: 1; max-height: 44dvh; width: 100%; border-radius: 24px; overflow: hidden; background: #10231a; }
+.own { max-width: 320px; }
+.places button:focus-visible, .chips button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 20px; }
+@container page (min-width: 900px) {
+  .page { padding-inline: 32px; }
+  .places { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .choice { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 32px; }
+  .now { position: sticky; top: 8px; align-self: start; }
+}

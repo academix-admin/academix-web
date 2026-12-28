@@ -24,6 +24,8 @@ import Seal from '@/components/Seal/Seal';
 import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
 import { RoundBar, RoundCard, useQuizRound } from '@/app/(secondary)/main/quiz-stack/feed-play/quiz-round';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
+import { Between } from '@/components/PlayStage/Moment';
+import { shareDevice } from '@/lib/share/share-service';
 import VisitorFeed from '../../play/visitor-feed';
 import look from '../../play/visitor-feed.module.css';
 import ShareComments from './ShareComments';
@@ -50,17 +52,20 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
   const close = useCallback(() => { m.setWatching(false); sheet.close(); }, [m.setWatching, sheet]);
 
   const result = !r.marked && (m.play.phase === 'result' || m.play.phase === 'review') ? m.play.result : null;
-  const locked = Boolean(r.step) || m.play.phase === 'name';
   const mine = quiz?.me?.is_owner === true, closed = quiz?.status === 'closed';
 
-  // From a card's "Play all": they have already pressed Play.
+  // From a card's "Play all": they have already pressed Play, so this quiz's own Play screen is never shown.
   const went = useRef(false);
+  const [going, setGoing] = useState(() => shareDevice.isGoing(code));
+  useEffect(() => { if (going && (m.error || m.quiz.error || m.play.phase !== 'card' || mine || closed)) { shareDevice.go(null); setGoing(false); } }, [going, m.error, m.quiz.error, m.play.phase, mine, closed]);
   useEffect(() => {
     if (went.current || !m.quiz.data || m.play.phase !== 'card') return;
     if (new URLSearchParams(window.location.search).get('go') !== '1' || m.quiz.data.me?.attempt || mine || closed) return;
     went.current = true;
     void m.pressPlay();
   }, [m.quiz.data, m.play.phase, mine, closed, m.pressPlay]);
+
+  const locked = going || Boolean(r.step) || m.play.phase === 'name';
 
   const send = async (words: string) => {
     if ((await sendQuiz({ code, words, username: userData?.usersUsername })) === 'copied') toast.show({ id: 'share-copied', tone: 'success', message: t('share_copied') });
@@ -90,7 +95,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
             <RoundBar m={m} r={r} total={quiz.questions} />
           </div>
         )}
-        {r.step ? <div className={styles.over}><RoundCard m={m} r={r} hot={hot} /></div> : (
+        {r.step ? <div className={styles.over}><RoundCard m={m} r={r} hot={hot} /></div> : going ? <Between n={quiz.questions + 1} total={quiz.questions} /> : (
           <div className={`${feed.body} ${m.play.phase === 'name' ? feed.solo : ''}`}>
             {result && result.correct === result.total && <Burst hot={hot} />}
             <div className={feed.words}>

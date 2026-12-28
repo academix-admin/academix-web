@@ -1,5 +1,8 @@
+import { readBeat } from '@/lib/pictures/looks';
+
 /**
- * The feed's sound, made on the phone and not recorded: nothing to download or license. Twelve beats, four layers each; every
+ * The feed's sound, made on the phone and not recorded: nothing to download or license. Twelve grooves of four layers, each in six
+ * tunes and keys and three speeds (a beat's code, `music-0c`, says which: src/lib/pictures/looks.ts); every
  * right answer in a row brings in one more. The app makes the same beats from the same patterns (feed_beats.dart).
  * A browser only lets sound start from a tap, so `init` runs on the first one. Off is remembered on this device.
  */
@@ -18,8 +21,7 @@ export const SONGS: Record<string, Beat> = {
   tech: { bpm: 126, k: 'x...x...x...x...', c: '....x.......x.x.', s: '..x.x.x...x.x.x.', b: 'x.xx..x.x.xx..x.', n: [40, 40, 43, 38], ch: [0, 3, 7] },
   world: { bpm: 108, k: 'x..x...x..x.x...', c: '....x.......x...', s: 'x.xxx.x.x.xxx.x.', b: 'x..x..x.x..x....', n: [45, 41, 48, 43], ch: [0, 4, 7] },
 };
-/** Their names are i18n keys, `fd_beat_<key>`. */
-export const BEATS = Object.keys(SONGS);
+/** A beat's name is its groove's, an i18n key: `fd_beat_<groove>`. */
 
 const STORE = 'ax:feed-sound';
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -27,7 +29,9 @@ let ac: AudioContext | null = null;
 let out: GainNode;
 let noise: AudioBuffer;
 let layers: GainNode[] = [];
-let song: Beat | null = null;
+/** When the tune's notes fall, and how it climbs the chord. */
+const TUNES: [steps: number[], climb: number][] = [[[0, 3, 6, 8, 10, 14], 7], [[0, 4, 6, 10, 12, 13], 5], [[2, 3, 7, 8, 11, 14, 15], 3]];
+let song: (Beat & { shift: number; tune: number; speed: number }) | null = null;
 let songKey: string | null = null;
 let step = 0;
 let next = 0;
@@ -59,15 +63,15 @@ function hiss(t: number, len: number, vol: number, f: number, to: AudioNode, typ
 function run() {
   if (!song || !ac || ac.state !== 'running') return;
   if (next < ac.currentTime) next = ac.currentTime + 0.05;
-  const len = 60 / (song.bpm * fast) / 4;
+  const len = 60 / (song.bpm * song.speed * fast) / 4, [falls, climb] = TUNES[song.tune];
   while (next < ac.currentTime + 0.16) {
-    const i = step % 16, bar = Math.floor(step / 16) % 4, root = song.n[bar];
+    const i = step % 16, bar = Math.floor(step / 16) % 4, root = song.n[bar] + song.shift;
     if (song.k[i] === 'x') tone(130, next, 0.22, 0.95, layers[0], 'sine', 42);
     if (song.c[i] === 'x') hiss(next, 0.13, 0.5, 1700, layers[0]);
     if (song.s[i] === 'x') hiss(next, 0.045, i % 4 ? 0.1 : 0.17, 8000, layers[0], 'highpass');
     if (song.b[i] === 'x') tone(hz(root), next, 0.26, 0.75, layers[1], 'triangle', hz(root - 0.6));
     if (i === 0 || i === 6 || i === 11) for (const n of song.ch) tone(hz(root + 24 + n), next, 0.3, 0.13, layers[2], 'triangle');
-    if ([0, 3, 6, 8, 10, 14].includes(i)) tone(hz(root + 36 + song.ch[(step * 7 + bar) % song.ch.length]), next, 0.16, 0.12, layers[3], 'square');
+    if (falls.includes(i)) tone(hz(root + 36 + song.ch[(step * climb + bar) % song.ch.length]), next, 0.16, 0.12, layers[3], 'square');
     next += len; step++;
   }
 }
@@ -107,7 +111,8 @@ export const feedSound = {
   play(key: string) {
     fast = 1;
     if (key === songKey) return;
-    songKey = key; song = SONGS[key] ?? SONGS.world; step = 0;
+    const { song: name, ...way } = readBeat(key);
+    songKey = key; song = { ...SONGS[name], ...way }; step = 0;
     if (ac) next = ac.currentTime + 0.12;
     clock();
   },
