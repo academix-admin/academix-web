@@ -103,9 +103,11 @@ DESIRED = {
     # quiz link plays on a temporary account (anonymous sign-in), made only when they press Start.
     # Turned on only after the guest guard was live: the pre-request lets a guest call share_* and
     # practice_* only, every RLS table has the RESTRICTIVE ax_no_guests policy, and the Lambda
-    # authorizer refuses guest tokens (S1). Supabase's anonymous sign-in rate limit (per IP) stays at
-    # its default; a captcha can follow if abuse shows.
+    # authorizer refuses guest tokens (S1). A captcha can follow if abuse shows.
     'external_anonymous_users_enabled': True,
+    # New guests an hour from ONE internet address (owner, 28 Dec 2026). Phone networks, schools and churches
+    # put many people behind one address; the default of 30 would stop a class starting together.
+    'rate_limit_anonymous_users': 300,
 }
 
 # Settings this API will not apply. Kept here so the intended state stays documented and so a
