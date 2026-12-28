@@ -3309,7 +3309,7 @@
   "gl_first": "Premiers pas",
   "gl_credit": "Pour du crédit de jeu",
   "gl_medals": "Médailles",
-  "gl_medals_of": "{n} médailles gagnées sur {total}",
+  "gl_medals_of": "Médailles gagnées : {n} sur {total}",
   "gl_ready_one": "1 mission est prête",
   "gl_ready": "{n} missions sont prêtes",
   "gl_new_minute": "Nouvelles dans 1 minute",
