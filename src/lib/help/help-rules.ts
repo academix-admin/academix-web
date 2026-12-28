@@ -20,6 +20,8 @@ export type After = { at: string; id: string } | null;
 export type Page<T> = { items: T[]; next: After };
 export type Topic = 'money' | 'play' | 'account' | 'share';
 export type Article = { slug: string; topic: Topic; goes: string; title: string; body: string };
+/** Answers about games with an entry: while those are shut, the answer says so. The app's help_rules.dart has the same list. */
+export const aboutPaidGames = (slug: string) => ['how-paid-game', 'too-few-players', 'how-ranked', 'prize-checked', 'play-credit', 'invite'].includes(slug);
 export type Trouble = { id: number; level: 'slow' | 'down'; words: string; at: string; ended: string | null };
 export type HelpPublic = { articles: Article[]; status: Trouble[]; team: { name: string; image: string | null; on: boolean }[]; minutes: number | null };
 export type HelpMe = { new: number; last: TalkRow | null; agent: boolean; admin: boolean; duty: boolean; listed: boolean; waiting: number | null };

@@ -133,7 +133,8 @@ export default function LandingFooter() {
             />
             <p className={styles.tagline}>{t('footer_tagline')}</p>
             <div className={styles.socialLinks}>
-              {SOCIAL_LINKS.map((social) => (
+              {/* A page we do not have yet is not shown. */}
+              {SOCIAL_LINKS.filter((l) => l.url !== '#').map((social) => (
                 <a
                   key={social.name}
                   href={social.url}
@@ -207,7 +208,7 @@ export default function LandingFooter() {
 
         <div className={styles.footerBottom}>
           <p className={styles.copyright}>
-            {t('copyright')}
+            {t('copyright', { year: String(new Date().getFullYear()) })}
           </p>
           <div className={styles.legalLinks}>
             {LEGAL_LINKS.map((link) => (

@@ -11,7 +11,6 @@ import PracticeFab from '@/components/PracticeFab/PracticeFab';
 import RefCapture from '@/components/RefCapture/RefCapture';
 import LandingHero from '@/components/LandingHero/LandingHero';
 import IntroPanels from '@/components/IntroPanels/IntroPanels';
-import LandingRoles from '@/components/LandingRoles/LandingRoles';
 import LandingFeatures from '@/components/LandingFeatures/LandingFeatures';
 import Instructions from './(public)/instructions/page';
 import Payout from './(public)/payout/page';
@@ -29,7 +28,6 @@ export default function LandingPage({ open }: { open: Open }) {
       {/* The app's three intro slides, in the same order (ACADEMIX_PLAN 5.4, pair E1). */}
       <LandingHero games={open.games} />
       <IntroPanels />
-      <LandingRoles />
       <CachedSuspense cached={true}>
         <Instructions searchParams={resolvedParams({ req: 'landing' })} />
       </CachedSuspense>

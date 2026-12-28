@@ -14,7 +14,7 @@ const CARDS: [key: string, place: Place, href: string][] = [
 
 /** `games`: while games with an entry are shut, nothing here speaks of prizes. */
 export default function LandingFeatures({ games }: { games: boolean }) {
-  const { t } = useLanguage();
+  const { t } = useLanguage(), words = (key: string) => (key === 'earn' && !games ? 'lf_earn_free' : `lf_${key}`);
   return (
     <section className={styles.features} aria-labelledby="front-do">
       <h2 id="front-do">{t('lf_title')}</h2>
@@ -23,7 +23,7 @@ export default function LandingFeatures({ games }: { games: boolean }) {
           <li key={key}>
             <Link href={href}>
               <PlacePicture place={place} />
-              <b>{t(`lf_${key}`)}</b><span>{t(`lf_${key}_line`)}</span>
+              <b>{t(words(key))}</b><span>{t(`${words(key)}_line`)}</span>
             </Link>
           </li>
         ))}

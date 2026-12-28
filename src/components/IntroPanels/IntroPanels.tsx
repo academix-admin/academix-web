@@ -48,7 +48,7 @@ export function RoleLadderPanel({ className }: { className?: string }) {
 /**
  * The app's intro slides 2 and 3, drawn the same way (ACADEMIX_PLAN 5.4, pair E1; the app's
  * `app_introduction/view/intro_visuals.dart`): roles are earned, keep your streak. Illustrations,
- * not data: the real ladder is the roles section below, from fetch_role_ladder_public.
+ * not data: the real ladder is "Grow into a role" below, from fetch_role_ladder_public.
  */
 export default function IntroPanels() {
   const { t } = useLanguage();
