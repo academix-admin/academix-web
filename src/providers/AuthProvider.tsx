@@ -433,8 +433,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // ─── Register this browser as a named device against the current session ───
-  // Mirrors the app's registerSessionDevice: get_my_sessions then shows a friendly device name
-  // (SessionManager) instead of only a parsed user_agent. Fires once per signed-in session
+  // Mirrors the app's registerSessionDevice: my_devices then shows a friendly device name
+  // (the Devices page) instead of only a parsed user_agent. Fires once per signed-in session
   // (session_id is read from the JWT server-side); fire-and-forget.
   const deviceRegisteredRef = useRef<string | null>(null);
   useEffect(() => {

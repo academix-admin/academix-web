@@ -171,7 +171,7 @@ export function iChanged(me: string, to: { username?: string; names?: string; im
   patchHeld(/^share-group/, (s) => walk(s, (o) => o.mine === true && o.host !== null && typeof o.host === 'object', (o) => ({ ...o, host: patch(o.host as Obj, ['users_username', 'users_names', 'users_image']) })));
 }
 /** A role taken: what it opens is the server's to say, so every page that depends on it asks. */
-export function roleChanged(): void { recheck('role_ladder', 'play-credit', ...held(CONTRIBUTE)); }
+export function roleChanged(): void { recheck(...held(/^role_ladder:/), 'play-credit', ...held(CONTRIBUTE)); }
 
 /* ---- questions, topics ---- */
 

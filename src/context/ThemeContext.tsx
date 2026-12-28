@@ -9,7 +9,7 @@ import React, {
   useCallback,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { drawnOnServer } from '@/lib/first-paint';
+import { askedFor, drawnOnServer } from '@/lib/first-paint';
 
 const STORED_THEMES = ['light', 'dark', 'system'] as const;
 type StoredTheme = (typeof STORED_THEMES)[number];
@@ -60,7 +60,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const initializeTheme = () => {
       try {
-        const saved = localStorage.getItem('theme') as StoredTheme | null;
+        const saved = (askedFor('col') ?? localStorage.getItem('theme')) as StoredTheme | null;
         const initialStoredTheme = saved && STORED_THEMES.includes(saved)
           ? saved
           : 'system';

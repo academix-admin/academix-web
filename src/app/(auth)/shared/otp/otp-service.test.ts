@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
 vi.mock('@/utils/gate', () => ({ signInGateStatus: vi.fn() }));
 
-import { countdown, resendCode, verifyCode, verifyType, type OtpDeps } from './otp-service';
+import { countdown, resendCode, sendRefusal, verifyCode, verifyType, type OtpDeps } from './otp-service';
 
 function deps(over: Partial<OtpDeps> = {}): OtpDeps & { asked: unknown[] } {
   const asked: unknown[] = [];
@@ -17,6 +17,17 @@ function deps(over: Partial<OtpDeps> = {}): OtpDeps & { asked: unknown[] } {
     ...over,
   };
 }
+
+describe('sendRefusal', () => {
+  it('asked too soon, a phone that cannot be texted, anything else', () => {
+    expect(sendRefusal({ status: 429, code: 'over_email_send_rate_limit' })).toBe('soon');
+    expect(sendRefusal({ code: 'over_sms_send_rate_limit' })).toBe('soon');
+    expect(sendRefusal({ status: 400, code: 'phone_provider_disabled' })).toBe('phone');
+    expect(sendRefusal({ status: 500 })).toBe('failed');
+    expect(sendRefusal(new TypeError('fetch failed'))).toBe('failed');
+    expect(sendRefusal(undefined)).toBe('failed');
+  });
+});
 
 describe('verifyType', () => {
   it('email sign-up, email recovery, and text for both', () => {

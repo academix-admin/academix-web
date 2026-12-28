@@ -1,7 +1,7 @@
 'use client';
 
 import { Scaffold } from '@academix-admin/navigation-stack';
-import { Header } from '@academix-admin/header';
+import { Header, type HeaderAction } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './security.module.css';
 
@@ -16,6 +16,7 @@ export default function SecurityFrame({
   onBack,
   busy = false,
   wide = false,
+  actions,
   children,
 }: {
   title: string;
@@ -24,13 +25,14 @@ export default function SecurityFrame({
   busy?: boolean;
   /** The Security list is wider than a one-field step. */
   wide?: boolean;
+  actions?: HeaderAction[];
   children: React.ReactNode;
 }) {
   const { theme } = useTheme();
   return (
     <Scaffold
       bodyClassName={styles.body}
-      appBar={<Header title={title} theme={theme} onBack={onBack} position="static" backDisabled={busy} />}
+      appBar={<Header title={title} theme={theme} onBack={onBack} position="static" backDisabled={busy} actions={actions} />}
     >
       {busy && <div className={styles.busyLayer} aria-hidden="true" />}
       <div className={wide ? styles.contentWide : styles.content} aria-busy={busy || undefined}>

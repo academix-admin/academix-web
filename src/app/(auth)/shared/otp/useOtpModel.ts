@@ -6,9 +6,9 @@ import { useOtp } from '@/lib/stacks/otp-stack';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { fetchUserData } from '@/utils/checkers';
 import { PIN_LENGTH } from '@/utils/pin-rules';
-import { browserOtpDeps, resendCode, verifyCode, type OtpChannel, type OtpDeps, type OtpRequest } from './otp-service';
+import { browserOtpDeps, resendCode, sendRefusal, verifyCode, type OtpChannel, type OtpDeps, type OtpRequest } from './otp-service';
 
-export type CodeState = 'idle' | 'checking' | 'wrong' | 'regionBlocked' | 'failed' | 'resent' | 'resendFailed';
+export type CodeState = 'idle' | 'checking' | 'wrong' | 'regionBlocked' | 'failed' | 'resent' | 'resendFailed' | 'tooSoon';
 
 /** Where a right code leads: home (sign-up), the new password (recovery), or the start again. */
 export type CodeOutcome = { kind: 'home' } | { kind: 'reset' } | { kind: 'restart' };
@@ -21,11 +21,12 @@ const RESEND_AFTER_S = 300;
  * countdown, not a poll). After a sign-up the user is loaded here, since the create call returns no
  * record (D14).
  */
-export function useOtpModel(request: OtpRequest, channel: OtpChannel, value: string, locale: string, deps: OtpDeps = browserOtpDeps) {
+export function useOtpModel(request: OtpRequest, channel: OtpChannel, value: string, locale: string, deps: OtpDeps = browserOtpDeps, { clearWrong = false } = {}) {
   const { otpTimer, otpTimer$, __meta } = useOtp();
   const { userData$ } = useUserData();
   const [code, setCodeValue] = useState('');
   const [state, setState] = useState<CodeState>('idle');
+  const [turn, setTurn] = useState(0);
   const [resending, setResending] = useState(false);
   const [remaining, setRemaining] = useState(0);
   const checkingNow = useRef(false);
@@ -74,6 +75,7 @@ export function useOtpModel(request: OtpRequest, channel: OtpChannel, value: str
     if (result.kind !== 'verified') {
       if (result.kind === 'failed' && result.error) console.error('verify code', result.error);
       setState(result.kind);
+      if (clearWrong && result.kind === 'wrong') { setCodeValue(''); setTurn((n) => n + 1); }
       if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(200);
       return null;
     }
@@ -90,7 +92,7 @@ export function useOtpModel(request: OtpRequest, channel: OtpChannel, value: str
       setState('resent');
     } else {
       if (result.error) console.error('resend code', result.error);
-      setState('resendFailed');
+      setState(sendRefusal(result.error) === 'soon' ? 'tooSoon' : 'resendFailed');
     }
     setResending(false);
   };
@@ -98,6 +100,8 @@ export function useOtpModel(request: OtpRequest, channel: OtpChannel, value: str
   return {
     code,
     state,
+    /** Goes up when a wrong code was cleared (`clearWrong`): give it to the boxes as their key, so typing starts at the first. */
+    turn,
     remaining,
     resending,
     checking: state === 'checking',

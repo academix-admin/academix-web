@@ -1,0 +1,49 @@
+/* The working part of Payout and Rates: a switch, choices, one big box, and what comes out of it. */
+.tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; min-width: 0; }
+.switch { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sunken); }
+.switch button { min-height: 48px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.switch button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / 0.14); }
+.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.picks button { display: grid; gap: 1px; padding: 11px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.picks b { display: flex; align-items: center; gap: 5px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.picks small::first-letter { text-transform: uppercase; }
+.picks small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.picks button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.switch button:focus-visible, .picks button:focus-visible, .unit:focus-visible, .list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tool h2 { margin: 8px 0 -8px; color: var(--ink); font-size: 21px; font-weight: 800; line-height: 1.25; }
+.tool > p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 16px; line-height: 1.5; }
+
+.players { display: grid; gap: 10px; }
+.players label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 16px; font-weight: 700; }
+.players output { color: var(--ink); font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.players input { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+/* What each place wins. */
+.board { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: 20px; background: var(--sunken); list-style: none; }
+.board li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 0 18px; }
+.board li + li { border-top: 1px solid var(--line); }
+.board span { color: var(--ink); font-size: 17px; font-weight: 700; }
+.board b { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.board li:first-child { min-height: 92px; background: #0c2414; }
+.board li:first-child span { color: #fff; font-size: 19px; }
+.board li:first-child b { color: #c8ff4d; font-size: clamp(26px, 7cqw, 34px); }
+
+.boxRoot { display: block; }
+.box { display: flex; align-items: center; gap: 4px; min-height: 76px; padding: 0 8px 0 14px; border: 2px solid var(--line); border-radius: 20px; background: var(--surface); box-sizing: border-box; }
+.box:focus-within { border-color: var(--accent); }
+.input { flex: 1; width: 100%; min-width: 0; min-height: 70px; padding: 0 8px; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: clamp(28px, 9cqw, 38px); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.input::placeholder { color: var(--faint); }
+.prefix { flex: none; display: flex; color: var(--muted); font-size: 16px; font-weight: 700; }
+.unit { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; border: 0; border-radius: 14px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.said { min-height: 24px; margin: -8px 0 0 !important; color: var(--ink) !important; font-weight: 700; }
+
+.list { margin: 0; padding: 0; list-style: none; }
+.list li + li { border-top: 1px solid var(--line); }
+.list button, .list div { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 8px 0; box-sizing: border-box; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: start; }
+.list button { cursor: pointer; }
+.words { display: grid; flex: 1; min-width: 0; }
+.list b { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.list small { color: var(--muted); font-size: 15px; }
+.list strong { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.list svg { flex: none; color: var(--accent); font-size: 24px; }
+.mark { flex: none; border-radius: 50%; object-fit: cover; }

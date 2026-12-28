@@ -20,8 +20,7 @@ export default function SecurityPage() {
   nav.title(t('page_title_security'));
   const { userData } = useUserData();
   const { hasPin } = useHasLoginPin(userData?.usersId);
-  const { state: { sessions } } = useDeviceSessions();
-  const places = sessions?.length ?? 0;
+  const { state: { total: places } } = useDeviceSessions();
   const open = places > 1 ? t('sec_open_places', { n: places }) : places ? t('sec_open_here') : '';
   const setPin = () => void nav.push('security_verification', { request: 'Pin', isNew: hasPin === false });
 

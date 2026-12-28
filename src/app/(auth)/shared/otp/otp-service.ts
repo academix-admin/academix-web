@@ -92,6 +92,15 @@ export async function resendCode(
   }
 }
 
+/** Why a code was not sent: one was asked for too soon, this phone cannot be texted (or texting is off), or it did not go through. */
+export type SendRefusal = 'soon' | 'phone' | 'failed';
+export function sendRefusal(error: unknown): SendRefusal {
+  const e = (error ?? {}) as { status?: number; code?: string };
+  const code = String(e.code ?? '');
+  if (e.status === 429 || /rate_limit/.test(code)) return 'soon';
+  return /^(phone_provider_disabled|sms_send_failed|otp_disabled|phone_not_confirmed|validation_failed)$/.test(code) ? 'phone' : 'failed';
+}
+
 /** "4:05" for the resend countdown. */
 export function countdown(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));

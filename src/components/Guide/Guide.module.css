@@ -1,0 +1,51 @@
+/* The public pages: what it is about on a moving picture, its contents, then the page beside it (under it on a phone). */
+.page { min-height: 100%; background: var(--bg); color: var(--ink); }
+.alone { min-height: 100dvh; padding-top: 60px; }
+.logo { display: inline-flex; }
+.inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; width: 100%; max-width: 1400px; margin: 0 auto; padding: 8px 16px 56px; box-sizing: border-box; }
+.lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
+
+.card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; padding: 0 18px 20px; overflow: hidden; border-radius: 24px; box-sizing: border-box; background: #0c2414; color: #fff; }
+.picture { position: relative; align-self: stretch; height: 214px; margin: 0 -18px 10px; }
+.picture img { display: block; width: 100%; height: 100%; }
+@container page (min-width: 900px) { .picture { height: 320px; } }
+.card h1, .card h2 { position: relative; margin: 0; color: #fff; font-size: clamp(28px, 8.4cqw, 40px); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+.card p { position: relative; margin: 0; max-width: 44ch; color: rgb(255 255 255 / 0.9); font-size: 17px; font-weight: 600; line-height: 1.42; }
+.card a { position: relative; display: inline-flex; align-items: center; min-height: 52px; margin-top: 10px; padding: 0 26px; border-radius: 999px; background: #c8ff4d; color: #0c2414; font-size: 17px; font-weight: 800; text-decoration: none; }
+.card a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.contents { display: flex; flex-wrap: wrap; gap: 8px; }
+.contents button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sunken); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.contents b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.contents button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.rest { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.section { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+.section:first-child { padding-top: 0; border-top: 0; }
+.tile { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-size: 25px; font-weight: 900; }
+.words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.words h2 { margin: 0; color: var(--ink); font-size: 21px; font-weight: 800; line-height: 1.25; }
+.words > p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.words > ul { display: grid; gap: 10px; max-width: 64ch; margin: 2px 0 0; padding: 0; list-style: none; }
+.words > ul > li { position: relative; padding-left: 20px; font-size: 16px; line-height: 1.5; }
+.words > ul > li::before { content: ''; position: absolute; top: 0.52em; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.table { display: grid; margin: 4px 0 0; overflow: hidden; border-radius: 16px; background: var(--sunken); }
+.table div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding: 13px 16px; }
+.table div + div { border-top: 1px solid var(--line); }
+.table dt { color: var(--ink); font-size: 16px; line-height: 1.35; }
+.table dd { margin: 0; color: var(--ink); font-size: 16px; font-weight: 800; text-align: end; font-variant-numeric: tabular-nums; }
+.words > .note { font-size: 15px; }
+
+/* On a phone long tables and pictures take the whole line, not what is left beside the tile. */
+@container page (max-width: 559px) {
+  .words > :not(h2, p, ul) { margin-left: -62px; }
+  .words > p.note { margin-left: 0; }
+}
+@container page (min-width: 900px) {
+  .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 48px; padding: 20px 32px 72px; }
+  .card { min-height: 380px; padding: 28px; }
+  .rest > .section:first-child { padding-top: 4px; }
+}
+@media (min-height: 700px) {
+  @container page (min-width: 900px) { .lead { position: sticky; top: 16px; } .alone .lead { top: 76px; } }
+}

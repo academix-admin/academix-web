@@ -26,9 +26,10 @@ const HELP: Record<CodeState, string> = {
   failed: 'network_error',
   resent: 'otp_resent',
   resendFailed: 'resend_failed',
+  tooSoon: 'otp_too_soon',
 };
 
-const BAD: CodeState[] = ['wrong', 'regionBlocked', 'failed', 'resendFailed'];
+const BAD: CodeState[] = ['wrong', 'regionBlocked', 'failed', 'resendFailed', 'tooSoon'];
 
 /**
  * The code screen (ACADEMIX_PLAN 5.4 pairs E4 and E5, the app's UserOtpScreen), for sign-up and

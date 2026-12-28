@@ -1,191 +1,57 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { useLanguage } from '@/context/LanguageContext';
-import { getSupportedLang } from '@/context/LanguageContext';
-import Image from 'next/image';
-import Link from 'next/link';
-import styles from './page.module.css';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useAuthContext } from '@/providers/AuthProvider';
-import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
-import { BusinessIcon, FlagIcon, SchoolIcon, TrendingUpIcon } from '@/components/Icons/Icons';
+import Guide, { GuideTable, useGuide, type GuideParams, type GuideSection } from '@/components/Guide/Guide';
+import { CashIcon, EditNoteIcon, SchoolIcon, ShieldIcon, TranslateIcon, BusinessIcon } from '@/components/Icons/Icons';
+import type { ReactNode } from 'react';
 
-interface Config {
-  showHeader: boolean;
-  showTitle: boolean;
-  showDescription: boolean;
-  backgroundColor: Record<string, string> | null;
-}
-
-const iosConfig: Config = { showHeader: false, showTitle: false, showDescription: false, backgroundColor: { 'light': '#fff', 'dark': '#212121' } };
-const androidConfig: Config = { showHeader: false, showTitle: false, showDescription: false, backgroundColor: { 'light': '#fff', 'dark': '#232323' } };
-const profileConfig: Config = { showHeader: false, showTitle: false, showDescription: false, backgroundColor: null };
-const landingConfig: Config = { showHeader: false, showTitle: true, showDescription: true, backgroundColor: null };
-const defaultConfig: Config = { showHeader: true, showTitle: false, showDescription: false, backgroundColor: null };
-
-const getConfig = (req: string | null): Config => {
-  const configMap: Record<string, Config> = { 'ios': iosConfig, 'android': androidConfig, 'profile': profileConfig, 'landing': landingConfig };
-  return configMap[req || ''] || defaultConfig;
+/** About Academix (rewritten 28 Dec 2026; the first text was a draft that promised what we do not do). What it is, who makes it, what we hold to, where the money goes, who we are. */
+type Copy = { header: string; title: string; line: string; try: string; sections: GuideSection[]; split: [string, string][]; company: [string, string][] };
+const COPY: Record<'en' | 'fr', Copy> = {
+  en: {
+    header: 'About', title: 'What you know is worth something', line: 'Academix turns questions into a game you play with friends, and pays the people who are good at it.', try: 'See how it feels',
+    sections: [
+      { id: 'what', nav: 'What it is', title: 'A quiz you keep opening', line: 'Quizzes with a picture, a beat and a few questions, one after another. Answer free, make your own, or play for a prize.' },
+      { id: 'who', nav: 'Who makes it', title: 'Made by people, checked by people', line: 'Players become creators, reviewers and translators.', points: [
+        'Every question in a paid game is written by one person and checked by another.',
+        'Anyone can report a wrong answer. We look at it and put it right.'] },
+      { id: 'world', nav: 'Your language', title: 'In your language', line: 'Translators bring questions into the language they speak, and a reviewer who speaks it checks them. Academix itself is in English and French.' },
+      { id: 'promise', nav: 'What we promise', title: 'What we promise', points: [
+        'Knowledge decides, not luck. Everyone in a game gets the same questions.',
+        'You see the entry, the fee and every prize before you pay.',
+        'Nobody under 18 pays or is paid in money.',
+        'Roles and verified marks are never for sale.'] },
+      { id: 'money', nav: 'Where money goes', title: 'Where the money goes', line: 'Entries into a paid game are shared like this.' },
+      { id: 'us', nav: 'Who we are', title: 'Who we are', line: 'Academix is built and run in Nigeria by Jimstech Innovations Nigeria Limited.' },
+    ],
+    split: [['The players', 'most of it, as prizes'], ['Who wrote, checked or translated the questions', 'paid for each question'], ['Academix', 'the rest, to run it and fund rewards']],
+    company: [['Company', 'Jimstech Innovations Nigeria Limited'], ['Product', 'Academix'], ['Country', 'Nigeria']],
+  },
+  fr: {
+    header: 'À propos', title: 'Ce que vous savez a de la valeur', line: 'Academix fait des questions un jeu entre amis, et paie ceux qui y sont bons.', try: 'Essayer',
+    sections: [
+      { id: 'what', nav: 'C’est quoi', title: 'Un quiz qu’on rouvre', line: 'Des quiz avec une image, un rythme et quelques questions, l’un après l’autre. Répondez gratuitement, créez le vôtre, ou jouez pour un prix.' },
+      { id: 'who', nav: 'Qui le fait', title: 'Fait par des gens, vérifié par des gens', line: 'Les joueurs deviennent créateurs, réviseurs et traducteurs.', points: [
+        'Chaque question d’un jeu payant est écrite par une personne et vérifiée par une autre.',
+        'Tout le monde peut signaler une réponse fausse. Nous la regardons et la corrigeons.'] },
+      { id: 'world', nav: 'Votre langue', title: 'Dans votre langue', line: 'Des traducteurs mettent les questions dans la langue qu’ils parlent, et un réviseur qui la parle les vérifie. Academix est en anglais et en français.' },
+      { id: 'promise', nav: 'Nos promesses', title: 'Nos promesses', points: [
+        'Le savoir décide, pas la chance. Tous les joueurs d’un jeu ont les mêmes questions.',
+        'Vous voyez l’entrée, les frais et chaque prix avant de payer.',
+        'Personne de moins de 18 ans ne paie ni n’est payé en argent.',
+        'Les rôles et les badges de vérification ne sont jamais à vendre.'] },
+      { id: 'money', nav: 'Où va l’argent', title: 'Où va l’argent', line: 'Les entrées d’un jeu payant sont partagées ainsi.' },
+      { id: 'us', nav: 'Qui nous sommes', title: 'Qui nous sommes', line: 'Academix est conçu et géré au Nigeria par Jimstech Innovations Nigeria Limited.' },
+    ],
+    split: [['Les joueurs', 'la plus grande part, en prix'], ['Qui a écrit, vérifié ou traduit les questions', 'payé pour chaque question'], ['Academix', 'le reste, pour le faire tourner et financer les récompenses']],
+    company: [['Société', 'Jimstech Innovations Nigeria Limited'], ['Produit', 'Academix'], ['Pays', 'Nigeria']],
+  },
 };
+const ICONS: Record<string, ReactNode> = { what: <SchoolIcon />, who: <EditNoteIcon />, world: <TranslateIcon />, promise: <ShieldIcon />, money: <CashIcon />, us: <BusinessIcon /> };
 
-type StringOrNull = string | null;
-
-interface Params {
-  col: StringOrNull;
-  lan: StringOrNull;
-  req: StringOrNull;
-  [key: string]: string | null;
-}
-
-const useAppParams = <T extends Record<string, StringOrNull> = Params>(
-  fallbackParams?: Partial<T>
-): T => {
-  const searchParams = useSearchParams();
-  const params: Record<string, StringOrNull> = {};
-
-  if (fallbackParams) {
-    for (const key in fallbackParams) {
-      const value = fallbackParams[key];
-      params[key] = value ?? null;
-    }
-  }
-
-  searchParams.forEach((value, key) => {
-    params[key] = value;
-  });
-
-  if (fallbackParams) {
-    for (const key of Object.keys(fallbackParams)) {
-      if (!(key in params)) params[key] = null;
-    }
-  }
-
-  return params as T;
-};
-
-interface AboutPageProps {
-  searchParams: Promise<Partial<Params>>;
-}
-
-export default function About({ searchParams }: AboutPageProps) {
-  const resolvedSearchParams = use(searchParams);
-  const { col, lan, req } = useAppParams(resolvedSearchParams);
-  const { theme } = useTheme();
-  const { t } = useLanguage();
-  const { initialized, hasValidSession } = useAuthContext();
-  const router = useRouter();
-  const [canGoBack, setCanGoBack] = useState(false);
-
-  const config = getConfig(req);
-  const resolvedTheme = col || theme;
-  const resolvedLang = getSupportedLang(lan);
-
-  useEffect(() => {
-    setCanGoBack(window.history.length > 1);
-  }, []);
-
-  const getBackgroundStyle = (): React.CSSProperties => {
-    if (config.backgroundColor && config.backgroundColor[resolvedTheme]) {
-      return {
-        background: config.backgroundColor[resolvedTheme],
-        color: resolvedTheme === 'dark' ? '#ffffff' : '#000000'
-      } as React.CSSProperties;
-    }
-    return {};
-  };
-
-  const getContainerClass = () => {
-    const baseClass = styles.container;
-    if (config.backgroundColor) {
-      return `${baseClass} ${styles[`container_${req}`]}`;
-    }
-    return `${baseClass} ${styles[`container_${resolvedTheme}`]} ${styles[`container_${req}`]}`;
-  };
-
-  const goBack = () => {
-    if (hasValidSession) { router.replace('/main'); return; }
-    if (window.history.length <= 1) { router.replace('/main'); } else { router.back(); }
-  };
-
+export default function About({ searchParams }: { searchParams: Promise<Partial<GuideParams>> }) {
+  const view = useGuide(searchParams), copy = COPY[view.lang];
   return (
-    <main className={getContainerClass()} style={getBackgroundStyle()}>
-      {config.showHeader && (
-        <PinnedHeader
-        title={t('about_text', resolvedLang)}
-        theme={resolvedTheme as 'light' | 'dark'}
-        showBack={(canGoBack || hasValidSession)}
-        onBack={goBack}
-        rightContent={(
-          (!hasValidSession) && (
-            <Link className={styles.logoContainer} href="/">
-                <Image className={styles.logo} src="/assets/image/academix-logo.png" alt="Academix Logo" width={40} height={40} priority />
-              </Link>
-          )
-        )}
-      />
-      )}
-
-      <div className={`${styles.innerBody} ${req ? styles[`innerBody_${req}`] : ''}`}>
-        {config.showTitle && (
-          <h1 className={`${styles.bigTitle} ${styles[`bigTitle_${resolvedTheme}`]}`}>
-            {t('about_text', resolvedLang)}
-          </h1>
-        )}
-        {config.showDescription && (
-          <h4 className={`${styles.description} ${styles[`description_${resolvedTheme}`]}`}>
-            {t('about_description', resolvedLang)}
-          </h4>
-        )}
-        
-        <div className={styles.cardsContainer}>
-          {/* Project Card */}
-          <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}><SchoolIcon /></div>
-            <h3 className={styles.cardTitle}>{t('about_academix', resolvedLang)}</h3>
-            <p className={styles.cardText}>{t('about_description', resolvedLang)}</p>
-          </div>
-
-          {/* Mission Card */}
-          <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}><FlagIcon /></div>
-            <h3 className={styles.cardTitle}>{t('our_mission', resolvedLang)}</h3>
-            <p className={styles.cardText}>{t('mission_description', resolvedLang)}</p>
-          </div>
-
-          {/* Vision Card */}
-          <div className={`${styles.card} ${styles[`card_${resolvedTheme}`]}`}>
-            <div className={styles.cardIcon}><TrendingUpIcon /></div>
-            <h3 className={styles.cardTitle}>{t('our_vision', resolvedLang)}</h3>
-            <p className={styles.cardText}>{t('vision_description', resolvedLang)}</p>
-          </div>
-        </div>
-
-        {/* Company Section */}
-        <div className={`${styles.companySection} ${styles[`companySection_${resolvedTheme}`]}`}>
-          <div className={styles.companyIcon}><BusinessIcon /></div>
-          <h2 className={styles.companyTitle}>Jimstech Innovations Nigeria Limited</h2>
-          <p className={styles.companyText}>
-            Academix is proudly developed and maintained by Jimstech Innovations Nigeria Limited, 
-            a technology company dedicated to creating innovative educational solutions that empower learners worldwide.
-          </p>
-          <div className={styles.companyDetails}>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Company:</span>
-              <span className={styles.detailValue}>Jimstech Innovations Nigeria Limited</span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Product:</span>
-              <span className={styles.detailValue}>Academix</span>
-            </div>
-            <div className={styles.detailItem}>
-              <span className={styles.detailLabel}>Focus:</span>
-              <span className={styles.detailValue}>Educational Technology & Gamification</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
+    <Guide view={view} header={copy.header} title={copy.title} line={copy.line} place="guide_about" action={{ label: copy.try, href: '/play' }}
+      sections={copy.sections.map((s) => ({ ...s, icon: ICONS[s.id], body: s.id === 'money' ? <GuideTable rows={copy.split} /> : s.id === 'us' ? <GuideTable rows={copy.company} /> : undefined }))} />
   );
 }

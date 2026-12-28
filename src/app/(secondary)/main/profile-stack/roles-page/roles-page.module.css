@@ -1,142 +1,40 @@
-/* Roles: the ladder. Tokens carry their contrast on the page background (WCAG AA for text is 4.5:1). */
-.container_light {
-  --bg: #ffffff;
-  --surface: #f5f6f8;
-  --line: #dde1e7;
-  --ink: #111418;          /* 18.6:1 */
-  --muted: #4f5663;        /* 7.5:1 */
-  --accent: #1c6b1e;       /* 6.6:1, the Academix green */
-  --accent-soft: #e3f0e3;
-  --on-accent: #ffffff;
-  --wait: #8a5300;         /* 6.2:1 */
-  --wait-soft: #fbefd9;
-  --track: #e6e9ee;
-  background: var(--bg);
-  color: var(--ink);
-}
+/* The role they have and the next one on the card, their record under it; every role behind one switch beside it on a wide page. */
+.title { margin: 0 0 12px; color: var(--ink); font-size: 20px; font-weight: 800; }
+.record { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; margin: 0; }
+.record div { display: grid; gap: 2px; min-width: 0; }
+.record dd { order: 0; margin: 0; color: var(--ink); font-size: 26px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.record dt { order: 1; color: var(--muted); font-size: 15px; line-height: 1.35; }
+.good, .wrong { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.good { color: var(--accent); }
+.wrong { color: var(--danger); }
 
-.container_dark {
-  --bg: #121212;
-  --surface: #1c1d20;
-  --line: #34373d;
-  --ink: #f2f3f5;          /* 17.0:1 */
-  --muted: #b3b8c2;        /* 9.4:1 */
-  --accent: #34d399;       /* 10.1:1 */
-  --accent-soft: #123327;
-  --on-accent: #0b1f17;
-  --wait: #f0b45e;         /* 9.9:1 */
-  --wait-soft: #3a2a10;
-  --track: #2a2d33;
-  background: var(--bg);
-  color: var(--ink);
-}
+.rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sunken); }
+.ways button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.ways button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgb(0 0 0 / 0.14); }
+.ways button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.note { margin: 0; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.4; }
 
-/* Uses the width: one column on a phone, the record beside the ladder from 900px. */
-.content {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 24px;
-  box-sizing: border-box;
-}
-@container page (max-width: 500px) {
-  .content { padding: 16px; }
-}
-
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
-@container page (min-width: 900px) {
-  .cols { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr); gap: 40px; }
-  .side { position: sticky; top: 16px; }
-}
-
-.side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.main { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
-
-.icon { width: 18px; height: 18px; flex: none; }
-
-/* Who you are */
-.youCard {
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 20px; border-radius: 16px;
-  background: var(--surface); border: 1px solid var(--line);
-}
-.youLabel { font-size: 0.85rem; color: var(--muted); }
-.youRole { font-size: 1.75rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
-.stateOn, .stateOff {
-  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
-  font-size: 0.85rem; font-weight: 700; padding: 4px 10px 4px 6px; border-radius: 999px;
-}
-.stateOn { color: var(--accent); background: var(--accent-soft); }
-.stateOff { color: var(--wait); background: var(--wait-soft); }
-.youNote { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
-
-/* Your record */
-.record { display: flex; flex-direction: column; gap: 12px; }
-.recordGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0;
-  background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-.figure { background: var(--bg); padding: 14px 16px; display: flex; flex-direction: column-reverse; gap: 2px; }
-.figureLabel { font-size: 0.8rem; color: var(--muted); }
-.figureValue { margin: 0; font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-
-.pending {
-  display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px;
-  color: var(--wait); background: var(--wait-soft); font-size: 0.9rem; line-height: 1.45; font-weight: 600;
-}
-
-/* The ladder */
-.section { display: flex; flex-direction: column; gap: 12px; }
-.sectionHead { display: flex; flex-direction: column; gap: 2px; }
-.sectionTitle { margin: 0; font-size: 1.05rem; font-weight: 800; }
-.sectionSub { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
-
-.roleList { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.roleRow { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-.roleRowCurrent .roleName { color: var(--accent); }
-.roleTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.roleName { font-size: 1.05rem; font-weight: 700; min-width: 0; }
-.roleAction { flex: none; }
-.roleNote { margin: 0; font-size: 0.85rem; color: var(--muted); }
-
-.chipCurrent, .chipPending, .chipMuted {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700;
-  padding: 6px 12px 6px 8px; border-radius: 999px; white-space: nowrap;
-}
-.chipCurrent { color: var(--accent); background: var(--accent-soft); }
-.chipPending { color: var(--wait); background: var(--wait-soft); }
-.chipMuted { color: var(--muted); padding-left: 12px; }
-
-.claimButton {
-  font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-  color: var(--on-accent); background: var(--accent); border: 0; border-radius: 999px;
-  padding: 10px 18px; min-height: 40px;
-  transition: transform 120ms ease, filter 120ms ease;
-}
-.claimButton:hover { filter: brightness(1.08); }
-.claimButton:active { transform: scale(0.97); }
-.claimButton:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-@container page (min-width: 600px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
-.rule { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ruleText { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
-.ruleLabel { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); min-width: 0; }
-.ruleLabel .icon { width: 15px; height: 15px; color: var(--accent); }
-.ruleValue { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.barFill, .barFillMet { display: block; height: 100%; border-radius: inherit; transition: width 400ms ease; }
-.barFill { background: var(--muted); }
-.barFillMet { background: var(--accent); }
-
-@media (prefers-reduced-motion: reduce) {
-  .barFill, .barFillMet, .claimButton { transition: none; }
-}
-
-/* Wide pages (measured on the page, so the sidebar counts): up to 1400px with a 32px edge, as
-   JIMSteps' page scaffold. */
-@container page (min-width: 760px) {
-  .content {
-    max-width: 1400px;
-    padding-left: 32px;
-    padding-right: 32px;
-  }
-}
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: start; }
+button.row { cursor: pointer; }
+button.row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-size: 25px; }
+.words { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.words b { color: var(--ink); font-size: 17px; font-weight: 700; line-height: 1.3; }
+.words small { color: var(--muted); font-size: 15px; line-height: 1.35; }
+.words small[data-on] { color: var(--accent); font-weight: 700; }
+.turn { flex: none; color: var(--muted); font-size: 26px; transition: transform 0.16s; }
+.row[aria-expanded='true'] .turn { transform: rotate(180deg); }
+.needs { display: grid; gap: 16px; padding: 4px 0 22px 62px; }
+.need { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; font-size: 16px; }
+.need span { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+.need span svg { color: var(--accent); font-size: 18px; }
+.need b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.need > i { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 999px; background: var(--sunken); }
+.need > i > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.take { justify-self: start; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.take:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .turn { transition: none; } }

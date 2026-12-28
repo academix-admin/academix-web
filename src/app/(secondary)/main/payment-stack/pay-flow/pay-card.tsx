@@ -4,14 +4,15 @@ import FeedScene, { type SceneKey } from '@/components/FeedScene/FeedScene';
 import { useLanguage } from '@/context/LanguageContext';
 import { money } from '../payment-ui/payment-ui';
 import type { Sum } from './pay-money';
+import { placePicture, type Place } from '@/lib/place-pictures';
 import styles from './pay-flow.module.css';
 
 export const coinsText = (n: number, lang: string) => n.toLocaleString(lang, { maximumFractionDigits: 2 });
 export const Coins = ({ n, size = 26 }: { n: number; size?: number }) => { const { lang } = useLanguage(); return <><CurrencySymbol size={size} />{coinsText(n, lang)}</>; };
 
 /** The bright card a page about money or safety stands on. */
-export const PictureCard = ({ children, live = false, scene = 'money' }: { children: ReactNode; live?: boolean; scene?: SceneKey }) => (
-  <article className={styles.card}><div className={styles.cardPicture} aria-hidden="true"><FeedScene scene={scene} live={live} still /></div>{children}</article>
+export const PictureCard = ({ children, live = false, scene = 'money', place }: { children: ReactNode; live?: boolean; scene?: SceneKey; place?: Place }) => (
+  <article className={styles.card}><div className={styles.cardPicture} aria-hidden="true">{/* eslint-disable-next-line @next/next/no-img-element -- our own drawing */}{place ? <img src={placePicture(place)} alt="" /> : <FeedScene scene={scene} live={live} still />}</div>{children}</article>
 );
 
 /** What leaves and what arrives, the fee said where it is charged. */

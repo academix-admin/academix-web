@@ -113,7 +113,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import { publicList } from '@/lib/public-lists';
 import { useLanguage } from '@/context/LanguageContext';
-import { PublicLadderRole, describeRoute, displayRoleName } from '@/utils/roleLadder';
+import { PublicLadderRole, describeRoute, roleName } from '@/utils/roleLadder';
 
 export default function LandingRoles() {
   const { t, lang } = useLanguage();
@@ -126,7 +126,7 @@ export default function LandingRoles() {
       try {
         const { data, error } = await publicList<PublicLadderRole[]>('roles', { l: lang });
         if (error) throw error;
-        setRoles((data ?? []).map(r => ({ ...r, roles_identity: displayRoleName(r.roles_identity, lang) })));
+        setRoles(data ?? []);
         setState('data');
       } catch {
         setState('error');
@@ -176,7 +176,7 @@ export default function LandingRoles() {
         {roles.map((role) => (
           <SwiperSlide key={role.roles_id}>
             <div className={`${styles.card} ${styles[role.roles_checker.replace('Roles.', '').toLowerCase()]}`}>
-              <h2 className={styles.role}>{role.roles_identity}</h2>
+              <h2 className={styles.role}>{roleName(role.roles_checker, t, lang)}</h2>
 
               {/* How the role is reached: roles are earned, never bought. */}
               <p className={styles.buyIn}>{describeRoute(role, t)}</p>

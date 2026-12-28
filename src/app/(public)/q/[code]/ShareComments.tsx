@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
 import { useToast } from '@academix-admin/toast';
+import { ago } from '@/lib/ago';
 import { useLanguage } from '@/context/LanguageContext';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { shareService, type ShareComment, type ShareComments as Comments } from '@/lib/share/share-service';
@@ -20,18 +21,6 @@ const ERRORS: Record<string, string> = {
   share_reply_invalid: 'share_comment_err_reply',
   share_sign_up_required: 'share_err_sign_up',
 };
-
-/** "3 min ago", in the reader's language. */
-function ago(iso: string, lang: string): string {
-  const s = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-  // Within 45 s either way is "now": the server's clock can run a little ahead of this device's.
-  if (s > -45) return rtf.format(0, 'second');
-  if (Math.abs(s) < 60) return rtf.format(s, 'second');
-  if (Math.abs(s) < 3600) return rtf.format(Math.round(s / 60), 'minute');
-  if (Math.abs(s) < 86400) return rtf.format(Math.round(s / 3600), 'hour');
-  return rtf.format(Math.round(s / 86400), 'day');
-}
 
 const handle = (name: string) => `@${name.replace(/^@/, '')}`;
 

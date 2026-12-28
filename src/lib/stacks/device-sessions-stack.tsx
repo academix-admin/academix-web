@@ -1,101 +1,98 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { isUnused } from '@/lib/devices/device-words';
 
 /**
- * Where the user is signed in (Workstream G2), on state-stack (ACADEMIX_PLAN 5.4b, 21 Dec: this list
- * lived in the component's useState, against the rule that fetched data does not).
- *
- * Not persisted: session ids and IP addresses stay in memory only. `reload` resets the key's demand
- * first, since `demand()` runs a loader once per key (USAGE_PATTERN, state-stack). A reload keeps the
- * list on screen until the answer comes. Places are best-effort and arrive after the list.
+ * Where the account is open (Workstream G2; pages since 28 Dec 2026, `my_devices` in _devices_01): this device, how many places in all, and
+ * the others 20 at a time. Not persisted: session ids and IP addresses stay in memory only. A log-out shows at once and is put back if the
+ * server says no. Where each place is comes after the list, and only for the rows that are here.
  */
-export interface DeviceSession {
-  id: string;
-  user_agent: string | null;
-  ip: string | null;
-  created_at: string;
-  refreshed_at: string | null;
-  is_current: boolean;
-  device_name: string | null;
-  platform: string | null;
+export interface Device { id: string; user_agent: string | null; ip: string | null; device_name: string | null; platform: string | null; used_at: string }
+export type DevicePlace = { city: string; region: string; country: string; country_code: string };
+export type DevicesState = {
+  here: Device | null; total: number; unused: number;
+  /** The other places read so far. null: nothing has been read yet. */
+  others: Device[] | null; more: boolean;
+  places: Record<string, DevicePlace>; failed: boolean;
+};
+type Page = { status: string; here: Device | null; total: number; unused: number; devices: Device[]; more: boolean };
+
+const KEY = 'device-sessions', SCOPE = 'secondary_flow';
+const initial: DevicesState = { here: null, total: 0, unused: 0, others: null, more: false, places: {}, failed: false };
+
+async function readPage(after?: Device): Promise<Page | null> {
+  const { data, error } = await supabaseBrowser.rpc('my_devices', after ? { p_after: { at: after.used_at, id: after.id } } : {});
+  return error || (data as Page | null)?.status !== 'Devices.ok' ? null : (data as Page);
 }
 
-export type DevicePlace = { city: string; region: string; country: string; country_code: string };
-
-export type DeviceSessionsState = {
-  sessions: DeviceSession[] | null;
-  places: Record<string, DevicePlace>;
-  error: boolean;
-  loading: boolean;
-};
-
-const KEY = 'device-sessions';
-const SCOPE = 'secondary_flow';
-const initial: DeviceSessionsState = { sessions: null, places: {}, error: false, loading: true };
-
-async function readPlaces(list: DeviceSession[]): Promise<Record<string, DevicePlace>> {
-  const ips = [...new Set(list.map((s) => s.ip).filter((ip): ip is string => !!ip))];
+async function readPlaces(list: (Device | null)[], known: Record<string, DevicePlace>): Promise<Record<string, DevicePlace>> {
+  const ips = [...new Set(list.map((s) => s?.ip).filter((ip): ip is string => !!ip && !known[ip]))];
   if (!ips.length) return {};
   try {
     const { data } = await supabaseBrowser.auth.getSession();
-    const res = await fetch('/api/geo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` },
-      body: JSON.stringify({ ips }),
-    });
-    const json = await res.json().catch(() => ({}));
-    return json?.locations ?? {};
-  } catch {
-    return {};
-  }
+    const res = await fetch('/api/geo', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` }, body: JSON.stringify({ ips }) });
+    return (await res.json().catch(() => ({})))?.locations ?? {};
+  } catch { return {}; }
 }
 
 export function useDeviceSessions() {
-  const [state, demand, set] = useDemandState<DeviceSessionsState>(initial, { key: KEY, scope: SCOPE, persist: false });
+  const [state, demand, set] = useDemandState<DevicesState>(initial, { key: KEY, scope: SCOPE, persist: false });
 
   const load = useCallback(() => {
     demand(async ({ get, set: put }) => {
-      put({ ...get(), loading: true });
-      const { data, error } = await supabaseBrowser.rpc('get_my_sessions');
-      if (error) { put({ ...get(), error: true, loading: false }); return; }
-      const list = (data as DeviceSession[]) ?? [];
-      put({ ...get(), sessions: list, error: false, loading: false });
-      const places = await readPlaces(list);
+      const page = await readPage();
+      if (!page) { put({ ...get(), failed: true }); return; }
+      put({ ...get(), here: page.here, total: page.total, unused: page.unused, others: page.devices, more: page.more, failed: false }, { override: true });
+      const places = await readPlaces([page.here, ...page.devices], get().places);
       if (Object.keys(places).length) put({ ...get(), places: { ...get().places, ...places } });
     });
   }, [demand]);
-
   useEffect(() => { load(); }, [load]);
+  const reload = useCallback(async () => { StateStack.core.resetDemand(SCOPE, KEY); load(); }, [load]);
 
-  const reload = useCallback(async () => {
-    StateStack.core.resetDemand(SCOPE, KEY);
-    load();
-  }, [load]);
-
-  /** Log out one other device; the server deletes the session and its refresh tokens cascade. */
-  const revokeOne = useCallback(async (id: string): Promise<boolean> => {
-    const { error } = await supabaseBrowser.rpc('revoke_my_session', { p_session_id: id });
-    if (error) return false;
-    set((prev) => ({ ...prev, sessions: prev.sessions?.filter((s) => s.id !== id) ?? null }));
-    reload();
+  const held = useRef(state), asking = useRef(false);
+  held.current = state;
+  /** The next 20. false: they could not be read. */
+  const more = useCallback(async (): Promise<boolean> => {
+    const { others, more: has, places: known } = held.current;
+    if (!has || !others?.length || asking.current) return true;
+    asking.current = true;
+    const page = await readPage(others[others.length - 1]);
+    asking.current = false;
+    if (!page) return false;
+    set((p) => ({ ...p, others: [...(p.others ?? []), ...page.devices.filter((d) => !p.others?.some((x) => x.id === d.id))], more: page.more }));
+    const places = await readPlaces(page.devices, known);
+    if (Object.keys(places).length) set((p) => ({ ...p, places: { ...p.places, ...places } }));
     return true;
-  }, [set, reload]);
+  }, [set]);
 
-  /** Log out every device but this one. */
-  const revokeOthers = useCallback(async (): Promise<boolean> => {
-    const { error } = await supabaseBrowser.auth.signOut({ scope: 'others' });
-    if (error) return false;
-    set((prev) => ({ ...prev, sessions: prev.sessions?.filter((s) => s.is_current) ?? null }));
-    reload();
-    return true;
-  }, [set, reload]);
+  /** Shown at once; put back when the server says no. `undo` when only a part should come back: another log-out may be on its way. */
+  const now = useCallback(async (next: (s: DevicesState) => DevicesState, send: () => PromiseLike<{ error: unknown }>, undo?: (s: DevicesState) => DevicesState): Promise<boolean> => {
+    const before = held.current;
+    set(next);
+    const { error } = await send();
+    if (error) set(undo ?? ((p) => ({ ...before, places: p.places })));
+    return !error;
+  }, [set]);
+  const onlyThis = (s: DevicesState): DevicesState => ({ ...s, others: [], more: false, total: s.here ? 1 : 0, unused: 0 });
 
+  /** Log out one other place; its refresh tokens go with it. */
+  const endOne = useCallback((d: Device) => {
+    const old = isUnused(d.used_at) ? 1 : 0;
+    return now(
+      (s) => ({ ...s, others: s.others?.filter((x) => x.id !== d.id) ?? null, total: s.total - 1, unused: s.unused - old }),
+      () => supabaseBrowser.rpc('revoke_my_session', { p_session_id: d.id }),
+      (s) => ({ ...s, others: [...(s.others ?? []), d].sort((a, b) => (a.used_at < b.used_at ? 1 : -1)), total: s.total + 1, unused: s.unused + old }));
+  }, [now]);
+  /** Every place not used for a month. */
+  const endUnused = useCallback(() => now(
+    (s) => ({ ...s, others: s.others?.filter((d) => !isUnused(d.used_at)) ?? null, total: s.total - s.unused, unused: 0 }),
+    () => supabaseBrowser.rpc('end_unused_devices')), [now]);
+  /** Every place but this one. */
+  const endOthers = useCallback(() => now(onlyThis, () => supabaseBrowser.auth.signOut({ scope: 'others' })), [now]);
   /** The server just signed out everywhere else by itself (a new password). The code made a new sign-in, so the rest is read again. */
-  const onlyHere = useCallback(() => {
-    set((prev) => ({ ...prev, sessions: prev.sessions?.filter((s) => s.is_current) ?? null }));
-    void reload();
-  }, [set, reload]);
+  const onlyHere = useCallback(() => { set(onlyThis); void reload(); }, [set, reload]);
 
-  return { state, reload, revokeOne, revokeOthers, onlyHere };
+  return { state, reload, more, endOne, endUnused, endOthers, onlyHere };
 }

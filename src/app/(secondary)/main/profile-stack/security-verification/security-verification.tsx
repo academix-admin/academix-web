@@ -2,87 +2,76 @@
 
 import { useState } from 'react';
 import { RadioGroup } from '@academix-admin/forms';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 import { useNav } from '@academix-admin/navigation-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useOtp } from '@/lib/stacks/otp-stack';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { AuthChoiceLabel, AuthHeading, authChoiceClasses, authStyles } from '@/components/AuthShell/AuthShell';
+import { AuthChoiceLabel, authChoiceClasses } from '@/components/AuthShell/AuthShell';
 import { MailIcon, PhoneIcon } from '@/components/Icons/Icons';
+import cols from '@/styles/page-columns.module.css';
+import { resendCode, sendRefusal, type SendRefusal } from '../../../../(auth)/shared/otp/otp-service';
+import { PictureCard } from '../../payment-stack/pay-flow/pay-card';
 import SecurityFrame from '../security-shared/SecurityFrame';
 import styles from '../security-shared/security.module.css';
 
-interface SecurityVerificationProps {
-  request: 'Pin' | 'Password';
-  isNew?: boolean;
-}
-
 type Channel = 'Email' | 'Phone';
+const SAID: Record<SendRefusal, string> = { soon: 'otp_too_soon', phone: 'sec_no_texts', failed: 'sec_send_failed' };
 
 /**
- * Check it's you (ACADEMIX_PLAN 5.4b, 21 Dec): before a PIN or password changes, a 6-digit code goes
- * to the account's email or phone. Chosen as cards, as sign-in's recovery; the first one is chosen
- * already. A PIN can be created from any tab: it opens there and goes back there. The app's SecurityVerifyScreen is the same.
+ * Check it is you (owner, 28 Dec 2026): before a PIN or password changes, a 6-digit code goes to the account's email or phone. With only
+ * one of them there is nothing to choose, so it says where the code goes. Every refusal gives its reason. A PIN can be created from any
+ * tab: it opens there and goes back there. The app's SecurityVerifyScreen is the same.
  */
-export default function SecurityVerification({ request, isNew }: SecurityVerificationProps) {
-  const { t } = useLanguage();
+export default function SecurityVerification({ request, isNew }: { request: 'Pin' | 'Password'; isNew?: boolean }) {
+  const { t, tNode } = useLanguage();
   const nav = useNav();
-  nav.title(t('page_title_security_verification'));
+  const title = t(request === 'Password' ? 'sec_change_password' : isNew ? 'sec_create_pin' : 'sec_change_pin');
+  nav.title(title);
   const { userData } = useUserData();
   const { otpTimer$ } = useOtp();
+  const to = { Email: userData?.usersEmail || '', Phone: userData?.usersPhone || '' };
+  const ways = (['Email', 'Phone'] as const).filter((c) => to[c]);
+  const [picked, setPicked] = useState<Channel | null>(null);
+  const [no, setNo] = useState<SendRefusal | null>(null);
+  const [busy, setBusy] = useState(false);
+  const channel = picked ?? ways[0];
 
-  const email = userData?.usersEmail || '';
-  const phone = userData?.usersPhone || '';
-  const [channel, setChannel] = useState<Channel | null>(email ? 'Email' : phone ? 'Phone' : null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const title = request === 'Pin' ? (isNew ? t('sec_create_pin') : t('sec_change_pin')) : t('sec_change_password');
-  const value = channel === 'Email' ? email : channel === 'Phone' ? phone : '';
-
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!channel || !value || loading) return;
-    setLoading(true);
-    setError('');
-    try {
-      const { error: sendError } = channel === 'Email'
-        ? await supabaseBrowser.auth.resetPasswordForEmail(value)
-        : await supabaseBrowser.auth.signInWithOtp({ phone: value, options: { shouldCreateUser: false } });
-      if (sendError) throw sendError;
-      otpTimer$.start(300);
-      nav.pushAndPopUntil(
-        'security_otp',
-        (entry) => (request === 'Pin' ? entry.key !== 'security_verification' : entry.key === 'security_page'),
-        { request, verification: channel, isNew: isNew ?? false, value },
-      );
-    } catch (err) {
-      console.error('send code', err);
-      setError(t('sec_send_failed'));
-    } finally {
-      setLoading(false);
-    }
+  const send = async () => {
+    if (!channel || busy) return;
+    setBusy(true); setNo(null);
+    const said = await resendCode('Recovery', channel === 'Email' ? 'UserLoginType.email' : 'UserLoginType.phone', to[channel]);
+    setBusy(false);
+    if (said.kind === 'failed') { console.error('send code', said.error); setNo(sendRefusal(said.error)); return; }
+    otpTimer$.start(300);
+    void nav.pushAndPopUntil('security_otp', (e) => (request === 'Pin' ? e.key !== 'security_verification' : e.key === 'security_page'), { request, verification: channel, isNew: isNew ?? false, value: to[channel] });
   };
 
   return (
-    <SecurityFrame title={t('security_page_title')} onBack={() => nav.pop()} busy={loading}>
-      <AuthHeading title={title} subtitle={t('sec_verify_subtitle')} />
-      <form className={authStyles.form} onSubmit={send}>
-        <RadioGroup
-          name="verification"
-          value={channel ?? undefined}
-          onChange={(v) => { setError(''); setChannel(v as Channel); }}
-          options={[
-            ...(email ? [{ value: 'Email', label: <AuthChoiceLabel icon={<MailIcon />} title={t('sec_by_email')} detail={email} /> }] : []),
-            ...(phone ? [{ value: 'Phone', label: <AuthChoiceLabel icon={<PhoneIcon />} title={t('sec_by_phone')} detail={phone} /> }] : []),
-          ]}
-          classNames={authChoiceClasses}
-        />
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        <button type="submit" className={authStyles.primary} disabled={!channel || loading}>
-          {loading ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('sec_send_code')}
-        </button>
-      </form>
+    <SecurityFrame title={title} onBack={() => nav.pop()} busy={busy} wide>
+      <div className={cols.cols}>
+        <div className={cols.lead}>
+          <PictureCard scene="tech" live>
+            <div className={styles.lock}><h2>{t('sec_check_title')}</h2><p>{ways.length === 1 ? tNode('sec_check_one', { value: <b className={styles.to}>{to[ways[0]]}</b> }) : t('sec_check_note')}</p></div>
+          </PictureCard>
+        </div>
+        <form className={`${cols.rest} ${styles.ways}`} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+          {ways.length > 1 && <h2 id="sec-where">{t('sec_check_where')}</h2>}
+          {ways.length > 1 && (
+            <RadioGroup
+              name="verification" value={channel} onChange={(v) => { setNo(null); setPicked(v as Channel); }} classNames={authChoiceClasses}
+              options={ways.map((c) => ({ value: c, label: <AuthChoiceLabel icon={c === 'Email' ? <MailIcon /> : <PhoneIcon />} title={t(c === 'Email' ? 'sec_by_email' : 'sec_by_phone')} detail={to[c]} /> }))}
+            />
+          )}
+          {userData && !ways.length && <p className={styles.no}>{t('sec_no_address')}</p>}
+          {no && <p className={styles.no} role="alert">{t(SAID[no])}</p>}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
+      </div>
+      <FloatingActionSpacer />
+      {userData && !ways.length
+        ? <FloatingAction label={t('edit_profile')} onClick={() => void nav.push('edit_profile')} align="center" wide />
+        : <FloatingAction label={t('sec_send_code')} onClick={() => void send()} disabled={!channel} loading={busy} align="center" wide />}
     </SecurityFrame>
   );
 }

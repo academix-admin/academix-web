@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { FloatingAction } from '@academix-admin/app-shell';
 import { useLanguage } from '@/context/LanguageContext';
@@ -14,7 +15,10 @@ export default function PracticeFab() {
   const { t } = useLanguage();
   const router = useRouter();
   const path = usePathname() ?? '';
-  if (path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/q/') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight')) return null;
+  // The Flutter app shows these pages in a web view (`?req=android`) and has its own Play.
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => { setInApp(new URLSearchParams(window.location.search).has('req')); }, []);
+  if (inApp || path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/q/') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight')) return null;
   return (
     <FloatingAction
       label={t('pp_fab')}

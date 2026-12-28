@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { drawnOnServer } from '@/lib/first-paint';
+import { askedFor, drawnOnServer } from '@/lib/first-paint';
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import en from '@/i18n/en.json';
 import fr from '@/i18n/fr.json';
@@ -91,7 +91,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     const initializeLanguage = () => {
       try {
         if (typeof window !== 'undefined') {
-          const saved = localStorage.getItem('language') as SupportedLang | null;
+          const saved = (askedFor('lan') ?? localStorage.getItem('language')) as SupportedLang | null;
           const initialLang = saved && SUPPORTED_LANGUAGES.includes(saved)
             ? saved
             : 'en';
