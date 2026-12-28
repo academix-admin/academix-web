@@ -305,9 +305,8 @@ export type LoginModel = {
 };
 
 
-export type UserLoginAccount = {
-  users_email: string;
-  users_phone: string
-  users_names: string
-  users_login_type: string
-};
+/** What an account signs in with. The server gives `contact` only to whoever has the password (`sign_in_contact`). */
+export type SignInContact = { type: string; contact: string };
+
+/** Where a recovery code goes (`recovery_contact`): a hint, never the address, and whether the one typed in full is right. */
+export type RecoveryContact = { type: string; hint: string; fits: boolean };

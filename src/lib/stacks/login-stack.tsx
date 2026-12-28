@@ -1,6 +1,5 @@
 import { createStateStack } from '@academix-admin/state-stack';
 import { LoginModel } from '@/models/user-data';
-import { UserLoginAccount } from '@/models/user-data';
 
 export type UserPartialData = {
   users_id: string;
@@ -10,7 +9,9 @@ export type UserPartialData = {
 
 export type VerificationMethodModel = {
     type: string;
+    /** The email or phone; empty while only `hint` is known (found by username). */
     value: string;
+    hint?: string;
 }
 
 type LoginState = {

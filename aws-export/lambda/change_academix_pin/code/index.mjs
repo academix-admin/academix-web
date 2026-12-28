@@ -2,10 +2,6 @@ import { createClient } from "@supabase/supabase-js";
 import bcrypt from "bcryptjs";
 import { pinProblem } from "./pin-rules.mjs";
 
-// The same lockout as verify_academix_pin: 5 wrong PINs lock for 15 minutes.
-const MAX_ATTEMPTS = 5;
-const LOCK_MS = 15 * 60 * 1000;
-
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -82,51 +78,37 @@ const innerHandler = async (event) => {
       return { statusCode: 400, body: JSON.stringify({ success: false, code: problem, message: problem === "PIN_WEAK" ? "PIN too easy to guess" : "PIN must be 6 digits" }) };
     }
 
-    // Fetch current record
-    const { data, error } = await supabase
-      .schema("personal")
-      .from("users_login_pin_table")
-      .select("*")
-      .eq("users_id", userId)
-      .single();
+    // _pin_02: counted before the old PIN is looked at, as in verify_academix_pin, so a burst cannot pass the limit of 5.
+    const { data: turn, error } = await supabase.rpc("pin_take_try", { p_user_id: userId });
+    if (error || !turn) throw new Error("Could not check the PIN");
 
-    if (error || !data) {
+    if (turn.state === "none") {
       return { statusCode: 404, body: "PIN record not found" };
     }
 
-    // The lockout, as verify_academix_pin. Before 20 Dec this endpoint had none: the old PIN could be
-    // guessed here without limit, and a right guess even cleared a lockout set by verify.
-    if (data.locked_until && new Date(data.locked_until) > new Date()) {
+    if (turn.state === "locked") {
       return {
         statusCode: 403,
-        body: JSON.stringify({ success: false, message: "Account locked due to too many attempts", locked_until: data.locked_until })
+        body: JSON.stringify({ success: false, message: "Account locked due to too many attempts", locked_until: turn.locked_until })
       };
     }
 
-    // Compare old PIN
-    const match = await bcrypt.compare(String(oldPin), data.pin_hash || "");
+    const match = turn.state === "go" && await bcrypt.compare(String(oldPin), turn.pin_hash);
 
     if (!match) {
-      const updatedAttempts = (data.failed_attempts || 0) + 1;
-      const lockTime = updatedAttempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCK_MS).toISOString() : null;
-      await supabase
-        .schema("personal")
-        .from("users_login_pin_table")
-        .update({ failed_attempts: updatedAttempts, locked_until: lockTime })
-        .eq("users_id", userId);
       return {
         statusCode: 401,
         body: JSON.stringify({
           success: false,
           message: "Invalid old PIN",
-          attempts_left: Math.max(0, MAX_ATTEMPTS - updatedAttempts),
-          locked_until: lockTime
+          attempts_left: turn.left ?? 0,
+          locked_until: turn.locked_until ?? null
         })
       };
     }
 
     // Hash new PIN
-    const hashed = await bcrypt.hash(newPin, 10);
+    const hashed = await bcrypt.hash(String(newPin), 10);
 
     // Update database
     await supabase

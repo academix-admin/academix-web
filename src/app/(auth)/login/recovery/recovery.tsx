@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useNav } from '@academix-admin/navigation-stack';
-import { RadioGroup } from '@academix-admin/forms';
+import { RadioGroup, TextInput } from '@academix-admin/forms';
 import { useLanguage } from '@/context/LanguageContext';
-import AuthShell, { AuthChoiceLabel, AuthHeading, authChoiceClasses, authStyles } from '@/components/AuthShell/AuthShell';
+import AuthShell, { AuthChoiceLabel, AuthHeading, authChoiceClasses, authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import { MailIcon, PhoneIcon } from '@/components/Icons/Icons';
 import { useErrorDialog } from '@/hooks/useErrorDialog';
 import { useRecoveryModel } from './useRecoveryModel';
@@ -13,7 +13,7 @@ import { useRecoveryModel } from './useRecoveryModel';
  * Recovery (ACADEMIX_PLAN 5.4 pair E4, the app's UserRecoveryScreen): where the code goes, then the
  * code. The view draws `useRecoveryModel` and turns its result into the OTP page or a message.
  */
-export default function Recovery({ names }: { names: string }) {
+export default function Recovery() {
   const { t } = useLanguage();
   const nav = useNav();
   const isTop = nav.isTop();
@@ -41,9 +41,12 @@ export default function Recovery({ names }: { names: string }) {
         verificationType: sent.method.type,
         verificationValue: sent.method.value,
         verificationRequest: 'Recovery',
-        names,
       });
       model.finish();
+    } else if (sent.result.kind === 'wrong') {
+      showError(t(sent.method.type === 'UserLoginType.email' ? 'recovery_wrong_email' : 'recovery_wrong_phone'));
+    } else if (sent.result.kind === 'wait') {
+      showError(t('sign_in_wait'));
     } else {
       if (sent.result.error) console.error(sent.result.error);
       showError(t('error_occurred'));
@@ -52,7 +55,10 @@ export default function Recovery({ names }: { names: string }) {
 
   return (
     <AuthShell showBack={canGoBack} onBack={() => nav.pop()} busy={model.busy}>
-      <AuthHeading title={t('recovery_title')} subtitle={t('recovery_subtitle')} />
+      <AuthHeading
+        title={t('recovery_title')}
+        subtitle={t(!model.chosen?.hint ? 'recovery_subtitle' : model.chosen.type === 'UserLoginType.email' ? 'recovery_type_email' : 'recovery_type_phone')}
+      />
 
       <form className={authStyles.form} onSubmit={handleSubmit}>
         <RadioGroup
@@ -63,17 +69,32 @@ export default function Recovery({ names }: { names: string }) {
             value: method.type,
             label:
               method.type === 'UserLoginType.email' ? (
-                <AuthChoiceLabel icon={<MailIcon />} title={t('recovery_by_email')} detail={method.value} />
+                <AuthChoiceLabel icon={<MailIcon />} title={t('recovery_by_email')} detail={method.value || method.hint} />
               ) : (
-                <AuthChoiceLabel icon={<PhoneIcon />} title={t('recovery_by_phone')} detail={method.value} />
+                <AuthChoiceLabel icon={<PhoneIcon />} title={t('recovery_by_phone')} detail={method.value || method.hint} />
               ),
           }))}
           classNames={authChoiceClasses}
         />
 
+        {model.chosen?.hint && (
+          <TextInput
+            id="recoveryContact"
+            name="recoveryContact"
+            label={t(model.chosen.type === 'UserLoginType.email' ? 'recovery_email_field' : 'recovery_phone_field')}
+            value={model.typed}
+            onChange={(_, e) => { closeError(); model.setTyped(e.target.value); }}
+            inputMode={model.chosen.type === 'UserLoginType.email' ? 'email' : 'tel'}
+            autoComplete={model.chosen.type === 'UserLoginType.email' ? 'email' : 'tel'}
+            autoCapitalize="none"
+            required
+            classNames={authFieldClasses(undefined)}
+          />
+        )}
+
         {errorDialogNode}
 
-        <button type="submit" className={authStyles.primary} disabled={!model.chosen || model.busy}>
+        <button type="submit" className={authStyles.primary} disabled={!model.ready || model.busy}>
           {model.busy ? <span className={authStyles.spinner} aria-label={t('loading')} /> : t('send_code')}
         </button>
       </form>

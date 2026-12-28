@@ -67,6 +67,9 @@ export default function LoginUser() {
       case 'invalidCredentials':
         showError(t('invalid_login_credentials'));
         return;
+      case 'wait':
+        showError(t('sign_in_wait'));
+        return;
       case 'failed':
         if (result.error) console.error(result.error);
         showError(t('error_occurred'));

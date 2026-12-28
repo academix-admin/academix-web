@@ -1,7 +1,7 @@
-import type { LoginModel, UserLoginAccount } from '@/models/user-data';
+import type { LoginModel, RecoveryContact } from '@/models/user-data';
 import type { VerificationMethodModel } from '@/lib/stacks/login-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { fetchUserDetails } from '@/utils/checkers';
+import { recoveryContact } from '@/utils/checkers';
 
 /**
  * Getting back into an account (pair E4), with no React: find the account and where a code can go,
@@ -11,8 +11,9 @@ import { fetchUserDetails } from '@/utils/checkers';
  */
 
 export type FindRecoveryResult =
-  | { kind: 'found'; methods: VerificationMethodModel[]; names: string }
+  | { kind: 'found'; methods: VerificationMethodModel[] }
   | { kind: 'notFound' }
+  | { kind: 'wait' }
   | { kind: 'failed'; error?: unknown };
 
 export type SendCodeResult = { kind: 'sent' } | { kind: 'failed'; error?: unknown };
@@ -22,7 +23,7 @@ export type NewPasswordResult = { kind: 'done' } | { kind: 'samePassword' } | { 
 type AuthError = { code?: string } | null;
 
 export interface RecoveryDeps {
-  lookupAccount(login: LoginModel): Promise<UserLoginAccount | null>;
+  contact(login: LoginModel, typed?: string): Promise<RecoveryContact | 'wait' | null>;
   /** Emails a recovery code. */
   sendEmailCode(email: string): Promise<{ error: AuthError }>;
   /** Texts a sign-in code to an existing account (never creates one). */
@@ -32,32 +33,32 @@ export interface RecoveryDeps {
 }
 
 export const browserRecoveryDeps: RecoveryDeps = {
-  lookupAccount: fetchUserDetails,
+  contact: recoveryContact,
   sendEmailCode: (email) => supabaseBrowser.auth.resetPasswordForEmail(email),
   sendPhoneCode: (phone) => supabaseBrowser.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } }),
   updatePassword: (password) => supabaseBrowser.auth.updateUser({ password }),
 };
 
-/** Finds the account and where its code can go (its email or its phone). */
+/** Finds the account and where its code can go (its email or its phone). For a username only a hint is known. */
 export async function findRecovery(login: LoginModel, deps: RecoveryDeps = browserRecoveryDeps): Promise<FindRecoveryResult> {
   try {
-    const account = await deps.lookupAccount(login);
+    const account = await deps.contact(login);
+    if (account === 'wait') return { kind: 'wait' };
     if (!account) return { kind: 'notFound' };
-    // An email or phone typed must be the account's own kind (a username can be either); the app
-    // refuses the same way (decided 18 Dec 2026).
-    if (login.loginType !== 'UserLoginType.username' && login.loginType !== account.users_login_type) {
-      return { kind: 'notFound' };
-    }
-    // Recovery's server-side region/feature gate is deferred: the OTP-send endpoint has no gate_check yet.
-    if (account.users_login_type === 'UserLoginType.email') {
-      return { kind: 'found', names: account.users_names, methods: [{ type: account.users_login_type, value: account.users_email }] };
-    }
-    if (account.users_login_type === 'UserLoginType.phone') {
-      return { kind: 'found', names: account.users_names, methods: [{ type: account.users_login_type, value: account.users_phone }] };
-    }
-    return { kind: 'failed' };
+    if (account.type !== 'UserLoginType.email' && account.type !== 'UserLoginType.phone') return { kind: 'failed' };
+    return { kind: 'found', methods: [account.fits ? { type: account.type, value: login.loginDetails } : { type: account.type, value: '', hint: account.hint }] };
   } catch (error) {
     return { kind: 'failed', error };
+  }
+}
+
+/** A username's email or phone, typed in full: is it the account's own? */
+export async function checkRecoveryContact(login: LoginModel, typed: string, deps: RecoveryDeps = browserRecoveryDeps): Promise<'yes' | 'no' | 'wait' | 'failed'> {
+  try {
+    const account = await deps.contact(login, typed);
+    return account === 'wait' ? 'wait' : account?.fits ? 'yes' : 'no';
+  } catch {
+    return 'failed';
   }
 }
 

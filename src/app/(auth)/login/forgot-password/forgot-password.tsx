@@ -35,9 +35,11 @@ export default function ForgotPassword() {
     const result = await model.submit();
     if (!result) return;
     if (result.kind === 'found') {
-      nav.replace('recovery', { names: result.names });
+      nav.replace('recovery');
     } else if (result.kind === 'notFound') {
       showError(t('recovery_not_found'));
+    } else if (result.kind === 'wait') {
+      showError(t('sign_in_wait'));
     } else {
       if (result.error) console.error(result.error);
       showError(t('error_occurred'));

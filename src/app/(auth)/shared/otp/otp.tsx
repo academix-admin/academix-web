@@ -14,7 +14,7 @@ import styles from './otp.module.css';
 interface OtpProps {
   verificationType: OtpChannel;
   verificationValue: string;
-  names: string;
+  names?: string;
   verificationRequest: OtpRequest;
 }
 

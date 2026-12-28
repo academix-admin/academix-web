@@ -87,38 +87,26 @@ const innerHandler = async (event) => {
     const revoked = await assertSessionNotRevoked(supabase, sessionId);
     if (revoked) return revoked;
 
-    // Fetch PIN record
-    const { data, error } = await supabase
-      .schema("personal")
-      .from("users_login_pin_table")
-      .select("*")
-      .eq("users_id", userId)
-      .single();
+    // _pin_02: the try is counted before the PIN is looked at, under a lock, so many sent at once cannot pass the limit of 5.
+    const { data: turn, error } = await supabase.rpc('pin_take_try', { p_user_id: userId });
+    if (error || !turn) throw new Error('Could not check the PIN');
 
-    if (error || !data) {
+    if (turn.state === 'none') {
       return { statusCode: 404, body: JSON.stringify({ success: false, message: "PIN record not found" }) };
     }
 
-    const {
-      pin_hash,
-      failed_attempts,
-      locked_until
-    } = data;
-
-    // Check lockout
-    const now = new Date();
-    if (locked_until && new Date(locked_until) > now) {
+    if (turn.state === 'locked') {
       return {
         statusCode: 403,
         body: JSON.stringify({
           success: false,
           message: "Account locked due to too many attempts",
-          locked_until: locked_until
+          locked_until: turn.locked_until
         })
       };
     }
 
-    if (!pin_hash || typeof pin_hash !== "string") {
+    if (turn.state === 'unset') {
       // PIN-less account: never trap it behind the app-lock — clear the server window too.
       await extendAppLock();
       return {
@@ -132,51 +120,30 @@ const innerHandler = async (event) => {
     }
 
     // Compare PIN with hash
-    const match = await bcrypt.compare(pin, pin_hash);
+    const match = await bcrypt.compare(String(pin), turn.pin_hash);
 
     if (!match) {
-      // Increment failed attempt count
-      const updatedAttempts = failed_attempts + 1;
-
-      const lockTime =
-        updatedAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000).toISOString() : null;
-
-      await supabase
-        .schema("personal")
-        .from("users_login_pin_table")
-        .update({
-          failed_attempts: updatedAttempts,
-          locked_until: lockTime
-        })
-        .eq("users_id", userId);
-
       await audit(
         supabase,
-        lockTime ? 'pin.locked_out' : 'pin.failed',
+        turn.locked_until ? 'pin.locked_out' : 'pin.failed',
         userId,
         sessionId,
-        { attempts_left: Math.max(0, 5 - updatedAttempts), locked_until: lockTime }
+        { attempts_left: turn.left, locked_until: turn.locked_until }
       );
 
       return {
         statusCode: 401,
         body: JSON.stringify({
           success: false,
-          attempts_left: Math.max(0, 5 - updatedAttempts),
-          locked_until: lockTime
+          attempts_left: turn.left,
+          locked_until: turn.locked_until
         })
       };
     }
 
-    // Successful login → reset attempts
-    await supabase
-      .schema("personal")
-      .from("users_login_pin_table")
-      .update({
-        failed_attempts: 0,
-        locked_until: null
-      })
-      .eq("users_id", userId);
+    // A right PIN clears the count.
+    const { error: clearError } = await supabase.rpc('pin_try_right', { p_user_id: userId });
+    if (clearError) console.error('pin_try_right failed:', clearError.message || clearError);
 
     // Correct PIN → extend the app-lock window for this session before responding.
     await extendAppLock();

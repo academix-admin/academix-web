@@ -1,6 +1,6 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { LoginModel } from '@/models/user-data';
-import { UserLoginAccount } from '@/models/user-data';
+import type { RecoveryContact, SignInContact } from '@/models/user-data';
 import { UserData } from '@/models/user-data';
 
 export type LocationData = {
@@ -56,14 +56,20 @@ export type ParamaticalData = {
 // (gate_check / the action RPCs return Feature.unavailable / Region.blocked). The bypassable
 // client-side IP lookup (/api/ipwho) and feature pre-check are gone along with their overhead.
 
-const fetchUserDetails = async (loginModel: LoginModel): Promise<UserLoginAccount | null> => {
-        const { data, error } = await supabaseBrowser.rpc('get_user_login_record', {
-          p_login_type: loginModel.loginType,
-          p_login_check: loginModel.loginDetails,
-        });
-
+/** The email or phone behind what was typed, if the password is right; null if not; 'wait' after too many tries. */
+const signInContact = async (login: LoginModel, password: string): Promise<SignInContact | 'wait' | null> => {
+        const { data, error } = await supabaseBrowser.rpc('sign_in_contact', { p_login_type: login.loginType, p_login_check: login.loginDetails, p_password: password });
         if (error) throw error;
-        return data;
+        if (data?.status === 'SignIn.wait') return 'wait';
+        return data?.status === 'SignIn.ok' ? { type: data.type, contact: data.contact } : null;
+};
+
+/** Where this account's recovery code goes. `typed`: the email or phone written out in full, to be checked. */
+const recoveryContact = async (login: LoginModel, typed?: string): Promise<RecoveryContact | 'wait' | null> => {
+        const { data, error } = await supabaseBrowser.rpc('recovery_contact', { p_login_type: login.loginType, p_login_check: login.loginDetails, p_contact: typed ?? null });
+        if (error) throw error;
+        if (data?.status === 'Recovery.wait') return 'wait';
+        return data?.status === 'Recovery.found' ? { type: data.type, hint: data.hint, fits: data.fits === true } : null;
 };
 
 // get_user_record derives the user from auth.uid() (JWT); usersId is retained only for the
@@ -145,4 +151,4 @@ export async function hardLocalSignOut(): Promise<void> {
   } catch { /* storage unavailable — nothing to clear */ }
 }
 
-export { fetchUserDetails, fetchUserData, ensureSession };
+export { signInContact, recoveryContact, fetchUserData, ensureSession };

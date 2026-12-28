@@ -1,16 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/client', () => ({ supabaseBrowser: {} }));
-vi.mock('@/utils/checkers', () => ({ fetchUserDetails: vi.fn() }));
+vi.mock('@/utils/checkers', () => ({ recoveryContact: vi.fn() }));
 
-import { findRecovery, sendRecoveryCode, setNewPassword, type RecoveryDeps } from './recovery-service';
-import type { UserLoginAccount } from '@/models/user-data';
+import { checkRecoveryContact, findRecovery, sendRecoveryCode, setNewPassword, type RecoveryDeps } from './recovery-service';
+import type { RecoveryContact } from '@/models/user-data';
 
-const account = (type: 'email' | 'phone' | 'username'): UserLoginAccount => ({
-  users_email: 'ada@example.com',
-  users_phone: '+2348000000000',
-  users_names: 'Ada Obi',
-  users_login_type: `UserLoginType.${type}`,
+const account = (kind: 'email' | 'phone' | 'username', fits = false): RecoveryContact => ({
+  type: `UserLoginType.${kind}`, hint: kind === 'phone' ? '+234 ••• 000' : 'a•••@example.com', fits,
 });
 const login = { loginType: 'UserLoginType.username', loginDetails: '@ada' };
 const byEmail = { loginType: 'UserLoginType.email', loginDetails: 'ada@example.com' };
@@ -19,7 +16,7 @@ function deps(over: Partial<RecoveryDeps> = {}): RecoveryDeps & { calls: string[
   const calls: string[] = [];
   return {
     calls,
-    lookupAccount: async () => account('email'),
+    contact: async () => account('email'),
     sendEmailCode: async (e) => { calls.push(`email:${e}`); return { error: null }; },
     sendPhoneCode: async (p) => { calls.push(`phone:${p}`); return { error: null }; },
     updatePassword: async () => ({ data: { user: { id: 'u1' } }, error: null }),
@@ -28,39 +25,41 @@ function deps(over: Partial<RecoveryDeps> = {}): RecoveryDeps & { calls: string[
 }
 
 describe('findRecovery', () => {
-  it('an email account offers its email', async () => {
-    expect(await findRecovery(login, deps())).toEqual({
-      kind: 'found',
-      names: 'Ada Obi',
-      methods: [{ type: 'UserLoginType.email', value: 'ada@example.com' }],
-    });
+  it('found by username, only a hint is known', async () => {
+    expect(await findRecovery(login, deps())).toEqual({ kind: 'found', methods: [{ type: 'UserLoginType.email', value: '', hint: 'a•••@example.com' }] });
+    expect(await findRecovery(login, deps({ contact: async () => account('phone') }))).toMatchObject({ methods: [{ type: 'UserLoginType.phone', value: '', hint: '+234 ••• 000' }] });
   });
 
-  it('a phone account offers its phone', async () => {
-    const r = await findRecovery(login, deps({ lookupAccount: async () => account('phone') }));
-    expect(r).toMatchObject({ kind: 'found', methods: [{ type: 'UserLoginType.phone', value: '+2348000000000' }] });
+  it('found by the email itself, the code goes to what was typed', async () => {
+    expect(await findRecovery(byEmail, deps({ contact: async () => account('email', true) }))).toEqual({ kind: 'found', methods: [{ type: 'UserLoginType.email', value: 'ada@example.com' }] });
   });
 
-  it('an email typed for a phone account is not found (as on the app)', async () => {
-    const r = await findRecovery(byEmail, deps({ lookupAccount: async () => account('phone') }));
-    expect(r).toEqual({ kind: 'notFound' });
-  });
-
-  it('an email typed for an email account is found', async () => {
-    expect((await findRecovery(byEmail, deps())).kind).toBe('found');
+  it('too many tries', async () => {
+    expect(await findRecovery(login, deps({ contact: async () => 'wait' }))).toEqual({ kind: 'wait' });
   });
 
   it('no account', async () => {
-    expect(await findRecovery(login, deps({ lookupAccount: async () => null }))).toEqual({ kind: 'notFound' });
+    expect(await findRecovery(login, deps({ contact: async () => null }))).toEqual({ kind: 'notFound' });
   });
 
   it('an account with no email or phone sign-in cannot be recovered here', async () => {
-    expect((await findRecovery(login, deps({ lookupAccount: async () => account('username') }))).kind).toBe('failed');
+    expect((await findRecovery(login, deps({ contact: async () => account('username') }))).kind).toBe('failed');
   });
 
   it('a lookup that throws fails with the error', async () => {
     const boom = new Error('offline');
-    expect(await findRecovery(login, deps({ lookupAccount: async () => { throw boom; } }))).toEqual({ kind: 'failed', error: boom });
+    expect(await findRecovery(login, deps({ contact: async () => { throw boom; } }))).toEqual({ kind: 'failed', error: boom });
+  });
+});
+
+describe('checkRecoveryContact', () => {
+  it('asks about what was typed, and says yes, no or wait', async () => {
+    const asked: (string | undefined)[] = [];
+    const d = (r: RecoveryContact | 'wait' | null) => deps({ contact: async (_, typed) => { asked.push(typed); return r; } });
+    expect(await checkRecoveryContact(login, 'ada@example.com', d(account('email', true)))).toBe('yes');
+    expect(await checkRecoveryContact(login, 'b@example.com', d(account('email')))).toBe('no');
+    expect(await checkRecoveryContact(login, 'b@example.com', d('wait'))).toBe('wait');
+    expect(asked).toEqual(['ada@example.com', 'b@example.com', 'b@example.com']);
   });
 });
 

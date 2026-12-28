@@ -1,0 +1,4 @@
+-- One row: name_free true; below_before is how many past payments were under the least (they stay).
+SELECT to_regprocedure('public._least_amount_guard()') IS NULL AS name_free,
+  (SELECT count(*) FROM transaction_table t JOIN payment_profile_table f ON f.payment_profile_id = CASE WHEN t.transaction_type = 'TransactionType.withdraw' THEN t.payment_profile_receiver_id ELSE t.payment_profile_sender_id END JOIN payment_method_table m USING (payment_method_id) JOIN payment_wallet_table w USING (payment_wallet_id)
+    WHERE t.transaction_type IN ('TransactionType.top_up', 'TransactionType.buy_in', 'TransactionType.withdraw') AND CASE WHEN t.transaction_type = 'TransactionType.withdraw' THEN t.transaction_receiver_amount < w.payment_wallet_sell_min ELSE t.transaction_sender_amount < w.payment_wallet_buy_min END) AS below_before;
