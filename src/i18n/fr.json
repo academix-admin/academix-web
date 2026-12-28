@@ -3133,7 +3133,7 @@
   "hc_wait_minutes": "Nous répondons en général en {n} minutes environ.",
   "hc_wait_hours": "Nous répondons en général en moins de {n} heures.",
   "hc_wait_days": "Nous répondons en général en moins de {n} jours.",
-  "hc_fab": "Écrivez-nous",
+  "hc_still": "Encore besoin d’aide ? Écrivez-nous",
   "hc_near": "Dans le même sujet",
   "hc_go": "Ouvrir {place}",
   "hc_gone": "Ceci n’est plus ici.",

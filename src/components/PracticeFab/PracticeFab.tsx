@@ -9,7 +9,7 @@ import styles from './PracticeFab.module.css';
 /**
  * "Play free" floating on the public pages and the landing page (ACADEMIX_PLAN 5.4g item 8, owner
  * 22 Dec: "so people just hop into practising, and we hook them to sign up"). One tap to /play, the quiz feed with no
- * account (26 Dec); practice by topic is one tap further. Not on /practise or /play themselves, nor on a shared quiz (/q/), which has its own Play; Help has "Message us" there.
+ * account (26 Dec); practice by topic is one tap further. Not on /practise or /play themselves, nor on a shared quiz (/q/), which has its own Play; Help is for asking.
  */
 export default function PracticeFab() {
   const { t } = useLanguage();

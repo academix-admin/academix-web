@@ -48,6 +48,15 @@ export default function TalkView({ talk: h, agent = false, usersId, strip, boxTo
     see.observe(el); if (el.firstElementChild) see.observe(el.firstElementChild);
     return () => see.disconnect();
   }, [status]);
+  // The box floats: the talk ends as far up as the box is tall.
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => el.parentElement?.style.setProperty('--box', `${el.offsetHeight}px`), see = new ResizeObserver(fit);
+    fit(); see.observe(el);
+    return () => see.disconnect();
+  }, [status]);
   if (!talk) return status === 'loading' ? <div className={styles.page}><PageLoading card rows={3} onRetry={h.reload} /></div>
     : <div className={styles.none}><p>{t(status === 'gone' ? 'hc_gone' : 'cf_load_failed')}</p>{status !== 'gone' && <button type="button" className={styles.quiet} onClick={h.reload}>{t('try_again')}</button>}</div>;
   const mine = (l: Line) => l.team === agent, pay = talk.payment && paymentWords(talk.payment);
@@ -84,13 +93,13 @@ export default function TalkView({ talk: h, agent = false, usersId, strip, boxTo
           {!agent && talk.state === 'open' && !lines.some((l) => l.team) && <p className={styles.start}>{t('hc_got_it')}</p>}
         </div>
       </div>
-      <div className={styles.box}><div className={styles.boxIn}>
-        {!agent && talk.state === 'asked' && <div className={styles.line}><span style={{ flex: 1, fontWeight: 700 }}>{t('hc_is_sorted')}</span><button type="button" className={styles.quiet} onClick={() => void h.settle()}>{t('hc_yes_sorted')}</button></div>}
-        {!agent && talk.state === 'done' && <div className={styles.settled}>
+      <div ref={box} className={styles.box}><div className={styles.boxIn}>
+        {!agent && talk.state === 'asked' && <div className={`${styles.line} ${styles.floats}`}><span style={{ flex: 1, fontWeight: 700 }}>{t('hc_is_sorted')}</span><button type="button" className={styles.quiet} onClick={() => void h.settle()}>{t('hc_yes_sorted')}</button></div>}
+        {!agent && talk.state === 'done' && <div className={`${styles.settled} ${styles.floats}`}>
           <span>{t(talk.stars ? 'hc_thanks' : 'hc_rate')}</span>
           <div className={styles.stars} role="group" aria-label={t('hc_rate')}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={t('hc_star_n', { n })} aria-pressed={n <= (talk.stars ?? 0)} onClick={() => void h.rate(n)}><StarIcon size={32} /></button>)}</div>
         </div>}
-        {closed ?? <WriteBox small label={t(note ? 'hd_note' : agent ? 'hd_answer' : 'hc_reply')} hint={t(note ? 'hd_note_hint' : agent ? 'hd_answer' : talk.state === 'done' ? 'hc_again' : 'hc_reply')} usersId={usersId} note={note} tools={boxTools} onSend={send} />}
+        {closed ? <div className={styles.floats}>{closed}</div> : <WriteBox small label={t(note ? 'hd_note' : agent ? 'hd_answer' : 'hc_reply')} hint={t(note ? 'hd_note_hint' : agent ? 'hd_answer' : talk.state === 'done' ? 'hc_again' : 'hc_reply')} usersId={usersId} note={note} tools={boxTools} onSend={send} />}
       </div></div>
     </div>
   );
