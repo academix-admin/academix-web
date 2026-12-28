@@ -1,3 +1,5 @@
+import { CAPS } from '@/lib/word-caps';
+
 /** What a question needs before it can be sent, and how the server takes it. The app's twin is `question_rules.dart`. */
 export type QuestionType = 'one_choice' | 'multiple_choice' | 'true_false' | 'slider' | 'fill_gap' | 'reverse';
 export const TYPES: QuestionType[] = ['one_choice', 'true_false', 'multiple_choice', 'fill_gap', 'slider', 'reverse'];
@@ -40,6 +42,7 @@ export function answersProblem(d: QuestionDraft): string | null {
   if (listed(d.type)) {
     const w = written(d), right = w.filter((c) => c.right).length;
     if (w.length < 4) return 'aq2_need_four';
+    if (w.some((c) => c.text.trim().length > CAPS.answer)) return 'cap_answer';
     if (new Set(w.map((c) => c.text.trim().toLowerCase())).size !== w.length) return 'aq2_same_options';
     if (d.type === 'one_choice' && right !== 1) return 'aq2_need_one_right';
     if (d.type === 'multiple_choice' && right < 2) return 'aq2_need_two_right';

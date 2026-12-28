@@ -212,7 +212,7 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   );
 
   const steps: Step[] = [
-    { id: 'ask', name: t('aq2_question'), title: t('aq3_q_ask'), note: ready ? t('aq2_in_topic', { topic: ready.topic }) : undefined, ready: d.text.trim().length > 0, problem: t('aq2_need_text'), summary: d.text.trim(),
+    { id: 'ask', name: t('aq2_question'), title: t('aq3_q_ask'), note: ready ? t('aq2_in_topic', { topic: ready.topic }) : undefined, ready: d.text.trim().length > 0 && d.text.trim().length <= CAPS.question, problem: t(d.text.trim() ? 'cap_question' : 'aq2_need_text'), summary: d.text.trim(),
       body: <div className={form.section}>
         <textarea className={form.textarea} value={d.text} onChange={(e) => put({ text: e.target.value })} rows={4} maxLength={CAPS.question} placeholder={t('aq2_question_hint')} aria-label={t('aq2_question')} />
         <Room used={d.text.length} of={CAPS.question} />

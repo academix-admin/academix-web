@@ -51,8 +51,12 @@ function Games({ challenge }: { challenge: string | null }) {
   const { first, second, third } = prizeEnds(players, least);
   const range = (from: number, to: number) => (from === to ? t('po_place', { n: n(from) }) : t('po_places', { from: n(from), to: n(to) }));
   const each = (from: number, to: number) => (from === to ? n(all[from - 1]) : t('po_each', { n: n(all[from - 1]) }));
+  // The first three each on their own; then the rest in stretches, from their best to their least.
+  const down = (from: number, to: number): [string, string] => [range(from, to), from === to ? n(all[from - 1]) : t('po_down', { high: n(all[from - 1]), low: n(all[to - 1]) })];
+  const climbs = [[4, 10], [11, 50], [51, 200], [201, 1000]].filter(([a]) => a < players).map(([a, b]) => down(a, Math.min(b, players - 1)));
   const rows: [string, string][] = duel
     ? [[t('po_winner'), n(all[0])], [t('po_other'), n(all[1])]]
+    : g.challenge_ladder != null ? [...[1, 2, 3].filter((i) => i < players).map((i) => [range(i, i), n(all[i - 1])] as [string, string]), ...climbs, [t('po_last'), n(all[players - 1])]]
     : [[range(1, first), each(1, first)], ...(second > first ? [[range(first + 1, second), each(first + 1, second)] as [string, string]] : []), ...(third > second ? [[range(second + 1, third), each(second + 1, third)] as [string, string]] : []),
        ...(players > third ? [[range(third + 1, players), third + 1 === players ? n(all[third]) : t('po_down', { high: n(all[third]), low: n(all[players - 1]) })] as [string, string]] : [])];
   const mine = Number(place), won = mine >= 1 && mine <= players ? all[mine - 1] : null;
@@ -77,6 +81,7 @@ function Games({ challenge }: { challenge: string | null }) {
           <input id="po-players" type="range" min={least} max={most} value={players} onChange={(e) => setTyped(Number(e.target.value))} />
         </div>
       )}
+      {!duel && g.challenge_ladder != null && <p>{t('po_grows')}</p>}
       <ul className={tool.board} aria-label={t('po_board')}>
         {rows.map(([who, what], i) => <li key={who}><span>{who}</span><b><CurrencySymbol size={i ? 18 : 28} />{what}</b></li>)}
       </ul>
