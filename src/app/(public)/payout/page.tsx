@@ -67,7 +67,7 @@ function Games({ challenge }: { challenge: string | null }) {
       <div className={tool.picks} role="group" aria-label={t('po_entry')}>
         {at.challenge_options.map((x) => (
           <button key={x.challenge_identity} type="button" aria-pressed={x === g} onClick={() => { setGame(x.challenge_identity); setTyped(null); setPlace(''); }}>
-            <b><CurrencySymbol size={17} />{n(x.challenge_price)}</b><small>{x.challenge_identity.toLowerCase()}</small><small>{t('po_questions', { n: x.challenge_question_count })}</small>
+            <b><CurrencySymbol size={17} />{n(x.challenge_price)}</b><small>{x.challenge_identity}</small><small>{t('po_questions', { n: x.challenge_question_count })}</small>
           </button>
         ))}
       </div>

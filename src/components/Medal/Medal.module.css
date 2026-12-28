@@ -1,0 +1,5 @@
+.medal { display: block; flex: none; }
+.ring { transition: stroke-dasharray 0.6s ease-out; }
+.shine { animation: ready 1.6s ease-in-out infinite; }
+@keyframes ready { 50% { transform: scale(1.06) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .shine { animation: none; } .ring { transition: none; } }

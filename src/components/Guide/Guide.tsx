@@ -84,7 +84,7 @@ export default function Guide({ view, title, line, place, action, sections, numb
           )}
         </div>
         <div className={styles.rest}>
-          {(place === 'guide_payout' || place === 'guide_rates' || place === 'guide_rewards') && <PaidSoon />}
+          {(place === 'guide_payout' || place === 'guide_rates' || place === 'guide_rewards') && <div className={styles.soon}><PaidSoon /></div>}
           {sections?.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className={styles.section}>
               <span className={styles.tile} aria-hidden="true">{numbered ? i + 1 : s.icon}</span>

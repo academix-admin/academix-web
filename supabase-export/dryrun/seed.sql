@@ -27,3 +27,7 @@ CREATE FUNCTION pg_temp.as_user(i int) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', jsonb_build_object('sub', '00000000-0000-0000-0000-00000000000' || i, 'role', 'authenticated')::text, false),
          set_config('request.headers', '{"cf-ipcountry":"NG","cf-connecting-ip":"10.0.0.1"}', false) $$;
 CREATE FUNCTION pg_temp.u(i int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('00000000-0000-0000-0000-00000000000' || i)::uuid $$;
+-- The one mission and one achievement the live tables hold (28 Dec 2026).
+INSERT INTO public.reward_table (reward_id, reward_value, reward_limit, reward_type, reward_expires_hour, reward_instruction) VALUES ('00000000-0000-0000-0000-000000000aa1', 50, 10, 'RewardType.redeem_code', 168, '{"en":"First Quiz"}'), ('00000000-0000-0000-0000-000000000aa2', 100, 10, 'RewardType.redeem_code', 168, '{"en":"First Quiz"}');
+INSERT INTO public.mission_table (mission_type, mission_requirement, reward_id, sort_created_id, mission_title, mission_description, country_control, language_control) VALUES ('MissionType.first_quiz', '{"count":1}', '00000000-0000-0000-0000-000000000aa1', 1, '{"en":"First Quiz"}', '{"en":"Play your first quiz."}', '{}', '{}');
+INSERT INTO public.achievements_table (achievements_type, achievements_requirement, reward_id, sort_created_id, achievements_title, achievements_description) VALUES ('AchievementType.first_top', '{"count":1,"rank_category":"Position.top"}', '00000000-0000-0000-0000-000000000aa2', 1, '{"en":"Achieve Your First Top Category"}', '{"en":"Play a quiz."}');

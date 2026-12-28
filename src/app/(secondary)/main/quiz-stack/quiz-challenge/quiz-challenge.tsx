@@ -164,13 +164,13 @@ export default function QuizChallenge(props: QuizChallengeProps) {
                     <span className={styles.radio} aria-hidden="true" />
                     <span className={styles.optionWords}>
                       <span className={styles.optionTop}>
-                        <span className={styles.optionMode}>{one ? t('qz_mode_1v1') : t('qz_mode_group')}</span>
+                        <span className={styles.optionName}>{c.challengeIdentity}</span>
                         <span className={styles.optionTitle}>
                           {c.challengePrice > 0 ? t('qz_entry', { amount: amount(c.challengePrice) }) : t('qz_free')}
                         </span>
                       </span>
                       <span className={styles.optionBody}>
-                        {[t('qz_questions', { n: String(c.challengeQuestionCount) }), players,
+                        {[one ? t('qz_mode_1v1') : t('qz_mode_group'), t('qz_questions', { n: String(c.challengeQuestionCount) }), players,
                           c.challengeWaitingTime ? t('qc_wait', { time: countdown(c.challengeWaitingTime) }) : null]
                           .filter(Boolean).join(' · ')}
                       </span>

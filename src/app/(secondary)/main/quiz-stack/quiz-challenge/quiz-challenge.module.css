@@ -12,7 +12,7 @@
 .radio { width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--faint); box-sizing: border-box; }
 .optionOn .radio { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 5px, transparent 6px); }
 .optionWords { min-width: 0; display: grid; gap: 4px; }
-.optionTitle { font-size: 16px; font-weight: 700; color: var(--ink); }
+.optionTitle { margin-left: auto; color: var(--accent); font-size: 16px; font-weight: 800; }
 .optionBody { font-size: 14px; color: var(--muted); line-height: 1.45; }
 .prize { font-size: 14px; font-weight: 600; color: var(--accent); line-height: 1.45; }
 
@@ -32,7 +32,7 @@
 /* One list of cards: the way to play as a small label beside the price. */
 .hint { margin: -4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
 .optionTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.optionMode { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+.optionName { color: var(--ink); font-size: 18px; font-weight: 800; line-height: 1.25; }
 
 /* 5.4g: Practise first, free (owner, 22 Dec). One row above the entries. */
 .practice { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: 12px; margin: 0 0 20px; padding: 14px; border: 1px dashed var(--accent); border-radius: 14px; background: var(--accent-soft); cursor: pointer; }

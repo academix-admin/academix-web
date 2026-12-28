@@ -17,7 +17,7 @@ import { QuizPool } from '@/models/user-display-quiz-topic-model';
 import { PaginateModel } from '@/models/paginate-model';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { usePinnedState } from '@/hooks/pinned-state-hook';
-import { useNav, useProvideObject, useInfiniteScrollObserver } from '@academix-admin/navigation-stack';
+import { useNav, useProvideObject, useInfiniteScrollObserver, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { usePublicQuiz } from "@/lib/stacks/public-quiz-stack";
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { PoolChangeEvent } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
@@ -41,8 +41,7 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
   const { userData, userData$ } = useUserData();
   const loaderRef = useInfiniteScrollObserver({ onLoadMore: () => callPaginate(), root: () => scrollContainerRef.current });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isMountedRef = useRef(true);
+  const readAt = useRef(0);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [showRightArrow, setShowRightArrow] = useState(false);
 
@@ -262,7 +261,7 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
       // Report the REAL emptiness — reporting 'data' on an empty result made the whole quiz page render
       // blank (e.g. region-limited content). 'none' lets the page settle into its loader/empty aggregate.
       onStateChange?.(quizzesModel.length > 0 ? 'data' : 'none');
-      refreshData();
+      readAt.current = Date.now();
     });
   }, [demandUserDisplayQuizTopicModel, userData]);
 
@@ -307,23 +306,16 @@ export default function PublicQuizTopics({ onStateChange, pType }: PublicQuizTop
       }
     } catch (error) {
       console.error('Error fetching data:', error);
-    } finally {
-      if (isMountedRef.current) {
-        timeoutRef.current = setTimeout(() => {
-          refreshData();
-        }, 10000);
-      }
     }
   };
 
+  // Asked again when the page is on top again, once a minute at the most. It asked every 10 seconds while the page stood open: 36
+  // questions a minute from one person, six lists together (ACADEMIX_PLAN XII.6; no polling).
+  usePageLifecycle(nav, { onResume: () => { if (Date.now() - readAt.current > 60_000) { readAt.current = Date.now(); void refreshData(); } } });
+
   useEffect(() => {
-    isMountedRef.current = true;
     return () => {
-      isMountedRef.current = false;
       maybeActivePoolId.current = null;
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
     };
   }, []);
 

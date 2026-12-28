@@ -134,6 +134,7 @@ export function quizMarked(quiz: Pick<FeedQuiz, 'id'> & Partial<FeedQuiz>, what:
 /** They finished it (counted once each): its plays, and "you played this". */
 export function quizPlayed(id: string): void {
   patchFeeds(isQuiz(id), (o) => (o.played ? o : { ...o, played: true, plays: n(o.plays) + 1 }));
+  goalsMoved();
 }
 export function quizCommented(code: string): void {
   patchFeeds((o) => o.code === code && 'liked' in o, (o) => ({ ...o, comments: n(o.comments) + 1 }));
@@ -152,6 +153,7 @@ export function quizMade(q: { quiz_id: string; code: string; title: string; grou
     recheck(`share-group:${q.groupId}`, 'share-groups');
   }
   for (const key of held(/^feed-list:[^:]*:(mine|maker):/)) recheck(key);
+  goalsMoved();
 }
 const held = (which: RegExp) => Object.keys(StateStack.core.dehydrate()[SCOPE] ?? {}).filter((k) => which.test(k));
 
@@ -239,6 +241,7 @@ export function friendMoved(me: string, f: Friend, to: 'asked' | 'friends' | 'go
     });
     recheck(FRIEND_KEY(me, tab));
   }
+  if (to === 'friends') goalsMoved();
 }
 export function groupMade(g: Pick<ShareGroupItem, 'group_id' | 'name' | 'code'>, host: ShareGroupItem['host']): void {
   patchHeld<ShareGroupItem[]>('share-groups', (s) => (s.some((x) => x.group_id === g.group_id) ? s : [{ ...g, mine: true, members: 1, quizzes: 0, host }, ...s]));
@@ -252,6 +255,8 @@ export function groupLeft(id: string): void {
 /* ---- rewards ---- */
 
 /** Today was saved: the streak on Rewards, the ratio beside it. */
-export function dayKept(): void { recheck('dailyStreaks', 'academixRatioData'); }
+export function dayKept(): void { recheck('dailyStreaks', 'academixRatioData'); goalsMoved(); }
 /** A mission, an achievement or a giveback paid: its own list is the page's; this is the rest. */
-export function rewardClaimed(): void { recheck('missionData', 'achievementsData', 'play-credit', 'academixRatioData'); }
+export function rewardClaimed(): void { recheck('play-credit', 'academixRatioData'); }
+/** Something a mission or a medal counts: a quiz played or made, a friend, a like. Asked again, never guessed. */
+export function goalsMoved(): void { recheck(...held(/^goals:/)); }
