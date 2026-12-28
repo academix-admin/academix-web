@@ -18,6 +18,7 @@ import { PictureCard } from '../pay-flow/pay-card';
 import { Check } from '../payment-ui/payment-ui';
 import { MOST_DAYS, dayOf, daysIn, daysOf, isEmail, sayDay, sayDays, ymd, type Period } from './statement-days';
 import styles from './statements-page.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 const URL = 'https://vsso71jg7d.execute-api.eu-north-1.amazonaws.com/prod/statements/request';
 const PERIODS: [Period, string][] = [['month', 'sm_month'], ['last', 'sm_last_month'], ['m3', 'st_p_90d'], ['m6', 'st_p_180d'], ['m12', 'st_p_365d'], ['own', 'st_p_custom']];
@@ -95,7 +96,7 @@ export default function StatementsPage() {
       {d.format === 'pdf' ? <span className={styles.lines} aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} />)}</span> : <span className={styles.cells} aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</span>}
     </div></PictureCard>
   );
-  const back = () => { if (sent || at === 0) { void nav.pop(); return; } if (!sending) put({ at: 0 }); };
+  const back = useStepBack(sent || at === 0 ? null : at, () => { if (sent || at === 0) { void nav.pop(); return; } if (!sending) put({ at: 0 }); });
   return (
     <Scaffold appBar={<Header title={t('statements_text')} theme={theme} onBack={back} position="static" />}>
       {sent ? (

@@ -31,6 +31,7 @@ import PayFinish, { type Finish } from './pay-finish';
 import { amountOf, mostOut, quickAmounts, sumOf, typedAmount, type Terms } from './pay-money';
 import { accountWithoutDetails, usePayAccounts } from './use-pay-accounts';
 import styles from './pay-flow.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Add money and withdraw, one flow (owner, 27 Dec 2026), one question a screen: how much, how, and from or to which account when the way
@@ -224,14 +225,15 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
   }
 
   const at = Math.min(d.at, steps.length), card = <PayCard buy={buy} sum={sum} currency={currency} rate={terms.rate} live />;
-  const back = () => {
+  // Paying: Back waits for the answer. Finished: Back opens the payment, as the button does.
+  const back = useStepBack(finish ? 'finish' : stage === 'paying' ? 'paying' : at === 0 ? null : at, () => {
     if (stage === 'paying') return;                                        // the money is being asked for: there is an answer coming
     if (finish) { void leave(finish.transactionId); return; }
     if (at === 0) { void nav.pop(); return; }
     let to = at - 1;                                                       // over the questions that were passed by
     while (to > 0 && steps[to].optional) to--;
     put({ at: to });
-  };
+  });
   return (
     <Scaffold appBar={<Header title={heading} theme={theme} onBack={back} position="static" />}>
       {stage === 'paying' ? (

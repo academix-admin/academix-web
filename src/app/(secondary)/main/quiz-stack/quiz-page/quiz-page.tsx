@@ -12,6 +12,7 @@ import QuizFeed from '../quiz-feed/quiz-feed';
 import FeedPick from '../quiz-feed/feed-pick';
 import QuizBar from './quiz-bar';
 import QuizGames from './quiz-games';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * The Quiz tab: the feed (For you, Following) or the games, under one bar that stays put (ACADEMIX_PLAN Part XI). The feed asks what you like once,
@@ -26,6 +27,7 @@ export default function QuizPage() {
   const { topics, reload, pick } = useFeedTopics(userData?.usersId, lang);
   const [tab, setTab] = useQuizTab();
   const [picking, setPicking] = useState(false);
+  const unpick = useStepBack(picking ? 'pick' : null, () => setPicking(false));   // it covers the tab, so Back closes it
   const search = useSearchController();   // the games' search, opened from the bar
 
   // 5.4d: Play again at the end of a quiz leaves the topic here; open Choose how to play for it on the
@@ -50,7 +52,7 @@ export default function QuizPage() {
   if (feed && tab !== 'games' && (picking || !topics.chosen)) {
     return (
       <FeedPick
-        topics={topics.topics} first={!topics.chosen} onCancel={() => setPicking(false)} onGames={() => setTab('games')}
+        topics={topics.topics} first={!topics.chosen} onCancel={unpick} onGames={() => setTab('games')}
         onSave={async (keys) => { const ok = await pick(keys); if (ok) setPicking(false); return ok; }}
       />
     );

@@ -1,7 +1,7 @@
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { placeOf } from '@/lib/report-error';
 import { publicList } from '@/lib/public-lists';
-import { PictureError, readPicture, shapePicture } from '@/lib/pictures';
+import { PictureError, readPicture, shapePicture, WHOLE } from '@/lib/pictures';
 import type { After, DeskRow, HelpMe, HelpPublic, Kind, Page, Payment, Talk, TalkRow } from './help-rules';
 
 /** The server's calls for the help centre. `status` is the server's own word, 'offline' when nothing came back, 'failed' for the rest. */
@@ -51,7 +51,7 @@ export async function sendPicture(usersId: string, file: File): Promise<string> 
   const p = await readPicture(file);
   try {
     const name = `${usersId}/${crypto.randomUUID()}.jpg`;
-    const { error } = await supabaseBrowser.storage.from('help').upload(name, await shapePicture(p, p.width / p.height, 0.5, Math.min(1600, p.width)), { contentType: 'image/jpeg' });
+    const { error } = await supabaseBrowser.storage.from('help').upload(name, await shapePicture(p, p.width / p.height, WHOLE, Math.min(1600, p.width)), { contentType: 'image/jpeg' });
     if (error) throw new PictureError('pic_failed');
     return name;
   } finally { p.close(); }

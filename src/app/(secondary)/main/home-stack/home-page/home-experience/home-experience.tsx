@@ -93,7 +93,7 @@ export default function HomeExperience({ onStateChange }: ComponentStateProps) {
         {usable ? (
           <div className={styles.credit}>
             <div className={styles.creditTop}>
-              <span className={styles.creditAmount}><CurrencySymbol size={15} /> {money(usable.amount)}</span>
+              <span className={styles.creditAmount}><CurrencySymbol size={15} />{money(usable.amount)}</span>
               <span className={styles.creditWords}>
                 <span className={styles.creditTitle}>{t('hl_credit_title', { level: String(usable.level) })}</span>
                 {usable.expires && (

@@ -25,6 +25,7 @@ import { readBeat } from '@/lib/pictures/looks';
 import { FeedDressing, FeedLook, TopicTiles } from './feed-dressing';
 import QuestionCard from './question-card';
 import styles from './share-maker.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
 
@@ -113,11 +114,11 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
   ];
   const at = Math.min(m.at, steps.length), making = !m.made && !(view === 'mine' && !groupId);
   const optional = steps[at]?.optional;
-  const back = () => {
+  const back = useStepBack(!making || at === 0 ? null : at, () => {
     if (!making || at === 0) { void nav.pop(); return; }
     // An optional step was opened from the last look, and the last look follows the questions.
     m.setAt(optional ? steps.length : at >= steps.length ? steps.findIndex((s) => s.id === 'questions') : at - 1);
-  };
+  });
 
   return (
     <Scaffold

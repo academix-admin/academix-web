@@ -14,6 +14,8 @@ import { fetchWithTimeout } from '@/utils/timeout';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
 import PicturePicker from '@/components/PicturePicker/PicturePicker';
+import Room from '@/components/Room/Room';
+import { CAPS } from '@/lib/word-caps';
 import PictureButton from '@/components/PicturePicker/PictureButton';
 import { AddIcon, CheckCircleIcon, CheckIcon, CloseIcon, TipIcon } from '@/components/Icons/Icons';
 import { keepHeld, questionAdded } from '@/lib/stacks/effects';
@@ -21,6 +23,7 @@ import styles from '../creator-flow.module.css';
 import form from './creator-add-question.module.css';
 import TypePicture from './TypePicture';
 import { answersProblem, builtOptions, EMPTY, listed, markRight, optionPictures, sentence, TYPES, whyProblem, withType, type Choice, type QuestionDraft, type QuestionType, type Unsaved } from './question-rules';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Write a question (owner, 22 Dec 2026; one question a screen, 26 Dec 2026): what you ask, its picture, how it is answered, the
@@ -82,7 +85,6 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   const [saving, setSaving] = useState(0);              // pictures on their way
   const mainBusy = useRef(false);
   const onMainBusy = useCallback((b: boolean) => { if (b !== mainBusy.current) { mainBusy.current = b; setSaving((n) => n + (b ? 1 : -1)); } }, []);
-  const [picProblem, setPicProblem] = useState<string | null>(null);
 
   // R4 (owner, 23 Dec 2026): AI drafts, a person checks, edits and signs.
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
@@ -177,18 +179,17 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
       <ul className={form.choices}>
         {d.choices.map((c, i) => (
           <li key={i}>
-            <TextInput id={`aq2-opt-${i}`} name={`aq2-opt-${i}`} value={c.text} onChange={(v) => setChoice(i, { text: v })} maxLength={120} hint={t('aq2_option_n', { n: String(i + 1) })} aria-label={t('aq2_option_n', { n: String(i + 1) })}
-              prefix={<PictureButton value={c.image} onChange={(url) => setChoice(i, { image: url })} onProblem={setPicProblem} onBusy={(by) => setSaving((n) => n + by)} label={t('aq2_option_n', { n: String(i + 1) })} />}
+            <TextInput id={`aq2-opt-${i}`} name={`aq2-opt-${i}`} value={c.text} onChange={(v) => setChoice(i, { text: v })} maxLength={CAPS.answer} hint={t('aq2_option_n', { n: String(i + 1) })} aria-label={t('aq2_option_n', { n: String(i + 1) })}
+              prefix={<PictureButton value={c.image} onChange={(url) => setChoice(i, { image: url })} onBusy={(by) => setSaving((n) => n + by)} label={t('aq2_option_n', { n: String(i + 1) })} />}
               suffix={
                 <button type="button" className={`${form.mark} ${c.right ? (reverse ? form.markWrong : form.markRight) : ''}`} aria-pressed={c.right} aria-label={`${t('aq2_option_n', { n: String(i + 1) })}: ${t(reverse ? 'aq2_is_wrong' : 'aq2_is_right')}`}
                   onMouseDown={keepFocus} onClick={() => change((p) => ({ ...p, choices: markRight(p, i) }))}>{reverse ? <CloseIcon size={20} aria-hidden="true" /> : <CheckIcon size={20} aria-hidden="true" />}</button>
               }
-              classNames={field} />
+              helperText={c.text.length > CAPS.answer - 15 ? t('cap_room', { n: String(CAPS.answer - c.text.length) }) : undefined} classNames={field} />
             {d.choices.length > 4 && <button type="button" className={form.remove} aria-label={`${t('aq2_option_n', { n: String(i + 1) })}: ${t('aq2_remove_option')}`} onMouseDown={keepFocus} onClick={() => put({ choices: d.choices.filter((_, j) => j !== i) })}><CloseIcon size={18} aria-hidden="true" /></button>}
           </li>
         ))}
       </ul>
-      {picProblem && <p className={form.bad} role="alert">{t(picProblem)}</p>}
       {d.choices.length < 6 && <button type="button" className={form.add} onMouseDown={keepFocus} onClick={() => put({ choices: [...d.choices, { text: '', right: false, image: '' }] })}><AddIcon size={20} aria-hidden="true" />{t('aq2_add_option')}</button>}
     </div>
   ) : d.type === 'true_false' ? (
@@ -213,7 +214,8 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   const steps: Step[] = [
     { id: 'ask', name: t('aq2_question'), title: t('aq3_q_ask'), note: ready ? t('aq2_in_topic', { topic: ready.topic }) : undefined, ready: d.text.trim().length > 0, problem: t('aq2_need_text'), summary: d.text.trim(),
       body: <div className={form.section}>
-        <textarea className={form.textarea} value={d.text} onChange={(e) => put({ text: e.target.value })} rows={4} maxLength={300} placeholder={t('aq2_question_hint')} aria-label={t('aq2_question')} />
+        <textarea className={form.textarea} value={d.text} onChange={(e) => put({ text: e.target.value })} rows={4} maxLength={CAPS.question} placeholder={t('aq2_question_hint')} aria-label={t('aq2_question')} />
+        <Room used={d.text.length} of={CAPS.question} />
         <section className={form.ideas} aria-live="polite">
           <button type="button" className={form.think} onClick={() => void think()} disabled={thinking} aria-busy={thinking}>
             <span className={form.thinkIcon}><TipIcon size={22} aria-hidden="true" /></span>
@@ -236,7 +238,8 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
     { id: 'answers', name: t('aq3_s_answers'), title: t(d.type && !listed(d.type) ? 'aq3_q_answer' : 'aq3_q_answers'), note: d.type && listed(d.type) ? t(`aq3_n_${d.type}`) : undefined, ready: !missing, problem: missing ? t(missing) : undefined, summary: answer, body: answers },
     { id: 'why', name: t('aq3_s_why'), title: t('aq3_q_why'), note: t('aq3_n_why'), ready: !whyMissing, problem: whyMissing ? t(whyMissing) : undefined, summary: d.source.trim(),
       body: <div className={form.section}>
-        <textarea className={form.textarea} value={d.why} onChange={(e) => put({ why: e.target.value })} rows={3} maxLength={240} placeholder={t('aq3_eg_why')} aria-label={t('aq2_explanation')} />
+        <textarea className={form.textarea} value={d.why} onChange={(e) => put({ why: e.target.value })} rows={3} maxLength={CAPS.why} placeholder={t('aq3_eg_why')} aria-label={t('aq2_explanation')} />
+        <Room used={d.why.length} of={CAPS.why} />
         <TextInput id="aq2-source" name="aq2-source" label={t('aq2_source')} hint={t('aq2_source_hint')} value={d.source} onChange={(v) => put({ source: v })} maxLength={300} helperText={d.hint ? t('aq2_source_check', { hint: d.hint }) : undefined} classNames={field} />
         {d.ai && (
           <label className={form.switchRow}>
@@ -272,10 +275,10 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
   );
 
   // From the last look, Back goes to the last screen on the way, not to the one that was passed by.
-  const back = () => {
+  const back = useStepBack(d.unsaved || d.at === 0 ? null : d.at, () => {
     if (d.unsaved || d.at === 0) { void nav.pop(); return; }
     put({ at: steps[d.at]?.optional ? LAST : d.at >= LAST ? steps.map((s) => !s.optional).lastIndexOf(true) : d.at - 1 });
-  };
+  });
   return (
     <Scaffold appBar={<Header title={t('aq2_title')} theme={theme} onBack={back} position="static" />}>
       {d.unsaved ? (

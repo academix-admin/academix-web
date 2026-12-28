@@ -47,7 +47,7 @@ export default function TonightInvite({ games }: { games: Record<'en' | 'fr', To
               {now === null ? '\u00a0' : <><strong>{t(today ? 'tn_today' : 'tn_tomorrow', { time })}</strong> {left! > 0 ? t('tn_starts_in', { h: String(Math.floor(left! / 3_600_000)), m: String(Math.floor((left! % 3_600_000) / 60_000)) }) : t('tn_starting')}</>}
             </p>
             <dl className={styles.facts}>
-              <div><dt>{t('ti_entry')}</dt><dd><CurrencySymbol size={15} /> {Number(g!.price ?? 0).toLocaleString(lang)}</dd></div>
+              <div><dt>{t('ti_entry')}</dt><dd><CurrencySymbol size={15} />{Number(g!.price ?? 0).toLocaleString(lang)}</dd></div>
               <div><dt>{t('ti_questions')}</dt><dd>{g!.questions}</dd></div>
               <div><dt>{t('ti_joined')}</dt><dd>{Number(g!.players ?? 0).toLocaleString(lang)}</dd></div>
             </dl>

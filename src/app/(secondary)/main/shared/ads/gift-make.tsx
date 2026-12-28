@@ -18,6 +18,7 @@ import { naira } from './use-ad-dashboard';
 import { useGifts } from './use-gifts';
 import styles from './ads.module.css';
 import gift from './gift.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Make a gift code, one question a screen (owner, 26 Dec 2026): how much each, for how many, then one last look at the ticket. Its words
@@ -111,7 +112,7 @@ export default function GiftMake() {
       </div> },
   ];
 
-  const back = () => { if (d.at > steps.length - 1) put({ at: 1 }); else if (d.at >= STEP.code) put({ at: steps.length }); else if (d.at > 0) put({ at: d.at - 1 }); else void nav.pop(); };
+  const back = useStepBack(d.at > 0 ? d.at : null, () => { if (d.at > steps.length - 1) put({ at: 1 }); else if (d.at >= STEP.code) put({ at: steps.length }); else if (d.at > 0) put({ at: d.at - 1 }); else void nav.pop(); });
   return (
     <Scaffold appBar={<Header title={t('gift_new')} theme={theme} onBack={back} position="static" />}>
       {!data ? <div className={styles.page}>{failed ? <p className={styles.problem}>{t('cf_load_failed')}</p> : <PageLoading card />}</div> : (

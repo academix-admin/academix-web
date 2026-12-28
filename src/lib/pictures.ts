@@ -11,12 +11,27 @@ export class PictureError extends Error { constructor(public problem: PicturePro
 const MAX_FILE = 25 * 1024 * 1024;
 const MIN_SIDE = 200;
 
-/** The largest part of the picture in this shape, kept around `focus` (0 to 1 on the side that is cut). */
-export function cutFor(width: number, height: number, ratio: number, focus = 0.5) {
-  const wide = width / height > ratio;
-  const w = wide ? height * ratio : width, h = wide ? height : width / ratio;
-  const f = Math.min(1, Math.max(0, focus));
-  return { x: (width - w) * (wide ? f : 0.5), y: (height - h) * (wide ? 0.5 : f), w, h };
+/** Which part of the picture is kept: where (0 to 1 across what is left over, each way) and how close (1: as much as the shape allows). */
+export type Crop = { x: number; y: number; zoom: number };
+export const WHOLE: Crop = { x: 0.5, y: 0.5, zoom: 1 };
+const inside = (n: number, least: number, most: number) => Math.min(most, Math.max(least, n));
+
+/** The part of the picture in this shape that `crop` keeps. Never past an edge. */
+export function cutFor(width: number, height: number, ratio: number, crop: Crop = WHOLE) {
+  const wide = width / height > ratio, zoom = Math.max(1, crop.zoom);
+  const w = (wide ? height * ratio : width) / zoom, h = (wide ? height : width / ratio) / zoom;
+  return { x: (width - w) * inside(crop.x, 0, 1), y: (height - h) * inside(crop.y, 0, 1), w, h };
+}
+/** How close one may go: four times, but never so close that the part kept is too small to look sharp. */
+export function closest(width: number, height: number, ratio: number) {
+  const { w, h } = cutFor(width, height, ratio);
+  return inside(Math.min(w, h) / MIN_SIDE, 1, 4);
+}
+/** Moved by a share of what is shown (dragging it across the whole frame is 1), or brought closer with the middle kept in place. */
+export function moved(width: number, height: number, ratio: number, crop: Crop, by: { x?: number; y?: number; zoom?: number }): Crop {
+  const zoom = inside(by.zoom ?? crop.zoom, 1, closest(width, height, ratio)), was = cutFor(width, height, ratio, crop), cut = cutFor(width, height, ratio, { ...crop, zoom });
+  const at = (from: number, size: number, now: number, room: number, step = 0) => (room - now < 0.5 ? 0.5 : inside((from + size / 2 - now / 2 - step * now) / (room - now), 0, 1));
+  return { zoom, x: at(was.x, was.w, cut.w, width, by.x), y: at(was.y, was.h, cut.h, height, by.y) };
 }
 
 export async function readPicture(file: File): Promise<ImageBitmap> {
@@ -28,8 +43,8 @@ export async function readPicture(file: File): Promise<ImageBitmap> {
   return picture;
 }
 
-export async function shapePicture(picture: ImageBitmap, ratio: number, focus: number, width = 1200): Promise<Blob> {
-  const cut = cutFor(picture.width, picture.height, ratio, focus);
+export async function shapePicture(picture: ImageBitmap, ratio: number, crop: Crop, width = 1200): Promise<Blob> {
+  const cut = cutFor(picture.width, picture.height, ratio, crop);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(Math.min(width, cut.w));
   canvas.height = Math.round(canvas.width / ratio);

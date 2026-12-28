@@ -52,7 +52,7 @@ export default function AdvertDetail() {
               <div className={styles.stat}><b>{Number(a.people).toLocaleString(lang)}</b><span>{t('ads_stat_people')}</span></div>
               <div className={styles.stat}><b>{Number(a.views).toLocaleString(lang)}</b><span>{t('ads_stat_views')}</span></div>
               <div className={styles.stat}><b>{rate}%</b><span>{t(a.pricing === 'view' ? 'ads_stat_completed' : 'ads_stat_tap_rate')}</span></div>
-              <div className={styles.stat}><b><CurrencySymbol size={17} /> {amount(a.spent, lang)}</b><span>{t('ads_stat_spent')}</span></div>
+              <div className={styles.stat}><b><CurrencySymbol size={17} />{amount(a.spent, lang)}</b><span>{t('ads_stat_spent')}</span></div>
             </div>
             <div className={styles.preview}>
               {a.image_url ? <img className={styles.media} src={a.image_url} alt="" /> : null}

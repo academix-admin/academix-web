@@ -1,18 +1,17 @@
 /**
  * The website's public address: every shared link, the sitemap and the share pictures.
  *
- * Order: NEXT_PUBLIC_SITE_URL (https://academix4u.com, set in Vercel once the domain answers) → the current
- * browser origin (previews, localhost) → a fallback for the server when neither is there.
- *
- * With it set, next.config.ts also sends the old address's pages to the new one.
+ * Order: NEXT_PUBLIC_SITE_URL → the browser's own address (previews, localhost) → ours, which is what the server writes into the
+ * pages search engines read. With "www": that is the one Vercel serves (28 Dec 2026), and the bare address must lead to it.
+ * next.config.ts sends the old address's pages here and keeps the same default.
  */
-const PROD_FALLBACK = 'https://academix-web.vercel.app';
+const OURS = 'https://www.academix4u.com';
 
 export function getSiteUrl(): string {
   const env = process.env.NEXT_PUBLIC_SITE_URL;
   if (env) return env.replace(/\/+$/, '');
   if (typeof window !== 'undefined' && window.location?.origin) return window.location.origin;
-  return PROD_FALLBACK;
+  return OURS;
 }
 
 /**

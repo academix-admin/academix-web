@@ -103,7 +103,7 @@ export default function PrizeChecks() {
                     <span className={styles.name}>{h.player?.users_username || h.player?.users_names}</span>
                     <span className={styles.sub}>{h.topic}</span>
                   </div>
-                  <span className={styles.amount}><CurrencySymbol size={14} /> {Math.round(h.amount).toLocaleString(lang)}</span>
+                  <span className={styles.amount}><CurrencySymbol size={14} />{Math.round(h.amount).toLocaleString(lang)}</span>
                 </div>
                 <div className={styles.score}>
                   <span className={styles.scoreValue}>{h.score}</span>

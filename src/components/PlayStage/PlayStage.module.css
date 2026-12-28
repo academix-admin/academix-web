@@ -61,7 +61,7 @@
 /* Answers that are pictures. */
 .tiles { grid-template-columns: 1fr 1fr; }
 .tiles button { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-content: stretch; gap: 8px; padding: 6px 6px 10px; text-align: center; }
-.tiles img { width: 100%; height: min(18dvh, 150px); border-radius: 11px; background: #fff; object-fit: cover; }
+.tiles img { width: 100%; height: min(18dvh, 150px); border-radius: 11px; background: #fff; object-fit: contain; }
 .tiles button > svg, .tiles .box { position: absolute; top: 12px; right: 12px; border-radius: 50%; }
 .tiles .right > svg { background: #1f8a3f; }
 .tiles .wrong > svg { background: #c62828; }
@@ -117,12 +117,6 @@
 /* Short phones: the picture gives way, the words stay. */
 @media (max-height: 720px) {
   .stage::before { height: 90%; }
-  .question { font-size: 21px; }
-  .long { font-size: 18px; }
-  .answers { gap: 6px; }
-  .answers button, .ghost { min-height: 46px; }
-  .two button, .two .ghost { min-height: 70px; }
-  .shot { max-height: 24dvh; }
   .value { font-size: 44px; }
   .said { top: 0; }
   .said > span { width: 76px; height: 76px; }
@@ -147,6 +141,34 @@
   .hero { min-height: 0; padding: 8px 40px 20px; }
   .panel { padding: 24px 40px 40px; }
 }
+
+/* The question and its answers, as big as fit (hooks/useFit): long words, a tall picture or a short phone. Then the page scrolls. */
+.card[data-fit='1'] { gap: 10px; }
+.card[data-fit='1'] .question { font-size: 21px; }
+.card[data-fit='1'] .long { font-size: 18px; }
+.card[data-fit='1'] .answers { gap: 6px; }
+.card[data-fit='1'] .answers button, .card[data-fit='1'] .ghost { min-height: 46px; padding-block: 6px; font-size: 16px; }
+.card[data-fit='1'] .two button, .card[data-fit='1'] .two .ghost { min-height: 70px; }
+.card[data-fit='1'] .shot { max-height: 22dvh; }
+.card[data-fit='1'] .tiles img { height: 14dvh; }
+.card[data-fit='2'] { gap: 8px; }
+.card[data-fit='2'] .question { font-size: 18px; }
+.card[data-fit='2'] .long { font-size: 16px; }
+.card[data-fit='2'] .answers { gap: 6px; }
+.card[data-fit='2'] .answers button, .card[data-fit='2'] .ghost { min-height: 42px; padding-block: 4px; font-size: 15px; }
+.card[data-fit='2'] .two button, .card[data-fit='2'] .two .ghost { min-height: 58px; }
+.card[data-fit='2'] .shot { max-height: 17dvh; }
+.card[data-fit='2'] .tiles img { height: 11dvh; }
+.card[data-fit='3'] { gap: 6px; }
+.card[data-fit='3'] .question { font-size: 16px; }
+.card[data-fit='3'] .long { font-size: 14.5px; }
+.card[data-fit='3'] .answers { gap: 4px; }
+.card[data-fit='3'] .answers button, .card[data-fit='3'] .ghost { min-height: 37px; padding-block: 3px; font-size: 14px; }
+.card[data-fit='3'] .two button, .card[data-fit='3'] .two .ghost { min-height: 48px; }
+.card[data-fit='3'] .shot { max-height: 13dvh; }
+.card[data-fit='3'] .tiles img { height: 9dvh; }
+.card[data-fit='2'] .go, .card[data-fit='3'] .go { min-height: 46px; }
+.card[data-fit='3'] .value { font-size: 40px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes land { from { opacity: 0; transform: scale(0.5); } }

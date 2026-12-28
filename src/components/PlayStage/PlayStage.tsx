@@ -10,6 +10,7 @@ import { questionLook, topicBeat } from '@/lib/pictures/looks';
 import { useSoundOn } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
 import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
 import { Between } from './Moment';
+import { useFit } from '@/hooks/useFit';
 import styles from './PlayStage.module.css';
 
 /** By question: right, wrong, or taken but not told. Missing: not reached. */
@@ -117,8 +118,9 @@ export default function PlayStage({ topic, question, between, title, badge, play
 
 /** The question and what goes under it. */
 export function StageQuestion({ id, text, image, children }: { id: string; text: string; image?: string | null; children: ReactNode }) {
+  const card = useFit<HTMLDivElement>(`${id}|${text}`);
   return (
-    <div className={styles.card} key={id}>
+    <div className={styles.card} key={id} ref={card}>
       {image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className={styles.shot} src={image} alt="" />

@@ -9,6 +9,7 @@ import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import actions from '@/styles/actions.module.css';
 import { SHARE_MAX_QUESTIONS, SHARE_MIN_OPTIONS } from '@/lib/share/share-rules';
 import { isBlank, type useShareMakerModel } from './useShareMakerModel';
+import { CAPS } from '@/lib/word-caps';
 import styles from './question-card.module.css';
 
 const BOX = 'share-box';
@@ -36,6 +37,7 @@ export default function QuestionCard({ m, scene, min, ideas = [], notes = false,
   // Coming back to questions already written opens the first, not an empty card.
   useEffect(() => { if (blank && total >= min) m.openQuestion(0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const most = m.mode === 'note' ? CAPS.why : m.mode === 'question' || m.step === 'question' ? CAPS.question : CAPS.answer;
   return (
     <div className={styles.root}>
       <div className={styles.places} role="group" aria-label={t('mk_questions')}>
@@ -74,7 +76,8 @@ export default function QuestionCard({ m, scene, min, ideas = [], notes = false,
           label={m.mode === 'question' ? t('share_box_question') : m.mode === 'note' ? t('fd_note_label') : m.step === 'question' ? t('share_box_question') : t('share_box_choice', { n: b.options.length + 1 })}
           hint={m.mode === 'note' ? t('fd_note_hint') : m.mode === 'question' || m.step === 'question' ? t(notes ? 'fd_box_hint' : 'share_box_question_hint') : t('share_box_choice_hint')}
           value={m.text} onChange={(v) => m.setText(v)}
-          maxLength={m.mode === 'note' ? 240 : m.mode === 'question' || m.step === 'question' ? 160 : 80}
+          maxLength={most}
+          helperText={m.text.length > most - 15 ? t('cap_room', { n: String(most - m.text.length) }) : undefined}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); m.submitBox(); } }}
           inputProps={{ enterKeyHint: building ? 'next' : 'done' }}
           suffix={<button type="button" className={authStyles.fieldAction} disabled={!m.text.trim()} onClick={() => { m.submitBox(); focusBox(); }}>{t(building ? 'share_add' : 'steps_done')}</button>}

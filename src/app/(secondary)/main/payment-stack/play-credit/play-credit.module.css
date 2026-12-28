@@ -4,7 +4,7 @@
 @container page (min-width: 900px) { .page { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; padding: 20px 32px 0; } }
 
 .face { position: relative; display: grid; justify-items: start; gap: 6px; padding: 30px 0 20px; }
-.coins { display: flex; align-items: center; gap: 2px; margin-left: -9px; font-size: clamp(42px, 13cqw, 58px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.coins { display: flex; align-items: center; font-size: clamp(42px, 13cqw, 58px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .face > span { font-size: 16px; font-weight: 600; line-height: 1.35; }
 .face em { margin-top: 8px; padding: 7px 14px; border-radius: 999px; background: #c8ff4d; color: #0c2414; font-size: 15px; font-style: normal; font-weight: 800; }
 /* The tear line of a ticket, and what is done with it under the line. */

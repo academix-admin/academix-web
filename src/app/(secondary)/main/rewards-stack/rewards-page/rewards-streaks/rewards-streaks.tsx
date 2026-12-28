@@ -475,7 +475,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
             </span>
             {streakReward !== null && streakReward > 0 && (
               <span className={styles.progressReward}>
-                <CurrencySymbol size={14} /> {new Intl.NumberFormat().format(streakReward)} {t('st_credit')}
+                <CurrencySymbol size={14} />{new Intl.NumberFormat().format(streakReward)} {t('st_credit')}
               </span>
             )}
           </div>

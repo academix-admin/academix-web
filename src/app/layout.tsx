@@ -8,6 +8,7 @@ import { ViewportInsetsProvider } from '@academix-admin/navigation-stack'
 import { AppLock } from '@/components/AppLock'
 import GuardianGate from '@/components/GuardianGate/GuardianGate'
 import { getSiteUrl } from '@/lib/site-url';
+import { EARLY_TAP } from '@/lib/early-tap';
 import { FIRST_PAINT } from '@/lib/first-paint';
 import ErrorWatcher from '@/components/ErrorWatcher';
 import AppToasts from '@/providers/AppToasts'
@@ -24,6 +25,8 @@ const almarai = Almarai({
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
+  applicationName: 'Academix',
+  appleWebApp: { capable: true, title: 'Academix' },
   title: { default: 'Academix: live quizzes on what you know', template: '%s | Academix' },
   description: 'Play live quizzes against real people, practise free, and make quizzes your friends can answer.',
 };
@@ -31,6 +34,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#121212' }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The script below adds the theme class before React arrives.
     <html lang="en" className={almarai.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${FIRST_PAINT};${EARLY_TAP}` }} />
         <ErrorWatcher />
         <ThemeProvider>
           <LanguageProvider>

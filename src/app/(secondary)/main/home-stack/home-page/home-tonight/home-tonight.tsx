@@ -101,7 +101,7 @@ export default function HomeTonight() {
       </div>
       <h2 className={styles.topic}>{game.topic}</h2>
       <p className={styles.facts}>
-        <span><CurrencySymbol size={14} /> {game.price.toLocaleString(lang)}</span>
+        <span><CurrencySymbol size={14} />{game.price.toLocaleString(lang)}</span>
         <span>{t('tn_questions', { n: String(game.questions) })}</span>
         <span>{t('tn_players', { n: game.players.toLocaleString(lang), min: String(game.min_players) })}</span>
       </p>

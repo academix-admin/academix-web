@@ -11,8 +11,8 @@ const about = () => {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': id, name: 'Academix', legalName: 'Jimstech Innovations Nigeria Limited', url, logo: `${url}/icon-512.png` },
-      { '@type': 'WebSite', '@id': `${url}/#website`, name: 'Academix', url, inLanguage: ['en', 'fr'], publisher: { '@id': id } },
+      { '@type': 'Organization', '@id': id, name: 'Academix', legalName: 'Jimstech Innovations Nigeria Limited', url, logo: `${url}/icon-512.png`, sameAs: ['https://www.instagram.com/academix4u'] },
+      { '@type': 'WebSite', '@id': `${url}/#website`, name: 'Academix', alternateName: ['Academix4u', 'academix4u.com'], url, inLanguage: ['en', 'fr'], publisher: { '@id': id } },
     ],
   };
 };

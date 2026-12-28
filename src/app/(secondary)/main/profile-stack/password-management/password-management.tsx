@@ -16,6 +16,7 @@ import secure from '../security-shared/security.module.css';
 import steps from '../pin-management/pin-management.module.css';
 import { backPassword, nextPassword, passwordRefusal, refusedPassword, savedPassword, startPassword, typePassword, type PasswordFlow } from './password-flow';
 import styles from './password-management.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 const SAID = { rules: 'sec_password_need', same: 'sec_password_same', weak: 'sec_password_weak', differ: 'sec_password_differ', code: 'sec_pin_code_old', failed: 'sec_password_failed' } as const;
 
@@ -55,7 +56,7 @@ export default function PasswordManagement() {
     if (next.flow.at !== flow.at) setShown(false);
     field.current?.focus();
   };
-  const back = () => { const to = backPassword(flow); if (to) { setFlow(to); setShown(false); } else void nav.pop(); };
+  const back = useStepBack(backPassword(flow) ? flow.at : null, () => { const to = backPassword(flow); if (to) { setFlow(to); setShown(false); } else void nav.pop(); });
 
   if (flow.at === 'done') return (
     <SecurityFrame title={title} onBack={() => nav.pop()}>

@@ -5,10 +5,11 @@ import { Avatar } from '@academix-admin/avatar';
 import Seal from '@/components/Seal/Seal';
 import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
-import { BookmarkIcon, CheckIcon, ChevronRightIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, PlayIcon, ShieldIcon } from '@/components/Icons/Icons';
+import { BookmarkIcon, CheckIcon, ChevronRightIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, PlayIcon, AddIcon, ShieldIcon } from '@/components/Icons/Icons';
 import { short, verdict, type FeedCard as Card } from '@/lib/feed/feed-rules';
 import { shareDevice } from '@/lib/share/share-service';
 import { useFollow } from '@/lib/stacks/feed-stack';
+import { useFit } from '@/hooks/useFit';
 import Burst from './burst';
 import styles from './quiz-feed.module.css';
 
@@ -27,14 +28,21 @@ type Props = {
 /**
  * One question, filling the screen. Once answered (owner, 28 Dec 2026) the answers not chosen fold away, the reason has the room, and
  * the whole quiz it comes from opens up with its full title and Play: one tap starts it, one swipe is the next question.
+ * Laid out as people know it from TikTok (owner, 28 Dec): who made it on top of the row of buttons, their mark on the picture and
+ * + to follow; no name or topic over the question; the check in a thin line at the foot.
  */
 function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onShare, onOpen, onPlay, onMaker, onVisitorFollow }: Props) {
   const { t, lang } = useLanguage();
   const q = c.question;
+  const words = useFit<HTMLDivElement>(`${q.id}|${picked ?? ''}|${lang}`);
   const hot = hotOf(c.scene);
   const [following, follow] = useFollow(c.maker.id, c.maker.following);
   const [heart, setHeart] = useState<{ x: number; y: number; n: number } | null>(null);
   const [justRight, setJustRight] = useState(false);
+  // The + turns to a tick that says so, then leaves; someone already followed has no mark.
+  const [justFollowed, setJustFollowed] = useState(false);
+  useEffect(() => { if (!justFollowed) return; const gone = setTimeout(() => setJustFollowed(false), 2200); return () => clearTimeout(gone); }, [justFollowed]);
+  const name = c.maker.official ? 'Academix' : c.maker.username;
   const tapAt = useRef(0), pickedAt = useRef(0), shownAt = useRef(0);
   useEffect(() => { if (live) shownAt.current = Date.now(); }, [live]);
 
@@ -60,30 +68,16 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
       {combo > 0 && (
         <div className={styles.combo} role="status">
           <span aria-hidden="true">{[1, 2, 3].map((n) => <i key={n} className={combo >= n ? styles.lit : undefined} />)}</span>
-          {t('fd_combo', { n: String(combo) })}
+          <b>{t('fd_combo', { n: String(combo) })}</b>
         </div>
       )}
       {justRight && <Burst hot={hot} />}
       {heart && <span key={heart.n} className={styles.heart} style={{ left: heart.x, top: heart.y }} aria-hidden="true"><HeartIcon size={110} /></span>}
 
       <div className={styles.body}>
-        <div className={styles.words}>
-          <div className={styles.who}>
-            <button type="button" className={styles.maker} onClick={() => onMaker(c)}>
-              <Avatar src={c.maker.image} name={c.maker.name} size={34} alt="" ring />
-              <span>{c.maker.official ? 'Academix' : c.maker.username}</span>
-              <Seal kind={c.maker.seal} size={20} />
-            </button>
-            {!c.maker.me && !c.maker.official && (
-              <button type="button" className={styles.follow} aria-pressed={following} onClick={() => (onVisitorFollow ? onVisitorFollow(c) : void follow())}>{t(following ? 'qd_following' : 'hp_follow')}</button>
-            )}
-          </div>
-          <div className={styles.meta}>
-            {c.checked && <button type="button" className={styles.checked} onClick={() => onOpen('checked')}><ShieldIcon size={16} />{t('fd_checked')}</button>}
-            <span>{c.topic_name}</span>
-          </div>
+        <div className={styles.words} ref={words}>
           <h2 className={`${styles.question} ${q.body.length > 90 ? styles.long : ''}`}>{q.body}</h2>
-          <div className={`${styles.answers} ${styles.folds}`}>
+          <div className={`${styles.answers} ${styles.folds} ${!picked && q.options.every((o) => o.body.length < 15) ? styles.pair : ''}`}>
             {q.options.map((o) => {
               const right = picked && o.id === q.correct, wrong = picked === o.id && !right, gone = Boolean(picked) && !right && !wrong;
               return (
@@ -109,6 +103,15 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
           {picked && hint && <p className={styles.onward}><ChevronUpIcon size={20} />{t('fd_swipe')}</p>}
         </div>
         <div className={styles.rail}>
+          <div className={styles.face}>
+            <button type="button" aria-label={name} onClick={() => onMaker(c)}><Avatar src={c.maker.official ? '/icon-192.png' : c.maker.image} name={c.maker.name} size={46} alt="" /><em><Seal kind={c.maker.seal} size={22} /></em></button>
+            {!c.maker.me && (!following || justFollowed) && (
+              <button type="button" className={styles.plus} aria-pressed={following} aria-label={`${t(following ? 'qd_following' : 'hp_follow')} ${name}`}
+                onClick={() => { if (onVisitorFollow) return onVisitorFollow(c); setJustFollowed(!following); void follow(); }}>
+                <i>{following ? <CheckIcon size={16} /> : <AddIcon size={16} />}</i>{following && <b role="status">{t('qd_following')}</b>}
+              </button>
+            )}
+          </div>
           <button type="button" aria-pressed={c.liked} className={c.liked ? styles.liked : undefined} onClick={() => onToggle(c, 'like')}><HeartIcon size={30} label={t('fd_like')} /><span>{c.likes ? short(c.likes, lang) : t('fd_like')}</span></button>
           <button type="button" onClick={() => onOpen('comments')}><CommentIcon size={27} label={t('share_comments_title')} /><span>{short(c.comments, lang)}</span></button>
           <button type="button" aria-pressed={c.saved} className={c.saved ? styles.kept : undefined} onClick={() => onToggle(c, 'save')}><BookmarkIcon size={28} /><span>{t('fd_save')}</span></button>
@@ -116,15 +119,16 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
           {!onVisitorFollow && <button type="button" onClick={() => onOpen('why')}><MoreIcon size={28} /><span>{t('fd_why')}</span></button>}
         </div>
       </div>
+      {c.checked && <button type="button" className={styles.strip} onClick={() => onOpen('checked')}><ShieldIcon size={18} /><span>{t('fd_checked')}</span><ChevronRightIcon size={20} /></button>}
     </article>
   );
 }
 export default memo(FeedCard);
 
-/** Six lines at most; a longer explanation opens with a tap. */
+/** Six lines at most, fewer on a short phone; a longer explanation opens with a tap. */
 function Note({ line, strong, note }: { line: string | null; strong: string | null; note: string | null }) {
   const [open, setOpen] = useState(false);
-  const long = (note?.length ?? 0) > 210;
+  const long = (note?.length ?? 0) > 90;
   return (
     <div className={styles.note} aria-live="polite">
       {strong ? (

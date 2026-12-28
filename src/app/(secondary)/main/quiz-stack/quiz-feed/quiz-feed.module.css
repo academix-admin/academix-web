@@ -13,23 +13,27 @@
 .round { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 3px #0009); }
 .game { position: absolute; z-index: 5; top: calc(60px + env(safe-area-inset-top, 0px)); inset-inline: 12px; }
 
-.card { --hot: #ffd23e; position: relative; height: 100%; display: grid; align-content: end; overflow: hidden; }
+.card { --hot: #ffd23e; container: card / size; position: relative; height: 100%; display: grid; align-content: end; overflow: hidden; }
 .pic { position: absolute; inset: 0; }
 .card::after { content: ''; position: absolute; inset: auto 0 0; height: 78%; background: linear-gradient(transparent, #0009 26%, #000c 50%, #000e); pointer-events: none; }
 .body { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 10px; align-items: end; padding: 0 8px calc(var(--nav-height, 72px) + 12px) 16px; text-shadow: 0 1px 5px #000a; }
-.words { min-width: 0; }
+/* Whatever the height, the words stop under the bar on top and can be scrolled if they still don't fit. */
+.words { min-width: 0; box-sizing: border-box; max-height: calc(100cqh - 62px - var(--nav-height, 72px) - 44px); margin: -6px; padding: 6px; overflow-y: auto; scrollbar-width: none; }
+.words::-webkit-scrollbar { display: none; }
+/* Under everything, edge to edge, as TikTok's search line: what stands behind the answer. */
+.strip { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 64px; margin-bottom: calc(var(--nav-height, 72px) - 20px); padding: 0 12px 20px 16px; border: 0; background: #ffffff24; color: #fff; font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
+.strip span { flex: 1; }
+.strip svg:first-child { color: #7dffa5; }
+.card:has(.strip) .body { padding-bottom: 12px; }
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.maker { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 700; text-shadow: inherit; cursor: pointer; }
-.maker > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.follow { flex: none; min-height: 32px; padding: 0 12px; border: 1.5px solid #fff; border-radius: 10px; background: #0007; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
-.checked { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px 0 6px; border: 0; border-radius: 20px; background: #fff; color: #14521a; font: inherit; font-size: 13px; font-weight: 700; text-shadow: none; cursor: pointer; }
-.question { margin: 8px 0 12px; font-size: 25px; font-weight: 800; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
+.maker { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; font-size: 15px; font-weight: 700; }
+.question { margin: 0 0 12px; font-size: 25px; font-weight: 800; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
 .long { font-size: 20px; line-height: 1.22; }
 .answers { display: grid; gap: 8px; }
 .answers button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 14px; border: 1.5px solid #ffffff52; border-radius: 14px; background: #ffffff26; color: #fff; font: inherit; font-weight: 700; line-height: 1.25; text-align: start; text-shadow: inherit; cursor: pointer; transition: transform 0.12s; }
 .answers button > svg { flex: none; }
 .answers button:active { transform: scale(0.97); }
+.answers button[data-tapped] { background: #ffffff59; border-color: #fff; }
 .answers button:disabled { cursor: default; transform: none; }
 .answers .right { background: #1f8a3f; border-color: #7dffa5; animation: pop 0.35s; }
 .answers .wrong { background: #c62828; border-color: #ff9d92; animation: shake 0.35s; }
@@ -61,12 +65,24 @@
 .enter { animation: enter 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .rail { display: grid; gap: 8px; justify-items: center; }
 .rail button { display: grid; justify-items: center; gap: 1px; width: 52px; min-height: 48px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 700; text-shadow: inherit; cursor: pointer; filter: drop-shadow(0 1px 3px #0009); }
+/* Who made it, on top: tap the face for their page, the + to follow. */
+.face { position: relative; width: 52px; height: 52px; margin-bottom: 14px; }
+.rail .face > button:first-child { place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; }
+.rail .face .plus { position: absolute; left: 6px; bottom: -16px; place-items: center; width: 40px; min-height: 32px; }
+.face em { position: absolute; top: -5px; right: -5px; display: grid; }
+.plus i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #249e27; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.plus[aria-pressed='true'] i { background: #fff; color: #1c6b1e; animation: turn 0.35s; }
+.plus b { position: absolute; right: 38px; bottom: 2px; padding: 5px 10px; border-radius: 10px; background: #fff; color: #14521a; font-size: 14px; white-space: nowrap; text-shadow: none; animation: said 2.2s both; }
 .rail .liked svg { color: #ff4766; animation: pop 0.35s; }
 .rail .kept svg { color: var(--hot); }
 .card button:focus-visible, .round:focus-visible, .end button:focus-visible { outline: 3px solid #ffd23e; outline-offset: 2px; }
 
 .combo { position: absolute; z-index: 4; top: calc(66px + env(safe-area-inset-top, 0px)); left: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: #000a; font-size: 15px; font-weight: 800; }
 .stage:has(.game > *) .combo { top: calc(128px + env(safe-area-inset-top, 0px)); }
+.combo b { font-weight: inherit; }
+/* A short phone: only its bars, over the buttons, so it never stands on the question. */
+@container card (max-height: 720px) { .combo { left: auto; right: 10px; top: calc(60px + env(safe-area-inset-top, 0px)); padding: 6px 10px; } .combo b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.stage:has(.game > *) .words { max-height: calc(100cqh - 126px - var(--nav-height, 72px) - 44px); }
 .combo span { display: flex; align-items: flex-end; gap: 3px; }
 .combo i { width: 6px; height: 12px; border-radius: 3px; background: #fff4; }
 .combo .lit { height: 17px; background: var(--hot); }
@@ -84,14 +100,48 @@
 .end > div { display: grid; gap: 10px; }
 .quiet { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 12px; background: #ffffff24; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
 
-/* Short phones: the picture gives way, the words stay. */
-@media (max-height: 720px) {
-  .card::after { height: 88%; background: linear-gradient(transparent, #000a 34%, #000d 74%); }
-  .question { font-size: 21px; margin: 4px 0 8px; }
-  .long { font-size: 18px; }
-  .answers { gap: 6px; }
-  .answers button { min-height: 44px; }
-  .rail { gap: 2px; }
+/* The words, as big as fit (hooks/useFit): the longest question a contributor may write, on the shortest phone. Then it scrolls. */
+.words[data-fit='1'] .question { margin-bottom: 8px; font-size: 21px; }
+.words[data-fit='1'] .long { font-size: 18px; }
+.words[data-fit='1'] .answers button { min-height: 44px; padding-block: 6px; }
+.words[data-fit='1'] .folds button { margin-bottom: 6px; }
+.words[data-fit='1'] .answers:not(.folds) { gap: 6px; }
+.words[data-fit='1'] .note { min-height: 44px; }
+.words[data-fit='1'] .clamp { -webkit-line-clamp: 4; }
+.words[data-fit='1'] .onward { display: none; }
+.words[data-fit='2'] .question, .words[data-fit='3'] .question { margin-bottom: 6px; font-size: 18px; }
+.words[data-fit='2'] .long, .words[data-fit='3'] .long { font-size: 16px; line-height: 1.2; }
+.words[data-fit='2'] .answers button, .words[data-fit='3'] .answers button { min-height: 40px; padding: 4px 12px; font-size: 15px; }
+.words[data-fit='2'] .folds button, .words[data-fit='3'] .folds button { margin-bottom: 5px; }
+.words[data-fit='2'] .answers:not(.folds), .words[data-fit='3'] .answers:not(.folds) { gap: 5px; }
+.words[data-fit='2'] .pair, .words[data-fit='3'] .pair { grid-template-columns: 1fr 1fr; column-gap: 6px; }
+.words[data-fit='2'] .onward, .words[data-fit='3'] .onward { display: none; }
+.words[data-fit='2'] .clamp, .words[data-fit='3'] .clamp { -webkit-line-clamp: 2; }
+.words[data-fit='2'] .act, .words[data-fit='3'] .act { min-height: 44px; }
+.words[data-fit='2'] .full b, .words[data-fit='3'] .full b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 17px; }
+.words[data-fit='3'] .question { font-size: 16px; }
+.words[data-fit='3'] .long { font-size: 14.5px; }
+.words[data-fit='3'] .answers button { min-height: 36px; padding-block: 3px; font-size: 14px; line-height: 1.15; }
+.words[data-fit='3'] .folds button { margin-bottom: 4px; }
+.words[data-fit='3'] .full b { -webkit-line-clamp: 1; }
+.words[data-fit='3'] .act { min-height: 40px; }
+.card:not(.done) .words:is([data-fit='2'], [data-fit='3']) .note { display: none; }
+.done .words:is([data-fit='1'], [data-fit='2'], [data-fit='3']) .note { min-height: 0; margin-bottom: 8px; }
+.done .words[data-fit='2'] .full b, .done .words[data-fit='3'] .full b { margin: 9px 14px 7px; }
+.done .words[data-fit='3'] .question { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* read already */
+.words[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+
+/* The row of buttons goes by the card's own height, not the screen's: a browser's bars take their part of it. */
+@container card (max-height: 720px) { .card::after { height: 88%; background: linear-gradient(transparent, #000a 34%, #000d 74%); } .rail { gap: 2px; } }
+@container card (max-height: 600px) { .rail button { min-height: 40px; } .rail > button > span { font-size: 12px; line-height: 1.1; } .face { transform: scale(0.88); transform-origin: bottom; } }
+@container card (max-height: 500px) { .rail button { min-height: 34px; } .rail > button > span { display: none; } .rail > button > svg { width: 25px; height: 25px; } .strip { min-height: 56px; font-size: 14px; } }
+/* A phone on its side: the question and Play at the left, the answers at the right, the buttons two and two. */
+@container card (max-height: 460px) and (min-width: 560px) {
+  .body:not(.solo) { grid-template-columns: minmax(0, 1fr) 108px; }
+  .rail { grid-template-columns: 1fr 1fr; align-items: center; }
+  .words { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; column-gap: 14px; align-items: end; }
+  .answers { grid-column: 2; grid-row: 1 / 4; }
+  .question, .note, .playAll { grid-column: 1; }
 }
 
 /* ---- wide: the card stays a phone's width, the rest of the room helps */
@@ -100,6 +150,8 @@
   .root { display: flex; justify-content: center; gap: 32px; box-sizing: border-box; padding: 20px; background: var(--surface); }
   .stage { flex: 0 1 460px; border-radius: 26px; box-shadow: 0 10px 40px #0003; }
   .body { padding-bottom: 16px; }
+  .strip { min-height: 44px; margin-bottom: 0; padding-bottom: 0; }
+  .words { max-height: calc(100cqh - 118px); }
   .end { padding-bottom: 24px; }
 }
 .side { flex: 0 1 360px; min-width: 0; align-self: center; max-height: 100%; overflow-y: auto; display: grid; gap: 22px; }
@@ -138,6 +190,8 @@
 .reasons li { display: flex; align-items: center; gap: 10px; }
 .reasons svg, .bigShield { flex: none; color: var(--accent); }
 
+@keyframes turn { from { transform: rotate(-90deg) scale(0.4); } }
+@keyframes said { 0% { opacity: 0; transform: translateX(16px); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes nudge { 50% { transform: translateY(-5px); } }
 @keyframes enter { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pop { 40% { transform: scale(1.07); } }

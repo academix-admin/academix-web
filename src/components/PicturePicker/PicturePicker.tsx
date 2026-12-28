@@ -4,40 +4,43 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { AddPhotoIcon, CloseIcon } from '@/components/Icons/Icons';
-import { cutFor, PictureError, readPicture, shapePicture, uploadPicture, type PictureProblem } from '@/lib/pictures';
+import { closest, cutFor, moved, PictureError, readPicture, shapePicture, uploadPicture, WHOLE, type Crop, type PictureProblem } from '@/lib/pictures';
 import styles from './PicturePicker.module.css';
 
 /**
  * The one way a person adds a picture (page standard, "Media"): choose or drop it, it shows at once in the shape people
- * will see, drag to move what is kept, and it is saved behind that. Replace and remove sit on the picture.
+ * will see, drag to move what is kept and pinch (or slide) to come closer, and it is saved behind that. Replace and remove sit on it.
+ * `file`: one already chosen, taken as it opens. `width`: how wide it is kept.
  * `value` is the saved address; `onChange` hears it only once it is saved, and null when it is removed.
  */
-export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9, label, note, upload = uploadPicture }: {
+export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9, label, note, upload = uploadPicture, file, width }: {
   value: string | null; onChange: (url: string | null) => void; onBusy?: (busy: boolean) => void; ratio?: number; label: string; note?: string;
-  upload?: (usersId: string, blob: Blob) => Promise<string>;
+  upload?: (usersId: string, blob: Blob) => Promise<string>; file?: File | null; width?: number;
 }) {
   const { t } = useLanguage();
   const { userData } = useUserData();
   const input = useRef<HTMLInputElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const picture = useRef<ImageBitmap | null>(null);
-  const focus = useRef(0.5);
+  const crop = useRef<Crop>(WHOLE);
   const turn = useRef(0);
   const [mine, setMine] = useState(false);          // the picture on screen is the one just chosen, not the saved one
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle');
   const [problem, setProblem] = useState<PictureProblem | null>(null);
   const [over, setOver] = useState(false);
+  const [zoom, setZoom] = useState({ now: 1, most: 1 });
   const busy = useRef(onBusy); busy.current = onBusy;
 
   const draw = useCallback(() => {
     const p = picture.current, c = canvas.current;
     if (!p || !c) return;
-    const cut = cutFor(p.width, p.height, ratio, focus.current);
+    const cut = cutFor(p.width, p.height, ratio, crop.current);
     c.width = 1000; c.height = Math.round(1000 / ratio);
     c.getContext('2d')?.drawImage(p, cut.x, cut.y, cut.w, cut.h, 0, 0, c.width, c.height);
   }, [ratio]);
   useEffect(() => { if (mine) draw(); }, [mine, draw]);
-  useEffect(() => () => { turn.current++; picture.current?.close(); }, []);
+  // Closed while one is still being saved: that save finishes and is told all the same (its picture is drawn before the first wait).
+  useEffect(() => () => { picture.current?.close(); picture.current = null; }, []);
 
   const save = useCallback(async () => {
     const p = picture.current;
@@ -45,7 +48,7 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
     const n = ++turn.current;                       // a newer choice wins over one still being saved
     setState('saving'); setProblem(null); busy.current?.(true);
     try {
-      const url = await upload(userData.usersId, await shapePicture(p, ratio, focus.current));
+      const url = await upload(userData.usersId, await shapePicture(p, ratio, crop.current, width));
       if (n !== turn.current) return;
       setState('idle'); onChange(url);
     } catch {
@@ -53,7 +56,7 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
       setState('failed');
     }
     busy.current?.(false);
-  }, [userData?.usersId, ratio, upload, onChange]);
+  }, [userData?.usersId, ratio, upload, onChange, width]);
 
   const take = async (file: File | null | undefined) => {
     if (!file) return;
@@ -61,7 +64,7 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
     try {
       const p = await readPicture(file);
       picture.current?.close();
-      picture.current = p; focus.current = 0.5;
+      picture.current = p; crop.current = WHOLE; setZoom({ now: 1, most: closest(p.width, p.height, ratio) });
       setMine(true); draw(); void save();
     } catch (e) { setProblem(e instanceof PictureError ? e.problem : 'pic_not_picture'); }
   };
@@ -70,29 +73,33 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
     setMine(false); setState('idle'); setProblem(null); busy.current?.(false); onChange(null);
   };
 
-  // Drag (or the arrow keys) moves which part is kept; it is saved again when the finger lifts.
-  const drag = useRef<{ at: number; focus: number; moved: boolean } | null>(null);
-  const move = (e: React.PointerEvent) => {
-    const d = drag.current, p = picture.current, c = canvas.current;
-    if (!d || !p || !c) return;
-    const box = c.getBoundingClientRect(), wide = p.width / p.height > ratio;
-    const cut = cutFor(p.width, p.height, ratio), spare = wide ? p.width - cut.w : p.height - cut.h;
-    if (spare < 1) return;
-    const step = ((wide ? e.clientX : e.clientY) - d.at) / (wide ? box.width / cut.w : box.height / cut.h) / spare;
-    focus.current = Math.min(1, Math.max(0, d.focus - step));
-    d.moved = true; draw();
-  };
-  const down = (e: React.PointerEvent) => {
+  const given = useRef(file);
+  useEffect(() => { const f = given.current; given.current = null; if (f) void take(f); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // One finger (or the arrow keys) moves what is kept, two bring it closer; it is saved again when they lift.
+  const fingers = useRef(new Map<number, { x: number; y: number }>()), touched = useRef(false);
+  const change = (by: { x?: number; y?: number; zoom?: number }) => {
     const p = picture.current;
     if (!p) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { at: p.width / p.height > ratio ? e.clientX : e.clientY, focus: focus.current, moved: false };
+    crop.current = moved(p.width, p.height, ratio, crop.current, by);
+    touched.current = true; draw();
+    if (by.zoom) setZoom((z) => ({ ...z, now: crop.current.zoom }));
   };
-  const up = () => { if (drag.current?.moved) void save(); drag.current = null; };
+  const apart = () => { const [a, b] = [...fingers.current.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+  const move = (e: React.PointerEvent) => {
+    const was = fingers.current.get(e.pointerId), c = canvas.current;
+    if (!was || !c) return;
+    const before = apart(), box = c.getBoundingClientRect(), n = fingers.current.size;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    change({ x: (e.clientX - was.x) / box.width / n, y: (e.clientY - was.y) / box.height / n, zoom: before ? crop.current.zoom * (apart() / before) : undefined });
+  };
+  const down = (e: React.PointerEvent) => { e.currentTarget.setPointerCapture(e.pointerId); fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  const settle = () => { if (touched.current) { touched.current = false; void save(); } };
+  const up = (e: React.PointerEvent) => { fingers.current.delete(e.pointerId); if (!fingers.current.size) settle(); };
   const nudge = (e: React.KeyboardEvent) => {
-    const by = { ArrowLeft: -0.1, ArrowUp: -0.1, ArrowRight: 0.1, ArrowDown: 0.1 }[e.key];
+    const by = { ArrowLeft: { x: 0.1 }, ArrowUp: { y: 0.1 }, ArrowRight: { x: -0.1 }, ArrowDown: { y: -0.1 }, '+': { zoom: crop.current.zoom * 1.2 }, '-': { zoom: crop.current.zoom / 1.2 } }[e.key];
     if (!by || !picture.current) return;
-    e.preventDefault(); focus.current = Math.min(1, Math.max(0, focus.current + by)); draw(); void save();
+    e.preventDefault(); change(by); settle();
   };
 
   const shown = mine || !!value;
@@ -110,7 +117,7 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
             {note && <span>{note}</span>}
           </button>
         )}
-        {mine && <canvas ref={canvas} className={styles.picture} role="img" tabIndex={0} style={{ touchAction: picture.current && picture.current.width / picture.current.height > ratio ? 'pan-y' : 'none' }} aria-label={t('pic_yours')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={nudge} />}
+        {mine && <canvas ref={canvas} className={styles.picture} role="img" tabIndex={0} aria-label={t('pic_yours')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={nudge} />}
         {!mine && value && <img className={styles.picture} src={value} alt={t('pic_yours')} />}
         {shown && (
           <div className={styles.tools}>
@@ -120,6 +127,9 @@ export default function PicturePicker({ value, onChange, onBusy, ratio = 16 / 9,
         )}
         {state === 'saving' && <span className={styles.saving} aria-hidden="true" />}
       </div>
+      {mine && zoom.most > 1.05 && (
+        <label className={styles.zoom}><span aria-hidden="true">−</span><input type="range" min={1} max={zoom.most} step={0.01} value={zoom.now} aria-label={t('pic_zoom')} onChange={(e) => change({ zoom: Number(e.target.value) })} onPointerUp={settle} onKeyUp={settle} /><span aria-hidden="true">+</span></label>
+      )}
       <p className={styles.line} role="status">
         {problem ? <span className={styles.bad}>{t(problem)}</span>
           : state === 'failed' ? <><span className={styles.bad}>{t('pic_failed')}</span> <button type="button" onClick={() => void save()}>{t('try_again')}</button></>

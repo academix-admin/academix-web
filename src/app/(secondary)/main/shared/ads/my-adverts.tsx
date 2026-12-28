@@ -72,7 +72,7 @@ export default function MyAdverts() {
           <>
             <section className={styles.money} aria-label={t('ads_money')}>
               <p className={styles.moneyLine}>{t('ads_money')}</p>
-              <p className={styles.moneyBig}><CurrencySymbol size={26} /> {coinAmount(data.account.balance, lang)}</p>
+              <p className={styles.moneyBig}><CurrencySymbol size={26} />{coinAmount(data.account.balance, lang)}</p>
               <p className={styles.moneyLine}>{t('ads_money_line', { wallet: naira(wallet, lang) })}</p>
               <div className={styles.headRow} style={{ marginTop: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
                 <button type="button" className={styles.inline} onClick={() => { setAdding((v) => !v); setMessage(null); }}>{t('ads_add_money')}</button>
@@ -96,7 +96,7 @@ export default function MyAdverts() {
             {message && <p className={message.good ? styles.good : styles.problem} role="status">{message.text}</p>}
 
             <div className={styles.stats}>
-              <div className={styles.stat}><b><CurrencySymbol size={17} /> {coinAmount(data.account.spent_total, lang)}</b><span>{t('ads_stat_spent')}</span></div>
+              <div className={styles.stat}><b><CurrencySymbol size={17} />{coinAmount(data.account.spent_total, lang)}</b><span>{t('ads_stat_spent')}</span></div>
               <div className={styles.stat}><b>{totals.people.toLocaleString(lang)}</b><span>{t('ads_stat_people')}</span></div>
               <div className={styles.stat}><b>{totals.views.toLocaleString(lang)}</b><span>{t('ads_stat_views')}</span></div>
               <div className={styles.stat}><b>{totals.taps.toLocaleString(lang)}</b><span>{t('ads_stat_taps')}</span></div>

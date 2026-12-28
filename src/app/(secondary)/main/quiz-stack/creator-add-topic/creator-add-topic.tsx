@@ -25,6 +25,7 @@ import flow from '../creator-flow.module.css';
 import form from '../creator-add-question/creator-add-question.module.css';
 import styles from './creator-add-topic.module.css';
 import { AGES, audience, canNarrow, EMPTY_TOPIC, NAME_MAX, nameProblem, reasons, tidy, type Audience, type Control, type TopicDraft } from './topic-rules';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Add a topic, or a category (owner, 26 Dec 2026: the data entry pages): its name, its picture, then one last look with who may
@@ -170,10 +171,10 @@ export default function CreatorAddTopic({ categoryId }: { categoryId?: string })
     </figure>
   );
 
-  const back = () => {
+  const back = useStepBack(d.unsaved || d.at === 0 ? null : d.at, () => {
     if (d.unsaved || d.at === 0) { void nav.pop(); return; }
     put({ at: steps[d.at]?.optional ? LAST : d.at >= LAST ? steps.map((s) => !s.optional).lastIndexOf(true) : d.at - 1 });
-  };
+  });
   const failed = categoryId ? noCategory : countries === 'failed', ready = categoryId ? !!category : !!countries;
   return (
     <Scaffold appBar={<Header title={title} theme={theme} onBack={back} position="static" />}>

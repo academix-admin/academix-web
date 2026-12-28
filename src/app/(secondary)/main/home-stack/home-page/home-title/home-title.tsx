@@ -82,7 +82,7 @@ useEffect(() => {
       rightContent={
         <span className={styles.end}>
           <button type="button" className={styles.balance} onClick={() => void nav.goToGroupId('payment-stack')} aria-label={t('hq_balance')}>
-            <CurrencySymbol /> {balance ? Number(balance.usersBalanceAmount).toLocaleString(lang, { maximumFractionDigits: 2 }) : '–'}
+            <CurrencySymbol />{balance ? Number(balance.usersBalanceAmount).toLocaleString(lang, { maximumFractionDigits: 2 }) : '–'}
           </button>
           <button type="button" className={styles.avatar} onClick={() => void nav.goToGroupId('profile-stack')} aria-label={t('hq_profile')}>
             <PersonAvatar src={userData.usersImage} name={userData.usersNames} size={40} alt="" />

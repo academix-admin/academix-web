@@ -34,7 +34,7 @@ export default function JoinSheet({ join }: { join: JoinController }) {
         >
           <div className={styles.sheet}>
             <h3 className={styles.title}>{t('qc_pay_title')}</h3>
-            <p className={styles.amount}>{free ? t('qz_free') : <><CurrencySymbol /> {amount(money.price)}</>}</p>
+            <p className={styles.amount}>{free ? t('qz_free') : <><CurrencySymbol />{amount(money.price)}</>}</p>
             <dl className={styles.facts}>
               <div><dt>{t('topic_text')}</dt><dd>{game.topic}</dd></div>
               <div><dt>{t('qc_way')}</dt><dd>{game.challenge.gameModeModel?.gameModeChecker === 'GameMode.1v1' ? t('qz_mode_1v1') : t('qz_mode_group')}</dd></div>

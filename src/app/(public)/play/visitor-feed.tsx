@@ -24,6 +24,7 @@ import FeedCard from '@/app/(secondary)/main/quiz-stack/quiz-feed/feed-card';
 import { CheckedSheet, CommentsSheet } from '@/app/(secondary)/main/quiz-stack/quiz-feed/feed-sheets';
 import { shareDevice } from '@/lib/share/share-service';
 import { answered, useFeedStage, useNear, useSoundOn, useWide } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
+import { useEarlyTap } from '@/hooks/useEarlyTap';
 import { End } from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
 import styles from './visitor-feed.module.css';
@@ -94,6 +95,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   const onMaker = useCallback((c: Card) => (member ? router.push('/main') : askFor('maker', c)), [member, router, askFor]);
   const onVisitorFollow = useCallback((c: Card) => askFor('follow', c), [askFor]);
   useEffect(() => { router.prefetch('/signup'); }, [router]);
+  useEarlyTap();
   const onLead = item?.kind === 'lead';
   useEffect(() => { lead?.onHere(onLead); }, [onLead]);
 
@@ -112,7 +114,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   return (
     <KeyboardSafeFrame>
     <div className={styles.frame}>
-      <div className={feed.root} data-waiting={ready || lead ? undefined : ''}>
+      <div className={feed.root} data-early data-waiting={ready || lead ? undefined : ''}>
         <div className={feed.stage} style={{ ['--hot' as string]: hotOf(scene) }}>
           {!lead?.locked && (
             <div className={feed.top}>

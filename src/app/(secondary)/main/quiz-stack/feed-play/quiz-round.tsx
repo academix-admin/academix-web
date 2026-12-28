@@ -9,6 +9,7 @@ import type { useSharePlayModel } from '@/app/(public)/q/[code]/useSharePlayMode
 import type { FeedAnswer } from '@/lib/feed/feed-rules';
 import type { ShareStep } from '@/lib/share/share-service';
 import Burst from '../quiz-feed/burst';
+import { useFit } from '@/hooks/useFit';
 import styles from '../quiz-feed/quiz-feed.module.css';
 
 /** How long an answer stays marked: long enough to read the right one after a miss. The server leaves room for this and the card. */
@@ -93,6 +94,7 @@ export function RoundBar({ m, r, total }: { m: Model; r: Round; total: number })
 export function RoundCard({ m, r, hot }: { m: Model; r: Round; hot: string }) {
   const { t } = useLanguage();
   const { step, marked } = r;
+  const words = useFit<HTMLDivElement>(step?.question.id ?? '');
   if (!step) return null;
   if (r.card) return <div className={styles.card} style={{ ['--hot' as string]: hot }}><Between {...r.card} error={m.error && t(m.error)} onRetry={m.resume} /></div>;
   const correct = r.answerOf(step.question.id);
@@ -101,9 +103,9 @@ export function RoundCard({ m, r, hot }: { m: Model; r: Round; hot: string }) {
       {marked && r.known && marked.option === correct && <Burst hot={hot} />}
       {marked && marked.option === null && <TimeUp />}
       <div className={`${styles.body} ${styles.solo}`}>
-        <div className={`${styles.words} ${styles.enter}`} key={step.question.id}>
+        <div className={`${styles.words} ${styles.enter}`} key={step.question.id} ref={words}>
           <h2 className={`${styles.question} ${step.question.body.length > 90 ? styles.long : ''}`}>{step.question.body}</h2>
-          <div className={styles.answers}>
+          <div className={`${styles.answers} ${step.question.options.every((o) => o.body.length < 15) ? styles.pair : ''}`}>
             {step.question.options.map((o) => {
               const good = marked && r.known && o.id === correct, bad = r.known && marked?.option === o.id && !good, taken = !r.known && marked?.option === o.id;
               return (

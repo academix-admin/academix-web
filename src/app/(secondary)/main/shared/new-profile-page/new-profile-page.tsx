@@ -23,6 +23,7 @@ import AccountCard from './account-card';
 import { NUBAN, findBanks, holderKey, popular, type Bank, type Wallet, type Way } from './pay-account';
 import { postJson, useBanks, usePayWays } from './use-pay-ways';
 import styles from './new-profile-page.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Add a payment account (owner, 27 Dec 2026), one question a screen: what it is for, the bank, the number, then "Is this you?".
@@ -176,7 +177,7 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
   if (asksWay && settled && data.wallets.length > 1) steps.push(wayStep);
 
   const at = Math.min(d.at, steps.length), choosing = d.buy !== null || inFlow;
-  const back = () => { if (saved || at === 0) void nav.pop(); else put({ at: at - 1 }); };
+  const back = useStepBack(saved || at === 0 ? null : at, () => { if (saved || at === 0) void nav.pop(); else put({ at: at - 1 }); });
   // Past the first question everything rests on the ways this person has.
   const waiting = choosing && at > 0 && !data || inFlow && !data;
   const nothing = !!data && choosing && !ways.length && (data.wallets.length < 2 || data.ways.length > 0) && (inFlow || at > 0);

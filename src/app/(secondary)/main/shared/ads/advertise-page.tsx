@@ -16,6 +16,7 @@ import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
 import { useAdDashboard, naira, type AdCategory } from './use-ad-dashboard';
 import styles from './ads.module.css';
 import { advertChanged, moneyMoved } from '@/lib/stacks/effects';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Advertise (_ads_01, _media_01), one question a screen (owner, 26 Dec 2026): what it is, its picture, its words, who sees it,
@@ -165,7 +166,7 @@ export default function AdvertisePage() {
       </div> },
   ];
 
-  const back = () => { if (d.at > 0 && !editId) put({ at: d.at - 1 }); else if (editId && d.at !== LAST) put({ at: LAST }); else void nav.pop(); };
+  const back = useStepBack((editId ? d.at !== LAST : d.at > 0) ? d.at : null, () => { if (d.at > 0 && !editId) put({ at: d.at - 1 }); else if (editId && d.at !== LAST) put({ at: LAST }); else void nav.pop(); });
   return (
     <Scaffold appBar={<Header title={title} theme={theme} onBack={back} position="static" />}>
       {editId && !filled.current && !editing ? <div className={styles.page}><div className={styles.skeleton} aria-hidden="true" /></div> : (

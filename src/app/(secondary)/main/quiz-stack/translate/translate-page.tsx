@@ -16,6 +16,8 @@ import SourceCard from './source-card';
 import { ask } from './ask';
 import { missing, type Hand, type Home, type Words } from './translation';
 import styles from './translate.module.css';
+import { CAPS } from '@/lib/word-caps';
+import { useStepBack } from '@/hooks/useStepBack';
 
 /**
  * Translate (owner, 27 Dec 2026): one thing at a time, from the language the translator picks into the one they signed up with. Its
@@ -36,6 +38,7 @@ export default function TranslatePage() {
   const item = hand && hand !== 'failed' ? hand.item : undefined;
   const [draft, , setDraft] = useDemandState<Words | null>(null, { key: `translate-draft:${item?.translation_id ?? ''}`, scope: SCOPE, persist: true });
   const [picking, setPicking] = useState(false);
+  const back = useStepBack(picking ? 'pick' : null, () => { if (picking) setPicking(false); else void nav.pop(); });
   const [busy, setBusy] = useState<'send' | 'skip' | 'pick' | null>(null);
   const [tried, setTried] = useState(false);
   const [said, setSaid] = useState<{ bad: boolean; words: string } | null>(null);
@@ -96,7 +99,7 @@ export default function TranslatePage() {
   const problem = said?.bad ? said.words : tried && lacks ? t(`tr_need_${lacks}`) : null;
 
   return (
-    <Scaffold appBar={<Header title={t('cb_translate')} theme={theme} onBack={() => (picking ? setPicking(false) : nav.pop())} position="static" />}>
+    <Scaffold appBar={<Header title={t('cb_translate')} theme={theme} onBack={back} position="static" />}>
       <div className={styles.page} data-translate-top>
         {home === 'failed' || (hand === 'failed' && !choosing) ? (
           <div className={flow.state}><p>{t('cf_load_failed')}</p><button type="button" className={flow.quiet} onClick={again}>{t('try_again')}</button></div>
@@ -136,16 +139,16 @@ export default function TranslatePage() {
                 <form className={styles.form} key={item.translation_id} onSubmit={(e) => { e.preventDefault(); void send(); }}>
                   {item.reason && <p className={styles.reason}><b>{t('tr_why_back')}</b>{item.reason}</p>}
                   <label className={styles.field}>{t('tr_in', { language: name(item.into) })}
-                    <textarea className={styles.input} lang={item.into} rows={item.kind === 'question' ? 2 : 1} maxLength={item.kind === 'question' ? 600 : 80} value={words.text ?? ''} aria-invalid={tried && (lacks === 'text' || lacks === 'same')} onChange={(e) => put({ text: e.target.value })} />
+                    <textarea className={styles.input} lang={item.into} rows={item.kind === 'question' ? 2 : 1} maxLength={item.kind === 'question' ? CAPS.translated.question : 80} value={words.text ?? ''} aria-invalid={tried && (lacks === 'text' || lacks === 'same')} onChange={(e) => put({ text: e.target.value })} />
                   </label>
                   {item.source.options.map((o) => (
                     <label key={o.id} className={styles.field}><span lang={item.from}>{o.text}</span>
-                      <input className={styles.input} lang={item.into} maxLength={200} value={words.options?.[o.id] ?? ''} aria-invalid={tried && ((lacks === 'options' && !words.options?.[o.id]?.trim()) || lacks === 'twice')} onChange={(e) => put({ options: { ...words.options, [o.id]: e.target.value } })} />
+                      <input className={styles.input} lang={item.into} maxLength={CAPS.translated.answer} value={words.options?.[o.id] ?? ''} aria-invalid={tried && ((lacks === 'options' && !words.options?.[o.id]?.trim()) || lacks === 'twice')} onChange={(e) => put({ options: { ...words.options, [o.id]: e.target.value } })} />
                     </label>
                   ))}
                   {item.source.why && (
                     <label className={styles.field}>{t('tr_why')}<span lang={item.from}>{item.source.why}</span>
-                      <textarea className={styles.input} lang={item.into} rows={2} maxLength={400} value={words.why ?? ''} aria-invalid={tried && lacks === 'why'} onChange={(e) => put({ why: e.target.value })} />
+                      <textarea className={styles.input} lang={item.into} rows={2} maxLength={CAPS.translated.why} value={words.why ?? ''} aria-invalid={tried && lacks === 'why'} onChange={(e) => put({ why: e.target.value })} />
                     </label>
                   )}
                   {problem && <p className={styles.problem} role="alert">{problem}</p>}

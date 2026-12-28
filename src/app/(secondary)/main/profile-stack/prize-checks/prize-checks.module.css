@@ -10,7 +10,7 @@
 .who { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .name { font-size: 16px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .sub { margin: 0; font-size: 13px; color: var(--muted); }
-.amount { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amount { display: inline-flex; align-items: center; font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 .score { display: flex; align-items: baseline; gap: 10px; }
 .scoreValue { font-size: 28px; font-weight: 800; color: var(--danger); font-variant-numeric: tabular-nums; }
 .scoreWords { font-size: 13px; color: var(--muted); }

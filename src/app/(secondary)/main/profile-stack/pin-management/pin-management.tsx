@@ -14,6 +14,7 @@ import { resetPin, savePin } from '../security-shared/security-service';
 import secure from '../security-shared/security.module.css';
 import { anotherPin, backPin, forgotPin, pinAsks, refusedPin, savedPin, startPin, typePin, type PinFlow, type PinTrouble } from './pin-flow';
 import styles from './pin-management.module.css';
+import { useStepBack } from '@/hooks/useStepBack';
 
 const DeleteKeyIcon = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 3H7c-.7 0-1.2.3-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6l3.6-3.6L9 8.4 10.4 7l3.6 3.6L17.6 7 19 8.4 15.4 12z" /></svg>
@@ -59,7 +60,7 @@ export default function PinManagement({ isNew }: { isNew: boolean }) {
     setFlow(next.flow);
     if (next.save) void save(next.flow);
   };
-  const back = () => { const to = backPin(flow); if (to) ask(to); else void nav.pop(); };
+  const back = useStepBack(backPin(flow) ? flow.at : null, () => { const to = backPin(flow); if (to) ask(to); else void nav.pop(); });
 
   const said = (x: PinTrouble) => {
     if (x.kind === 'wrong') return t(x.left === 1 ? 'sec_pin_wrong_one' : 'sec_pin_wrong', { n: x.left });
