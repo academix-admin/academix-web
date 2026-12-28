@@ -1,223 +1,32 @@
-// import { SchedulerClient, CreateScheduleCommand } from "@aws-sdk/client-scheduler";
-// import { createClient } from "@supabase/supabase-js";
+// academix-supabase-pool-scheduler: the database (update_pool_status) says when a game's next step is due, and this makes it happen then.
+import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
+import { SchedulerClient, CreateScheduleCommand } from '@aws-sdk/client-scheduler';
+import { plan, readStep } from './clock.mjs';
 
-// const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-// const scheduler = new SchedulerClient({});
+const sqs = new SQSClient({}), scheduler = new SchedulerClient({});
+const reply = (statusCode, body) => ({ statusCode, body: JSON.stringify(body) });
 
-// export const handler = async (event) => {
-//     try {
-//         console.log("Recieved Event",event);
-//         const body = JSON.parse(event.body);
-//         const { pools_id, utc_execution_time, task } = body.record;
-
-//         if (!pools_id || !utc_execution_time || !task) {
-//             return { statusCode: 400, body: JSON.stringify({ error: "Missing required record" }) };
-//         }
-        
-//         // Validate the date format
-//         let executionDate;
-//         try {
-//             executionDate = new Date(utc_execution_time);
-            
-//             // Check if the date is invalid
-//             if (isNaN(executionDate.getTime())) {
-//                 throw new Error("Invalid date format");
-//             }
-//         } catch (error) {
-//             return { 
-//                 statusCode: 400, 
-//                 body: JSON.stringify({ 
-//                     error: "Invalid execution time format", 
-//                     details: error.message,
-//                     expected_format: "ISO 8601 (e.g., '2023-12-31T23:59:59Z' or '2023-12-31T23:59:59+00:00')"
-//                 }) 
-//             };
-//         }
-        
-//         const nowTime = Date.now();
-//         const oneMinuteInMs = 60 * 1000;
-//         const minExecutionTime = nowTime + oneMinuteInMs;
-        
-//         // Timezone handling - convert to UTC for consistent comparison
-//         const executionTimeUtc = executionDate.getTime();
-        
-//         // if (executionTimeUtc < minExecutionTime) {
-//         //     // Adjust to 1 minute from now if execution time is too soon
-//         //     executionDate = new Date(minExecutionTime);
-//         //     console.log(`Adjusted execution time to ${executionDate.toISOString()}`);
-//         // }
-        
-//         const executionTime = executionDate.toISOString().slice(0, 19); // YYYY-MM-DDTHH:MM:SS
-
-//         console.log(executionTime);
-//         const shortPoolsId = pools_id.length > 10 ? pools_id.substring(0, 10) : pools_id;
-//         const scheduleName = `PoolJob-${pools_id}-${Date.now()}`;
-
-
-//         const jobData = { "body":{
-//             pools_id, previous_task: task 
-//         }};
-
-//         const scheduleParams = new CreateScheduleCommand({
-//             Name: scheduleName, 
-//             FlexibleTimeWindow: { Mode: "OFF" },
-//             GroupName: "pools_scheduler",
-//             State: "ENABLED",
-//             Target: {
-//                 Arn: process.env.TARGET_LAMBDA_ARN, 
-//                 RoleArn: process.env.EVENTBRIDGE_ROLE_ARN,
-//                 Input: JSON.stringify(jobData),
-//             },
-//             ScheduleExpression: `at(${executionTime})`,
-//             ScheduleExpressionTimezone: "UTC",
-//             ActionAfterCompletion: "DELETE",
-//         });
-
-//         const scheduleResponse = await scheduler.send(scheduleParams);
-
-//         return {
-//             statusCode: 200,
-//             body: JSON.stringify({ message: "Pool job scheduled successfully", pools_id, executionTime, scheduleResponse}),
-//         };
-//     } catch (err) {
-//         console.error("Error scheduling job:", err);
-//         return { statusCode: 500, body: JSON.stringify({ error: "Failed to schedule job" }) };
-//     }
-// };
-import { SchedulerClient, CreateScheduleCommand } from "@aws-sdk/client-scheduler";
-import { createClient } from "@supabase/supabase-js";
-import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
-const scheduler = new SchedulerClient({});
-const lambda = new LambdaClient({});
-
-export const handler = async (event) => {
-    try {
-        // Never log the event itself: its headers carry the scheduler bearer token (runbook B4a).
-        console.log("Received request", {
-            requestId: event.requestContext?.requestId,
-            sourceIp: event.requestContext?.identity?.sourceIp,
-            body: event.body,
-        });
-        const body = JSON.parse(event.body);
-        const { pools_id, utc_execution_time, task } = body.record;
-
-        if (!pools_id || !utc_execution_time || !task) {
-            return { statusCode: 400, body: JSON.stringify({ error: "Missing required record" }) };
-        }
-        
-        // Validate the date format
-        let executionDate;
-        try {
-            executionDate = new Date(utc_execution_time);
-            
-            // Check if the date is invalid
-            if (isNaN(executionDate.getTime())) {
-                throw new Error("Invalid date format");
-            }
-        } catch (error) {
-            return { 
-                statusCode: 400, 
-                body: JSON.stringify({ 
-                    error: "Invalid execution time format", 
-                    details: error.message,
-                    expected_format: "ISO 8601 (e.g., '2023-12-31T23:59:59Z' or '2023-12-31T23:59:59+00:00')"
-                }) 
-            };
-        }
-        
-        const nowTime = Date.now();
-        const oneMinuteInMs = 60 * 1000;
-        const minExecutionTime = nowTime + oneMinuteInMs;
-        
-        // Timezone handling - convert to UTC for consistent comparison
-        const executionTimeUtc = executionDate.getTime();
-        
-        // Check if execution time is less than 1 minute away
-        const timeUntilExecution = executionTimeUtc - nowTime;
-        
-        if (timeUntilExecution <= oneMinuteInMs) {
-            // Calculate delay if needed (minimum 0)
-            const delayMs = Math.max(0, timeUntilExecution);
-            
-            console.log(`Execution time is within 1 minute (${timeUntilExecution}ms away). Delaying for ${delayMs}ms then invoking Lambda directly.`);
-            
-            // Wait for the calculated delay
-            if (delayMs > 0) {
-                await new Promise(resolve => setTimeout(resolve, delayMs));
-            }
-            
-            // Invoke the Lambda function directly
-            const jobData = {
-                body: {
-                    pools_id,
-                    previous_task: task
-                }
-            };
-            
-            const invokeCommand = new InvokeCommand({
-                FunctionName: process.env.TARGET_LAMBDA_ARN,
-                InvocationType: "Event", // Asynchronous invocation
-                Payload: Buffer.from(JSON.stringify(jobData))
-            });
-            
-            await lambda.send(invokeCommand);
-            
-            return {
-                statusCode: 200,
-                body: JSON.stringify({ 
-                    message: "Pool job executed directly due to short time window", 
-                    pools_id, 
-                    executionTime: executionDate.toISOString(),
-                    delay_applied_ms: delayMs,
-                    execution_type: "direct_invoke"
-                }),
-            };
-        }
-        
-        // For execution times beyond 1 minute, proceed with scheduling
-        const executionTime = executionDate.toISOString().slice(0, 19); // YYYY-MM-DDTHH:MM:SS
-        console.log(executionTime);
-        
-        const scheduleName = `PoolJob-${pools_id}-${Date.now()}`;
-
-        const jobData = {
-            body: {
-                pools_id, 
-                previous_task: task 
-            }
-        };
-
-        const scheduleParams = new CreateScheduleCommand({
-            Name: scheduleName, 
-            FlexibleTimeWindow: { Mode: "OFF" },
-            GroupName: "pools_scheduler",
-            State: "ENABLED",
-            Target: {
-                Arn: process.env.TARGET_LAMBDA_ARN, 
-                RoleArn: process.env.EVENTBRIDGE_ROLE_ARN,
-                Input: JSON.stringify(jobData),
-            },
-            ScheduleExpression: `at(${executionTime})`,
-            ScheduleExpressionTimezone: "UTC",
-            ActionAfterCompletion: "DELETE",
-        });
-
-        const scheduleResponse = await scheduler.send(scheduleParams);
-
-        return {
-            statusCode: 200,
-            body: JSON.stringify({ 
-                message: "Pool job scheduled successfully", 
-                pools_id, 
-                executionTime, 
-                scheduleResponse,
-                execution_type: "scheduled"
-            }),
-        };
-    } catch (err) {
-        console.error("Error scheduling job:", err);
-        return { statusCode: 500, body: JSON.stringify({ error: "Failed to schedule job" }) };
+export const handler = async (event, context) => {
+  // Never log the event itself: its headers carry the scheduler's token.
+  const step = readStep(event);
+  if (!step) { console.error('unreadable step', event?.requestContext?.requestId); return reply(400, { error: 'Missing or unreadable record' }); }
+  try {
+    const p = plan(step.at);
+    if (p.queue !== undefined) {
+      await sqs.send(new SendMessageCommand({ QueueUrl: process.env.CLOCK_QUEUE_URL, DelaySeconds: p.queue, MessageBody: JSON.stringify({ pools_id: step.pools_id, previous_task: step.task }) }));
+    } else {
+      await scheduler.send(new CreateScheduleCommand({
+        Name: `PoolWake-${step.pools_id}-${step.at}`.slice(0, 64), GroupName: 'pools_scheduler', State: 'ENABLED', FlexibleTimeWindow: { Mode: 'OFF' },
+        ScheduleExpression: `at(${p.wakeAt})`, ScheduleExpressionTimezone: 'UTC', ActionAfterCompletion: 'DELETE',
+        Target: { Arn: context.invokedFunctionArn, RoleArn: process.env.EVENTBRIDGE_ROLE_ARN, Input: JSON.stringify({ body: { record: { pools_id: step.pools_id, task: step.task, utc_execution_time: new Date(step.at).toISOString() } } }) },
+      }));
     }
+    console.log('step', step.pools_id, step.task, p);
+    return reply(200, { message: 'Step set', ...p });
+  } catch (err) {
+    // The same wake-up asked for twice is already there.
+    if (err?.name === 'ConflictException') return reply(200, { message: 'Already set' });
+    console.error('step not set', step.pools_id, step.task, err?.name, err?.message);
+    return reply(500, { error: 'Failed to schedule job' }); // quiz_sweep_overdue_pools picks the game up
+  }
 };

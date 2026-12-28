@@ -1555,6 +1555,13 @@ CREATE TABLE public.sign_in_try_table (
   at timestamp with time zone NOT NULL DEFAULT now()
 );
 
+CREATE TABLE public.sign_up_ticket_table (
+  ticket uuid NOT NULL DEFAULT gen_random_uuid(),
+  place text NOT NULL,
+  made_at timestamp with time zone NOT NULL DEFAULT now(),
+  used_at timestamp with time zone
+);
+
 CREATE TABLE public.statement_turn_table (
   users_id uuid NOT NULL,
   asked_at timestamp with time zone NOT NULL DEFAULT now()
@@ -1823,11 +1830,9 @@ CREATE TABLE public.wallet_ledger_table (
 -- CONSTRAINTS (PK, UNIQUE, CHECK, FK)
 -- ============================================================
 
-ALTER TABLE public.option_tracker_table ADD CONSTRAINT option_tracker_table_pkey PRIMARY KEY (option_tracker_id);
-
 ALTER TABLE public.share_claim_table ADD CONSTRAINT share_claim_table_pkey PRIMARY KEY (share_claim_token);
 
-ALTER TABLE public.options_table ADD CONSTRAINT options_table_pkey PRIMARY KEY (options_id);
+ALTER TABLE public.option_tracker_table ADD CONSTRAINT option_tracker_table_pkey PRIMARY KEY (option_tracker_id);
 
 ALTER TABLE public.role_requests ADD CONSTRAINT role_requests_pkey PRIMARY KEY (role_requests_id);
 
@@ -1845,13 +1850,15 @@ ALTER TABLE public.scheduled_game_table ADD CONSTRAINT scheduled_game_table_pkey
 
 ALTER TABLE public.scheduled_game_pool_table ADD CONSTRAINT scheduled_game_pool_table_pkey PRIMARY KEY (game_date, pools_id);
 
-ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_pkey PRIMARY KEY (personalized_id);
+ALTER TABLE public.options_table ADD CONSTRAINT options_table_pkey PRIMARY KEY (options_id);
 
-ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_pkey PRIMARY KEY (pools_members_id);
+ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_pkey PRIMARY KEY (personalized_id);
 
 ALTER TABLE public.geo_blocklist ADD CONSTRAINT geo_blocklist_pkey PRIMARY KEY (id);
 
 ALTER TABLE public.notification_table ADD CONSTRAINT notification_table_pkey PRIMARY KEY (notification_id);
+
+ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_pkey PRIMARY KEY (pools_members_id);
 
 ALTER TABLE public.pools_table ADD CONSTRAINT pools_table_pkey PRIMARY KEY (pools_id);
 
@@ -1871,19 +1878,17 @@ ALTER TABLE public.reward_table ADD CONSTRAINT reward_table_pkey PRIMARY KEY (re
 
 ALTER TABLE public.question_bank_category_table ADD CONSTRAINT question_bank_category_table_pkey PRIMARY KEY (bank_group);
 
-ALTER TABLE public.redeem_code_rule_table ADD CONSTRAINT redeem_code_rule_table_pkey PRIMARY KEY (redeem_code_rule_id);
+ALTER TABLE public.mission_progress_table ADD CONSTRAINT mission_progress_table_pkey PRIMARY KEY (mission_progress_id);
 
 ALTER TABLE public.help_key_table ADD CONSTRAINT help_key_table_pkey PRIMARY KEY (one);
-
-ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_pkey PRIMARY KEY (mission_id);
 
 ALTER TABLE public.role_grants ADD CONSTRAINT role_grants_pkey PRIMARY KEY (role_grants_id);
 
 ALTER TABLE public.share_quiz_table ADD CONSTRAINT share_quiz_table_pkey PRIMARY KEY (share_quiz_id);
 
-ALTER TABLE public.help_article_table ADD CONSTRAINT help_article_table_pkey PRIMARY KEY (slug);
+ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_pkey PRIMARY KEY (mission_id);
 
-ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_pkey PRIMARY KEY (users_id);
+ALTER TABLE public.help_article_table ADD CONSTRAINT help_article_table_pkey PRIMARY KEY (slug);
 
 ALTER TABLE public.daily_fact_table ADD CONSTRAINT daily_fact_table_pkey PRIMARY KEY (daily_fact_id);
 
@@ -1915,7 +1920,9 @@ ALTER TABLE public.platform_config_table ADD CONSTRAINT platform_config_table_pk
 
 ALTER TABLE public.hunt_find_table ADD CONSTRAINT hunt_find_table_pkey PRIMARY KEY (hunt_code_id, users_id);
 
-ALTER TABLE public.mission_progress_table ADD CONSTRAINT mission_progress_table_pkey PRIMARY KEY (mission_progress_id);
+ALTER TABLE public.redeem_code_rule_table ADD CONSTRAINT redeem_code_rule_table_pkey PRIMARY KEY (redeem_code_rule_id);
+
+ALTER TABLE public.language_table ADD CONSTRAINT language_table_pkey PRIMARY KEY (language_id);
 
 ALTER TABLE public.share_comment_report_table ADD CONSTRAINT share_comment_report_table_pkey PRIMARY KEY (share_comment_id, share_report_by);
 
@@ -1963,9 +1970,9 @@ ALTER TABLE public.income_envelope_table ADD CONSTRAINT income_envelope_table_pk
 
 ALTER TABLE public.share_option_table ADD CONSTRAINT share_option_table_pkey PRIMARY KEY (share_option_id);
 
-ALTER TABLE public.challenge_table ADD CONSTRAINT challenge_table_pkey PRIMARY KEY (challenge_id);
-
 ALTER TABLE public._earned_roles_migration ADD CONSTRAINT _earned_roles_migration_pkey PRIMARY KEY (key);
+
+ALTER TABLE public.challenge_table ADD CONSTRAINT challenge_table_pkey PRIMARY KEY (challenge_id);
 
 ALTER TABLE public.country_table ADD CONSTRAINT country_table_pkey PRIMARY KEY (country_id);
 
@@ -1977,9 +1984,9 @@ ALTER TABLE public.security_audit_log ADD CONSTRAINT security_audit_log_pkey PRI
 
 ALTER TABLE public.share_question_table ADD CONSTRAINT share_question_table_pkey PRIMARY KEY (share_question_id);
 
-ALTER TABLE public.features_table ADD CONSTRAINT features_table_pkey PRIMARY KEY (features_id);
+ALTER TABLE public.sign_up_ticket_table ADD CONSTRAINT sign_up_ticket_table_pkey PRIMARY KEY (ticket);
 
-ALTER TABLE public.language_table ADD CONSTRAINT language_table_pkey PRIMARY KEY (language_id);
+ALTER TABLE public.features_table ADD CONSTRAINT features_table_pkey PRIMARY KEY (features_id);
 
 ALTER TABLE public.giveback_table ADD CONSTRAINT giveback_table_pkey PRIMARY KEY (giveback_id);
 
@@ -2119,6 +2126,8 @@ ALTER TABLE public.share_reward_table ADD CONSTRAINT share_reward_table_pkey PRI
 
 ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_pkey PRIMARY KEY (contributor_earning_id);
 
+ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_pkey PRIMARY KEY (users_id);
+
 ALTER TABLE public.question_time_table ADD CONSTRAINT question_time_table_question_time_value_key UNIQUE (question_time_value);
 
 ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_users_id_topics_id_key UNIQUE (users_id, topics_id);
@@ -2145,7 +2154,7 @@ ALTER TABLE public.users_table ADD CONSTRAINT users_table_users_username_key UNI
 
 ALTER TABLE public.pools_members_table ADD CONSTRAINT unique_pool_member UNIQUE (pools_id, users_id);
 
-ALTER TABLE public.share_quiz_table ADD CONSTRAINT share_quiz_table_share_quiz_code_key UNIQUE (share_quiz_code);
+ALTER TABLE public.redeem_code_table ADD CONSTRAINT redeem_code_table_sort_created_id_key UNIQUE (sort_created_id);
 
 ALTER TABLE public.topics_table ADD CONSTRAINT topics_table_sort_created_id_key UNIQUE (sort_created_id);
 
@@ -2153,7 +2162,7 @@ ALTER TABLE public.topics_table ADD CONSTRAINT topics_table_sort_id_key UNIQUE (
 
 ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_customer_id_key UNIQUE (customer_id);
 
-ALTER TABLE public.redeem_code_table ADD CONSTRAINT redeem_code_table_sort_created_id_key UNIQUE (sort_created_id);
+ALTER TABLE public.share_question_table ADD CONSTRAINT share_question_table_share_quiz_id_share_question_position_key UNIQUE (share_quiz_id, share_question_position);
 
 ALTER TABLE public.gift_code_table ADD CONSTRAINT gift_code_table_code_key UNIQUE (code);
 
@@ -2163,15 +2172,15 @@ ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_sort_id_key UN
 
 ALTER TABLE public.daily_fact_table ADD CONSTRAINT daily_fact_table_daily_fact_number_key UNIQUE (daily_fact_number);
 
-ALTER TABLE public.share_question_table ADD CONSTRAINT share_question_table_share_quiz_id_share_question_position_key UNIQUE (share_quiz_id, share_question_position);
+ALTER TABLE public._unused_category_group_table ADD CONSTRAINT category_group_table_sort_created_id_key UNIQUE (sort_created_id);
 
 ALTER TABLE public.challenge_table ADD CONSTRAINT challenge_table_challenge_rank_key UNIQUE (challenge_rank);
 
 ALTER TABLE public.tell_us_line_table ADD CONSTRAINT tell_us_line_table_picture_key UNIQUE (picture);
 
-ALTER TABLE public.language_table ADD CONSTRAINT language_table_language_code_key UNIQUE (language_code);
-
 ALTER TABLE public.share_attempt_table ADD CONSTRAINT share_attempt_table_share_quiz_id_share_attempt_player_key UNIQUE (share_quiz_id, share_attempt_player);
+
+ALTER TABLE public._unused_category_group_table ADD CONSTRAINT category_group_table_sort_id_key UNIQUE (sort_updated_id);
 
 ALTER TABLE public.share_group_table ADD CONSTRAINT share_group_table_share_group_code_key UNIQUE (share_group_code);
 
@@ -2189,7 +2198,7 @@ ALTER TABLE public.hunt_code_table ADD CONSTRAINT hunt_code_table_code_hash_key 
 
 ALTER TABLE public.redirect_link_table ADD CONSTRAINT redirect_link_table_redirect_link_value_key UNIQUE (redirect_link_value);
 
-ALTER TABLE public._unused_category_group_table ADD CONSTRAINT category_group_table_sort_created_id_key UNIQUE (sort_created_id);
+ALTER TABLE public.share_option_table ADD CONSTRAINT share_option_table_share_question_id_share_option_position_key UNIQUE (share_question_id, share_option_position);
 
 ALTER TABLE public.answer_report_table ADD CONSTRAINT answer_report_table_questions_id_users_id_key UNIQUE (questions_id, users_id);
 
@@ -2199,27 +2208,27 @@ ALTER TABLE public.invite_earning_table ADD CONSTRAINT invite_earning_table_pool
 
 ALTER TABLE public.pools_table ADD CONSTRAINT pools_table_pools_code_key UNIQUE (pools_code);
 
-ALTER TABLE public.share_option_table ADD CONSTRAINT share_option_table_share_question_id_share_option_position_key UNIQUE (share_question_id, share_option_position);
+ALTER TABLE public.share_quiz_table ADD CONSTRAINT share_quiz_table_share_quiz_code_key UNIQUE (share_quiz_code);
 
-ALTER TABLE public._unused_category_group_table ADD CONSTRAINT category_group_table_sort_id_key UNIQUE (sort_updated_id);
+ALTER TABLE public.newsletter_table ADD CONSTRAINT newsletter_table_email_key UNIQUE (newsletter_email);
 
 ALTER TABLE public.question_bank_topic_table ADD CONSTRAINT question_bank_topic_table_bank_topic_name_key UNIQUE (bank_topic_name);
 
 ALTER TABLE public.guardian_consent_table ADD CONSTRAINT guardian_consent_table_token_hash_key UNIQUE (token_hash);
 
-ALTER TABLE public.newsletter_table ADD CONSTRAINT newsletter_table_email_key UNIQUE (newsletter_email);
+ALTER TABLE public.giveback_table ADD CONSTRAINT giveback_table_code_key UNIQUE (giveback_code);
 
 ALTER TABLE public.roles_table ADD CONSTRAINT roles_table_roles_checker_key UNIQUE (roles_checker);
 
 ALTER TABLE public.question_correction_table ADD CONSTRAINT question_correction_table_questions_id_key UNIQUE (questions_id);
 
-ALTER TABLE public.features_table ADD CONSTRAINT features_table_features_checker_key UNIQUE (features_checker);
-
 ALTER TABLE public.question_correction_pay_table ADD CONSTRAINT question_correction_pay_table_correction_id_pools_id_users__key UNIQUE (correction_id, pools_id, users_id);
 
-ALTER TABLE public.giveback_table ADD CONSTRAINT giveback_table_code_key UNIQUE (giveback_code);
+ALTER TABLE public.language_table ADD CONSTRAINT language_table_language_code_key UNIQUE (language_code);
 
-ALTER TABLE public.challenge_table ADD CONSTRAINT challenge_table_challenge_ladder_check CHECK (((challenge_ladder >= (0)::numeric) AND (challenge_ladder <= (80)::numeric)));
+ALTER TABLE public.features_table ADD CONSTRAINT features_table_features_checker_key UNIQUE (features_checker);
+
+ALTER TABLE public.notification_table ADD CONSTRAINT notification_table_kind_check CHECK ((kind = ANY (ARRAY['game_result'::text, 'game_cancelled'::text, 'top_up'::text, 'withdraw'::text, 'play_credit'::text, 'friend_request'::text, 'friend_accepted'::text, 'friend_joined'::text, 'tonight'::text, 'verified'::text, 'verify_no'::text, 'seal_off'::text, 'quiz_checked'::text, 'quiz_not_checked'::text, 'pin_reset'::text, 'team_answer'::text, 'desk_waiting'::text, 'games_open'::text, 'password_changed'::text, 'pin_changed'::text])));
 
 ALTER TABLE public.engagement_levels_table ADD CONSTRAINT check_positive_points CHECK (((engagement_levels_max_points IS NULL) OR (engagement_levels_max_points >= (0)::numeric)));
 
@@ -2242,8 +2251,6 @@ ALTER TABLE public.topics_table ADD CONSTRAINT topics_table_visibility_check CHE
 ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_visibility_check CHECK ((visibility = ANY (ARRAY['public'::text, 'private'::text])));
 
 ALTER TABLE public.users_table ADD CONSTRAINT users_translation_language_differs CHECK (((translation_language_id IS NULL) OR (translation_language_id <> language_id)));
-
-ALTER TABLE public.notification_table ADD CONSTRAINT notification_table_kind_check CHECK ((kind = ANY (ARRAY['game_result'::text, 'game_cancelled'::text, 'top_up'::text, 'withdraw'::text, 'play_credit'::text, 'friend_request'::text, 'friend_accepted'::text, 'friend_joined'::text, 'tonight'::text, 'verified'::text, 'verify_no'::text, 'seal_off'::text, 'quiz_checked'::text, 'quiz_not_checked'::text, 'pin_reset'::text, 'team_answer'::text, 'desk_waiting'::text, 'games_open'::text])));
 
 ALTER TABLE public.role_requirements ADD CONSTRAINT role_requirements_role_requirements_route_check CHECK ((role_requirements_route = ANY (ARRAY['RoleRoute.signup'::text, 'RoleRoute.earn'::text, 'RoleRoute.verify'::text, 'RoleRoute.invite'::text])));
 
@@ -2463,7 +2470,7 @@ CASE
     ELSE 1
 END)));
 
-ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_reward_id_fkey FOREIGN KEY (reward_id) REFERENCES reward_table(reward_id) ON DELETE CASCADE;
+ALTER TABLE public.challenge_table ADD CONSTRAINT challenge_table_challenge_ladder_check CHECK (((challenge_ladder >= (0)::numeric) AND (challenge_ladder <= (80)::numeric)));
 
 ALTER TABLE public.daily_streaks_table ADD CONSTRAINT daily_streaks_table_2_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
@@ -2775,6 +2782,8 @@ ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_topic_category
 
 ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
+ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_reward_id_fkey FOREIGN KEY (reward_id) REFERENCES reward_table(reward_id) ON DELETE CASCADE;
+
 -- ============================================================
 -- INDEXES
 -- ============================================================
@@ -3048,6 +3057,8 @@ CREATE INDEX share_quiz_owner_idx ON public.share_quiz_table USING btree (share_
 CREATE INDEX sign_in_try_place_idx ON public.sign_in_try_table USING btree (place, at);
 
 CREATE INDEX sign_in_try_who_idx ON public.sign_in_try_table USING btree (who, at);
+
+CREATE INDEX sign_up_ticket_place_idx ON public.sign_up_ticket_table USING btree (place, made_at);
 
 CREATE INDEX statement_turn_person_idx ON public.statement_turn_table USING btree (users_id, asked_at DESC);
 
@@ -3476,6 +3487,8 @@ ALTER TABLE public.share_reward_table ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.share_reward_winner_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.sign_in_try_table ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.sign_up_ticket_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.statement_turn_table ENABLE ROW LEVEL SECURITY;
 
@@ -4214,6 +4227,8 @@ CREATE POLICY ax_rpc_only_update ON public.users_table AS RESTRICTIVE FOR UPDATE
 CREATE POLICY ax_rpc_only_update ON public.wallet_balance_table AS RESTRICTIVE FOR UPDATE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text)) WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_update ON public.wallet_ledger_table AS RESTRICTIVE FOR UPDATE TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text)) WITH CHECK ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_visitors_rpc_only ON public.pools_table AS RESTRICTIVE FOR SELECT TO anon USING ((COALESCE(current_setting('request.path'::text, true), ''::text) ~~ '/rpc/%'::text));
 
 CREATE POLICY platform_config_service_only ON public.platform_config_table AS PERMISSIVE FOR ALL TO service_role USING (true);
 
