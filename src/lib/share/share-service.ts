@@ -1,6 +1,8 @@
 import type { SealKind } from '@/components/Seal/Seal';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { draftPayload, type DraftQuiz } from './share-rules';
+import { reportError } from '@/lib/report-error';
+import { signInGateStatus } from '@/utils/gate';
+import { draftPayload, startRefusal, type DraftQuiz } from './share-rules';
 
 /**
  * The share loop's server calls (ACADEMIX_PLAN Part VIII §10, S2/S3). Every one is a share_* function,
@@ -83,11 +85,15 @@ export async function sessionKind(): Promise<'none' | 'guest' | 'account'> {
   return user.is_anonymous ? 'guest' : 'account';
 }
 
-/** A guest session for playing a shared quiz: made only when someone presses Play, never on open. */
+/** A guest session for playing a shared quiz: made only when someone presses Play, never on open. Its error is an i18n key. */
 export async function ensureGuestSession(): Promise<Outcome<null>> {
   if ((await sessionKind()) !== 'none') return { ok: true, data: null };
   const { error } = await supabaseBrowser.auth.signInAnonymously();
-  return error ? { ok: false, error: error.message } : { ok: true, data: null };
+  if (!error) return { ok: true, data: null };
+  const answered = !!error.status;
+  const key = startRefusal(error, answered && error.status !== 429 ? await signInGateStatus('en') : null);
+  if (answered) reportError(new Error(`guest refused: ${error.status} ${error.code ?? ''} ${error.message}`), 'guest-start');
+  return { ok: false, error: key };
 }
 
 /**

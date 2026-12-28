@@ -137,6 +137,17 @@ export function errorKey(message: string | null | undefined): string {
   return (message && ERRORS[message]) || 'share_err_generic';
 }
 
+/**
+ * Why a guest could not start, as an i18n key. Only a request that got no answer is the connection: "check your
+ * connection" for a refusal sent someone in Rwanda looking for a fault that was ours (28 Dec). `gate` is the
+ * country check's answer, null when the country is fine.
+ */
+export function startRefusal(error: { name?: string; status?: number; code?: string } | null | undefined, gate?: string | null): string {
+  if (error?.status === 429 || /rate_limit/.test(String(error?.code ?? ''))) return 'share_err_busy';
+  if (gate) return 'region_blocked';
+  return !error?.status ? 'share_err_guest' : 'share_err_generic';
+}
+
 /** The text that goes with a shared link. */
 export function shareText(title: string, url: string): string {
   return `${title} Take my quiz: ${url}`;

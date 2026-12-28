@@ -55,7 +55,7 @@ export default function TryQuiz() {
     setBusy(true);
     if (kind === 'none' || kind === null) {
       const s = await ensureGuestSession();
-      if (!s.ok) { setBusy(false); setProblem(t('sg_failed')); return; }
+      if (!s.ok) { setBusy(false); setProblem(t(s.error)); return; }
       setKind('guest');
     }
     const r = await shareService.create(draft, null);

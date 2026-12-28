@@ -15,7 +15,9 @@ import { useEffect } from 'react';
 
 export default function AuthCallback() {
   useEffect(() => {
-    try { sessionStorage.setItem('ax_auth_check', '1'); } catch { /* ignore */ }
+    // 'refused': the sign-in service itself said no (a person who closed Google's page comes back as access_denied).
+    const said = new URLSearchParams(window.location.search).get('error') ?? new URLSearchParams(window.location.hash.slice(1)).get('error');
+    try { sessionStorage.setItem('ax_auth_check', said && said !== 'access_denied' ? 'refused' : '1'); } catch { /* ignore */ }
   }, []);
   return null;
 }

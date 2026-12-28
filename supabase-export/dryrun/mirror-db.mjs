@@ -24,6 +24,8 @@ CREATE TABLE vault.decrypted_secrets (name text, decrypted_secret text);
 CREATE TABLE net.sent (id bigserial, url text, headers jsonb, body jsonb);
 CREATE FUNCTION net.http_post(url text, body jsonb DEFAULT '{}', params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000)
   RETURNS bigint LANGUAGE sql AS $$ INSERT INTO net.sent(url, headers, body) VALUES (url, headers, body) RETURNING id $$;
+CREATE FUNCTION net.http_get(url text, params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000)
+  RETURNS bigint LANGUAGE sql AS $$ INSERT INTO net.sent(url, headers) VALUES (url, headers) RETURNING id $$;
 CREATE TABLE cron.job (jobid bigserial, jobname text UNIQUE, schedule text, command text, active boolean DEFAULT true);
 CREATE FUNCTION cron.schedule(job_name text, sched text, cmd text) RETURNS bigint LANGUAGE sql AS
   $$ INSERT INTO cron.job(jobname, schedule, command) VALUES (job_name, sched, cmd) ON CONFLICT (jobname) DO UPDATE SET schedule = excluded.schedule, command = excluded.command RETURNING jobid $$;

@@ -125,7 +125,7 @@ export function useSharePlayModel(code: string) {
     setBusy(true);
     setError(null);
     const session = await ensureGuestSession();
-    if (!session.ok) { setBusy(false); setError('share_err_guest'); return; }
+    if (!session.ok) { setBusy(false); setError(session.error); return; }
     shareDevice.saveName(tidyName(guestName));
     await start(tidyName(guestName));
   }, [start]);

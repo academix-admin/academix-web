@@ -61,7 +61,7 @@ export default function TryGroup() {
     setBusy(true);
     if (kind === 'none' || kind === null) {
       const s = await ensureGuestSession();
-      if (!s.ok) { setBusy(false); setProblem(t('sg_failed')); return; }
+      if (!s.ok) { setBusy(false); setProblem(t(s.error)); return; }
       setKind('guest');
     }
     const r = await shareService.groupCreate(name.trim());

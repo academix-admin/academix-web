@@ -1604,6 +1604,8 @@
   "share_err_review": "Les réponses s’affichent une fois le défi fermé.",
   "share_err_claim": "Ce score n’a pas pu être transféré.",
   "share_err_guest": "Impossible de commencer. Vérifiez votre connexion et réessayez.",
+  "share_err_busy": "Beaucoup de personnes commencent sur votre réseau. Réessayez plus tard ou inscrivez-vous.",
+  "login_google_failed": "La connexion avec Google n’a pas abouti. Réessayez.",
   "share_problem_title": "Donnez un titre de 3 à 80 caractères.",
   "share_problem_count": "Un défi a de 5 à 10 questions.",
   "share_problem_question": "Chaque question a besoin d’un texte.",

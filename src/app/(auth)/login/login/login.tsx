@@ -34,11 +34,12 @@ export default function LoginUser() {
   // Back from a Google attempt the sign-in gate refused: no session comes back, and GoTrue hides
   // the reason, so a server gate_check (cf-ipcountry) recovers it.
   useEffect(() => {
-    let flagged = false;
-    try { flagged = sessionStorage.getItem('ax_auth_check') === '1'; if (flagged) sessionStorage.removeItem('ax_auth_check'); } catch { /* ignore */ }
+    let flagged: string | null = null;
+    try { flagged = sessionStorage.getItem('ax_auth_check'); if (flagged) sessionStorage.removeItem('ax_auth_check'); } catch { /* ignore */ }
     if (!flagged) return;
     (async () => {
       if (await signInGateStatus(lang)) showError(t('region_blocked'));
+      else if (flagged === 'refused') showError(t('login_google_failed'));
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

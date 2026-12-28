@@ -1604,6 +1604,8 @@
   "share_err_review": "The answers show once the challenge is closed.",
   "share_err_claim": "That score could not be moved.",
   "share_err_guest": "Could not start. Check your connection and try again.",
+  "share_err_busy": "Many people on your network are starting now. Try again in a while, or sign up.",
+  "login_google_failed": "Google sign-in did not go through. Please try again.",
   "share_problem_title": "Give it a title of 3 to 80 characters.",
   "share_problem_count": "A challenge has 5 to 10 questions.",
   "share_problem_question": "Every question needs its text.",

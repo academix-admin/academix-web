@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, previewQuestions, SHARE_CODE,
+  draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, startRefusal, previewQuestions, SHARE_CODE,
   boxStep, buildingProblem, emptyBuilding, fromQuestion, toQuestion, type DraftQuiz,
 } from './share-rules';
 
@@ -102,6 +102,12 @@ describe('small parts', () => {
     expect(errorKey('share_already_played')).toBe('share_err_played');
     expect(errorKey('boom')).toBe('share_err_generic');
     expect(errorKey(undefined)).toBe('share_err_generic');
+  });
+  it('only a start that got no answer is the connection', () => {
+    expect(startRefusal({ name: 'AuthRetryableFetchError', status: 0 })).toBe('share_err_guest');
+    expect(startRefusal({ status: 500, code: 'unexpected_failure' }, null)).toBe('share_err_generic');
+    expect(startRefusal({ status: 500, code: 'unexpected_failure' }, 'Feature.unavailable')).toBe('region_blocked');
+    expect(startRefusal({ status: 429, code: 'over_request_rate_limit' })).toBe('share_err_busy');
   });
   it('a link code has no look-alike letters', () => {
     expect(SHARE_CODE.test('ab3dkm9z')).toBe(true);
