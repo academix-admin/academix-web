@@ -12,7 +12,7 @@ import actions from '@/styles/actions.module.css';
  * line as the app's first intro slide. Playing comes first and needs no account (26 Dec); an account is one tap further. Phone:
  * picture, then the words and buttons. Wide page: words at the left, picture at the right.
  */
-export default function LandingHero() {
+export default function LandingHero({ games }: { games: boolean }) {
   const { t } = useLanguage();
 
   return (
@@ -29,7 +29,7 @@ export default function LandingHero() {
       </div>
       <div className={styles.copy}>
         <h1 className={styles.title}>{t('com.len.win')}</h1>
-        <p className={styles.lead}>{t('intro_play_body')}</p>
+        <p className={styles.lead}>{t(games ? 'intro_play_body' : 'lh_free')}</p>
         <div className={styles.actions}>
           <Link className={actions.primary} href="/play">
             <PlayIcon size={24} />{t('lh_play')}

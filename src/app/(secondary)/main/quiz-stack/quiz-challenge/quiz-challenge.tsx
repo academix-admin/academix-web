@@ -6,6 +6,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import styles from './quiz-challenge.module.css';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { Scaffold, useNav, useObject } from '@academix-admin/navigation-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
+import PaidSoon from '@/components/PaidSoon/PaidSoon';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import {
@@ -46,6 +48,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
   nav.title(t('page_title_quiz_challenge'));
   const { topicsId, challengeId } = props;
   const isTop = nav.isTop();
+  const { games } = useOpen();
 
   const { userData } = useUserData();
   const [lastChoice, , setLastChoice] = useQuizLastChoice();
@@ -130,7 +133,8 @@ export default function QuizChallenge(props: QuizChallengeProps) {
           <svg className={styles.practiceGo} width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
 
-        <section className={styles.section} aria-labelledby="qc-pick">
+        <PaidSoon />
+        {games && <section className={styles.section} aria-labelledby="qc-pick">
           <h2 id="qc-pick" className={styles.heading}>{t('qc_pick_title')}</h2>
           <p className={styles.hint}>{t('qc_pick_hint')}</p>
           {!entries.loaded && <div className={styles.skeleton} aria-hidden="true" />}
@@ -177,9 +181,9 @@ export default function QuizChallenge(props: QuizChallengeProps) {
               })}
             </div>
           )}
-        </section>
+        </section>}
 
-        {challenge && (
+        {games && challenge && (
           <section className={styles.section} aria-labelledby="qc-before">
             <h2 id="qc-before" className={styles.heading}>{t('qc_before')}</h2>
             <div className={styles.rows}>
@@ -191,7 +195,7 @@ export default function QuizChallenge(props: QuizChallengeProps) {
 
         {/* Owner, 22 Dec: Join floats at the tab bar's line (app-shell FloatingAction), always in reach and
             never under the bar; the spacer lets the end of the page scroll clear of it. */}
-        {challenge && currentQuiz && (
+        {games && challenge && currentQuiz && (
           <>
             <FloatingAction
               label={price > 0 ? t('qc_join', { amount: amount(price) }) : t('qc_join_free')}

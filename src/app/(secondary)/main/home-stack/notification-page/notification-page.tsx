@@ -69,6 +69,7 @@ export default function NotificationPage() {
   const open = (n: Notice) => {
     const to = noticeView(n, lang)?.to;
     if (to === 'friends') void nav.goToGroupId('rewards-stack', { section: 'friends' });
+    else if (to === 'quiz') void nav.goToGroupId('quiz-stack');
     else if (to) void nav.push(to.page, to.params);
   };
 

@@ -4,6 +4,9 @@ import { Fragment, useEffect, useState } from 'react';
 import { ColumnBody } from '@academix-admin/navigation-stack';
 import type { useSearchController } from '@academix-admin/search-viewer';
 import { useLanguage } from '@/context/LanguageContext';
+import PaidSoon from '@/components/PaidSoon/PaidSoon';
+import { useOpen } from '@/lib/stacks/open-stack';
+import actions from '@/styles/actions.module.css';
 import styles from './quiz-page.module.css';
 import { useComponentState, getComponentStatus } from '@/hooks/use-component-state';
 import ErrorView from '@/components/ErrorView/ErrorView';
@@ -15,8 +18,9 @@ import PublicQuizTopics from './public-quiz-topics/public-quiz-topics';
 import ActiveQuizTopic from './active-quiz-topic/active-quiz-topic';
 
 /** The Quiz tab's Games: the live and cash games, under the tab's bar. `search`: opened from the bar. */
-export default function QuizGames({ search }: { search: ReturnType<typeof useSearchController> }) {
+export default function QuizGames({ search, onFree }: { search: ReturnType<typeof useSearchController>; /** To the free quizzes; undefined when there is no feed. */ onFree?: () => void }) {
   const { t } = useLanguage();
+  const { games } = useOpen();
 
     const { compState, handleStateChange, resetComponentState } = useComponentState();
 
@@ -30,8 +34,8 @@ export default function QuizGames({ search }: { search: ReturnType<typeof useSea
     const status = getComponentStatus(compState);
     const anyData = status.loadedCount > 0;
     const anyLoading = status.loadingCount > 0;
-    // Content sections tracked below (keep in sync with the JSX): active + 3 public + 3 available.
-    const EXPECTED_SECTIONS = 7;
+    // Content sections tracked below (keep in sync with the JSX): active + 3 public (games to join, only while they are open) + 3 available.
+    const EXPECTED_SECTIONS = games ? 7 : 4;
     const allReported = compState.size >= EXPECTED_SECTIONS;
     // `settled` is now only a SAFETY fallback for the rare case a section never reports at all — the
     // verdict normally shows the instant every section has reported (no artificial 3.5s wait).
@@ -58,13 +62,16 @@ export default function QuizGames({ search }: { search: ReturnType<typeof useSea
           Fragment so a retry does not remount them. */}
       <QuizPageTitle search={search} />
 
+      {!games && <div className={styles.soon}><PaidSoon />{nothing && onFree && <button type="button" className={actions.primary} onClick={onFree}>{t('lh_play')}</button>}</div>}
+
       {initialLoading && (
         <Skeleton label={t('loading')} className={styles.skeleton}>
           <span className={styles.sections}><SkeletonList rows={3} /><SkeletonList rows={3} /></span>
         </Skeleton>
       )}
 
-      {nothing && (
+      {/* Nothing here is no fault while games are shut: the card above says so. */}
+      {nothing && (games || allErrored) && (
         allErrored
           ? <div className={styles.aggregateState}>
               <ErrorView text={t('region_blocked_or_error')} buttonText={t('try_again')}
@@ -84,11 +91,13 @@ export default function QuizGames({ search }: { search: ReturnType<typeof useSea
       <div className={styles.sections}>
       <ActiveQuizTopic onStateChange={(state) => handleStateChange('activeQuizTopic', state)} />
 
+      {games && <>
       <PublicQuizTopics onStateChange={(state) => handleStateChange('creatorPublicQuizTopics', state)} pType={'creator'} />
 
       <PublicQuizTopics onStateChange={(state) => handleStateChange('personalizedPublicQuizTopics', state)} pType={'personalized'} />
 
       <PublicQuizTopics onStateChange={(state) => handleStateChange('publicPublicQuizTopics', state)} pType={'public'} />
+      </>}
 
       <AvailableQuizTopics onStateChange={(state) => handleStateChange('creatorAvailableQuizTopics', state)} pType={'creator'} />
 

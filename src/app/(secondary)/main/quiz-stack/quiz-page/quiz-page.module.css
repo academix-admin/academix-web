@@ -63,3 +63,6 @@
 /* The page's shape while it loads, on the same edge as the sections. */
 .skeleton { padding: 0 16px; }
 @container page (min-width: 900px) { .skeleton { padding: 0 28px; } }
+
+/* Paid games shut: the card, and the way to what is free. */
+.soon { display: grid; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; padding: 8px 16px 16px; box-sizing: border-box; }

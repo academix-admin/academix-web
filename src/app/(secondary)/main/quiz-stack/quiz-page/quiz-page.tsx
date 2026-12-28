@@ -60,7 +60,7 @@ export default function QuizPage() {
   return (
     <>
       <QuizBar value={feed ? tab : null} onChange={setTab} onMake={() => nav.push('feed_make')} onSearch={games ? search[1].open : () => nav.push('feed_search')} />
-      {games ? <QuizGames search={search} /> : <QuizFeed key={tab} mode={tab} onTab={setTab} onPick={() => setPicking(true)} />}
+      {games ? <QuizGames search={search} onFree={feed ? () => setTab('you') : undefined} /> : <QuizFeed key={tab} mode={tab} onTab={setTab} onPick={() => setPicking(true)} />}
     </>
   );
 }

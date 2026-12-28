@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
@@ -45,6 +46,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
   const { t, lang } = useLanguage();
   const router = useRouter();
   const { hasValidSession } = useAuthContext();
+  const { games } = useOpen();
   // The round is this screen's own play state (like the signed-in practice page), never shared data.
   const [round, setRound] = useState<{ topic: string; questions: Question[] } | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
@@ -152,7 +154,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
     content = (
       <StageResult topic={topic} score={`${right}/${total}`} words={t(right === total ? 'fd_perfect' : right ? 'fd_good' : 'fd_tough_one')} best={total > 0 && right === total}>
         <div className={styles.result}>
-          <p className={styles.state}>{t('pp_done_body')}</p>
+          <p className={styles.state}>{t(games ? 'pp_done_body' : 'pp_done_free')}</p>
           {hasValidSession
             ? <Link className={actions.primary} href="/main">{t('pr_play_for_real')}</Link>
             : <Link className={actions.primary} href="/signup">{t('pp_sign_up')}</Link>}

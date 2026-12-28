@@ -4,6 +4,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useUserBalance } from '@/lib/stacks/user-balance-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { usePlayCredit } from '@/lib/stacks/play-credit-stack';
 import { userBalanceSubscriptionManager, type UserBalanceChangeEvent } from '@/lib/managers/UserBalanceManager';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -21,6 +22,7 @@ export default function MoneyCard() {
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const nav = useNav();
+  const open = useOpen();
   const me = userData?.usersId;
   const [shownBy, , setShownBy] = useDemandState<Record<string, boolean>>({}, { key: 'balance-visibility', persist: true, scope: 'global' });
   const shown = me ? shownBy[me] ?? true : true;
@@ -65,14 +67,14 @@ export default function MoneyCard() {
       {balance ? <b className={styles.coins}><CurrencySymbol size={38} />{coins(Number(balance.usersBalanceAmount))}</b>
         : failed || late ? <p className={styles.cardFailed} role="alert">{t(failed ? 'pm_failed' : 'taking_long')}<button type="button" onClick={() => void read()}>{t('try_again')}</button></p>
         : <i className={styles.coinsWait} role="status" aria-label={t('loading')} />}
-      <div className={styles.acts}>
-        <button type="button" className={styles.add} onClick={() => void nav.push('top_up_page')}>{t('top_up_text')}</button>
-        <button type="button" className={styles.out} onClick={() => void nav.push('withdraw_page')}>{t('withdraw_text')}</button>
-      </div>
-      <button type="button" className={styles.credit} onClick={() => void nav.push('play_credit')}>
+      {(open.add || open.out) && <div className={styles.acts}>
+        {open.add && <button type="button" className={styles.add} onClick={() => void nav.push('top_up_page')}>{t('top_up_text')}</button>}
+        {open.out && <button type="button" className={styles.out} onClick={() => void nav.push('withdraw_page')}>{t('withdraw_text')}</button>}
+      </div>}
+      {(open.games || !!credit?.balance) && <button type="button" className={styles.credit} onClick={() => void nav.push('play_credit')}>
         <span>{t('pcr_title')}{credit?.nextExpiry && credit.balance > 0 && <small>{t('pcr_next_expiry', { date: new Date(credit.nextExpiry).toLocaleDateString(lang, { day: 'numeric', month: 'short' }) })}</small>}</span>
         <b>{credit ? <><CurrencySymbol size={17} />{coins(credit.balance)}</> : '–'}</b><ChevronRightIcon />
-      </button>
+      </button>}
     </section>
   );
 }

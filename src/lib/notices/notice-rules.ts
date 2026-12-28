@@ -12,8 +12,8 @@ export type NoticeView = {
   title: string; titleArgs: Record<string, string>;
   body: string | null; bodyArgs: Record<string, string>;
   icon: NoticeIcon;
-  /** The page it opens, pushed onto the stack the person is in; 'friends' is a section of the Reward tab; null: nothing to open. */
-  to: { page: string; params: Record<string, string> } | 'friends' | null;
+  /** The page it opens, pushed onto the stack the person is in; 'friends' is a section of the Reward tab, 'quiz' the Quiz tab; null: nothing to open. */
+  to: { page: string; params: Record<string, string> } | 'friends' | 'quiz' | null;
 };
 
 const text = (v: unknown) => (v === null || v === undefined ? '' : String(v));
@@ -63,6 +63,8 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
       return view('nt_answer', 'message', { page: 'help_talk', params: { id: text(f.tell) } }, {}, 'nt_answer_body');
     case 'desk_waiting':
       return view('nt_desk', 'message', { page: 'help_desk', params: {} }, {}, 'nt_desk_body');
+    case 'games_open':
+      return view('nt_games_open', 'cup', 'quiz', {}, 'nt_games_open_body');
     case 'tonight':
       return view(f.joined ? 'nt_tonight_in' : 'nt_tonight', 'clock', null, {}, 'nt_topic', { topic });
     default:

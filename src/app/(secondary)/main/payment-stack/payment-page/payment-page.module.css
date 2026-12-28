@@ -25,6 +25,7 @@
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile { display: grid; align-content: start; justify-items: start; gap: 2px; padding: 14px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.tile:only-child { grid-column: 1 / -1; }
 .tile svg { box-sizing: border-box; width: 40px; height: 40px; margin-bottom: 8px; padding: 9px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
 .tile b { font-size: 16px; font-weight: 800; line-height: 1.25; }
 .tile span { color: var(--muted); font-size: 14px; line-height: 1.35; }

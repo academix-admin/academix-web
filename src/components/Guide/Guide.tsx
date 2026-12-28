@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
+import PaidSoon from '@/components/PaidSoon/PaidSoon';
 import PlacePicture from '@/components/PlacePicture/PlacePicture';
 import type { Place } from '@/lib/place-pictures';
 import { useAuthContext } from '@/providers/AuthProvider';
@@ -83,6 +84,7 @@ export default function Guide({ view, title, line, place, action, sections, numb
           )}
         </div>
         <div className={styles.rest}>
+          {(place === 'guide_payout' || place === 'guide_rates' || place === 'guide_rewards') && <PaidSoon />}
           {sections?.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className={styles.section}>
               <span className={styles.tile} aria-hidden="true">{numbered ? i + 1 : s.icon}</span>

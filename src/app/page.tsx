@@ -1,5 +1,6 @@
 import { pageMeta } from '@/lib/seo';
 import { getSiteUrl } from '@/lib/site-url';
+import { openOnServer } from '@/lib/open/open-server';
 import LandingPage from './LandingPage';
 
 export const metadata = pageMeta({ title: 'Academix: live quizzes on what you know', description: 'Play live quizzes against real people, practise free, and make quizzes your friends can answer. Try one now, no account needed.', path: '/' });
@@ -16,11 +17,12 @@ const about = () => {
   };
 };
 
-export default function Page() {
+export default async function Page() {
+  const open = await openOnServer();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about()).replace(/</g, '\\u003c') }} />
-      <LandingPage />
+      <LandingPage open={open} />
     </>
   );
 }

@@ -12,13 +12,14 @@ const CARDS: [key: string, place: Place, href: string][] = [
   ['group', 'front_group', '/try/group'], ['earn', 'front_earn', '/instructions#roles'], ['rewards', 'front_rewards', '/rewards'], ['fair', 'front_fair', '/rules'],
 ];
 
-export default function LandingFeatures() {
+/** `games`: while games with an entry are shut, nothing here speaks of prizes. */
+export default function LandingFeatures({ games }: { games: boolean }) {
   const { t } = useLanguage();
   return (
     <section className={styles.features} aria-labelledby="front-do">
       <h2 id="front-do">{t('lf_title')}</h2>
       <ul>
-        {CARDS.map(([key, place, href]) => (
+        {CARDS.filter(([key]) => games || (key !== 'prize' && key !== 'rewards')).map(([key, place, href]) => (
           <li key={key}>
             <Link href={href}>
               <PlacePicture place={place} />

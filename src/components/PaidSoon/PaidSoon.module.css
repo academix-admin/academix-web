@@ -1,0 +1,6 @@
+/* White words on the moving picture, as Payment's card. */
+.card { position: relative; isolation: isolate; display: grid; justify-items: start; gap: 6px; padding: 24px 20px 20px; border-radius: 24px; overflow: hidden; background: #14321a; color: #fff; }
+.picture { position: absolute; z-index: -1; inset: 0; } .picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.42)); }
+.card h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.3px; text-wrap: balance; }
+.card p { margin: 0; font-size: 16px; line-height: 1.4; }
+.card button { min-height: 48px; margin-top: 10px; padding: 0 22px; border: 0; border-radius: 14px; background: #fff; color: #14321a; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; } .card button[aria-pressed='true'] { background: rgb(255 255 255 / 0.22); color: #fff; } .card button:focus-visible { outline: 3px solid #ffc83d; outline-offset: 2px; }

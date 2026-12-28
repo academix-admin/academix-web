@@ -1,5 +1,6 @@
 'use client';
 
+import { useOpen } from '@/lib/stacks/open-stack';
 import { useEffect, useState } from 'react';
 import Guide, { useGuide, type GuideParams, type GuideSection } from '@/components/Guide/Guide';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,10 +13,10 @@ import styles from './page.module.css';
  * in the order a new person meets them: free first, money later. How each role is reached comes from the server. One page for everyone: the
  * public link, the front page, the signed-in page and the Flutter app's web view.
  */
-type Copy = { header: string; title: string; line: string; try: string; roles: { free: string; checked: string; only: string; invited: string }; sections: GuideSection[] };
+type Copy = { header: string; title: string; line: string; /** While paid games are shut. */ free: string; try: string; roles: { free: string; checked: string; only: string; invited: string }; sections: GuideSection[] };
 const COPY: Record<'en' | 'fr', Copy> = {
   en: {
-    header: 'How to play', title: 'Answer. Share. Win.', line: 'Start free, with no account. Play for prizes when you are ready.', try: 'Answer one now',
+    header: 'How to play', title: 'Answer. Share. Win.', line: 'Start free, with no account. Play for prizes when you are ready.', free: 'Start free, with no account.', try: 'Answer one now',
     roles: { free: 'Everyone starts here', checked: 'then Academix checks you', only: 'Academix checks who you are', invited: 'By invitation' },
     sections: [
       { id: 'start', nav: 'Start free', title: 'Start free', line: 'Open Quizzes and answer. Each one has a picture, a beat and a few questions.', points: [
@@ -41,7 +42,7 @@ const COPY: Record<'en' | 'fr', Copy> = {
     ],
   },
   fr: {
-    header: 'Comment jouer', title: 'Répondez. Partagez. Gagnez.', line: 'Commencez gratuitement, sans compte. Jouez pour des prix quand vous êtes prêt.', try: 'Répondre maintenant',
+    header: 'Comment jouer', title: 'Répondez. Partagez. Gagnez.', line: 'Commencez gratuitement, sans compte. Jouez pour des prix quand vous êtes prêt.', free: 'Commencez gratuitement, sans compte.', try: 'Répondre maintenant',
     roles: { free: 'Tout le monde commence ici', checked: 'puis Academix vérifie', only: 'Academix vérifie qui vous êtes', invited: 'Sur invitation' },
     sections: [
       { id: 'start', nav: 'Gratuit', title: 'Commencez gratuitement', line: 'Ouvrez Quiz et répondez. Chacun a une image, un rythme et quelques questions.', points: [
@@ -69,7 +70,7 @@ const COPY: Record<'en' | 'fr', Copy> = {
 };
 
 export default function Instructions({ searchParams }: { searchParams: Promise<Partial<GuideParams>> }) {
-  const view = useGuide(searchParams), { t } = useLanguage(), copy = COPY[view.lang];
+  const view = useGuide(searchParams), { t } = useLanguage(), copy = COPY[view.lang], { games } = useOpen();
   const [roles, setRoles] = useState<PublicLadderRole[]>([]);
   useEffect(() => {
     let here = true;
@@ -83,7 +84,7 @@ export default function Instructions({ searchParams }: { searchParams: Promise<P
   };
   const list = roles.length > 0 && <ul className={styles.roles}>{roles.map((r) => <li key={r.roles_id}><b>{roleName(r.roles_checker, (k, p) => t(k, p ?? {}, view.lang), view.lang)}</b><span>{how(r)}</span></li>)}</ul>;
   return (
-    <Guide view={view} header={copy.header} title={copy.title} line={copy.line} place="guide_play" numbered action={{ label: copy.try, href: '/play' }}
-      sections={copy.sections.map((s) => (s.id === 'roles' ? { ...s, body: list } : s))} />
+    <Guide view={view} header={copy.header} title={copy.title} line={games ? copy.line : copy.free} place="guide_play" numbered action={{ label: copy.try, href: '/play' }}
+      sections={copy.sections.filter((s) => games || !['prize', 'earn', 'out'].includes(s.id)).map((s) => (s.id === 'roles' ? { ...s, body: list } : s))} />
   );
 }

@@ -2,6 +2,7 @@
 
 import CachedSuspense from '@/components/CachedSuspense';
 import styles from './page.module.css';
+import type { Open } from '@/lib/open/open-rules';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import LandingHeader from '@/components/LandingHeader/LandingHeader';
@@ -17,7 +18,8 @@ import Payout from './(public)/payout/page';
 import Rates from './(public)/rates/page';
 import { resolvedParams } from '@/utils/resolved-params';
 
-export default function LandingPage() {
+/** `open`: read on the server, so a shut prize is never shown first. */
+export default function LandingPage({ open }: { open: Open }) {
   const { theme, applyTheme } = useTheme();
   const { t } = useLanguage();
 
@@ -25,17 +27,17 @@ export default function LandingPage() {
     <div className={`${applyTheme(styles, 'landingContainer')}`}>
       <LandingHeader />
       {/* The app's three intro slides, in the same order (ACADEMIX_PLAN 5.4, pair E1). */}
-      <LandingHero />
+      <LandingHero games={open.games} />
       <IntroPanels />
       <LandingRoles />
       <CachedSuspense cached={true}>
         <Instructions searchParams={resolvedParams({ req: 'landing' })} />
       </CachedSuspense>
-      <LandingFeatures />
-      <CachedSuspense cached={true}>
+      <LandingFeatures games={open.games} />
+      {open.games && <CachedSuspense cached={true}>
         <Payout searchParams={resolvedParams({ req: 'landing' })} />
         <Rates searchParams={resolvedParams({ req: 'landing'})} />
-      </CachedSuspense>
+      </CachedSuspense>}
       <LandingFooter />
       <PracticeFab />
       <RefCapture />

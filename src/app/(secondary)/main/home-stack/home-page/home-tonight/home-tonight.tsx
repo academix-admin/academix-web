@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
 import FeedScene from '@/components/FeedScene/FeedScene';
 import { topicScene } from '@/lib/feed/topic-scene';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
@@ -41,6 +42,7 @@ export default function HomeTonight() {
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
   const nav = useNav();
+  const open = useOpen();
   const [state, demand] = useDemandState<Loaded>(null, { key: KEY, scope: 'secondary_flow', deps: [lang] });
   const [activeQuiz] = useActiveQuiz(lang);
   const now = useNow(30000);
@@ -66,7 +68,7 @@ export default function HomeTonight() {
   }, [isTop, reload]);
 
   const game = state && state.status === 'Games.ok' ? (state as Game) : null;
-  if (!game || game.started) return null;
+  if (!game || game.started || (!open.games && !game.joined)) return null;
 
   const start = new Date(game.starts_at);
   const left = Math.max(0, start.getTime() - now);
