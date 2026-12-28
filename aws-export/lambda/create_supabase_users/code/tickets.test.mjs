@@ -1,0 +1,31 @@
+// node --test aws-export/lambda/create_supabase_users/code/tickets.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mayTell, takeTicket, waitAnswer } from './signup-core.mjs';
+
+const T = '3f1c9a52-8f0e-4a37-9f43-0b6a1c2d3e4f';
+const db = (answer) => ({ asked: [], async rpc(name, args) { this.asked.push([name, args]); return answer; } });
+
+test('a good ticket is used up once, in the database', async () => {
+  const d = db({ data: true, error: null });
+  assert.equal(await takeTicket(d, T), true);
+  assert.deepEqual(d.asked, [['sign_up_take', { p_ticket: T }]]);
+  assert.equal(await takeTicket(db({ data: false, error: null }), T), false);
+});
+
+test('no ticket or a made-up one never reaches the database', async () => {
+  const d = db({ data: true, error: null });
+  for (const t of [undefined, null, '', 'yes', { a: 1 }]) assert.equal(await takeTicket(d, t), false);
+  assert.equal(d.asked.length, 0);
+});
+
+test('a database error is not a yes', async () => {
+  await assert.rejects(takeTicket(db({ data: null, error: new Error('down') }), T));
+  assert.equal(await mayTell(db({ data: null, error: new Error('down') }), 'a@b.c'), false);
+  assert.equal(await mayTell(db({ data: true, error: null }), 'a@b.c'), true);
+});
+
+test('the answer without a ticket', () => {
+  const a = waitAnswer();
+  assert.deepEqual([a.statusCode, JSON.parse(a.body).success, JSON.parse(a.body).code], [429, false, 'SIGNUP_WAIT']);
+});

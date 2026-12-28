@@ -49,6 +49,9 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
       return view('nt_friend_joined', 'person', 'friends', { name: text(f.name) }, 'nt_friend_joined_body');
     case 'pin_reset':
       return view('nt_pin_reset', 'warn', { page: 'security_page', params: {} }, {}, 'nt_pin_reset_body', { when: momentWords(f.until, lang) });
+    case 'password_changed':
+    case 'pin_changed':
+      return view(`nt_${n.kind}`, 'warn', { page: 'security_page', params: {} }, {}, `nt_${n.kind}_body`);
     case 'verified':
       return view('nt_verified', 'seal', { page: 'get_verified', params: {} }, {}, 'nt_verified_body');
     case 'verify_no':

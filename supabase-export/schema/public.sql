@@ -1549,6 +1549,12 @@ CREATE TABLE public.share_reward_winner_table (
   paid_at timestamp with time zone
 );
 
+CREATE TABLE public.sign_in_try_table (
+  who text NOT NULL,
+  place text NOT NULL,
+  at timestamp with time zone NOT NULL DEFAULT now()
+);
+
 CREATE TABLE public.statement_turn_table (
   users_id uuid NOT NULL,
   asked_at timestamp with time zone NOT NULL DEFAULT now()
@@ -3039,6 +3045,10 @@ CREATE INDEX share_quiz_group_idx ON public.share_quiz_table USING btree (share_
 
 CREATE INDEX share_quiz_owner_idx ON public.share_quiz_table USING btree (share_quiz_owner, share_quiz_created_at DESC);
 
+CREATE INDEX sign_in_try_place_idx ON public.sign_in_try_table USING btree (place, at);
+
+CREATE INDEX sign_in_try_who_idx ON public.sign_in_try_table USING btree (who, at);
+
 CREATE INDEX statement_turn_person_idx ON public.statement_turn_table USING btree (users_id, asked_at DESC);
 
 CREATE INDEX tell_us_line_by_idx ON public.tell_us_line_table USING btree (written_by, created_at);
@@ -3142,6 +3152,8 @@ CREATE TRIGGER feed_no_reward BEFORE INSERT ON public.share_reward_table FOR EAC
 CREATE TRIGGER feed_not_paid BEFORE UPDATE ON public.question_bank_draft_table FOR EACH ROW EXECUTE FUNCTION _feed_not_paid();
 
 CREATE TRIGGER income_ledger_append_only BEFORE DELETE OR UPDATE ON public.income_ledger_table FOR EACH ROW EXECUTE FUNCTION _treasury_ledger_append_only();
+
+CREATE TRIGGER least_amount BEFORE INSERT ON public.transaction_table FOR EACH ROW WHEN ((new.transaction_type = ANY (ARRAY['TransactionType.top_up'::text, 'TransactionType.buy_in'::text, 'TransactionType.withdraw'::text]))) EXECUTE FUNCTION _least_amount_guard();
 
 CREATE TRIGGER notify_on_credit AFTER INSERT ON public.redeem_code_table FOR EACH ROW WHEN ((new.redeem_code_source = ANY (ARRAY['REFERRAL'::text, 'REPORT'::text]))) EXECUTE FUNCTION _notify_on_credit();
 
@@ -3462,6 +3474,8 @@ ALTER TABLE public.share_quiz_table ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.share_reward_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.share_reward_winner_table ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.sign_in_try_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.statement_turn_table ENABLE ROW LEVEL SECURITY;
 
@@ -4082,6 +4096,8 @@ CREATE POLICY ax_rpc_only_select ON public.redeemable_table AS RESTRICTIVE FOR S
 CREATE POLICY ax_rpc_only_select ON public.redirect_consume_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_select ON public.redirect_link_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
+
+CREATE POLICY ax_rpc_only_select ON public.topic_settings_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 
 CREATE POLICY ax_rpc_only_select ON public.topics_table AS RESTRICTIVE FOR SELECT TO anon, authenticated USING ((current_setting('request.path'::text, true) ~~ '/rpc/%'::text));
 

@@ -144,6 +144,10 @@ describe('sendSignupCode (verification)', () => {
     expect(await sendSignupCode(data, account(async () => ({ ok: true, body: { success: true, user: { users_id: 'u' } } })))).toEqual({ kind: 'sent' });
   });
 
+  it('too many from one place: asked to wait', async () => {
+    expect(await sendSignupCode(data, account(async () => ({ ok: false, body: { success: false, code: 'SIGNUP_WAIT', message: 'x' } })))).toEqual({ kind: 'wait' });
+  });
+
   it('a refusal or a thrown error fails', async () => {
     expect(await sendSignupCode(data, account(async () => ({ ok: false, body: { success: false, message: 'Missing required fields' } }))))
       .toEqual({ kind: 'failed', message: 'Missing required fields' });

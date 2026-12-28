@@ -46,7 +46,8 @@ export default function Verification() {
         verificationRequest: 'SignUp',
       });
       await model.finish();
-    } else {
+    } else if (sent.result.kind === 'wait') showError(t('sign_up_wait'));
+    else {
       if (sent.result.error) console.error(sent.result.error);
       showError(sent.result.message || t('unable_to_create_account'));
     }

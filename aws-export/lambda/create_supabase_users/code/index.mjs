@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
-import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, padResponse, signupAnswer } from "./signup-core.mjs";
+import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, mayTell, padResponse, signupAnswer, takeTicket, waitAnswer } from "./signup-core.mjs";
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -27,6 +27,7 @@ const ownerLookups = {
 // ('Event'), so the answer's time does not depend on the email.
 async function tellOwners(emails) {
   for (const email of emails) {
+    if (!(await mayTell(supabase, email))) continue; // three a day at most (_signup_01)
     try {
       await lambda.send(new InvokeCommand({
         FunctionName: "send_login_alert",
@@ -59,7 +60,8 @@ export const handler = async (event) => {
       language_id,
       users_referred_id,
       roles_id,
-      users_pin
+      users_pin,
+      sign_up_ticket
     } = body;
 
 
@@ -94,6 +96,9 @@ export const handler = async (event) => {
       };
     }
 
+
+    // _signup_01: a ticket the page took from the database, which counts them for each address.
+    if (!(await takeTicket(supabase, sign_up_ticket))) return waitAnswer();
 
     const { data: roleData, error: roleError } = await supabase.rpc(
       'check_role_verification',

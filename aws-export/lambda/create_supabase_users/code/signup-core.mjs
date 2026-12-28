@@ -66,3 +66,22 @@ export async function padResponse(startedAt, { now = Date.now, sleep = (ms) => n
 export function signupAnswer() {
   return { statusCode: 200, body: JSON.stringify(SIGNUP_ANSWER) };
 }
+
+/** _signup_01: uses up the page's ticket. No ticket, a used one or an old one: no account. An error from the database is thrown, never taken as a yes. */
+export async function takeTicket(db, ticket) {
+  if (!/^[0-9a-f-]{36}$/i.test(String(ticket ?? ''))) return false;
+  const { data, error } = await db.rpc('sign_up_take', { p_ticket: ticket });
+  if (error) throw error;
+  return data === true;
+}
+
+/** Whether this member may be emailed again today. When it cannot be known, they are not. */
+export async function mayTell(db, email) {
+  const { data, error } = await db.rpc('sign_up_may_tell', { p_email: email });
+  return !error && data === true;
+}
+
+/** The answer without a ticket. */
+export function waitAnswer() {
+  return { statusCode: 429, body: JSON.stringify({ success: false, code: 'SIGNUP_WAIT', message: 'Please try again in a few minutes' }) };
+}

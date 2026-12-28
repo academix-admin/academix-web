@@ -150,8 +150,18 @@ def button(label, url_var):
             </table>"""
 
 
-ALERT = ('If you did not make this change, contact support immediately &mdash; '
-         'someone else may have access to your account.')
+SITE = 'https://www.academix4u.com'
+
+
+def link(path, words):
+    return f'<a href="{SITE}{path}" style="color:{BRAND};font-weight:bold;">{words}</a>'
+
+
+ALERT = ('Not you? Someone else may be in your account. Change your password now, then '
+         + link('/help', 'message us') + '.')
+# A changed password signs its owner out everywhere, so this email is the way back in.
+LOST = ('Not you? ' + link('/login', 'Open the sign-in page') + ', tap <strong>Forgot password</strong> and set a new one. '
+        'Then ' + link('/help', 'message us') + '.')
 
 TEMPLATES = {
   # --- OTP mails (these are the ones with the dark-mode problem) -----------------------------
@@ -182,7 +192,7 @@ TEMPLATES = {
   # --- Security notifications ---------------------------------------------------------------
   'password_changed_notification': page(
       'Your password has been changed',
-      'The password for <strong>{{ .Email }}</strong> was just changed.', ALERT),
+      'The password for <strong>{{ .Email }}</strong> was just changed.', LOST),
   'email_changed_notification': page(
       'Your email address has been changed',
       'Your Academix email was changed from <strong>{{ .OldEmail }}</strong> to '

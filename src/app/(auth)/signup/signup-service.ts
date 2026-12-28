@@ -124,10 +124,14 @@ export const browserAccountDeps: AccountDeps = {
   },
   loadUser: fetchUserData,
   createAccount: async (data) => {
+    // _signup_01: a ticket from the database first. It sees the person's own address, so one place cannot make accounts without end.
+    const turn = await supabaseBrowser.rpc('sign_up_ticket');
+    if (turn.error) throw turn.error;
+    if (turn.data?.status !== 'SignUp.ticket') return { ok: false, body: { code: 'SIGNUP_WAIT' } };
     const res = await fetch('/api/create-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, sign_up_ticket: turn.data.ticket }),
     });
     return { ok: res.ok, body: await res.json().catch(() => ({})) };
   },
@@ -161,7 +165,7 @@ export async function createOAuthAccount(
   }
 }
 
-export type CodeResult = { kind: 'sent' } | { kind: 'failed'; message?: string; error?: unknown };
+export type CodeResult = { kind: 'sent' } | { kind: 'wait' } | { kind: 'failed'; message?: string; error?: unknown };
 
 /**
  * Verification, for an email or phone sign-up: creates the account and sends the code. A success is
@@ -172,8 +176,9 @@ export type CodeResult = { kind: 'sent' } | { kind: 'failed'; message?: string; 
 export async function sendSignupCode(data: UserRegistrationData, deps: AccountDeps = browserAccountDeps): Promise<CodeResult> {
   try {
     const { ok, body } = await deps.createAccount(data);
-    const result = (body ?? {}) as { success?: boolean; user?: unknown; message?: string };
+    const result = (body ?? {}) as { success?: boolean; user?: unknown; message?: string; code?: string };
     if (ok && (result.success === true || result.user)) return { kind: 'sent' };
+    if (result.code === 'SIGNUP_WAIT') return { kind: 'wait' };
     return { kind: 'failed', message: result.message };
   } catch (error) {
     return { kind: 'failed', error };
