@@ -5,7 +5,7 @@
  */
 export const READ_TIMEOUT_MS = 20_000;
 
-const READ_RPC = /\/rest\/v1\/rpc\/(get_|fetch_|has_|host_page|integrity_my_hold|integrity_holds|play_credit_summary|notification_list|notification_unread|gift_mine|hunt_list|ad_dashboard|practice_available|practice_stats|quiz_review|first_game_offer)/;
+const READ_RPC = /\/rest\/v1\/rpc\/(get_|fetch_|has_|host_page|integrity_my_hold|integrity_holds|play_credit_summary|notification_list|notification_unread|gift_mine|hunt_list|ad_dashboard|practice_available|practice_stats|quiz_review|first_game_offer|tell_us_mine|tell_desk|help_me|help_agents)/;
 
 export function isReadRequest(input: RequestInfo | URL, init?: RequestInit): boolean {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;

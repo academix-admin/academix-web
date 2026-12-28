@@ -1,4 +1,0 @@
--- One row, all true: the names are free, and the notification kinds are the ones we know.
-SELECT to_regclass('public.tell_us_table') IS NULL AND NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname IN ('tell_us', 'tell_us_more', 'tell_us_mine', 'tell_desk', 'tell_take', 'tell_answer', '_tell_lines')) AS names_free,
-  (SELECT array_length(regexp_split_to_array(pg_get_constraintdef(oid), '::text'), 1) - 1 FROM pg_constraint WHERE conrelid = 'public.notification_table'::regclass AND conname = 'notification_table_kind_check') = 15 AS kinds_known,
-  (SELECT count(*) = 3 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'transaction_table' AND column_name IN ('transaction_id', 'payment_profile_sender_id', 'payment_profile_receiver_id')) AS payments_known;

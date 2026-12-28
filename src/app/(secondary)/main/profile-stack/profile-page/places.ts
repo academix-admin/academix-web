@@ -14,7 +14,7 @@ export const tilesFor = ({ feed }: { feed: boolean }): Tile[] => [
   { page: 'my_adverts', label: 'pr_my_adverts', icon: 'megaphone', tone: 'amber' },
 ];
 
-export const groupsFor = ({ feed, administrator }: { feed: boolean; administrator: boolean }): PlaceGroup[] => [
+export const groupsFor = ({ feed, administrator, agent = false }: { feed: boolean; administrator: boolean; agent?: boolean }): PlaceGroup[] => [
   {
     id: 'account', title: 'pf_account', places: [
       { page: 'security_page', label: 'security', note: 'pf_security_note', icon: 'lock' },
@@ -22,9 +22,12 @@ export const groupsFor = ({ feed, administrator }: { feed: boolean; administrato
       ...(feed ? [{ page: 'get_verified', label: 'vf_title', note: 'pf_verified_note', icon: 'seal' }] : []),
     ],
   },
+  // An agent of the help centre who is not an administrator has one page: the desk.
+  ...(agent && !administrator ? [{ id: 'team' as const, title: 'pf_team', places: [{ page: 'help_desk', label: 'hd_title', icon: 'message' }] }] : []),
   // 5.4f (owner, 22 Dec): administrators decide held prizes and the rest; the server checks the role again.
   ...(administrator ? [{
     id: 'team' as const, title: 'pf_team', places: [
+      { page: 'help_desk', label: 'hd_title', icon: 'message' },
       ...(feed ? [{ page: 'feed_check', label: 'fd_check_title', icon: 'play' }, { page: 'verify_checks', label: 'vc_title', icon: 'seal' }] : []),
       { page: 'prize_checks', label: 'pc_title', icon: 'trophy' },
       { page: 'answer_reports', label: 'ar_title', icon: 'flag' },
@@ -46,7 +49,7 @@ export const groupsFor = ({ feed, administrator }: { feed: boolean; administrato
   },
   {
     id: 'help', title: 'pf_help', places: [
-      { page: 'help_page', label: 'help_text', icon: 'help' },
+      { page: 'help_page', label: 'help_text', note: 'pf_help_note', icon: 'help' },
       { page: 'about_page', label: 'about_us_text', icon: 'about' },
       { page: 'privacy_page', label: 'privacy_policy', icon: 'shield' },
       { page: 'terms_page', label: 'terms_of_service', icon: 'document' },

@@ -3,7 +3,7 @@
  * the public key and kept near the visitor: ten thousand people arriving together cost the database one question, not ten thousand.
  * Never put a list here that depends on who asks: the first person's answer is everybody's answer.
  */
-export type ListName = 'practice-topics' | 'roles' | 'payouts' | 'rates-in' | 'rates-out' | 'ways-in' | 'ways-out' | 'pictures';
+export type ListName = 'practice-topics' | 'roles' | 'payouts' | 'rates-in' | 'rates-out' | 'ways-in' | 'ways-out' | 'pictures' | 'help';
 type Ask = { fn: string; args: Record<string, unknown>; keep: number };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -32,6 +32,7 @@ export function listAsk(name: string, q: URLSearchParams): Ask | null {
       const wallet = id(q.get('wallet'));
       return wallet ? { fn: name === 'ways-in' ? 'fetch_top_up_methods' : 'fetch_withdraw_methods', args: { p_locale, p_limit_by: 100, p_wallet_id: wallet, p_after_methods: first }, keep: 300 } : null;
     }
+    case 'help': return { fn: 'help_public', args: { p_locale }, keep: 60 };
     case 'pictures': return { fn: 'picture_desk_public', args: {}, keep: 120 };
     default: return null;
   }

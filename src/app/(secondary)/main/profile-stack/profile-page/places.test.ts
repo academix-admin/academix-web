@@ -16,6 +16,8 @@ describe('places on Profile', () => {
   it('shows the team group to administrators only', () => {
     expect(groupsFor({ feed: true, administrator: false }).map((g) => g.id)).toEqual(['account', 'how', 'help']);
     expect(groupsFor({ feed: true, administrator: true }).map((g) => g.id)).toEqual(['account', 'team', 'how', 'help']);
+    // An agent of the help centre: the desk and nothing else of the team's.
+    expect(groupsFor({ feed: true, administrator: false, agent: true }).find((g) => g.id === 'team')?.places.map((p) => p.page)).toEqual(['help_desk']);
   });
   it('leaves out what needs the feed where there is none', () => {
     expect(all(false, true).map((p) => p.page).filter((p) => /feed|verif/.test(p))).toEqual([]);

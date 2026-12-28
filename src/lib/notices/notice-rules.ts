@@ -7,7 +7,7 @@ import { momentWords } from '@/utils/moment-words';
  */
 export type Notice = { id: string; kind: string; at: string; read: boolean; facts: Record<string, unknown> };
 export type NoticePage = { items: Notice[]; next: { at: string; id: string } | null };
-export type NoticeIcon = 'cup' | 'game' | 'back' | 'in' | 'out' | 'warn' | 'credit' | 'person' | 'clock' | 'seal' | 'shield';
+export type NoticeIcon = 'cup' | 'game' | 'back' | 'in' | 'out' | 'warn' | 'credit' | 'person' | 'clock' | 'seal' | 'shield' | 'message';
 export type NoticeView = {
   title: string; titleArgs: Record<string, string>;
   body: string | null; bodyArgs: Record<string, string>;
@@ -59,6 +59,10 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
       return view('nt_quiz_checked', 'shield', { page: 'feed_play', params: { quizId: text(f.quiz) } }, { title: text(f.title) }, 'nt_quiz_checked_body');
     case 'quiz_not_checked':
       return view('nt_quiz_not_checked', 'warn', { page: 'feed_play', params: { quizId: text(f.quiz) } }, { title: text(f.title) }, 'nt_quiz_not_checked_body');
+    case 'team_answer':
+      return view('nt_answer', 'message', { page: 'help_talk', params: { id: text(f.tell) } }, {}, 'nt_answer_body');
+    case 'desk_waiting':
+      return view('nt_desk', 'message', { page: 'help_desk', params: {} }, {}, 'nt_desk_body');
     case 'tonight':
       return view(f.joined ? 'nt_tonight_in' : 'nt_tonight', 'clock', null, {}, 'nt_topic', { topic });
     default:

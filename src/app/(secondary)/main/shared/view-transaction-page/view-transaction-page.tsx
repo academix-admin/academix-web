@@ -79,6 +79,7 @@ export default function ViewTransactionPage({ transactionId }: { transactionId: 
             </>}
             <div><dt>{t('reference_text')}</dt><dd className={styles.reference}><span>{x.transactionSenderReference}</span><CopyButton value={x.transactionSenderReference} /></dd></div>
           </dl>
+          <button type="button" className={styles.wrong} onClick={() => void nav.push('help_write', { about: transactionId })}>{t('tv_wrong')}</button>
         </section>
       </div>
       {act && <><FloatingActionSpacer /><FloatingAction label={act[0]} onClick={act[1]} align="center" wide /></>}

@@ -36,6 +36,13 @@ import EditProfile from '../profile-stack/edit-profile/edit-profile';
 import SecurityPage from '../profile-stack/security-page/security-page';
 import PasswordManagement from '../profile-stack/password-management/password-management';
 import DeviceSessions from '../profile-stack/device-sessions/device-sessions';
+import HelpAnswerPage from './help/help-answer';
+import HelpMessagesPage from './help/help-messages';
+import HelpTalkPage from './help/help-talk';
+import HelpWritePage from './help/help-write';
+import HelpDeskPage from './help-desk/help-desk';
+import HelpDeskTalkPage from './help-desk/help-desk-talk';
+import HelpTeamPage from './help-desk/help-team';
 
 export const SHARED_PAGES = {
   top_up_page: TopUpPage,
@@ -80,4 +87,12 @@ export const SHARED_PAGES = {
   password_management: PasswordManagement,
   device_sessions: DeviceSessions,
   edit_profile: EditProfile,
+  // The help centre, from Help, a payment or a notification; and the desk, which a notification opens for an agent.
+  help_write: HelpWritePage,
+  help_talk: HelpTalkPage,
+  help_messages: HelpMessagesPage,
+  help_answer: HelpAnswerPage,
+  help_desk: HelpDeskPage,
+  help_desk_talk: HelpDeskTalkPage,
+  help_team: HelpTeamPage,
 };

@@ -51,7 +51,7 @@ export default function PictureDesk() {
   return (
     <Scaffold appBar={<Header title={t('pd_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
-        <ChoiceChips<Tab> aria-label={t('pd_title')} value={tab} onChange={(v) => { setTab(v); setShown(STEP); }}
+        <ChoiceChips<Tab> ariaLabel={t('pd_title')} value={tab} onChange={(v) => { setTab(v); setShown(STEP); }}
           options={[{ value: 'places', label: t('pd_places') }, { value: 'words', label: t('pd_words') }, { value: 'needs', label: t('pd_needs') }]}
           classNames={{ root: ads.chipsRoot, group: ads.chips, chip: ads.chip, chipSelected: ads.chipOn }} />
         {status === 'loading' ? <PageLoading card onRetry={reload} />

@@ -1,6 +1,7 @@
 // What one transaction is, in plain facts, apart from how it is drawn (tx-words.test.ts). The words are keys: the row translates them.
 import type { PaymentDetails } from '@/models/payment-details';
 import type { TransactionModel } from '@/models/transaction-model';
+import { byDay as days } from '@/utils/by-day';
 
 export type TxState = 'done' | 'pending' | 'returned' | 'failed' | 'cancelled' | 'unknown';
 export type TxPicture = 'top_up' | 'withdraw' | 'entry' | 'earned' | 'given' | 'spent';
@@ -52,21 +53,8 @@ export function txCash(x: TransactionModel): TxCash | null {
   };
 }
 
-const dayOf = (iso: string) => { const d = new Date(iso); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-
-/** Newest first, a heading for each day: Today, Yesterday, then the date. */
-export function byDay(list: TransactionModel[], lang: string, now = new Date()): { day: number; name: string; list: TransactionModel[] }[] {
-  const out: { day: number; name: string; list: TransactionModel[] }[] = [], today = dayOf(now.toISOString());
-  for (const x of list) {
-    const day = dayOf(x.transactionCreatedAt), last = out[out.length - 1];
-    if (last?.day === day) { last.list.push(x); continue; }
-    const ago = Math.round((today - day) / 864e5);
-    const name = ago === 0 || ago === 1 ? new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-ago, 'day')
-      : new Date(day).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'long', ...(new Date(day).getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
-    out.push({ day, name: name.charAt(0).toUpperCase() + name.slice(1), list: [x] });
-  }
-  return out;
-}
+/** Newest first, a heading for each day. */
+export const byDay = (list: TransactionModel[], lang: string, now = new Date()) => days(list, (x) => x.transactionCreatedAt, lang, now);
 
 /** Rows just read put over the ones held: a changed one is replaced, a new one takes its place by time. */
 export function putOver(held: TransactionModel[], fresh: TransactionModel[]): TransactionModel[] {

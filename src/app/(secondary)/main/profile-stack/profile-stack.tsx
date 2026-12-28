@@ -22,7 +22,7 @@ import SecurityOtp from "./security-otp/security-otp";
 import PinManagement from "./pin-management/pin-management";
 import PasswordManagement from "./password-management/password-management";
 import AboutPage from "../shared/about-page/about-page";
-import HelpPage from "../shared/help-page/help-page";
+import HelpPage from '../shared/help/help-home';
 import RewardsInfo from "../shared/rewards-info/rewards-info";
 import RatesPage from "../shared/rates-page/rates-page";
 import RulesPage from "../shared/rules-page/rules-page";

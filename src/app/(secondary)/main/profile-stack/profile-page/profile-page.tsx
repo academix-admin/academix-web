@@ -5,11 +5,12 @@ import { Scaffold, useNav } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useHelpMe } from '@/lib/stacks/help-stack';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useFeedTopics } from '@/lib/stacks/feed-stack';
 import type { SealKind } from '@/components/Seal/Seal';
 import {
-  AboutIcon, BookmarkIcon, CashIcon, ClipboardIcon, ComputerIcon, DocumentIcon, FlagIcon, GiftBoxIcon, HelpIcon, LockIcon, MegaphoneIcon,
+  AboutIcon, BookmarkIcon, CashIcon, ClipboardIcon, CommentIcon, ComputerIcon, DocumentIcon, FlagIcon, GiftBoxIcon, HelpIcon, LockIcon, MegaphoneIcon,
   AddPhotoIcon, PlayIcon, SchoolIcon, ShieldIcon, TicketIcon, TrendingUpIcon, TrophyIcon, VerifiedIcon,
 } from '@/components/Icons/Icons';
 import cols from '@/styles/page-columns.module.css';
@@ -21,7 +22,7 @@ import styles from './profile-page.module.css';
 
 const ICONS: Record<string, ComponentType<{ size?: number | string }>> = {
   about: AboutIcon, cash: CashIcon, device: ComputerIcon, document: DocumentIcon, flag: FlagIcon, gift: GiftBoxIcon, help: HelpIcon, lock: LockIcon,
-  megaphone: MegaphoneIcon, picture: AddPhotoIcon, play: PlayIcon, rules: ClipboardIcon, saved: BookmarkIcon, school: SchoolIcon, seal: VerifiedIcon, shield: ShieldIcon,
+  megaphone: MegaphoneIcon, message: CommentIcon, picture: AddPhotoIcon, play: PlayIcon, rules: ClipboardIcon, saved: BookmarkIcon, school: SchoolIcon, seal: VerifiedIcon, shield: ShieldIcon,
   ticket: TicketIcon, trend: TrendingUpIcon, trophy: TrophyIcon,
 };
 const icon = (name: string, size?: number) => { const I = ICONS[name]; return <I size={size} />; };
@@ -39,7 +40,8 @@ export default function ProfilePage() {
   nav.title(t('page_title_profile'));
 
   const feed = useFeedTopics(userData?.usersId, lang).topics.state === 'ready';
-  const groups = groupsFor({ feed, administrator: userData?.usersRole?.rolesType === 'Roles.administrator' });
+  const { me: help } = useHelpMe(userData?.usersId);
+  const groups = groupsFor({ feed, administrator: userData?.usersRole?.rolesType === 'Roles.administrator', agent: !!help?.agent });
   const menu = (g: (typeof groups)[number]) => (
     <ProfileMenu
       key={g.id}

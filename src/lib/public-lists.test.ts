@@ -10,6 +10,7 @@ describe('lists kept near the visitor', () => {
     expect(ask('constructor')).toBeNull();
     expect(ask('roles', 'l=fr')?.args).toEqual({ p_locale: 'fr' });
     expect(ask('roles', 'l=xx')?.args).toEqual({ p_locale: 'en' });
+    expect(ask('help', 'l=fr')).toMatchObject({ fn: 'help_public', args: { p_locale: 'fr' } });
   });
   it('the same words are one question, and a strange one is refused', () => {
     expect(ask('practice-topics', 'find=%20Rivers')).toEqual(ask('practice-topics', 'find=rivers'));

@@ -20,7 +20,7 @@ import type { MyShareQuiz, ShareGroup, ShareGroupItem } from '@/lib/share/share-
  */
 const SCOPE = 'secondary_flow';
 /** Kept for the sitting only (their hooks say `persist: false`), so a patch is not written to the device either. */
-const MEMORY = /^(feed:|feed-list:|feed-quiz:|feed-search:|share-mine:|public-feed:)/;
+const MEMORY = /^(feed:|feed-list:|feed-quiz:|feed-search:|share-mine:|public-feed:|help-)/;
 type Obj = Record<string, unknown>;
 type Which = string | RegExp;
 

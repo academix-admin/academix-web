@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { FloatingAction } from '@academix-admin/app-shell';
+import { FloatingAction, FloatingActionSpacer } from '@academix-admin/app-shell';
 import { useLanguage } from '@/context/LanguageContext';
 import styles from './PracticeFab.module.css';
 
@@ -19,8 +19,9 @@ export default function PracticeFab() {
   const [inApp, setInApp] = useState(false);
   useEffect(() => { setInApp(new URLSearchParams(window.location.search).has('req')); }, []);
   if (inApp || path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/q/') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight')) return null;
+  // The spacer: a page's last line ends above the button, never under it.
   return (
-    <FloatingAction
+    <><FloatingActionSpacer /><FloatingAction
       label={t('pp_fab')}
       onClick={() => router.push('/play')}
       className={styles.fab}
@@ -29,6 +30,6 @@ export default function PracticeFab() {
           <path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" />
         </svg>
       }
-    />
+    /></>
   );
 }

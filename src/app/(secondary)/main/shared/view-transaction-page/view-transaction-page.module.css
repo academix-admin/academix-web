@@ -36,3 +36,5 @@
 .reference span { min-width: 0; overflow-wrap: anywhere; user-select: all; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .check i { animation: none; } }
+.wrong { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.wrong:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
