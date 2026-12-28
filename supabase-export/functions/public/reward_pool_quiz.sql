@@ -19,6 +19,7 @@ DECLARE
   mode_checker        TEXT;
   min_size            INT;
 
+  v_part              NUMERIC;  -- _prizes_01: the top places' percent of the prize money; null: the prizes as they were
   dev_charge_list     JSONB := '{"6": 2.38, "7": 4.76, "8": 9.52, "9": 14.28}';
 
   dev_charge          NUMERIC;
@@ -60,10 +61,11 @@ BEGIN
     ct.challenge_bot_share,
     ct.challenge_development_charge,
     ct.challenge_points,
-    gmt.game_mode_checker
+    gmt.game_mode_checker,
+    CASE WHEN pool_data.pools_created_at::timestamptz >= ct.challenge_prizes_from THEN ct.challenge_ladder END
   INTO
     min_size, quiz_price, top_price, mid_price, bot_price,
-    dev_charge_rate, quiz_points, mode_checker
+    dev_charge_rate, quiz_points, mode_checker, v_part
   FROM challenge_table ct
   LEFT JOIN game_mode_table gmt ON gmt.game_mode_id = ct.game_mode_id
   WHERE ct.challenge_id = pool_data.challenge_id;
@@ -77,6 +79,8 @@ BEGIN
 
   -- ── [5] Multiplayer ───────────────────────────────────────────────────────
   IF mode_checker <> 'GameMode.1v1' THEN
+    -- _prizes_01: a small game keeps less, rising evenly, so one more player never makes the prizes smaller.
+    IF v_part IS NOT NULL THEN dev_charge_list := '{"6": 10, "7": 13, "8": 16, "9": 18}'; END IF;
 
     -- ── [5a] Pool financials ─────────────────────────────────────────────────
     --
@@ -192,6 +196,14 @@ BEGIN
       END
     WHERE pmt.pools_id = p_pool_id
       AND pmt.pools_members_rank > bot_end;
+
+    -- ── [5g] _prizes_01: the ladder. Every place wins more than the one under it, and the first grows with every player. ──
+    IF v_part IS NOT NULL THEN
+      UPDATE pools_members_table pmt
+      SET pools_members_price = l.amount
+      FROM public._prize_ladder(members_size, quiz_price, v_part, dev_charge * 100 / total_pool) l
+      WHERE pmt.pools_id = p_pool_id AND pmt.pools_members_rank = l.place;
+    END IF;
 
   -- ── [6] 1v1 ───────────────────────────────────────────────────────────────
   --

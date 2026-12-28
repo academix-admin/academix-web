@@ -24,6 +24,8 @@ BEGIN
                         'challenge_creator_share', ct.challenge_creator_share,
                         'challenge_reviewer_share', ct.challenge_reviewer_share,
                         'challenge_role_share', ct.challenge_role_share,
+                        'challenge_ladder', ct.challenge_ladder,
+                        'challenge_maker_percent', ct.challenge_maker_percent,
                         'challenge_top_share', ct.challenge_top_share,
                         'challenge_mid_share', ct.challenge_mid_share,
                         'challenge_bot_share', ct.challenge_bot_share,

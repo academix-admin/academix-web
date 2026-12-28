@@ -16,7 +16,7 @@ BEGIN
   IF lower(coalesce(v_cfg->>'scheduled_games', 'off')) <> 'on' THEN RETURN jsonb_build_object('status', 'Games.off'); END IF;
   IF EXISTS (SELECT 1 FROM scheduled_game_table WHERE game_date = v_date) THEN RETURN jsonb_build_object('status', 'Games.exists'); END IF;
   SELECT challenge_id, challenge_question_count INTO v_challenge, v_count FROM challenge_table
-   WHERE challenge_identity->>'en' = coalesce(v_cfg->>'scheduled_game_challenge', 'MINI') AND challenge_visible;
+   WHERE users_id IS NULL AND challenge_key = coalesce(v_cfg->>'scheduled_game_challenge', 'MINI') AND challenge_visible;
   IF v_challenge IS NULL THEN RETURN jsonb_build_object('status', 'Games.no_challenge'); END IF;
   v_start := (v_date + coalesce(v_cfg->>'scheduled_game_time', '20:00')::time) AT TIME ZONE 'Africa/Lagos';
   IF v_start <= now() + INTERVAL '10 minutes' THEN RETURN jsonb_build_object('status', 'Games.too_late'); END IF;

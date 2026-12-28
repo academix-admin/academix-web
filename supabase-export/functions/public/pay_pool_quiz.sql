@@ -37,6 +37,7 @@ DECLARE
   pool_data           RECORD;
   role_key            TEXT;
   role_val            NUMERIC;
+  maker_percent       JSONB;  -- _prizes_01: each role's percent of a question's part of what is kept; null: as it was
   contributors_paid   NUMERIC := 0;
   -- _translate_01: what the first writer keeps of the writer's share when a translation of theirs is played.
   writer_part         NUMERIC := LEAST(_translate_cfg('translate_writer_share', 20), 100) / 100.0;
@@ -105,6 +106,11 @@ BEGIN
     END CASE;
   END IF;
 
+  SELECT ct.challenge_maker_percent INTO maker_percent FROM challenge_table ct
+  WHERE ct.challenge_id = pool_data.challenge_id AND pool_data.pools_created_at::timestamptz >= ct.challenge_prizes_from;
+  -- What was really kept when the prizes were set.
+  IF maker_percent IS NOT NULL THEN dev_charge_amount := COALESCE(pool_data.pools_dev_charge, dev_charge_amount); END IF;
+
   base_shares_total := question_count * (creator_share + reviewer_share);
   role_pool := GREATEST(dev_charge_amount - base_shares_total, 0);
 
@@ -165,6 +171,8 @@ BEGIN
           WHEN 'creator' THEN
             creator_share +
             CASE
+              WHEN maker_percent IS NOT NULL
+              THEN COALESCE((maker_percent ->> crr.member_type)::NUMERIC, (maker_percent ->> 'Roles.creator')::NUMERIC, 0) / 100 * role_pool / NULLIF(question_count, 0)
               WHEN total_weights > 0 AND role_pool > 0
               THEN (
                 COALESCE((revenue_role ->> crr.member_type)::NUMERIC, 0) / total_weights
@@ -174,6 +182,9 @@ BEGIN
           WHEN 'reviewer' THEN
             reviewer_share +
             CASE
+              -- Checking one is paid two thirds of writing one.
+              WHEN maker_percent IS NOT NULL
+              THEN COALESCE((maker_percent ->> crr.member_type)::NUMERIC, (maker_percent ->> 'Roles.creator')::NUMERIC, 0) / 150 * role_pool / NULLIF(question_count, 0)
               WHEN total_weights > 0 AND role_pool > 0
               THEN (
                 COALESCE((revenue_role ->> crr.member_type)::NUMERIC, 0) / total_weights

@@ -51,6 +51,12 @@ BEGIN
     -- Server-authoritative role gate: only a creator+ role may author.
     PERFORM public.assert_can_contribute(p_user_id, 'public');
 
+    -- _caps_01: what fits a phone (hooks/useFit is drawn for these). A question written before keeps its old room when it is edited.
+    IF length(btrim(coalesce(p_question_text, ''))) > (CASE WHEN p_questions_id IS NULL THEN 160 ELSE 300 END)
+       OR EXISTS (SELECT 1 FROM unnest(p_options) o WHERE length(btrim(coalesce(o ->> 'option', ''))) > (CASE WHEN p_questions_id IS NULL THEN 60 ELSE 120 END)) THEN
+        RETURN result || '{"status": "ContentSubmission.error", "error": "too_long"}'::jsonb;
+    END IF;
+
     -- ---------------------------------------------------------------
     -- UPDATE MODE VALIDATION
     -- ---------------------------------------------------------------
