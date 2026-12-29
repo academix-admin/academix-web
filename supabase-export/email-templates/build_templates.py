@@ -176,10 +176,12 @@ TEMPLATES = {
       'Confirm it is you',
       'Enter this code to confirm this action on your account:' + otp_chip()),
 
-  # --- Link mails ---------------------------------------------------------------------------
+  # The second step of the management site's sign-in: nothing in Academix signs in by a link.
   'magic_link': page(
-      'Your Academix sign-in link',
-      'Use the button below to sign in to Academix.' + button('Sign in', '.ConfirmationURL')),
+      'Your Academix sign-in code',
+      'Enter this code to finish signing in. Never give it to anyone, not even Academix.' + otp_chip()),
+
+  # --- Link mails ---------------------------------------------------------------------------
   'email_change': page(
       'Confirm your new email address',
       'Confirm changing your Academix email from <strong>{{ .Email }}</strong> to '
@@ -219,6 +221,9 @@ TEMPLATES = {
       '<strong>{{ .Email }}</strong>.', ALERT),
 }
 
+# Only the subjects that differ from Supabase's own.
+SUBJECTS = {'magic_link': 'Your Academix sign-in code'}
+
 
 def main():
     out = os.path.join(HERE, 'out')
@@ -237,7 +242,13 @@ def main():
             token = line.split('=', 1)[1].strip().strip('"')
             break
 
-    payload = {f'mailer_templates_{n}_content': h for n, h in TEMPLATES.items()}
+    # --only name: change that one email and leave the others as they are.
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+    chosen = {n: h for n, h in TEMPLATES.items() if only in (None, n)}
+    if not chosen:
+        sys.exit(f'no email called {only}')
+    payload = {f'mailer_templates_{n}_content': h for n, h in chosen.items()}
+    payload |= {f'mailer_subjects_{n}': s for n, s in SUBJECTS.items() if n in chosen}
     req = urllib.request.Request(
         f'https://api.supabase.com/v1/projects/{PROJECT}/config/auth',
         data=json.dumps(payload).encode('utf-8'),
@@ -247,9 +258,9 @@ def main():
     try:
         with urllib.request.urlopen(req) as r:
             cfg = json.loads(r.read().decode('utf-8'))
-        ok = sum(1 for n in TEMPLATES
+        ok = sum(1 for n in chosen
                  if 'ax-card' in (cfg.get(f'mailer_templates_{n}_content') or ''))
-        print(f'applied: {ok}/{len(TEMPLATES)} templates confirmed live')
+        print(f'applied: {ok}/{len(chosen)} templates confirmed live')
     except urllib.error.HTTPError as e:
         print('ERROR', e.code, e.read().decode('utf-8')[:500])
 

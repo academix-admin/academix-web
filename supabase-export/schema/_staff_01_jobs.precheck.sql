@@ -1,0 +1,2 @@
+SELECT p.proname, md5(replace(pg_get_functiondef(p.oid), chr(13), '')) AS md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('verify_queue', 'verify_decide', 'feed_ask_queue', 'feed_ask_decide', 'feed_take_down', 'answer_reports', 'answer_report_preview', 'answer_report_decide', 'advert_review_queue', 'advert_review', 'growth_stats', 'help_me', 'help_agent_save') ORDER BY 1;
+SELECT to_regclass('public.staff_table') IS NULL AS not_yet;
