@@ -1,24 +1,24 @@
 -- schema:   public
--- function: feed_public(p_locale text, p_page integer)
+-- function: feed_public(p_locale text, p_page integer, p_about text)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.feed_public(p_locale text DEFAULT 'en'::text, p_page integer DEFAULT 0)
+CREATE OR REPLACE FUNCTION public.feed_public(p_locale text DEFAULT 'en'::text, p_page integer DEFAULT 0, p_about text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 -- Checked quizzes, and people's own once 30 have seen them and nobody reported them. Subjects take turns. Each quiz comes round again
--- with its next question, and the day decides which question it starts on.
+-- with its next question, and the day decides which question it starts on. [_search_02] p_about: one subject only, for what this phone likes.
 DECLARE v_l text := lower(left(coalesce(p_locale, 'en'), 2)); v_nobody uuid := '00000000-0000-0000-0000-000000000000';
         v_page int := least(greatest(coalesce(p_page, 0), 0), 49); v_ids uuid[]; v_n int; v_day int := (extract(epoch FROM now()) / 86400)::int; v_cards jsonb;
 BEGIN
-  IF (SELECT count(*) FROM (SELECT 1 FROM feed_quiz_table WHERE locale = v_l AND hidden_at IS NULL LIMIT 20) x) < 20 THEN v_l := 'en'; END IF;
+  IF (SELECT count(*) FROM (SELECT 1 FROM feed_quiz_table WHERE locale = v_l AND hidden_at IS NULL LIMIT 20) x) < 20 OR p_about IS NOT NULL AND NOT EXISTS (SELECT 1 FROM feed_quiz_table WHERE locale = v_l AND hidden_at IS NULL AND subject = p_about) THEN v_l := 'en'; END IF;
   SELECT array_agg(share_quiz_id ORDER BY turn, score DESC, share_quiz_id) INTO v_ids FROM (
-    SELECT x.*, row_number() OVER (PARTITION BY feed_topic ORDER BY score DESC, share_quiz_id) AS turn FROM (
-      SELECT f.share_quiz_id, f.feed_topic, f.quality + 1.5 * exp(-extract(epoch FROM date_trunc('hour', now()) - f.published_at) / 604800.0) + (abs(hashtext(f.share_quiz_id::text || v_day)) % 100) / 60.0 AS score
+    SELECT x.*, row_number() OVER (PARTITION BY coalesce(subject, feed_topic) ORDER BY score DESC, share_quiz_id) AS turn FROM (
+      SELECT f.share_quiz_id, f.feed_topic, f.subject, f.quality + 1.5 * exp(-extract(epoch FROM date_trunc('hour', now()) - f.published_at) / 604800.0) + (abs(hashtext(f.share_quiz_id::text || v_day)) % 100) / 60.0 AS score
         FROM feed_quiz_table f JOIN share_quiz_table s USING (share_quiz_id)
-       WHERE f.locale = v_l AND f.hidden_at IS NULL AND s.share_quiz_status = 'open'
+       WHERE (p_about IS NULL OR f.subject = p_about) AND f.locale = v_l AND f.hidden_at IS NULL AND s.share_quiz_status = 'open'
          AND (f.checked_at IS NOT NULL OR (f.shows >= 30 AND NOT EXISTS (SELECT 1 FROM feed_mark_table m WHERE m.share_quiz_id = f.share_quiz_id AND m.kind = 'report')))
        ORDER BY f.quality DESC LIMIT 400) x) y;
   v_n := coalesce(cardinality(v_ids), 0);

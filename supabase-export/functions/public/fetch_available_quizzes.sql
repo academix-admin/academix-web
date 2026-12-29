@@ -67,6 +67,7 @@ BEGIN
             AND (                                                   -- ← search filter applied early
                 p_search_key IS NULL
                 OR t_identity.translation ILIKE '%' || p_search_key || '%'
+                OR tt.topics_id IN (SELECT m.topics_id FROM public.find_topics(p_search_key) m)   -- _games_03
             )
 
         ORDER BY

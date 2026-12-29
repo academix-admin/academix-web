@@ -8,7 +8,8 @@ CREATE OR REPLACE FUNCTION public.role_metrics(p_user_id uuid)
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  WITH answers AS (
+  WITH me AS (SELECT ('$.* ? (@ == "' || p_user_id || '")')::jsonpath AS p
+  ), answers AS (
     SELECT count(*) FILTER (WHERE q.question_tracker_question_status = 'Question.completed') AS completed,
            count(*) FILTER (WHERE q.question_tracker_question_status = 'Question.failed')    AS failed
     FROM question_tracker_table q WHERE q.users_id = p_user_id
@@ -23,10 +24,10 @@ AS $function$
            EXISTS (SELECT 1 FROM jsonb_each_text(t.topics_reviewed_by) je WHERE je.value = p_user_id::text)
       FROM topics_table t
     UNION ALL
-    SELECT t.approval_status,
-           EXISTS (SELECT 1 FROM jsonb_each_text(t.questions_created_by) je WHERE je.value = p_user_id::text),
-           EXISTS (SELECT 1 FROM jsonb_each_text(t.questions_reviewed_by) je WHERE je.value = p_user_id::text)
-      FROM questions_table t
+    -- [_tidy_01] only the questions with this person's name on them, found by index: every one was opened before, twice, and the Roles page took 6 to 10 seconds.
+    SELECT t.approval_status, true, false FROM questions_table t WHERE t.questions_created_by @? (SELECT p FROM me)
+    UNION ALL
+    SELECT NULL::jsonb, false, true FROM questions_table t WHERE t.questions_reviewed_by @? (SELECT p FROM me)
   ), counted AS (
     SELECT count(*) FILTER (WHERE mine AND (SELECT je.value FROM jsonb_each_text(approval) je LIMIT 1) = 'Approval.approved') AS approved,
            count(*) FILTER (WHERE reviewed) AS reviewed

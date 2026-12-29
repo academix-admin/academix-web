@@ -12,7 +12,7 @@ DECLARE v_ids uuid[]; v_n int := LEAST(GREATEST(COALESCE(p_count, 10), 3), 10);
 BEGIN
   SELECT array_agg(s.id) INTO v_ids FROM (
     SELECT e AS id
-    FROM _practice_eligible(NULL, p_topic_id, p_locale) e
+    FROM _practice_eligible(NULL, p_topic_id, _practice_locale(p_topic_id, p_locale)) e
     JOIN questions_table qt ON qt.questions_id = e
     JOIN question_type_table qtt ON qtt.question_type_id = qt.question_type_id
     WHERE qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice', 'QuestionType.reverse')

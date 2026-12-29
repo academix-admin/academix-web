@@ -22,5 +22,7 @@ BEGIN
            (SELECT string_agg(q.share_question_body || ' ' || o.share_option_body, ' ') FROM share_question_table q
               JOIN share_option_table o ON o.share_question_id = q.share_question_id AND o.share_option_is_correct WHERE q.share_quiz_id = p_quiz))), 4000)
     FROM share_quiz_table s JOIN users_table u ON u.users_id = p_maker JOIN feed_topic_table t ON t.feed_topic = p_topic WHERE s.share_quiz_id = p_quiz;
+  -- [_search_02] what it is about, when its title says so: "Financial Accounting 3", "Accounting for beginners".
+  UPDATE feed_quiz_table SET subject = _subject_of((SELECT share_quiz_title FROM share_quiz_table WHERE share_quiz_id = p_quiz), p_topic) WHERE share_quiz_id = p_quiz;
 END $function$
 

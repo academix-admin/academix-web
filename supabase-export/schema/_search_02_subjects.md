@@ -1,4 +1,4 @@
-# _search_02_subjects (prepared 29 Dec 2026, not applied)
+# _search_02_subjects (applied live 30 Dec 2026)
 
 "An accountant cannot even just put accounting" (owner). Search and the feed knew a quiz's family (Money), not its subject (Financial Accounting).
 

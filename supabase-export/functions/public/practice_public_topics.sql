@@ -9,24 +9,26 @@ CREATE OR REPLACE FUNCTION public.practice_public_topics(p_locale text, p_search
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
   -- [_search_01] pages of at most 50, most questions first; one more is read to know whether there are more.
-  WITH named AS (
-    SELECT t.topics_id FROM topics_table t
+  -- [_search_02] a name also matches when nearly spelled or said in everyday words (_find_subjects), the closest first.
+  WITH meant AS (SELECT s.topics_id, s.score FROM _find_subjects(p_search_key) s
+  ), named AS (
+    SELECT t.topics_id, coalesce(m.score, 0) AS score FROM topics_table t LEFT JOIN meant m USING (topics_id)
     WHERE t.topics_visible
       AND (NULLIF(btrim(p_search_key), '') IS NULL
-        OR strpos(lower((SELECT translation FROM translate(t.topics_identity, p_locale))), lower(btrim(p_search_key))) > 0)
+        OR m.topics_id IS NOT NULL OR strpos(lower((SELECT translation FROM translate(t.topics_identity, p_locale))), lower(btrim(p_search_key))) > 0)
   ), counted AS (
-    SELECT n.topics_id, count(*) AS n
+    SELECT n.topics_id, n.score, count(*) AS n
     FROM named n
-    CROSS JOIN LATERAL _practice_eligible(NULL, n.topics_id, p_locale) e
+    CROSS JOIN LATERAL _practice_eligible(NULL, n.topics_id, _practice_locale(n.topics_id, p_locale)) e
     JOIN questions_table qt ON qt.questions_id = e
     JOIN question_type_table qtt ON qtt.question_type_id = qt.question_type_id
     WHERE qtt.question_type_local_identity IN ('QuestionType.one_choice', 'QuestionType.true_false', 'QuestionType.multiple_choice', 'QuestionType.reverse')
-    GROUP BY n.topics_id
+    GROUP BY n.topics_id, n.score
     HAVING count(*) >= 3
   ), page AS (
-    SELECT c.topics_id, c.n, row_number() OVER (ORDER BY c.n DESC, c.topics_id) AS at
+    SELECT c.topics_id, c.n, row_number() OVER (ORDER BY c.score DESC, c.n DESC, c.topics_id) AS at
     FROM counted c
-    ORDER BY c.n DESC, c.topics_id
+    ORDER BY c.score DESC, c.n DESC, c.topics_id
     OFFSET greatest(coalesce(p_skip, 0), 0)
     LIMIT least(greatest(coalesce(p_limit_by, 30), 1), 50) + 1
   ), numbered AS (

@@ -15,12 +15,13 @@ DECLARE
     result JSONB := '{"status": null, "members": [], "error": null, "called": "5500"}';
     quiz JSONB;
     question_total_count INT;
+    v_topic uuid;
     members JSONB[];
 BEGIN
   -- [gate] server-authoritative identity + demographics via public.gate_check
   SELECT users_id, country, gender, age INTO p_user_id, p_country, p_gender, p_age FROM public.gate_check(NULL, p_locale);
     -- Get pool status and job
-    SELECT ct.challenge_question_count INTO question_total_count
+    SELECT ct.challenge_question_count, pt.topics_id INTO question_total_count, v_topic
     FROM pools_table pt 
     LEFT JOIN challenge_table ct ON ct.challenge_id = pt.challenge_id
     WHERE pt.pools_id = p_pool_id AND pt.pools_completed_at IS NOT NULL;
@@ -67,6 +68,7 @@ BEGIN
             'pools_completed_question_tracker_time', ud.pools_completed_question_tracker_time,
             'pools_members_created_at', ud.pools_members_created_at,
             'pools_id', ud.pools_id,
+            'topics_id', v_topic,   -- [_tidy_01] so a friend can be sent the same topic
             'challenge_question_count', question_total_count,
             'sort_created_id', ud.sort_created_id,
             'users_details', ud.user_details

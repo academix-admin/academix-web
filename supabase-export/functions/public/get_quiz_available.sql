@@ -41,7 +41,8 @@ BEGIN
  
     -- Count accepted questions using the optimized helper
     accepted_count := count_accepted_questions(
-        p_owner_id, topic_id, p_locale, p_country, p_age, p_gender
+        p_owner_id, topic_id, p_locale, p_country, p_age, p_gender,
+        p_most => min_question_count   -- _games_03: enough is enough
     );
  
     RETURN accepted_count >= min_question_count;

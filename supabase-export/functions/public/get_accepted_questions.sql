@@ -1,8 +1,8 @@
 -- schema:   public
--- function: get_accepted_questions(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_age text, p_gender text, p_status text, p_visible boolean, p_tracker_status text)
+-- function: get_accepted_questions(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_age text, p_gender text, p_status text, p_visible boolean, p_tracker_status text, p_most integer)
 -- generated from Supabase project iewqfmkngcgayxbbnpiz (read-only mirror)
 
-CREATE OR REPLACE FUNCTION public.get_accepted_questions(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_age text, p_gender text, p_status text DEFAULT 'Approval.approved'::text, p_visible boolean DEFAULT true, p_tracker_status text DEFAULT 'Question.completed'::text)
+CREATE OR REPLACE FUNCTION public.get_accepted_questions(p_user_id uuid, p_topic_id uuid, p_locale text, p_country text, p_age text, p_gender text, p_status text DEFAULT 'Approval.approved'::text, p_visible boolean DEFAULT true, p_tracker_status text DEFAULT 'Question.completed'::text, p_most integer DEFAULT NULL::integer)
  RETURNS SETOF questions_table
  LANGUAGE plpgsql
  STABLE
@@ -87,7 +87,8 @@ BEGIN
             WHERE pqt.questions_id                          = qt.questions_id
               AND qtt.users_id                              = p_user_id
               AND qtt.question_tracker_question_status      = p_tracker_status
-        );
+        )
+    LIMIT p_most;   -- _games_03: NULL is all of them
 END;
 $function$
 

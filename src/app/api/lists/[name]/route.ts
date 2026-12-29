@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
       method: 'POST',
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(ask.args),
-      next: { revalidate: ask.keep },
+      cache: 'no-store',   // the edge keeps the copy (below). A second copy here was itself old when the edge came to refresh, so a change took two rounds to show
       signal: AbortSignal.timeout(18_000),
     });
     if (!res.ok) return no(503);

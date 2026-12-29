@@ -5,6 +5,7 @@
 CREATE OR REPLACE FUNCTION public.get_topic_exists(p_name text, p_user_id uuid, p_category_id uuid, p_public boolean, p_locale text)
  RETURNS jsonb
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public', 'extensions', 'personal'
 AS $function$
 DECLARE

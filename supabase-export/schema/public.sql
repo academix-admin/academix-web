@@ -408,7 +408,8 @@ CREATE TABLE public.feed_quiz_table (
   finishes integer NOT NULL DEFAULT 0,
   quality numeric NOT NULL DEFAULT 2.5,
   ask_at timestamp with time zone,
-  ask_no_at timestamp with time zone
+  ask_no_at timestamp with time zone,
+  subject text
 );
 
 CREATE TABLE public.feed_search_table (
@@ -429,6 +430,13 @@ CREATE TABLE public.feed_seen_table (
 CREATE TABLE public.feed_setting_table (
   one boolean NOT NULL DEFAULT true,
   official uuid
+);
+
+CREATE TABLE public.feed_subject_taste_table (
+  users_id uuid NOT NULL,
+  subject text NOT NULL,
+  weight numeric NOT NULL DEFAULT 0,
+  updated_at timestamp with time zone NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.feed_taste_table (
@@ -1589,6 +1597,14 @@ CREATE TABLE public.statement_turn_table (
   asked_at timestamp with time zone NOT NULL DEFAULT now()
 );
 
+CREATE TABLE public.subject_table (
+  subject text NOT NULL,
+  topics_id uuid,
+  feed_topic text NOT NULL,
+  names text NOT NULL,
+  words text NOT NULL
+);
+
 CREATE TABLE public.suspicious_activities (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
@@ -1852,37 +1868,37 @@ CREATE TABLE public.wallet_ledger_table (
 -- CONSTRAINTS (PK, UNIQUE, CHECK, FK)
 -- ============================================================
 
-ALTER TABLE public.session_locks ADD CONSTRAINT session_locks_pkey PRIMARY KEY (session_id);
-
-ALTER TABLE public.share_answer_table ADD CONSTRAINT share_answer_table_pkey PRIMARY KEY (share_attempt_id, share_question_id);
-
 ALTER TABLE public.share_quiz_table ADD CONSTRAINT share_quiz_table_pkey PRIMARY KEY (share_quiz_id);
 
 ALTER TABLE public.share_claim_table ADD CONSTRAINT share_claim_table_pkey PRIMARY KEY (share_claim_token);
 
+ALTER TABLE public.subject_table ADD CONSTRAINT subject_table_pkey PRIMARY KEY (subject);
+
 ALTER TABLE public.question_correction_pay_table ADD CONSTRAINT question_correction_pay_table_pkey PRIMARY KEY (correction_pay_id);
+
+ALTER TABLE public.options_table ADD CONSTRAINT options_table_pkey PRIMARY KEY (options_id);
+
+ALTER TABLE public.feed_subject_taste_table ADD CONSTRAINT feed_subject_taste_table_pkey PRIMARY KEY (users_id, subject);
+
+ALTER TABLE public.question_correction_table ADD CONSTRAINT question_correction_table_pkey PRIMARY KEY (correction_id);
+
+ALTER TABLE public.answer_report_table ADD CONSTRAINT answer_report_table_pkey PRIMARY KEY (answer_report_id);
 
 ALTER TABLE public.scheduled_game_table ADD CONSTRAINT scheduled_game_table_pkey PRIMARY KEY (game_date);
 
 ALTER TABLE public.scheduled_game_pool_table ADD CONSTRAINT scheduled_game_pool_table_pkey PRIMARY KEY (game_date, pools_id);
 
-ALTER TABLE public.question_correction_table ADD CONSTRAINT question_correction_table_pkey PRIMARY KEY (correction_id);
-
-ALTER TABLE public.options_table ADD CONSTRAINT options_table_pkey PRIMARY KEY (options_id);
-
 ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_pkey PRIMARY KEY (personalized_id);
+
+ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_pkey PRIMARY KEY (pools_members_id);
 
 ALTER TABLE public.geo_blocklist ADD CONSTRAINT geo_blocklist_pkey PRIMARY KEY (id);
 
 ALTER TABLE public.notification_table ADD CONSTRAINT notification_table_pkey PRIMARY KEY (notification_id);
 
-ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_pkey PRIMARY KEY (pools_members_id);
-
 ALTER TABLE public.pools_table ADD CONSTRAINT pools_table_pkey PRIMARY KEY (pools_id);
 
 ALTER TABLE public.play_grant_table ADD CONSTRAINT play_grant_table_pkey PRIMARY KEY (session_id);
-
-ALTER TABLE public.answer_report_table ADD CONSTRAINT answer_report_table_pkey PRIMARY KEY (answer_report_id);
 
 ALTER TABLE public.question_time_table ADD CONSTRAINT question_time_table_pkey PRIMARY KEY (question_time_id);
 
@@ -1892,11 +1908,7 @@ ALTER TABLE public.question_type_table ADD CONSTRAINT question_type_table_pkey P
 
 ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_pkey PRIMARY KEY (questions_id);
 
-ALTER TABLE public.role_grants ADD CONSTRAINT role_grants_pkey PRIMARY KEY (role_grants_id);
-
-ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_pkey PRIMARY KEY (mission_id);
-
-ALTER TABLE public.goal_table ADD CONSTRAINT goal_table_pkey PRIMARY KEY (goal_key);
+ALTER TABLE public.friend_table ADD CONSTRAINT friend_table_pkey PRIMARY KEY (friend_low, friend_high);
 
 ALTER TABLE public.share_question_table ADD CONSTRAINT share_question_table_pkey PRIMARY KEY (share_question_id);
 
@@ -1904,9 +1916,9 @@ ALTER TABLE public.option_tracker_table ADD CONSTRAINT option_tracker_table_pkey
 
 ALTER TABLE public.role_requests ADD CONSTRAINT role_requests_pkey PRIMARY KEY (role_requests_id);
 
-ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_pkey PRIMARY KEY (users_id);
+ALTER TABLE public.session_locks ADD CONSTRAINT session_locks_pkey PRIMARY KEY (session_id);
 
-ALTER TABLE public.payment_profile_table ADD CONSTRAINT payment_profile_table_pkey PRIMARY KEY (payment_profile_id);
+ALTER TABLE public.share_answer_table ADD CONSTRAINT share_answer_table_pkey PRIMARY KEY (share_attempt_id, share_question_id);
 
 ALTER TABLE public.share_group_member_table ADD CONSTRAINT share_group_member_table_pkey PRIMARY KEY (share_group_id, users_id);
 
@@ -1930,7 +1942,7 @@ ALTER TABLE public.mission_progress_table ADD CONSTRAINT mission_progress_table_
 
 ALTER TABLE public.play_credit_setting_table ADD CONSTRAINT play_credit_setting_table_pkey PRIMARY KEY (users_id);
 
-ALTER TABLE public.friend_table ADD CONSTRAINT friend_table_pkey PRIMARY KEY (friend_low, friend_high);
+ALTER TABLE public.goal_table ADD CONSTRAINT goal_table_pkey PRIMARY KEY (goal_key);
 
 ALTER TABLE public.achievements_progress_table ADD CONSTRAINT achievements_progress_table_pkey PRIMARY KEY (achievements_progress_id);
 
@@ -2003,6 +2015,10 @@ ALTER TABLE public.share_option_table ADD CONSTRAINT share_option_table_pkey PRI
 ALTER TABLE public.language_table ADD CONSTRAINT language_table_pkey PRIMARY KEY (language_id);
 
 ALTER TABLE public.goal_done_table ADD CONSTRAINT goal_done_table_pkey PRIMARY KEY (users_id, period, goal_key, tier);
+
+ALTER TABLE public.role_grants ADD CONSTRAINT role_grants_pkey PRIMARY KEY (role_grants_id);
+
+ALTER TABLE public.mission_table ADD CONSTRAINT mission_table_pkey PRIMARY KEY (mission_id);
 
 ALTER TABLE public.reports_table ADD CONSTRAINT reports_t_pkey PRIMARY KEY (reports_id);
 
@@ -2156,6 +2172,10 @@ ALTER TABLE public.payment_method_table ADD CONSTRAINT payment_method_table_pkey
 
 ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_pkey PRIMARY KEY (contributor_earning_id);
 
+ALTER TABLE public.flutterwave_customer_table ADD CONSTRAINT flutterwave_customer_table_pkey PRIMARY KEY (users_id);
+
+ALTER TABLE public.payment_profile_table ADD CONSTRAINT payment_profile_table_pkey PRIMARY KEY (payment_profile_id);
+
 ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_sort_id_key UNIQUE (sort_updated_id);
 
 ALTER TABLE public.roles_table ADD CONSTRAINT roles_table_roles_checker_key UNIQUE (roles_checker);
@@ -2256,7 +2276,7 @@ ALTER TABLE public._unused_category_group_table ADD CONSTRAINT category_group_ta
 
 ALTER TABLE public.invite_earning_table ADD CONSTRAINT invite_earning_table_pools_id_friend_key UNIQUE (pools_id, friend);
 
-ALTER TABLE public.advert_campaign_table ADD CONSTRAINT advert_category_ok CHECK (((category IS NULL) OR (category = ANY (ARRAY['game'::text, 'app'::text, 'website'::text, 'socials'::text, 'product'::text, 'event'::text]))));
+ALTER TABLE public.advert_campaign_table ADD CONSTRAINT advert_pricing_ok CHECK ((pricing = ANY (ARRAY['view'::text, 'tap'::text])));
 
 ALTER TABLE public.engagement_levels_table ADD CONSTRAINT check_positive_points CHECK (((engagement_levels_max_points IS NULL) OR (engagement_levels_max_points >= (0)::numeric)));
 
@@ -2299,6 +2319,8 @@ ALTER TABLE public.role_requests ADD CONSTRAINT role_requests_role_requests_stat
 ALTER TABLE public.role_requests ADD CONSTRAINT role_requests_role_requests_note_check CHECK ((length(role_requests_note) <= 1000));
 
 ALTER TABLE public.role_requests ADD CONSTRAINT role_requests_role_requests_decision_note_check CHECK ((length(role_requests_decision_note) <= 1000));
+
+ALTER TABLE public.feed_subject_taste_table ADD CONSTRAINT feed_subject_taste_table_weight_check CHECK (((weight >= ('-4'::integer)::numeric) AND (weight <= (10)::numeric)));
 
 ALTER TABLE public.geo_blocklist ADD CONSTRAINT geo_blocklist_block_type_check CHECK ((block_type = ANY (ARRAY['ip'::text, 'country'::text, 'state'::text])));
 
@@ -2394,9 +2416,9 @@ ALTER TABLE public.credit_treasury_ledger_table ADD CONSTRAINT credit_treasury_l
 
 ALTER TABLE public.prize_hold_table ADD CONSTRAINT prize_hold_table_hold_status_check CHECK ((hold_status = ANY (ARRAY['held'::text, 'released'::text, 'voided'::text])));
 
-ALTER TABLE public.advert_campaign_table ADD CONSTRAINT advert_pricing_ok CHECK ((pricing = ANY (ARRAY['view'::text, 'tap'::text])));
-
 ALTER TABLE public.advert_campaign_table ADD CONSTRAINT advert_review_ok CHECK ((review_status = ANY (ARRAY['waiting'::text, 'approved'::text, 'rejected'::text])));
+
+ALTER TABLE public.advert_campaign_table ADD CONSTRAINT advert_category_ok CHECK (((category IS NULL) OR (category = ANY (ARRAY['game'::text, 'app'::text, 'website'::text, 'socials'::text, 'product'::text, 'event'::text]))));
 
 ALTER TABLE public.ad_account_table ADD CONSTRAINT ad_account_table_balance_check CHECK ((balance >= (0)::numeric));
 
@@ -2502,6 +2524,12 @@ ALTER TABLE public.notification_table ADD CONSTRAINT notification_table_kind_che
 
 ALTER TABLE public.staff_table ADD CONSTRAINT staff_table_jobs_check CHECK ((jobs <@ ARRAY['creators'::text, 'questions'::text, 'adverts'::text, 'numbers'::text]));
 
+ALTER TABLE public.payment_method_table ADD CONSTRAINT payment_method_table_payment_wallet_id_fkey FOREIGN KEY (payment_wallet_id) REFERENCES payment_wallet_table(payment_wallet_id) ON DELETE CASCADE;
+
+ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_pools_id_fkey FOREIGN KEY (pools_id) REFERENCES pools_table(pools_id);
+
+ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id);
+
 ALTER TABLE public.question_tracker_table ADD CONSTRAINT question_tracker_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE public.tell_us_line_table ADD CONSTRAINT tell_us_line_table_tell_id_fkey FOREIGN KEY (tell_id) REFERENCES tell_us_table(tell_id) ON DELETE CASCADE;
@@ -2572,11 +2600,11 @@ ALTER TABLE public.user_engagement_progress_table ADD CONSTRAINT user_engagement
 
 ALTER TABLE public.questions_table ADD CONSTRAINT questions_table_question_type_id_fkey FOREIGN KEY (question_type_id) REFERENCES question_type_table(question_type_id) ON DELETE CASCADE;
 
+ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+
 ALTER TABLE public.help_agent_table ADD CONSTRAINT help_agent_table_added_by_fkey FOREIGN KEY (added_by) REFERENCES users_table(users_id) ON DELETE SET NULL;
 
 ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_pools_id_fkey FOREIGN KEY (pools_id) REFERENCES pools_table(pools_id) ON DELETE CASCADE;
-
-ALTER TABLE public.personalized_table ADD CONSTRAINT personalized_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE public.goal_done_table ADD CONSTRAINT goal_done_table_goal_key_fkey FOREIGN KEY (goal_key) REFERENCES goal_table(goal_key);
 
@@ -2624,17 +2652,23 @@ ALTER TABLE public.users_table ADD CONSTRAINT users_table_translation_language_i
 
 ALTER TABLE public.topic_settings_table ADD CONSTRAINT topic_settings_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
+ALTER TABLE public.invite_earning_table ADD CONSTRAINT invite_earning_table_pools_id_fkey FOREIGN KEY (pools_id) REFERENCES pools_table(pools_id);
+
+ALTER TABLE public.scheduled_game_pool_table ADD CONSTRAINT scheduled_game_pool_table_game_date_fkey FOREIGN KEY (game_date) REFERENCES scheduled_game_table(game_date) ON DELETE CASCADE;
+
 ALTER TABLE public.reports_table ADD CONSTRAINT reports_table_reports_user_involved_fkey FOREIGN KEY (reports_user_involved) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE public.users_followers_table ADD CONSTRAINT users_followers_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE public.staff_table ADD CONSTRAINT staff_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
-ALTER TABLE public.invite_earning_table ADD CONSTRAINT invite_earning_table_pools_id_fkey FOREIGN KEY (pools_id) REFERENCES pools_table(pools_id);
+ALTER TABLE public.feed_quiz_table ADD CONSTRAINT feed_quiz_table_subject_fkey FOREIGN KEY (subject) REFERENCES subject_table(subject) ON DELETE SET NULL;
+
+ALTER TABLE public.feed_subject_taste_table ADD CONSTRAINT feed_subject_taste_table_subject_fkey FOREIGN KEY (subject) REFERENCES subject_table(subject) ON DELETE CASCADE;
 
 ALTER TABLE public.answer_report_table ADD CONSTRAINT answer_report_table_questions_id_fkey FOREIGN KEY (questions_id) REFERENCES questions_table(questions_id);
 
-ALTER TABLE public.scheduled_game_pool_table ADD CONSTRAINT scheduled_game_pool_table_game_date_fkey FOREIGN KEY (game_date) REFERENCES scheduled_game_table(game_date) ON DELETE CASCADE;
+ALTER TABLE public.feed_subject_taste_table ADD CONSTRAINT feed_subject_taste_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE public.share_comment_table ADD CONSTRAINT share_comment_table_share_comment_reply_to_fkey FOREIGN KEY (share_comment_reply_to) REFERENCES users_table(users_id) ON DELETE SET NULL;
 
@@ -2812,12 +2846,6 @@ ALTER TABLE public.pools_members_table ADD CONSTRAINT pools_members_table_users_
 
 ALTER TABLE public.daily_streaks_table ADD CONSTRAINT daily_streaks_table_2_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
-ALTER TABLE public.payment_method_table ADD CONSTRAINT payment_method_table_payment_wallet_id_fkey FOREIGN KEY (payment_wallet_id) REFERENCES payment_wallet_table(payment_wallet_id) ON DELETE CASCADE;
-
-ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_pools_id_fkey FOREIGN KEY (pools_id) REFERENCES pools_table(pools_id);
-
-ALTER TABLE public.contributor_earning_table ADD CONSTRAINT contributor_earning_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id);
-
 -- ============================================================
 -- INDEXES
 -- ============================================================
@@ -2855,6 +2883,8 @@ CREATE INDEX feed_quiz_maker_idx ON public.feed_quiz_table USING btree (maker, p
 CREATE INDEX feed_quiz_new_idx ON public.feed_quiz_table USING btree (locale, published_at DESC) WHERE (hidden_at IS NULL);
 
 CREATE INDEX feed_quiz_scene_idx ON public.feed_quiz_table USING btree (scene, published_at DESC);
+
+CREATE INDEX feed_quiz_subject_idx ON public.feed_quiz_table USING btree (locale, subject, quality DESC) WHERE ((hidden_at IS NULL) AND (subject IS NOT NULL));
 
 CREATE INDEX feed_quiz_topic_idx ON public.feed_quiz_table USING btree (locale, feed_topic, quality DESC) WHERE (hidden_at IS NULL);
 
@@ -3042,6 +3072,8 @@ CREATE INDEX question_draft_log_user_idx ON public.question_draft_log_table USIN
 
 CREATE INDEX questions_created_by_gin ON public.questions_table USING gin (questions_created_by);
 
+CREATE INDEX questions_reviewed_by_gin ON public.questions_table USING gin (questions_reviewed_by);
+
 CREATE INDEX questions_table_question_type_id_idx ON public.questions_table USING btree (question_type_id);
 
 CREATE INDEX questions_table_topic_category_id_idx ON public.questions_table USING btree (topic_category_id);
@@ -3212,6 +3244,8 @@ CREATE TRIGGER play_credit_release AFTER DELETE ON public.redeemable_table FOR E
 
 CREATE TRIGGER pools_scheduler_hook AFTER INSERT ON public.pools_table FOR EACH ROW EXECUTE FUNCTION begin_pool_update();
 
+CREATE TRIGGER practice_taste AFTER INSERT ON public.practice_round_table FOR EACH ROW EXECUTE FUNCTION _practice_taste();
+
 CREATE TRIGGER quiz_bank_one_way BEFORE UPDATE OF questions_bank ON public.questions_table FOR EACH ROW EXECUTE FUNCTION quiz_bank_one_way();
 
 CREATE TRIGGER quiz_count_pool_members AFTER INSERT OR DELETE ON public.pools_members_table FOR EACH ROW EXECUTE FUNCTION quiz_count_pool_members();
@@ -3321,6 +3355,8 @@ ALTER TABLE public.feed_search_table ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feed_seen_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.feed_setting_table ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.feed_subject_taste_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.feed_taste_table ENABLE ROW LEVEL SECURITY;
 
@@ -3531,6 +3567,8 @@ ALTER TABLE public.staff_pass_table ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.staff_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.statement_turn_table ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public.subject_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.suspicious_activities ENABLE ROW LEVEL SECURITY;
 

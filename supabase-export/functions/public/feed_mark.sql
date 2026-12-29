@@ -22,7 +22,7 @@ BEGIN
   END IF;
   IF FOUND AND f.maker <> v_uid THEN
     IF p_kind IN ('like', 'save', 'share') THEN INSERT INTO feed_event_table (share_quiz_id, kind, n) VALUES (p_quiz, p_kind, CASE WHEN p_on THEN 1 ELSE -1 END); END IF;
-    PERFORM _feed_taste(v_uid, f.feed_topic, v_by);
+    PERFORM _feed_taste_quiz(v_uid, f, v_by);
   END IF;
   -- Five different people: out of the feed until a person looks (never for one Academix has checked).
   IF p_kind = 'report' AND f.checked_at IS NULL AND f.hidden_at IS NULL THEN

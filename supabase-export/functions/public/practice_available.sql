@@ -15,6 +15,7 @@ BEGIN
   END IF;
   -- The same rule as practice_start: a round needs 3 questions you may practise on the topic.
   SELECT count(*) INTO v_avail FROM (SELECT 1 FROM _practice_eligible(v_user, p_topic_id, p_locale) LIMIT 3) s;
+  IF v_avail < 3 AND p_locale <> 'en' THEN SELECT count(*) INTO v_avail FROM (SELECT 1 FROM _practice_eligible(v_user, p_topic_id, 'en') LIMIT 3) s; END IF;
   RETURN jsonb_build_object('status', CASE WHEN v_avail >= 3 THEN 'Practice.available' ELSE 'Practice.not_enough' END);
 END;
 $function$

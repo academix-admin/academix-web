@@ -19,13 +19,14 @@ BEGIN
     END IF;
     SELECT x.* INTO f FROM feed_quiz_table x JOIN share_question_table q USING (share_quiz_id) WHERE q.share_question_id = v_id;
     CONTINUE WHEN f.share_quiz_id IS NULL OR e ->> 'k' NOT IN ('show', 'skip');
-    INSERT INTO feed_seen_table (users_id, share_question_id, share_quiz_id) VALUES (p_uid, v_id, f.share_quiz_id) ON CONFLICT DO NOTHING;
-    v_new := FOUND;
-    CONTINUE WHEN NOT v_new OR f.maker = p_uid;
+    -- [_search_02] seen again counts from now: a question passed over used to come back first on every visit once three days had gone.
+    INSERT INTO feed_seen_table AS s (users_id, share_question_id, share_quiz_id) VALUES (p_uid, v_id, f.share_quiz_id)
+      ON CONFLICT (users_id, share_question_id) DO UPDATE SET seen_at = now() WHERE s.seen_at < now() - interval '1 hour' RETURNING xmax = 0 INTO v_new;
+    CONTINUE WHEN v_new IS NOT TRUE OR f.maker = p_uid;
     INSERT INTO feed_event_table (share_quiz_id, kind) VALUES (f.share_quiz_id, 'show');
     IF e ->> 'k' = 'skip' THEN
       INSERT INTO feed_event_table (share_quiz_id, kind) VALUES (f.share_quiz_id, 'skip');
-      PERFORM _feed_taste(p_uid, f.feed_topic, -0.6);
+      PERFORM _feed_taste_quiz(p_uid, f, -0.6);
     END IF;
   END LOOP;
 END $function$

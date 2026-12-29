@@ -24,7 +24,7 @@ BEGIN
   END IF;
   IF f.maker <> v_uid THEN
     INSERT INTO feed_event_table (share_quiz_id, share_question_id, kind) SELECT f.share_quiz_id, p_question, k FROM unnest(CASE WHEN v_right THEN ARRAY['answer', 'right'] ELSE ARRAY['answer'] END) k;
-    PERFORM _feed_taste(v_uid, f.feed_topic, CASE WHEN v_right THEN 1.0 ELSE 0.5 END);
+    PERFORM _feed_taste_quiz(v_uid, f, CASE WHEN v_right THEN 1.0 ELSE 0.5 END);
   END IF;
   RETURN CASE WHEN v_right THEN 'right' ELSE 'wrong' END;
 END $function$
