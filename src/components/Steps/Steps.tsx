@@ -48,11 +48,14 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
   const last = at >= steps.length;
   const step = last ? null : steps[at];
   const heading = useRef<HTMLHeadingElement>(null);
-  const [tried, setTried] = useState(false);
+  const [tried, setTried] = useState(0);                 // each press of Continue with something missing
+  const missingLine = useRef<HTMLParagraphElement>(null);
+  // Said where it can be read: a long step would leave it under the button.
+  useEffect(() => { if (tried) missingLine.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [tried]);
   const [changing, setChanging] = useState(false);     // opened from the last look: one button takes them back to it
   const first = useRef(true);
   useEffect(() => {
-    setTried(false);
+    setTried(0);
     if (first.current) { first.current = false; return; }
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'end' });
@@ -69,8 +72,8 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
       if (missing >= 0) { setChanging(true); onAt(missing); return; }
       finish.run(); return;
     }
-    if (step.onNext?.()) { setTried(false); return; }
-    if (!step.ready) { setTried(true); return; }
+    if (step.onNext?.()) { setTried(0); return; }
+    if (!step.ready) { setTried(tried + 1); return; }
     const next = steps.findIndex((s, i) => i > at && !s.optional);
     if (changing || step.optional || next < 0) { setChanging(false); onAt(steps.length); } else onAt(next);
   };
@@ -104,7 +107,7 @@ export default function Steps({ steps, at, onAt, preview, lastTitle, lastNote, f
               {children}
             </>
           )}
-          {step && tried && !step.ready && !step.said && <p className={styles.problem} role="alert">{step.problem ?? t('steps_missing')}</p>}
+          {step && tried > 0 && !step.ready && !step.said && <p ref={missingLine} className={styles.problem} role="alert">{step.problem ?? t('steps_missing')}</p>}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
         <FloatingActionSpacer />

@@ -393,4 +393,5 @@
 .rowDate { font-size: 13px; color: var(--muted); }
 .rowCoins { flex: 0 0 auto; font-size: 15px; font-weight: 800; color: var(--accent); white-space: nowrap; }
 .rowCoinsNone { flex: 0 0 auto; font-size: 14px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 480px) { .rowCoinsNone { display: none; } }
 

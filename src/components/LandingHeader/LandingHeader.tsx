@@ -18,6 +18,14 @@ const NAV_LINKS = [
   { key: 'rules_text', href: '/rules' },
 ];
 
+// First on a phone: what a visitor can do right now, with no account.
+const PHONE_LINKS = [
+  { key: 'pp_fab', href: '/play' },
+  { key: 'pp_title', href: '/practise' },
+  ...NAV_LINKS,
+  { key: 'help_text', href: '/help' },
+];
+
 export default function LandingHeader() {
   const { theme, storedTheme, cycleTheme, applyTheme } = useTheme();
   const { t } = useLanguage();
@@ -152,7 +160,7 @@ export default function LandingHeader() {
           }`}
         >
           <div className={styles.mobileLinks}>
-            {NAV_LINKS.map((link) => renderNavLink(link, true))}
+            {PHONE_LINKS.map((link) => renderNavLink(link, true))}
           </div>
 
           <div className={styles.mobileFooter}>
@@ -162,6 +170,7 @@ export default function LandingHeader() {
             >
               {t('start_text')}
             </Link>
+            <Link className={styles.logIn} href="/login">{t('tg_log_in')}</Link>
           </div>
         </div>
       </div>

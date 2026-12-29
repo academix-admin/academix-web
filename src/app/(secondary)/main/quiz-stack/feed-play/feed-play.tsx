@@ -5,7 +5,7 @@ import { useIsActiveStack, useIsTop, useNav, useNavTitle } from '@academix-admin
 import { useToast } from '@academix-admin/toast';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
-import { useSharePlayModel } from '@/app/(public)/q/[code]/useSharePlayModel';
+import { useSharePlayModel } from '@/app/(public)/play/[code]/useSharePlayModel';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { Between } from '@/components/PlayStage/Moment';
 import { CheckIcon, CloseIcon, ShieldIcon } from '@/components/Icons/Icons';
@@ -13,6 +13,9 @@ import actions from '@/styles/actions.module.css';
 import { feedService } from '@/lib/feed/feed-service';
 import { feedSound } from '@/lib/feed/feed-sound';
 import { sendQuiz } from '@/lib/feed/feed-share';
+import { roundWords } from '@/lib/feed/feed-rules';
+import { useShareAddress } from '@/lib/share/share-address';
+import type { Score } from '@/lib/share/score';
 import type { FeedAnswer, FeedQuiz } from '@/lib/feed/feed-rules';
 import { useFeedQuiz } from '@/lib/stacks/feed-stack';
 import Burst from '../quiz-feed/burst';
@@ -72,10 +75,11 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
     return () => { feedSound.stop(); document.removeEventListener('visibilitychange', hide); };
   }, [visible, quiz.beat]);
 
+  useShareAddress(visible ? `/play/${quiz.code}` : null, { username: userData?.usersUsername });
   const r = useQuizRound({ m, answers, visible });
   const step = r.step;
-  const send = async (words: string) => {
-    const sent = await sendQuiz({ code: quiz.code, words, username: userData?.usersUsername });
+  const send = async (words: string, score?: Score) => {
+    const sent = await sendQuiz({ code: quiz.code, words, username: userData?.usersUsername, score });
     if (sent === 'copied') toast.show({ id: 'fd-copied', tone: 'success', message: t('share_copied') });
     if (sent) void feedService.mark(quiz.id, 'share');
   };
@@ -107,9 +111,9 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
               {result ? (
                 <>
                   <p className={styles.score}>{result.correct}/{result.total}</p>
-                  <h2>{t(result.correct === result.total ? 'fd_perfect' : result.correct ? 'fd_good' : 'fd_tough')}</h2>
+                  <h2>{t(roundWords(result.correct, result.total, 'fd_tough'))}</h2>
                   {result.players > 1 && result.rank > 0 && <p>{t('fd_rank', { rank: String(result.rank), n: String(result.players) })}</p>}
-                  <button type="button" className={actions.primary} onClick={() => void send(t('fd_dare_words', { n: String(result.correct), total: String(result.total), title: quiz.title }))}>{t('fd_dare')}</button>
+                  <button type="button" className={actions.primary} onClick={() => void send(t('fd_dare_words', { n: String(result.correct), total: String(result.total), title: quiz.title }), { n: result.correct, total: result.total })}>{t('fd_dare')}</button>
                 </>
               ) : (
                 <>

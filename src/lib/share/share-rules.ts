@@ -121,6 +121,7 @@ export function formatMs(ms: number): string {
 /** The server's error codes, as i18n keys; anything else is the generic error. */
 const ERRORS: Record<string, string> = {
   share_sign_up_required: 'share_err_sign_up',
+  share_sign_up_to_continue: 'tg_next_needs_account',
   share_invalid_quiz: 'share_err_invalid',
   share_quiz_limit: 'share_err_limit',
   share_not_found: 'share_err_not_found',

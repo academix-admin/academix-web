@@ -148,7 +148,7 @@ export default function ShareGroupPage({ groupId }: { groupId: string }) {
                         {g!.mine ? (
                           <button type="button" className={styles.quiet} onClick={() => void copy(quizUrl(q.code))}>{t('share_copy_link')}</button>
                         ) : (
-                          <a className={q.played ? styles.quiet : styles.inlineLink} href={`/q/${q.code}`}>{q.played ? t('sg_see_board') : t('sg_play')}</a>
+                          <a className={q.played ? styles.quiet : styles.inlineLink} href={`/play/${q.code}`}>{q.played ? t('sg_see_board') : t('sg_play')}</a>
                         )}
                       </li>
                     ))}

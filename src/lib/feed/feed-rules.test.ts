@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, needsMore, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
+import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, mixIn, needsMore, roundWords, tasted, topSubject, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
 import { FAMILIES } from '@/lib/pictures/looks';
 import { SONGS } from './feed-sound';
 
@@ -74,5 +74,30 @@ describe("the visitor's feed", () => {
   it('puts the quiz they were sent first, even before any card has come', () => {
     expect(kinds(true, false)[0]).toBe('lead');
     expect(visitorItems([], true, false)).toEqual([{ kind: 'lead' }]);
+  });
+});
+
+describe('what a visitor likes', () => {
+  const of = (id: string, subject: string) => ({ ...card(id), subject }) as FeedCard;
+  it('grows with answers, shrinks with skips and stays in bounds', () => {
+    let t = {};
+    expect(topSubject(t)).toBeNull();
+    for (let i = 0; i < 3; i++) t = tasted(t, 'Financial Accounting', 1);
+    expect(topSubject(t)).toBe('Financial Accounting');
+    for (let i = 0; i < 40; i++) t = tasted(tasted(t, 'Financial Accounting', 3), 'Football', -0.6);
+    expect((t as Record<string, number>)['Financial Accounting']).toBeLessThanOrEqual(10);
+    expect((t as Record<string, number>).Football).toBe(-4);
+    expect(tasted(t, null, 3)).toBe(t);
+  });
+  it('puts theirs between everybody\'s, no question twice, and what they pass over last', () => {
+    const all = [of('1', 'Football'), of('2', 'Music'), of('3', 'History')], own = [of('a', 'Accounting'), of('b', 'Accounting'), of('2', 'Music')];
+    const out = mixIn(all, own, { Football: -3 });
+    expect(out.map((c) => c.question.id).sort()).toEqual([...new Set(out.map((c) => c.question.id))].sort());
+    expect(out.at(-1)!.subject).toBe('Football');
+    expect(out.some((c) => c.subject === 'Accounting')).toBe(true);
+    out.slice(1).forEach((c, i) => expect(c.subject).not.toBe(out[i].subject));
+  });
+  it('calls less than half a start, not a good round', () => {
+    expect([[5, 5], [4, 5], [2, 5], [0, 5]].map(([a, b]) => roundWords(a, b))).toEqual(['fd_perfect', 'fd_good', 'fd_fair', 'fd_tough_one']);
   });
 });

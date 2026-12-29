@@ -171,5 +171,5 @@ export function joinQuizChannel(
 
 /** The public link of a quiz. */
 export function quizUrl(code: string): string {
-  return `${getSiteUrl()}/q/${code}`;
+  return `${getSiteUrl()}/play/${code}`;
 }

@@ -19,7 +19,7 @@
 .onPicture .words, .onPicture .words p { color: #fff; }
 .onPicture .words li svg { color: var(--hot); }
 .onPicture .plainLink { text-decoration: none; }
-.quietLink { color: #fff; }
+.onPicture .quietLink { color: #fff; }
 
 .ask { justify-items: center; text-align: center; }
 .ask > a { width: 100%; }
@@ -45,3 +45,6 @@
 .soft { margin: 0; color: #dbe6df; font-size: 15px; line-height: 1.45; }
 @keyframes nudge { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .more svg { animation: none; } }
+
+/* A link that leads nowhere: the words stand low on the picture, as a question would. */
+.lost.lost { position: relative; z-index: 1; align-content: end; padding-bottom: 32px; }

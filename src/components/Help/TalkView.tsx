@@ -53,7 +53,7 @@ export default function TalkView({ talk: h, agent = false, usersId, strip, boxTo
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => el.parentElement?.style.setProperty('--box', `${el.offsetHeight}px`), see = new ResizeObserver(fit);
+    const fit = () => { el.parentElement?.style.setProperty('--box', `${el.offsetHeight}px`); const talked = scroller.current; if (talked && low.current) talked.scrollTop = talked.scrollHeight; }, see = new ResizeObserver(fit);
     fit(); see.observe(el);
     return () => see.disconnect();
   }, [status]);

@@ -60,7 +60,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
   const line = said ? null
     : hint ? t('fd_swipe')
     : c.finish !== null ? t('fd_finish', { n: String(c.finish) })
-    : c.plays > 0 ? t('fd_plays', { n: short(c.plays, lang) }) : t('fd_new');
+    : c.plays > 0 ? t(c.plays === 1 ? 'fd_plays_one' : 'fd_plays', { n: short(c.plays, lang) }) : t('fd_new');
 
   return (
     <article className={`${styles.card} ${picked ? styles.done : ''}`} style={{ ['--hot' as string]: hot }} onClick={tap} aria-label={q.body}>

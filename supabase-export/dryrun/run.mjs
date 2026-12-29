@@ -10,7 +10,7 @@ if (!names.length) { console.log('usage: node dryrun/run.mjs <migration> [...]')
 const file = (n, kind) => join(ROOT, 'schema', `${n}${kind}.sql`);
 const read = (p) => readFileSync(p, 'utf8').replace(/\r/g, '');
 let failed = 0;
-const { db, missing } = await mirrorDb({ verbose: process.env.VERBOSE === '1' });
+const { db, missing } = await mirrorDb({ verbose: process.env.VERBOSE === '1', skip: names });
 console.log(`mirror loaded (${missing} statements could not be: VERBOSE=1 lists them)`);
 db.onNotice?.(() => {});
 async function step(label, sql) {

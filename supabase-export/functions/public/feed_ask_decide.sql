@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION public.feed_ask_decide(p_quiz uuid, p_ok boolean)
 AS $function$
 DECLARE v_uid uuid := auth.uid(); f feed_quiz_table;
 BEGIN
-  IF NOT _is_examiner(v_uid) THEN RETURN '{"status": "Feed.not_allowed"}'; END IF;
+  IF NOT public._may('creators') THEN RETURN '{"status": "Feed.not_allowed"}'; END IF;
   UPDATE feed_quiz_table SET checked_at = CASE WHEN p_ok THEN now() END, checked_by = CASE WHEN p_ok THEN v_uid END, ask_no_at = CASE WHEN NOT p_ok THEN now() END
    WHERE share_quiz_id = p_quiz AND p_ok IS NOT NULL AND ask_at IS NOT NULL AND ask_no_at IS NULL AND checked_at IS NULL AND hidden_at IS NULL AND maker <> v_uid RETURNING * INTO f;
   IF NOT FOUND THEN RETURN '{"status": "Feed.gone"}'; END IF;

@@ -19,7 +19,7 @@ DECLARE
   rec record; rp jsonb; sp jsonb; tx jsonb; tid uuid; v_code jsonb;
   v_games int := 0; v_paid int := 0; v_total numeric := 0; v_credits int := 0;
 BEGIN
-  IF NOT public._is_examiner(v_user) THEN
+  IF NOT public._may('questions') THEN
     RETURN jsonb_build_object('status', 'Report.not_allowed');
   END IF;
   IF p_decision NOT IN ('uphold', 'dismiss') THEN
@@ -42,6 +42,8 @@ BEGIN
     RETURN jsonb_build_object('status', 'Report.dismissed');
   END IF;
 
+  -- [_staff_01] re-ranking a settled paid game pays people: an administrator decides that one.
+  IF NOT public._is_examiner(v_user) AND EXISTS (SELECT 1 FROM _correction_pools(p_questions_id)) THEN RETURN jsonb_build_object('status', 'Report.needs_admin'); END IF;
   -- Uphold.
   v_creator := NULLIF((SELECT value FROM jsonb_each_text(v_q.questions_created_by) LIMIT 1), '')::uuid;
   v_reviewer := NULLIF((SELECT value FROM jsonb_each_text(v_q.questions_reviewed_by) LIMIT 1), '')::uuid;

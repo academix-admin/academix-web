@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.advert_review(p_campaign uuid, p_decision text
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF auth.role() <> 'service_role' AND NOT public._is_examiner(auth.uid()) THEN RETURN jsonb_build_object('status', 'Advert.not_allowed'); END IF;
+  IF auth.role() <> 'service_role' AND NOT public._may('adverts') THEN RETURN jsonb_build_object('status', 'Advert.not_allowed'); END IF;
   IF p_decision NOT IN ('approved', 'rejected') OR (p_decision = 'rejected' AND coalesce(trim(p_note), '') = '') THEN RETURN jsonb_build_object('status', 'Advert.bad_request'); END IF;
   UPDATE advert_campaign_table SET review_status = p_decision, review_note = nullif(trim(coalesce(p_note, '')), ''), reviewed_by = auth.uid(),
          reports = CASE WHEN p_decision = 'approved' THEN 0 ELSE reports END, updated_at = now()

@@ -4,6 +4,10 @@ import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
+import { roundWords } from '@/lib/feed/feed-rules';
+import { useShareAddress } from '@/lib/share/share-address';
+import { shareLink } from '@/app/(public)/practise/share';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { useAwaitableRouter } from '@/hooks/useAwaitableRouter';
 import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, StageWait, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
@@ -15,6 +19,7 @@ import TopicPicture from '@/components/TopicPicture/TopicPicture';
 import { useDialog } from '@academix-admin/dialog-viewer';
 import { dialogLayout } from '@/styles/dialog-layout';
 import ReportAnswerForm from '../../main/shared/quiz-result-page/report-answer';
+import { ForwardIcon } from '@/components/Icons/Icons';
 import styles from './page.module.css';
 
 /**
@@ -56,6 +61,9 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
   const { topicId } = use(params);
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
+  const { games } = useOpen();
+  const [copied, setCopied] = useState(false);
+  useShareAddress(`/practise/${topicId}`, { username: userData?.usersUsername });
   const router = useRouter();
   const { replaceAndWait } = useAwaitableRouter();
 
@@ -175,6 +183,11 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
     if (!r.success) window.location.href = '/main';
   };
 
+  const share = async (n: number, total: number) => {
+    const how = await shareLink(`/practise/${topicId}`, t('pp_beat_me', { n: String(n), total: String(total), topic: topicName ?? '' }), userData?.usersUsername, { n, total });
+    if (how === 'copied') { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }
+  };
+
   // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────
   const open = phase.kind === 'answering' || phase.kind === 'sending' || phase.kind === 'reveal' ? phase : null;
   const between = phase.kind === 'between' ? phase : null;
@@ -184,8 +197,8 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
   else if (phase.kind === 'not_enough') {
     content = (
       <StageEnd title={t('pr_none_title')}>
-        <p>{t('pr_none_body', { topic: topicName ?? '' })}</p>
-        <button type="button" className={stageLook.go} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
+        <p>{t(games ? 'pr_none_body' : 'pp_none_body', { topic: topicName ?? '' })}</p>
+        <button type="button" className={stageLook.go} onClick={() => void leave()}>{t(games ? 'pr_play_for_real' : 'pp_other_topics')}</button>
       </StageEnd>
     );
   } else if (phase.kind !== 'finished') {
@@ -223,7 +236,7 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
     const streak = r.daily_streaks_details?.daily_streaks_count;
     const of = r.answered || r.total;
     content = (
-      <StageResult topic={topicName} score={`${r.correct}/${of}`} words={t(r.correct === of ? 'fd_perfect' : r.correct ? 'fd_good' : 'fd_tough_one')} best={of > 0 && r.correct === of}>
+      <StageResult topic={topicName} score={`${r.correct}/${of}`} words={t(roundWords(r.correct, of))} best={of > 0 && r.correct === of}>
         <div className={styles.result}>
           <div className={styles.figures}>
             <span><b>{r.accuracy}%</b>{t('pr_accuracy')}</span>
@@ -236,8 +249,10 @@ export default function Practice({ params }: { params: Promise<{ topicId: string
             <p className={styles.streakQuiet}>{t('pr_streak_saved')}</p>
           ) : null}
           <div className={styles.actions}>
-            <button type="button" className={actions.primary} onClick={() => void leave()}>{t('pr_play_for_real')}</button>
+            {/* The friend it goes to plays the same topic with no account; "Play for real" only while paid games are open. */}
+            <button type="button" className={actions.primary} onClick={() => void share(r.correct, of)}><ForwardIcon size={20} />{t(copied ? 'pp_copied' : 'pp_beat_button')}</button>
             <button type="button" className={actions.secondary} onClick={() => void start()}>{t('pr_again')}</button>
+            <button type="button" className={styles.other} onClick={() => void leave()}>{t(games ? 'pr_play_for_real' : 'pp_other_topics')}</button>
           </div>
           {s && s.rounds > 0 && (
             <section className={styles.stats} aria-labelledby="pr-stats">

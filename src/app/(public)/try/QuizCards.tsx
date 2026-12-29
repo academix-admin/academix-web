@@ -1,63 +1,69 @@
 'use client';
 
+import { useEffect, type ReactNode } from 'react';
 import { TextInput } from '@academix-admin/forms';
-import { SHARE_MIN_QUESTIONS, SHARE_MAX_QUESTIONS, draftProblem, type DraftQuiz } from '@/lib/share/share-rules';
+import { useLanguage } from '@/context/LanguageContext';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
+import Steps, { type Step } from '@/components/Steps/Steps';
+import { ChevronLeftIcon } from '@/components/Icons/Icons';
+import { SHARE_MIN_QUESTIONS, buildingProblem } from '@/lib/share/share-rules';
+import { topicScene } from '@/lib/feed/topic-scene';
+import QuestionCard from '@/app/(secondary)/main/home-stack/share-maker/question-card';
+import { isBlank, useShareMakerModel } from '@/app/(secondary)/main/home-stack/share-maker/useShareMakerModel';
 import styles from './group/try.module.css';
 
+const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
+
 /**
- * The plain question cards used by the no-account pages (/try/group, /try/quiz): a title, 5 to 10
- * questions, 2 to 4 answers each, the right one marked. `toDraft` turns them into the shared quiz's draft
- * and says what is missing first.
+ * Writing a quiz with no account (/try/quiz, /try/group): the app's own maker, one question a screen on the card people will meet and one
+ * box for everything (it was a long form of small fields). What is written stays on this phone until it is sent.
  */
-
-export type CardQ = { body: string; options: string[]; right: number | null };
-export const blankCard = (): CardQ => ({ body: '', options: ['', '', ''], right: null });
-export const startCards = () => Array.from({ length: SHARE_MIN_QUESTIONS }, blankCard);
-
-export function toDraft(title: string, questions: CardQ[]): { draft: DraftQuiz; problem: string | null } {
-  const filled = questions.filter((q) => q.body.trim());
-  const draft: DraftQuiz = {
-    title: title.trim(), seconds: 20,
-    questions: filled.map((q) => ({ body: q.body.trim(), options: q.options.map((o, k) => ({ body: o.trim(), correct: k === q.right })).filter((o) => o.body) })),
-  };
-  if (filled.some((q) => q.right === null || !q.options[q.right]?.trim())) return { draft, problem: 'tg_pick_right' };
-  return { draft, problem: draftProblem(draft) };
-}
-
-export default function QuizCards({ title, setTitle, questions, setQuestions, busy, problem, submitLabel, onSubmit, t, ideas }: {
-  title: string; setTitle: (v: string) => void;
-  questions: CardQ[]; setQuestions: (f: (qs: CardQ[]) => CardQ[]) => void;
-  busy: boolean; problem: string | null; submitLabel: string; onSubmit: () => void;
-  t: (k: string, v?: Record<string, string>) => string;
-  ideas?: string[];
+export default function QuizCards({ title, groupId = null, about = false, intro, ready, onMade, onLeave }: {
+  title: string; groupId?: string | null;
+  /** A quiz about yourself: it starts with your name, and offers questions people ask. */
+  about?: boolean;
+  /** Above the first screen only. */
+  intro?: ReactNode;
+  /** Before it is sent: a temporary account when there is none. What went wrong, or null. */
+  ready: () => Promise<string | null>;
+  onMade: (made: { code: string; title: string }) => void;
+  onLeave?: () => void;
 }) {
-  const setQ = (i: number, patch: Partial<CardQ>) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
-  const setOpt = (i: number, oi: number, v: string) => setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, options: q.options.map((o, k) => (k === oi ? v : o)) } : q)));
+  const { t, lang } = useLanguage();
+  const m = useShareMakerModel(() => title, groupId, false, lang), b = m.building, blank = isBlank(b);
+  const count = m.draft.questions.length + (blank ? 0 : 1), used = new Set([...m.draft.questions.map((q) => q.body.trim()), b.body.trim()]);
+  const name = m.draft.title.trim(), scene = topicScene(m.draft.title);
+  useEffect(() => { if (m.made) { onMade(m.made); m.startAnother(); } }, [m.made]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const steps: Step[] = [
+    {
+      id: 'questions', name: t('mk_questions'), title: t(about ? 'mk_s_about_you' : 'mk_s_questions'), note: t(about ? 'mk_s_about_you_note' : 'try_questions_note'),
+      ready: blank ? m.draft.questions.length >= SHARE_MIN_QUESTIONS : m.buildingReady, problem: t(blank ? 'share_problem_count' : buildingProblem(b) ?? 'share_problem_count'), summary: String(count),
+      nextLabel: !blank && count < SHARE_MIN_QUESTIONS ? t('mk_next_question', { n: count + 1, min: SHARE_MIN_QUESTIONS }) : undefined,
+      onNext: () => {
+        if (m.text.trim()) { m.submitBox(); return true; }     // words still in the box go on the card first
+        if (blank || !m.buildingReady) return false;
+        m.openQuestion(null);
+        return count < SHARE_MIN_QUESTIONS;
+      },
+      body: <QuestionCard m={m} scene={scene} min={SHARE_MIN_QUESTIONS} ideas={about ? IDEAS.map((k) => t(k)).filter((x) => !used.has(x)).slice(0, 4) : []} />,
+    },
+    {
+      id: 'name', name: t('tg_quiz_title'), title: t('try_name'), note: about ? t('try_name_note') : undefined, ready: name.length >= 3 && name.length <= 80, problem: t('share_problem_title'), summary: name,
+      body: <TextInput id="quiz-name" name="quiz-name" label={t('tg_quiz_title')} hint={title} value={m.draft.title} onChange={m.setTitle} maxLength={80} classNames={authFieldClasses('default')} />,
+    },
+  ];
+  const at = Math.min(m.at, steps.length), leave = at > 0 ? () => m.setAt(at - 1) : onLeave;
+  const send = async () => {
+    const wrong = await ready();
+    if (wrong) { m.fail(wrong); return; }
+    await m.publish();
+  };
   return (
-    <form className={styles.builder} onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
-      <TextInput id="tg-title" name="tg-title" label={t('tg_quiz_title')} value={title} onChange={setTitle} maxLength={80} classNames={authFieldClasses('default')} />
-      {questions.map((q, i) => (
-        <fieldset key={i} className={styles.q}>
-          <legend className={styles.qLabel}>{t('tg_question_n', { n: String(i + 1) })}</legend>
-          <input className={styles.input} value={q.body} onChange={(e) => setQ(i, { body: e.target.value })} maxLength={160}
-            placeholder={ideas?.[i] ?? t('tg_question_hint')} />
-          {q.options.map((o, oi) => (
-            <div key={oi} className={styles.optRow}>
-              <input className={styles.input} value={o} onChange={(e) => setOpt(i, oi, e.target.value)} maxLength={80} placeholder={t('tg_option_n', { n: String(oi + 1) })} />
-              <button type="button" className={q.right === oi ? `${styles.right} ${styles.rightOn}` : styles.right} aria-pressed={q.right === oi} onClick={() => setQ(i, { right: oi })}>
-                {q.right === oi ? t('aq2_is_right') : t('aq2_mark_right')}
-              </button>
-            </div>
-          ))}
-          {q.options.length < 4 && <button type="button" className={styles.link2} onClick={() => setQ(i, { options: [...q.options, ''] })}>{t('aq2_add_option')}</button>}
-        </fieldset>
-      ))}
-      {questions.length < SHARE_MAX_QUESTIONS && (
-        <button type="button" className={styles.link2} onClick={() => setQuestions((qs) => [...qs, blankCard()])}>{t('tg_add_question')}</button>
-      )}
-      {problem && <p className={styles.problem} role="alert">{problem}</p>}
-      <button type="submit" className={styles.primary} disabled={busy}>{busy ? t('aq2_sending') : submitLabel}</button>
-    </form>
+    <div className={styles.maker}>
+      {at === 0 && intro}
+      {leave && <button type="button" className={styles.goBack} onClick={leave}><ChevronLeftIcon size={22} />{t('back')}</button>}
+      <Steps steps={steps} at={at} onAt={m.setAt} lastTitle={t('try_last')} lastNote={t('try_last_note')} error={m.error && t(m.error)} finish={{ label: t('tg_publish'), run: () => void send() }} finishing={m.busy} />
+    </div>
   );
 }

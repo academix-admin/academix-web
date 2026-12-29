@@ -16,7 +16,9 @@ import actions from '@/styles/actions.module.css';
 import { feedDevice, feedService, type FeedWant } from '@/lib/feed/feed-service';
 import { feedSound } from '@/lib/feed/feed-sound';
 import { sendQuiz } from '@/lib/feed/feed-share';
-import { needsMore, visitorItems, type FeedCard as Card } from '@/lib/feed/feed-rules';
+import { useShareAddress } from '@/lib/share/share-address';
+import { withQuestion } from '@/lib/share/score';
+import { SKIP_MS, needsMore, visitorItems, type FeedCard as Card } from '@/lib/feed/feed-rules';
 import type { PublicFeed } from '@/lib/feed/public-feed';
 import { usePublicFeed } from '@/lib/stacks/public-feed-stack';
 import { settle as holdTap } from '@/lib/settle';
@@ -32,19 +34,20 @@ import { quizMarked } from '@/lib/stacks/effects';
 
 type Ask = { do: FeedWant['do'] | 'maker'; card: Card };
 /** The quiz someone was sent: its own screen, in front of the feed. `locked`: they are playing it, so nothing scrolls. */
-export type Lead = { scene: string; beat: string; locked: boolean; draw: (live: boolean, next: () => void) => ReactNode; onHere: (here: boolean) => void };
+export type Lead = { code: string; scene: string; beat: string; locked: boolean; draw: (live: boolean, next: () => void) => ReactNode; onHere: (here: boolean) => void };
 
 /**
  * The quiz feed with no account (owner, 26 Dec 2026: "how TikTok allows you to watch without an account"). Answers, sound, sharing
  * and reading comments work for anyone; a like, a save, a follow or a comment asks for an account and is remembered for after.
+ * `sent`: the question a friend shared; it comes first even when this phone has answered it before.
  */
-export default function VisitorFeed({ first, place, lead }: { first: Record<string, PublicFeed | null>; place: string; lead?: Lead }) {
+export default function VisitorFeed({ first, place, lead, sent }: { first: Record<string, PublicFeed | null>; place: string; lead?: Lead; sent?: string }) {
   const { t, lang } = useLanguage();
   const router = useRouter();
   const toast = useToast();
   const { userData } = useUserData();
   const member = Boolean(userData?.usersId);
-  const { feed: f, load, answer, patch, ready } = usePublicFeed(lang, place, first[lang] ?? first.en);
+  const { feed: f, load, answer, patch, ready } = usePublicFeed(lang, place, first[lang] ?? first.en, sent);
   const items = useMemo(() => visitorItems(f.cards, Boolean(lead), member), [f.cards, Boolean(lead), member]);
   const [at, setAt] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -82,7 +85,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     if (!(await holdTap(`${what}:${c.id}`, !on, on, (v) => quizMarked(c, what, v), async (v) => ((await feedService.mark(c.id, what, v)).ok ? v : null)))) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
   }, [member, askFor, toast, t]);
   const onShare = useCallback(async (c: Card) => {
-    const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername });
+    const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername, question: c.question.id });
     if (r === 'copied') toast.show({ id: 'fd-copied', tone: 'success', message: t('share_copied') });
     if (r && member) void feedService.mark(c.id, 'share');
   }, [toast, t, member, userData?.usersUsername]);
@@ -91,13 +94,25 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
     if (what === 'why' || !cardRef.current) return;
     setAsk(null); setShow({ what, card: cardRef.current }); sheet.open();
   }, [sheet]);
-  const onPlay = useCallback((quizId: string) => { const c = fRef.current.cards.find((x) => x.id === quizId); if (c) { shareDevice.go(c.code); router.push(`/q/${c.code}?go=1`); } }, [router]);
+  const onPlay = useCallback((quizId: string) => { const c = fRef.current.cards.find((x) => x.id === quizId); if (c) { shareDevice.go(c.code); router.push(`/play/${c.code}?go=1`); } }, [router]);
   const onMaker = useCallback((c: Card) => (member ? router.push('/main') : askFor('maker', c)), [member, router, askFor]);
   const onVisitorFollow = useCallback((c: Card) => askFor('follow', c), [askFor]);
   useEffect(() => { router.prefetch('/signup'); }, [router]);
   useEarlyTap();
   const onLead = item?.kind === 'lead';
   useEffect(() => { lead?.onHere(onLead); }, [onLead]);
+
+  // Each quiz has its own address, in the bar and in what the browser's own Share sends. A screen between quizzes keeps the last one's.
+  const here = card ? withQuestion(`/play/${card.code}`, card.question.id) : onLead ? `/play/${lead!.code}` : null, lastHere = useRef<string | null>(lead ? here : null);
+  if (here && (at > 0 || lead || sent || lastHere.current)) lastHere.current = here;
+  useShareAddress(lastHere.current, { username: userData?.usersUsername, bar: true });
+
+  // Swiped away at a glance: less of that subject on this phone.
+  useEffect(() => {
+    if (!card) return;
+    const since = Date.now();
+    return () => { const spent = Date.now() - since; if (spent > 150 && spent < SKIP_MS && !picked.current[card.question.id]) feedDevice.addTaste(card.subject, -0.6); };
+  }, [card?.question.id]);
 
   const near = useNear(at, items.map((x) => (x.kind === 'card' ? x.card.scene : 'nigeria')));
   const total = Object.keys(f.picked).length;
@@ -114,7 +129,7 @@ export default function VisitorFeed({ first, place, lead }: { first: Record<stri
   return (
     <KeyboardSafeFrame>
     <div className={styles.frame}>
-      <div className={feed.root} data-early data-waiting={ready || lead ? undefined : ''}>
+      <div className={feed.root} data-early data-waiting={ready || lead || sent ? undefined : ''}>
         <div className={feed.stage} style={{ ['--hot' as string]: hotOf(scene) }}>
           {!lead?.locked && (
             <div className={feed.top}>

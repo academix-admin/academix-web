@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { useLanguage } from '@/context/LanguageContext';
 import { authRedirectUrl } from '@/lib/site-url';
 import styles from './SocialAuthButtons.module.css';
 
@@ -58,6 +59,7 @@ export function SocialAuthButtons({
   onError,
   classNames = {},
 }: SocialAuthButtonsProps) {
+  const { t } = useLanguage();
   const [pending, setPending] = useState<OAuthProvider | null>(null);
 
   const start = async (p: OAuthProvider) => {
@@ -95,7 +97,7 @@ export function SocialAuthButtons({
           aria-busy={pending === p}
         >
           {pending === p ? <span className={styles.spinner} aria-hidden /> : PROVIDERS[p].icon}
-          <span>{PROVIDERS[p].label}</span>
+          <span>{p === 'google' ? t('google_continue') : PROVIDERS[p].label}</span>
         </button>
       ))}
     </div>

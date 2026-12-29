@@ -19,6 +19,8 @@ import { feedSound } from '@/lib/feed/feed-sound';
 import { SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-rules';
 import { useFeed, useFeedIntent, useFeedSearch, type QuizTab } from '@/lib/stacks/feed-stack';
 import { sendQuiz } from '@/lib/feed/feed-share';
+import { useShareAddress } from '@/lib/share/share-address';
+import { withQuestion } from '@/lib/share/score';
 import ActiveQuizTopic from '../quiz-page/active-quiz-topic/active-quiz-topic';
 import FeedCard from './feed-card';
 import { answered, useFeedStage, useNear, useWide } from './use-feed-stage';
@@ -72,6 +74,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
 
   const { scroller, step } = useFeedStage({ visible, at: feed.at, list: feed.cards.length, front: feed.cards[0]?.question.id, beat: card?.beat, combo, goTo, onHide: flush });
 
+  useShareAddress(visible && card ? withQuestion(`/play/${card.code}`, card.question.id) : null, { username: userData?.usersUsername });
   const near = useNear(feed.at, feed.cards.map((c) => c.scene));
   const picks = Object.keys(feed.picked).length;
 
@@ -104,7 +107,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     if (!held) toast.show({ id: 'fd-mark', tone: 'error', message: t('fd_not_saved') });
   }, [toast, t]);
   const share = useCallback(async (c: Card) => {
-    const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername });
+    const r = await sendQuiz({ code: c.code, words: c.question.body, username: userData?.usersUsername, question: c.question.id });
     if (r === 'copied') toast.show({ id: 'fd-copied', tone: 'success', message: t('share_copied') });
     if (r) void feedService.mark(c.id, 'share');
   }, [toast, t, userData?.usersUsername]);

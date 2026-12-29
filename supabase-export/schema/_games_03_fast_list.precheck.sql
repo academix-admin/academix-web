@@ -1,0 +1,1 @@
+SELECT p.proname, md5(replace(pg_get_functiondef(p.oid), chr(13), '')) AS md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('count_accepted_questions', 'fetch_available_quizzes', 'get_accepted_questions', 'get_quiz_available') ORDER BY 1;

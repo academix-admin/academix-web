@@ -1,105 +1,105 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useNav, useNavTitle, Scaffold } from '@academix-admin/navigation-stack';
-import { Header } from '@academix-admin/header';
-import { useTheme } from '@/context/ThemeContext';
+import { useIsActiveStack, useIsTop, useNav, useNavTitle } from '@academix-admin/navigation-stack';
 import { useLanguage } from '@/context/LanguageContext';
-import ShareQuestion from '@/components/ShareQuestion/ShareQuestion';
+import LookBack from '@/components/PlayStage/LookBack';
+import { CARD_MS, TimeUp } from '@/components/PlayStage/Moment';
+import PlayStage, { StageEnd, StageQuestion, StageResult, StageSaid, runOf, stageLook, stageMarked, type StageLog } from '@/components/PlayStage/PlayStage';
+import { roundWords } from '@/lib/feed/feed-rules';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useShareDraft } from '@/lib/stacks/share-stack';
 import { previewQuestions, starterDraft } from '@/lib/share/share-rules';
-import cols from '@/styles/page-columns.module.css';
+import AnswerArea, { QUESTION_TYPE } from '../../../quiz/answer-area';
 import actions from '@/styles/actions.module.css';
 import styles from './share-preview.module.css';
 
+/** `card`: which question comes next. `open`: it is being answered. `marked`: what became of it. */
+type Phase = { kind: 'card'; i: number } | { kind: 'open'; i: number; endsAt: number } | { kind: 'marked'; i: number; option: string | null } | { kind: 'done' };
+const nothing = () => {};
+
 /**
- * The maker plays their own draft before publishing (share loop S3): the same question screen players
- * get, shuffled the same way and against the same clock, then the score and every question with its
- * right answer next to what was picked, so a wrong mark or a typo shows up now. It runs on this device
- * only: nothing is sent, nothing reaches the board. The draft is read from its hook, not pushed.
+ * The maker plays their own draft before publishing (share loop S3): the picture, the beat and the clock their friends get, shuffled
+ * the same way, then the score and every question with its right answer, so a wrong mark or a typo shows up now. Right or wrong is
+ * said at once, which friends are not told until it closes. It runs on this device only: nothing is sent, nothing reaches the board.
+ * The draft is read from its hook, not pushed.
  */
 export default function SharePreview() {
-  const { theme } = useTheme();
   const { t } = useLanguage();
   const nav = useNav();
   useNavTitle(t('share_preview_title'));
   const { userData } = useUserData();
   const { draft } = useShareDraft(userData?.usersId ?? null, starterDraft(''));
+  const title = draft.title.trim();
 
-  const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<Record<string, string | null>>({});
-  const [deadline, setDeadline] = useState<number | null>(null);
   // Shuffled once per draft (and again on "Try again"), as each player gets their own order.
   const [questions, setQuestions] = useState(() => previewQuestions(draft));
-  useEffect(() => { setQuestions(previewQuestions(draft)); setIndex(0); setPicked({}); }, [draft]);
-  const done = index >= questions.length && questions.length > 0;
+  const [phase, setPhase] = useState<Phase>({ kind: 'card', i: 0 });
+  const [log, setLog] = useState<StageLog>({});
+  const [now, setNow] = useState(() => Date.now());
+  const again = useCallback(() => { setQuestions(previewQuestions(draft)); setLog({}); setPhase({ kind: 'card', i: 0 }); }, [draft]);
+  useEffect(again, [again]);
+  // Out of sight, the round and its beat wait at the question they were on.
+  const onTop = useIsTop(), onStack = useIsActiveStack(), here = onTop && onStack;
+  useEffect(() => { if (!here) setPhase((p) => (p.kind === 'open' ? { kind: 'card', i: p.i } : p)); }, [here]);
+
+  const total = questions.length, i = phase.kind === 'done' ? total : phase.i, q = questions[i];
+  const answer = useCallback((option: string | null) => {
+    if (phase.kind !== 'open' || !q) return;
+    const right = option === q.right, next = { ...log, [phase.i]: right };
+    stageMarked(option === null ? 'timeUp' : right ? 'right' : 'wrong', runOf(next));
+    setLog(next);
+    setPhase({ kind: 'marked', i: phase.i, option });
+  }, [phase, q, log]);
 
   useEffect(() => {
-    setDeadline(done || questions.length === 0 ? null : Date.now() + draft.seconds * 1000);
-  }, [index, done, questions, draft.seconds]);
-
-  const answer = useCallback((optionId: string | null) => {
-    const q = questions[index];
-    if (!q) return;
-    setPicked((p) => ({ ...p, [q.id]: optionId }));
-    setIndex((i) => i + 1);
-  }, [questions, index]);
-
+    if (!here || !total) return;
+    if (phase.kind === 'card') {
+      const id = window.setTimeout(() => { setNow(Date.now()); setPhase({ kind: 'open', i: phase.i, endsAt: Date.now() + draft.seconds * 1000 }); }, CARD_MS);
+      return () => window.clearTimeout(id);
+    }
+    if (phase.kind === 'marked') {
+      const id = window.setTimeout(() => setPhase(phase.i + 1 < total ? { kind: 'card', i: phase.i + 1 } : { kind: 'done' }), 1300);
+      return () => window.clearTimeout(id);
+    }
+  }, [phase, here, total, draft.seconds]);
   useEffect(() => {
-    if (deadline === null) return;
-    const timer = window.setTimeout(() => answer(null), Math.max(0, deadline - Date.now()));
-    return () => window.clearTimeout(timer);
-  }, [deadline, answer]);
+    if (phase.kind !== 'open') return;
+    const tick = window.setInterval(() => setNow(Date.now()), 200), end = window.setTimeout(() => answer(null), Math.max(0, phase.endsAt - Date.now()));
+    return () => { window.clearInterval(tick); window.clearTimeout(end); };
+  }, [phase, answer]);
 
-  const again = () => { setQuestions(previewQuestions(draft)); setIndex(0); setPicked({}); };
-  const score = questions.filter((q) => picked[q.id] === q.right).length;
-  const q = questions[index];
-
+  const score = Object.values(log).filter(Boolean).length, done = phase.kind === 'done', marked = phase.kind === 'marked' ? phase : null;
   return (
-    <Scaffold
-      bodyClassName={styles.body}
-      appBar={<div className={cols.appBar}><Header title={t('share_preview_title')} theme={theme} onBack={() => nav.pop()} position="static" /></div>}
-    >
-      <div className={styles.content}>
-        <p className={styles.note}>{t('share_preview_note')}</p>
-        {!done && q && (
-          <ShareQuestion
-            index={index}
-            total={questions.length}
-            body={q.body || '…'}
-            options={q.options.map((o) => ({ id: o.id, body: o.body || '…' }))}
-            seconds={draft.seconds}
-            deadline={deadline}
-            busy={false}
-            onAnswer={answer}
-          />
-        )}
-        {done && (
-          <section className={styles.result} aria-live="polite">
-            <p className={styles.score}>{t('share_result_title', { c: score, n: questions.length })}</p>
-            <ol className={styles.review}>
-              {questions.map((item) => (
-                <li key={item.id}>
-                  <p className={styles.reviewQ}>{item.body}</p>
-                  <ul>
-                    {item.options.map((o) => (
-                      <li key={o.id} className={o.id === item.right ? styles.right : o.id === picked[item.id] ? styles.wrong : undefined}>
-                        {o.body}{o.id === picked[item.id] ? ` (${t('share_your_answer')})` : ''}
-                      </li>
-                    ))}
-                    {picked[item.id] === null && <li className={styles.wrong}>{t('share_no_answer')}</li>}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-            <div className={styles.row2}>
-              <button type="button" className={actions.primary} onClick={() => nav.pop()}>{t('share_back_to_edit')}</button>
-              <button type="button" className={actions.secondary} onClick={again}>{t('share_preview_again')}</button>
-            </div>
-          </section>
-        )}
-      </div>
-    </Scaffold>
+    <div className={styles.frame} data-done={done || undefined}>
+      <PlayStage
+        topic={title || t('share_preview_title')} title={title || t('share_preview_title')} badge={t('share_preview_badge')} playing={here && !done && total > 0}
+        between={phase.kind === 'card' && q ? { n: i + 1, total } : null} total={done ? 0 : total} at={i} log={log}
+        clock={phase.kind === 'open' ? { left: Math.max(0, phase.endsAt - now), total: draft.seconds * 1000 } : null} endsAt={phase.kind === 'open' ? phase.endsAt : null}
+        onLeave={() => nav.pop()} leaveLabel={t('share_back_to_edit')}
+      >
+        {!total ? <StageEnd title={t('share_problem_count')}><button type="button" className={stageLook.go} onClick={() => nav.pop()}>{t('share_back_to_edit')}</button></StageEnd>
+          : done ? (
+            <StageResult topic={title} score={`${score}/${total}`} words={t(roundWords(score, total))} best={score === total}>
+              <div className={styles.result}>
+                <p className={styles.note}>{t('share_preview_note')}</p>
+                <button type="button" className={actions.primary} onClick={() => nav.pop()}>{t('share_back_to_edit')}</button>
+                <button type="button" className={actions.secondary} onClick={again}>{t('share_preview_again')}</button>
+                <LookBack items={questions.map((x, n) => ({ id: x.id, question: x.body, answer: x.options.find((o) => o.id === x.right)?.body ?? '', right: log[n] === true }))} />
+              </div>
+            </StageResult>
+          ) : q && (
+            <>
+              <StageQuestion id={q.id} text={q.body || '…'}>
+                <AnswerArea type={QUESTION_TYPE.one} options={q.options.map((o) => ({ options_id: o.id, options_identity: o.body || '…' }))} disabled={false}
+                  picked={marked?.option ? [marked.option] : []} onPick={nothing} text="" onText={nothing} slider={0} onSlider={nothing}
+                  onSend={(d) => answer(d[0].options_id)} reveal={marked ? { correct: [q.right] } : null} t={t} />
+              </StageQuestion>
+              {marked && marked.option === q.right && <StageSaid mark="right" words={null} topic={title} />}
+              {marked && marked.option === null && <TimeUp brief />}
+            </>
+          )}
+      </PlayStage>
+    </div>
   );
 }

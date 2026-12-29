@@ -206,9 +206,9 @@
 .game1 .stage { width: 100%; }
 @container page (min-width: 801px) { .game1 { padding: 20px; box-sizing: border-box; background: var(--surface); } }
 .solo { grid-template-columns: minmax(0, 1fr); padding-right: 16px; }
-.gameTop { position: absolute; inset: 0 0 auto; z-index: 3; display: grid; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 24px; background: linear-gradient(#000b, transparent); }
+.gameTop { position: absolute; inset: 0 0 auto; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 24px; background: linear-gradient(#000b, transparent); }
 .gameHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gameHead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gameHead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .segs { display: flex; gap: 5px; }
 .segs i { flex: 1; height: 5px; border-radius: 3px; background: #fff5; }
 .segs .r { background: #7dffa5; }

@@ -2,7 +2,8 @@
  * Public pages arrive with their words already in them, so a search engine can read them and a slow phone shows them before
  * any code has run. Every other page still waits for the browser: it was never drawn on the server and reads browser storage.
  */
-const PUBLIC = /^\/(?:about|help|instructions|rules|rates|payout|rewards|privacy|terms|play|tonight|practise(?:\/[\w-]+)?|try\/(?:quiz|group)|q\/[\w-]+)?$/;
+const PUBLIC = /^\/(?:index|about|help|instructions|rules|rates|payout|rewards|privacy|terms|play(?:\/[\w-]+)?|tonight|practise(?:\/[\w-]+)?|try\/(?:quiz|group)|q\/[\w-]+)?$/;
+// `/index` is what the live server calls the front page while it draws it; it was drawn empty there.
 export const drawnOnServer = (pathname: string | null) => PUBLIC.test(pathname ?? '');
 
 /**

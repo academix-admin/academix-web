@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.advert_review_queue()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF NOT public._is_examiner(auth.uid()) THEN RETURN jsonb_build_object('status', 'Advert.not_allowed'); END IF;
+  IF NOT public._may('adverts') THEN RETURN jsonb_build_object('status', 'Advert.not_allowed'); END IF;
   RETURN jsonb_build_object('status', 'Advert.ok', 'adverts', coalesce((SELECT jsonb_agg(jsonb_build_object('campaign_id', c.campaign_id, 'title', c.title, 'body', c.body,
       'advertiser', c.advertiser, 'owner', (SELECT users_username FROM users_table u WHERE u.users_id = c.owner_id), 'image_url', c.image_url, 'link_url', c.link_url,
       'cta', c.cta, 'category', c.category, 'placement', c.placement, 'pricing', c.pricing, 'bid', c.bid, 'min_age', c.min_age, 'max_age', c.max_age,

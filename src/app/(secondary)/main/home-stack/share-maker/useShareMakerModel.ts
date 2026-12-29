@@ -163,6 +163,8 @@ export function useShareMakerModel(titleFor: (firstName: string) => string, grou
     setTitle: (v: string) => edit((d) => { d.title = v; }),
     setSeconds: (v: number) => edit((d) => { d.seconds = v; }),
     publish,
+    /** Something outside the draft stopped it (a temporary account could not be made). */
+    fail: (why: string) => setError(why),
     close: async (quizId: string) => {
       const r = await shareService.close(quizId);
       if (!r.ok) setError(errorKey(r.error));

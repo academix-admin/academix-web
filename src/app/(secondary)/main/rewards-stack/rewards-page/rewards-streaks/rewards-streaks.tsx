@@ -459,6 +459,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
         closeOnBackdrop={true}
         layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
       />
+      {todaysFact.view}
       <div className={styles.titleRow}>
         <h2 className={`${applyTheme(styles, 'dailyStreaksTitle')}`}>{t('streaks_text')}</h2>
         <button type="button" className={styles.infoButton} onClick={openRewardInfo} aria-label={t('st_how')}>
@@ -495,7 +496,6 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
             </button>
           </div>
         </div>
-        {todaysFact.view}
         <div className={styles.daysContainer}>
           <DaysRow
             days={dailyStreaks}

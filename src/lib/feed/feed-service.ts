@@ -3,11 +3,12 @@ import { quizLook } from '@/lib/pictures/looks';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import type { SealKind } from '@/components/Seal/Seal';
 import { draftPayload, type DraftQuiz } from '@/lib/share/share-rules';
-import { feedTitle, type FeedAnswer, type FeedCard, type FeedDress, type FeedEvent, type FeedMode, type FeedQuiz, type FeedTopic } from './feed-rules';
+import { feedTitle, tasted, type Taste, type FeedAnswer, type FeedCard, type FeedDress, type FeedEvent, type FeedMode, type FeedQuiz, type FeedTopic } from './feed-rules';
 
 /** The feed's server calls (`feed_*`, supabase-export/schema/_feed_01_quiz_feed.sql). Accounts only. */
 export type FeedPerson = { id: string; username: string; name: string; image: string | null; quizzes: number; seal?: SealKind; following: boolean };
-export type FeedFound = { rising: boolean; state?: string | null; quizzes: FeedQuiz[]; people: FeedPerson[] };
+export type FeedTopicFound = { id: string; name: string; image: string | null };
+export type FeedFound = { rising: boolean; state?: string | null; quizzes: FeedQuiz[]; people: FeedPerson[]; topics?: FeedTopicFound[] };
 export type FeedCheckItem = { id: string; topic: string; subject: string; question: string; options: { text: string; correct: boolean }[]; note: string | null };
 export type FeedAskedItem = { id: string; title: string; topic: string; scene: string; username: string; seal: SealKind; questions: { body: string; note: string | null; options: { text: string; correct: boolean }[] }[] };
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -52,9 +53,16 @@ export const feedService = {
 
 /** What the server has not heard yet, kept on this device so a closed tab or a dead network loses nothing. */
 export type FeedWant = { quiz: string; do: 'like' | 'save' | 'follow' };
-const SEEN = 'ax:feed-answered', WANT = 'ax:feed-want';
+const SEEN = 'ax:feed-answered', WANT = 'ax:feed-want', TASTE = 'ax:feed-taste';
 const key = (usersId: string) => `ax:feed-events:${usersId}`;
 export const feedDevice = {
+  /** A visitor's subjects, on this phone only. */
+  taste(): Taste {
+    try { const v = JSON.parse(localStorage.getItem(TASTE) ?? '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
+  },
+  addTaste(subject: string | null | undefined, by: number) {
+    if (subject) try { localStorage.setItem(TASTE, JSON.stringify(tasted(feedDevice.taste(), subject, by))); } catch { /* the feed stays everybody's */ }
+  },
   read(usersId: string): FeedEvent[] {
     try { const v = JSON.parse(localStorage.getItem(key(usersId)) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
   },

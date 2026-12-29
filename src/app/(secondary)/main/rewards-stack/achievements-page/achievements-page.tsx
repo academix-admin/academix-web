@@ -39,8 +39,7 @@ export default function AchievementsPage() {
         {goals ? (
           <>
             <div className={styles.side}><LeadCard held={goals} scene="music" line={t('gl_medals_of', { n: String(won), total: String(all) })} onCollect={() => collect()} /></div>
-            <section className={`${styles.section} ${styles.case}`} aria-labelledby="gl-medals">
-              <div className={styles.top}><h2 id="gl-medals">{t('gl_medals')}</h2></div>
+            <section className={`${styles.section} ${styles.case}`} aria-label={t('gl_medals')}>
               <ul className={styles.medals}>
                 {medals.map((g) => (
                   <li key={g.key}>

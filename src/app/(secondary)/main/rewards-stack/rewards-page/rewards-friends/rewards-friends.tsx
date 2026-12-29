@@ -91,8 +91,15 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
   };
 
   const queryFriends = useCallback(async (cursor: { at: string; id: string } | undefined, text: string) => {
+    if (text.trim() && !cursor) {
+      // A name is looked for everywhere: a friend, someone who asked, or someone to add, whichever tab is open.
+      const all = await Promise.all([tab, ...TABS.filter((x) => x !== tab)].map((x) => friendsService.list(x, null, text)));
+      if (all.every((r) => !r.ok)) throw new Error('friends_list');
+      const seen = new Set<string>();
+      return { data: all.flatMap((r) => (r.ok ? r.data.rows : [])).filter((f) => !seen.has(f.users_id) && Boolean(seen.add(f.users_id))) };
+    }
     const r = await friendsService.list(tab, cursor ?? null, text);
-    if (!r.ok) return { data: [] };
+    if (!r.ok) throw new Error('friends_list');
     const last = r.data.rows[r.data.rows.length - 1];
     return { data: r.data.rows, cursor: r.data.more && last ? { at: last.at, id: last.users_id } : undefined };
   }, [tab]);
@@ -198,7 +205,7 @@ export default function RewardsFriends({ onStateChange }: ComponentStateProps) {
           { text: t('fr_cancel_text'), variant: 'secondary', onClick: () => removeDialog.close() },
           {
             text: t('fr_remove'),
-            variant: 'primary',
+            variant: 'danger',
             onClick: () => {
               const f = pendingRemove;
               removeDialog.close();

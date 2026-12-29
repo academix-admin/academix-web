@@ -63,18 +63,7 @@ const cspHeaderName = process.env.CSP_ENFORCE === 'true'
   ? 'Content-Security-Policy'
   : 'Content-Security-Policy-Report-Only';
 
-/**
- * The first address keeps working after the move to our own (the default in src/lib/site-url.ts too): its pages go to the same page there. Not /api
- * (the apps already installed call it), nor /.well-known (what lets those apps open our links).
- */
-const OLD_HOST = 'academix-web.vercel.app';
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.academix4u.com').replace(/\/+$/, '');
-const moved = SITE !== '' && !SITE.endsWith(OLD_HOST);
-
 const nextConfig: NextConfig = {
-  async redirects() {
-    return moved ? [{ source: '/:path((?!api/|_next/|\\.well-known/).*)', has: [{ type: 'host' as const, value: OLD_HOST }], destination: `${SITE}/:path`, permanent: false }] : [];
-  },
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -91,6 +80,12 @@ const nextConfig: NextConfig = {
       // Photos of people who signed in with Google; without it next/image refuses them.
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
+  },
+  // The drawn link previews read these from disk; Vercel only packs files it is told about.
+  outputFileTracingIncludes: { '/card/[kind]/[id]': ['./public/scenes/*.svg', './public/icon-192.png', './src/app/_share/*.ttf', './src/app/_share/*.woff'] },
+  // A shared quiz lived at /q/<code> until 29 Dec 2026. Every link sent before then still opens, with who sent it.
+  async redirects() {
+    return [{ source: '/q/:code', destination: '/play/:code', permanent: true }];
   },
   async headers() {
     return [

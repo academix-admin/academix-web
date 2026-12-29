@@ -1,7 +1,6 @@
 # _staff_01_jobs: people on the team who are not administrators (29 Dec 2026)
 
-> **Not applied yet.** Passes on the local copy (applied, tested, rolled back, applied again). Before applying: run the precheck and
-> compare each md5 with the mirror. Then change the `magic_link` email (`build_templates.py --apply --only magic_link`), then deploy management.
+> **Applied 29 Dec 2026** (owner: "yes, put it live"), after all 13 live functions matched the mirror. The `magic_link` email was changed and management deployed the same hour. Undo: `_staff_01_jobs.rollback.sql`.
 
 An administrator gives a person jobs, on the Team tab of the management site. The database lets them see and decide only those.
 

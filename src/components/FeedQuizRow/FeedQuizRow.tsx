@@ -11,7 +11,7 @@ import styles from './FeedQuizRow.module.css';
 export default function FeedQuizRow({ quiz: q, note, onOpen }: { quiz: FeedQuiz; note?: string; onOpen: () => void }) {
   const { t, lang } = useLanguage();
   const maker = q.maker.official ? 'Academix' : q.maker.username;
-  const facts = [t(q.questions === 1 ? 'fd_question' : 'fd_questions', { n: String(q.questions) }), q.plays > 0 ? t('fd_plays', { n: short(q.plays, lang) }) : null];
+  const facts = [t(q.questions === 1 ? 'fd_question' : 'fd_questions', { n: String(q.questions) }), q.plays > 0 ? t(q.plays === 1 ? 'fd_plays_one' : 'fd_plays', { n: short(q.plays, lang) }) : null];
   return (
     <button type="button" className={styles.row} onClick={onOpen}>
       <span className={styles.pic}><FeedScene scene={q.scene} still /></span>

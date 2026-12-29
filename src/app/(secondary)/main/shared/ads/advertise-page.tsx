@@ -8,10 +8,12 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import FeedScene from '@/components/FeedScene/FeedScene';
 import PicturePicker from '@/components/PicturePicker/PicturePicker';
+import Room from '@/components/Room/Room';
 import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
 import { useAdDashboard, naira, type AdCategory } from './use-ad-dashboard';
 import styles from './ads.module.css';
@@ -46,6 +48,7 @@ export default function AdvertisePage() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
+  const { add: canAdd } = useOpen();
   const nav = useNav();
   const location = useLocation();
   const editId = (location?.params?.id as string | undefined) ?? null;
@@ -126,7 +129,9 @@ export default function AdvertisePage() {
     { id: 'words', name: t('ads_s_words'), title: t('ads_q_words'), ready: d.title.trim().length > 0 && linkFine(d.link), problem: t(d.title.trim() ? 'ads_link_bad' : 'ads_p_title'), summary: d.title.trim(),
       body: <div className={styles.section}>
         <TextInput id="ads-title" name="ads-title" label={t('ads_title_label')} hint={t('ads_title_hint')} value={d.title} onChange={(v) => put({ title: v })} maxLength={80} classNames={authFieldClasses('default')} />
-        <TextInput id="ads-body" name="ads-body" label={t('ads_body_label')} hint={t('ads_body_hint')} value={d.body} onChange={(v) => put({ body: v })} maxLength={300} classNames={authFieldClasses('default')} />
+        <label className={styles.areaLabel} htmlFor="ads-body">{t('ads_body_label')}</label>
+        <textarea id="ads-body" className={styles.area} rows={3} maxLength={300} placeholder={t('ads_body_hint')} value={d.body} onChange={(e) => put({ body: e.target.value })} />
+        <Room used={d.body.length} of={300} />
         <TextInput id="ads-link" name="ads-link" label={t('ads_link_label')} hint={t('ads_link_hint')} value={d.link} onChange={(v) => put({ link: v })} maxLength={300} inputMode="url"
           classNames={authFieldClasses(linkFine(d.link) ? 'default' : 'error')} />
         {d.link.trim() && <TextInput id="ads-cta" name="ads-cta" label={t('ads_cta_label')} hint={t('ads_cta_hint')} value={d.cta} onChange={(v) => put({ cta: v })} maxLength={24} classNames={authFieldClasses('default')} />}
@@ -147,7 +152,7 @@ export default function AdvertisePage() {
         <TextInput id="ads-bid" name="ads-bid" label={t('ads_own_amount')} hint={t('ads_bid_hint', { min: naira(minBid, lang) })} value={d.bid} onChange={(v) => put({ bid: money(v) })} inputMode="decimal" maxLength={8}
           classNames={authFieldClasses(d.bid && bid < minBid ? 'error' : 'default')} />
       </div> },
-    { id: 'money', name: t('ads_s_money'), title: t('ads_q_money'), note: t('ads_n_money'), ready: shortBy === 0 && (fund === 0 || fund >= minFund),
+    { id: 'money', name: t('ads_s_money'), title: t('ads_q_money'), note: t('ads_n_money'), ready: shortBy === 0 && (fund === 0 || fund >= minFund), said: shortBy > 0,
       problem: shortBy > 0 ? t('ads_short', { amount: naira(shortBy, lang) }) : t('ads_too_small', { min: naira(minFund, lang) }), summary: fund ? naira(fund, lang) : balance > 0 ? t('ads_from_balance', { amount: naira(balance, lang) }) : t('ads_later'),
       body: <div className={styles.section}>
         <ChoiceChips<number> label={t('ads_fund_label')} options={SPEND.filter((s) => s >= minFund).map((s) => ({ value: s, label: naira(s, lang) }))} value={SPEND.includes(fund) ? fund : null} onChange={(v) => put({ fund: String(v) })} classNames={chip} />
@@ -159,8 +164,8 @@ export default function AdvertisePage() {
         </div>
         {shortBy > 0 && (
           <div className={styles.short}>
-            <p>{t('ads_short', { amount: naira(shortBy, lang) })}</p>
-            <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>
+            <p>{t('ads_short', { amount: naira(shortBy, lang) })}{!canAdd && ` ${t('ads_add_soon')}`}</p>
+            {canAdd && <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>}
           </div>
         )}
       </div> },

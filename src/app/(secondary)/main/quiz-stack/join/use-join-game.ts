@@ -12,6 +12,7 @@ import { useActiveQuiz } from '@/lib/stacks/active-quiz-stack';
 import { poolsSubscriptionManager } from '@/lib/managers/PoolsQuizTopicSubscriptionManager';
 import { ChallengeModel, UserDisplayQuizTopicModel } from '@/models/user-display-quiz-topic-model';
 import { TransactionModel } from '@/models/transaction-model';
+import { naira } from '../../shared/ads/use-ad-dashboard';
 import type { PinData } from '@/models/pin-data';
 import { joinGame, type JoinOutcome } from '@/lib/play/game-service';
 import { joinFailureKey } from '../join-words';
@@ -135,10 +136,13 @@ export function useJoinGame(game: GameToJoin | null, on: { joined: (quiz: UserDi
     }
   };
   // The PIN page calls back after it has gone; it must reach the latest game, not the one it opened with.
+  const whatRef = useRef<string | undefined>(undefined);
+  whatRef.current = game ? t('pin_join', { topic: game.topic, amount: naira(price, lang) }) : undefined;
   const sendRef = useRef(send);
   sendRef.current = send;
   useProvideObject<PinData>('pin_controller', () => ({
     inUse: game !== null,
+    get what() { return whatRef.current; },
     action: async (pin: string) => { sheet.open(); await sendRef.current(pin); },
   }), { scope: 'pin_scope', dependencies: [game === null] });
 

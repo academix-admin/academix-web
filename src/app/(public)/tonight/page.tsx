@@ -8,10 +8,10 @@ type Props = { searchParams: Promise<{ ref?: string | string[] }> };
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)?.replace(/^@/, '');
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const g = await readTonight('en', one((await searchParams).ref));
+  const ref = one((await searchParams).ref), g = await readTonight('en', ref);
   const title = g?.topic ? (g.from ? `${g.from.name} is playing ${g.topic} tonight` : `Tonight's game: ${g.topic}`) : "Tonight's game on Academix";
   const description = 'A live quiz for coins, every evening at 8pm. Join in.';
-  return pageMeta({ title, description, path: '/tonight' });
+  return pageMeta({ title, description, path: '/tonight', link: g?.from ? `/tonight?ref=${g.from.username}` : undefined, picture: g?.topic ? `/card/tonight/${g.from?.username ?? '-'}` : undefined });
 }
 
 export default async function Page({ searchParams }: Props) {

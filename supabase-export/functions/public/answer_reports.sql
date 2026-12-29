@@ -12,7 +12,7 @@ AS $function$
 -- the marked one, its explanation and source, every report, and how many settled paid games used it.
 DECLARE v_user uuid := auth.uid();
 BEGIN
-  IF NOT public._is_examiner(v_user) THEN
+  IF NOT public._may('questions') THEN
     RETURN jsonb_build_object('status', 'Report.not_allowed');
   END IF;
   RETURN jsonb_build_object('status', 'Report.list', 'questions', COALESCE((

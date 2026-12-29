@@ -12,7 +12,7 @@ AS $function$
 -- and what Academix would pay. A member whose prize is held or voided by a prize check is not paid.
 DECLARE v_user uuid := auth.uid();
 BEGIN
-  IF NOT public._is_examiner(v_user) THEN
+  IF NOT public._may('questions') THEN
     RETURN jsonb_build_object('status', 'Report.not_allowed');
   END IF;
   RETURN (

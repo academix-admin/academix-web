@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Scaffold, useNav, useLocation, usePageLifecycle } from '@academix-admin/navigation-stack';
+import { useDialog } from '@academix-admin/dialog-viewer';
+import { dialogLayout } from '@/styles/dialog-layout';
 import { Header } from '@academix-admin/header';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -27,6 +29,7 @@ export default function AdvertDetail() {
   nav.title(a?.title ?? t('ads_mine_title'));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(false);
+  const ending = useDialog();
 
   const setStatus = async (s: 'live' | 'paused' | 'ended') => {
     if (!a || busy) return;
@@ -65,9 +68,12 @@ export default function AdvertDetail() {
               <button type="button" className={styles.inline} onClick={() => void nav.push('advertise_page', { id: a.campaign_id })}>{t('ads_change')}</button>
               {a.status === 'live' && <button type="button" className={styles.quietBtn} disabled={busy} onClick={() => void setStatus('paused')}>{t('ads_pause')}</button>}
               {a.status === 'paused' && <button type="button" className={styles.quietBtn} disabled={busy} onClick={() => void setStatus('live')}>{t('ads_run')}</button>}
-              {a.status !== 'ended' && <button type="button" className={styles.quietBtn} disabled={busy} onClick={() => void setStatus('ended')}>{t('ads_end')}</button>}
+              {a.status !== 'ended' && <button type="button" className={styles.quietBtn} disabled={busy} onClick={() => ending.open()}>{t('ads_end')}</button>}
             </div>
             <p className={styles.sub}>{t('ads_end_note')}</p>
+            <ending.DialogViewer historyRoute="advert-end" title={t('ads_end_ask')} message={t('ads_end_ask_note')} showCancel={false} closeOnBackdrop
+              buttons={[{ text: t('cancel_text'), variant: 'secondary', onClick: () => ending.close() }, { text: t('ads_end'), variant: 'danger', onClick: () => { ending.close(); void setStatus('ended'); } }]}
+              layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }} />
           </>
         )}
       </div>

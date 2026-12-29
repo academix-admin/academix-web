@@ -92,7 +92,7 @@ export default function QuizPageTitle({ onStateChange, search }: ComponentStateP
           p_after_quiz_topics: after.toJson(),
           p_search_key: text || null,
         });
-        if (error || !data) return { data: [] };
+        if (error || !data) throw error ?? new Error('no answer');     // said as a failure, not as "nothing found"
         const rows = (data as BackendUserDisplayQuizTopicModel[]).map((r) => new UserDisplayQuizTopicModel(r));
         const last = rows[rows.length - 1];
         return { data: rows, cursor: last ? new PaginateModel({ sortId: last.sortCreatedId }) : undefined };
@@ -111,7 +111,7 @@ export default function QuizPageTitle({ onStateChange, search }: ComponentStateP
           p_after_quiz_topics: after.toJson(),
           p_search_key: text || null,
         });
-        if (error || !data) return { data: [] };
+        if (error || !data) throw error ?? new Error('no answer');     // said as a failure, not as "nothing found"
         const rows = (data as BackendUserDisplayQuizTopicModel[]).map((r) => new UserDisplayQuizTopicModel(r));
         const last = rows[rows.length - 1];
         return { data: rows, cursor: last ? new PaginateModel({ sortId: last.sortCreatedId }) : undefined };
@@ -264,7 +264,7 @@ export default function QuizPageTitle({ onStateChange, search }: ComponentStateP
         }}
         loadingProp={{ view: <PageLoading /> }}
         noResultProp={{ view: <NoResultsView text={t('no_result_text')} /> }}
-        errorProp={{ view: <ErrorView text={t('error_occurred')} /> }}
+        errorProp={{ view: <ErrorView text={t('cf_load_failed')} /> }}
         layoutProp={{
           gapBetweenSearchAndContent: '12px',
           searchBackground: 'var(--bg)',
@@ -452,6 +452,7 @@ function QuizSearchSection({
         localDataDeps={localDataDeps}
         queryData={queryData}
         onRemoveDuplicateBy={(m) => m.topicsId}
+        minQueryLength={1}
         onResult={setResults}
       >
         {({ results }) => renderResults(results.map((r) => r.data))}

@@ -5,7 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { CheckIcon, CloseIcon } from '@/components/Icons/Icons';
 import { Between, CARD_MS, TimeUp } from '@/components/PlayStage/Moment';
 import { feedSound } from '@/lib/feed/feed-sound';
-import type { useSharePlayModel } from '@/app/(public)/q/[code]/useSharePlayModel';
+import type { useSharePlayModel } from '@/app/(public)/play/[code]/useSharePlayModel';
 import type { FeedAnswer } from '@/lib/feed/feed-rules';
 import type { ShareStep } from '@/lib/share/share-service';
 import Burst from '../quiz-feed/burst';

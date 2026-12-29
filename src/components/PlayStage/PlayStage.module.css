@@ -1,10 +1,10 @@
 /* Answering a question, anywhere: the topic's moving picture edge to edge, the words and answers on it. As the feed (quiz-feed.module.css):
    white on a dark wash in both themes. What comes after a round sits on a panel in the person's own theme. */
-.stage { --hot: #ffd23e; position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #0b1511; color: #fff; }
+.stage { --hot: #ffd23e; position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: #0b1511; color: #fff; }
 .pic { position: absolute; inset: 0; }
 .stage::before { content: ''; position: absolute; inset: auto 0 0; z-index: 1; height: 80%; background: linear-gradient(transparent, #0009 28%, #000c 54%, #000e); pointer-events: none; }
 
-.top { position: relative; z-index: 4; display: grid; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 22px; background: linear-gradient(#000b, transparent); }
+.top { position: relative; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 22px; background: linear-gradient(#000b, transparent); }
 .head { display: flex; align-items: center; gap: 4px; }
 .head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; text-shadow: 0 1px 5px #000a; }
 .badge { flex: none; margin-right: 4px; padding: 4px 10px; border-radius: 20px; background: var(--hot); color: #0c2413; font-size: 13px; font-weight: 800; }
@@ -22,7 +22,7 @@
 .low i { background: #ff8d80; }
 .low b { color: #ffb3a9; }
 .run { justify-self: start; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: #000a; font-size: 15px; font-weight: 800; animation: pop 0.35s; }
-.run span { display: flex; align-items: end; gap: 3px; }
+.run span { display: flex; align-items: flex-end; gap: 3px; }
 .run i { width: 6px; height: 12px; border-radius: 3px; background: #fff4; }
 .run .lit { height: 17px; background: var(--hot); }
 
@@ -80,10 +80,10 @@
 .typed::placeholder { color: #5b6a62; font-weight: 500; }
 .was { margin: 0; padding: 12px 16px; border-radius: 16px; background: #1f8a3f; font-size: 17px; font-weight: 800; }
 
-.go { width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; color: #0c2413; font: inherit; font-size: 17px; font-weight: 800; text-shadow: none; cursor: pointer; transition: transform 0.12s; }
+.go { box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; color: #0c2413; font: inherit; font-size: 17px; font-weight: 800; text-shadow: none; cursor: pointer; transition: transform 0.12s; }
 .go:active { transform: scale(0.98); }
 .go:disabled { background: #ffffff38; color: #ffffffb0; cursor: default; }
-.soft { width: 100%; min-height: 50px; border: 0; border-radius: 16px; background: #ffffff24; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.soft { box-sizing: border-box; width: 100%; min-height: 50px; border: 0; border-radius: 16px; background: #ffffff24; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 
 /* Practice only: what to learn from it, then on. */
 .learn { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: #000b; text-shadow: none; }

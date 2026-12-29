@@ -16,7 +16,7 @@
 .head { display: grid; gap: 6px; }
 .head h2 { margin: 0; color: var(--ink); font-size: clamp(26px, 7cqw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; outline: none; }
 .head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
-.problem, .head .problem { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger); font-weight: 600; }
+.problem, .head .problem { scroll-margin: 24px 0 calc(110px + var(--nav-height, 80px)); margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-soft, var(--sunken)); color: var(--danger); font-weight: 600; }
 .rows { margin: 0 -16px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .rows li { border-bottom: 1px solid var(--line); }
 .rows button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -24,7 +24,8 @@
 .rows button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .rows svg { flex: none; color: var(--faint); }
 .rowName { flex: none; color: var(--muted); font-size: 15px; }
-.rowValue, .rowMissing { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+/* An answer is read in full: two lines and more rather than a cut one (an account's last digits were hidden before a withdrawal). */
+.rowValue, .rowMissing { flex: 1; min-width: 0; font-weight: 700; line-height: 1.3; text-align: right; overflow-wrap: anywhere; }
 .rowMissing { color: var(--danger); }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @container page (min-width: 560px) { .tiles:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

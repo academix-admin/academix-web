@@ -30,7 +30,8 @@ export default function DeviceSessions() {
   const { here, others, total, unused, places } = state;
   const elsewhere = Math.max(0, total - (here ? 1 : 0));
   const [wrong, setWrong] = useState(false), [moreFailed, setMoreFailed] = useState(false);
-  const all = useDialog();
+  const ask = useDialog(), [asking, setAsking] = useState<'all' | 'unused' | Device>('all');
+  const askFirst = (what: typeof asking) => { setAsking(what); ask.open(); };
 
   const act = async (what: Promise<boolean>) => { setWrong(false); setWrong(!(await what)); };
   const next = useRef(async () => {});
@@ -63,7 +64,7 @@ export default function DeviceSessions() {
               <h2>{here ? name(here) : t('this_device')}</h2>
               <p>{here && placeOf(here) ? t('dev_this_place', { place: placeOf(here) }) : t('this_device')}</p>
               <span role="status">{elsewhere ? count('dev_also_open', elsewhere) : t('sec_open_here')}</span>
-              {elsewhere > 0 && <button type="button" onClick={() => all.open()}>{t('dev_end_others')}</button>}
+              {elsewhere > 0 && <button type="button" onClick={() => askFirst('all')}>{t('dev_end_others')}</button>}
             </div>
           </PictureCard>
         </div>
@@ -71,7 +72,7 @@ export default function DeviceSessions() {
           <div className={styles.head}><h2 id="dev-others">{t('dev_others')}</h2><p>{t(others.length || elsewhere ? 'dev_others_note' : 'dev_none')}</p></div>
           {(wrong || state.failed) && <p className={styles.wrong} role="alert">{t('dev_failed')}</p>}
           {unused > 0 && (
-            <div className={styles.unused}><b>{count('dev_unused', unused)}</b><button type="button" onClick={() => void act(endUnused())}>{t(unused === 1 ? 'dev_end_unused_one' : 'dev_end_unused')}</button></div>
+            <div className={styles.unused}><b>{count('dev_unused', unused)}</b><button type="button" onClick={() => askFirst('unused')}>{t(unused === 1 ? 'dev_end_unused_one' : 'dev_end_unused')}</button></div>
           )}
           {others.length > 0 && (
             <ul className={styles.list}>
@@ -79,7 +80,7 @@ export default function DeviceSessions() {
                 <li key={d.id}>
                   <span className={styles.icon} aria-hidden="true">{deviceKind(d) === 'phone' ? <PhoneIcon /> : <ComputerIcon />}</span>
                   <div><b>{name(d)}</b><span>{[placeOf(d), ago(d.used_at, lang)].filter(Boolean).join(', ')}</span></div>
-                  <button type="button" aria-label={t('dev_end_label', { device: name(d) })} onClick={() => void act(endOne(d))}>{t('log_out')}</button>
+                  <button type="button" aria-label={t('dev_end_label', { device: name(d) })} onClick={() => askFirst(d)}>{t('log_out')}</button>
                 </li>
               ))}
             </ul>
@@ -89,13 +90,13 @@ export default function DeviceSessions() {
             : <div ref={end} className={styles.end} role="status" aria-label={t('loading')}><i aria-hidden="true" /></div>)}
         </section>
       </div>
-      <all.DialogViewer
+      <ask.DialogViewer
         historyRoute="devices-end-others"
-        title={t('dev_end_others_ask')}
-        message={count('dev_end_others_note', elsewhere)}
+        title={asking === 'all' ? t('dev_end_others_ask') : asking === 'unused' ? t('dev_end_unused_ask') : t('dev_end_one_ask', { device: name(asking) })}
+        message={asking === 'all' || asking === 'unused' ? count('dev_end_others_note', asking === 'all' ? elsewhere : unused) : t('dev_end_one_note')}
         buttons={[
-          { text: t('cancel_text'), variant: 'secondary', onClick: () => all.close() },
-          { text: t('dev_end_others'), variant: 'danger', onClick: () => { all.close(); void act(endOthers()); } },
+          { text: t('cancel_text'), variant: 'secondary', onClick: () => ask.close() },
+          { text: t(asking === 'all' ? 'dev_end_others' : 'log_out'), variant: 'danger', onClick: () => { ask.close(); void act(asking === 'all' ? endOthers() : asking === 'unused' ? endUnused() : endOne(asking)); } },
         ]}
         showCancel={false} closeOnBackdrop
         layoutProp={{ ...dialogLayout, margin: '16px', maxWidth: '420px', borderRadius: '16px' }}

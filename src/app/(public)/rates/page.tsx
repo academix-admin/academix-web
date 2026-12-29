@@ -8,6 +8,7 @@ import tool from '@/components/Guide/tool.module.css';
 import { CheckIcon, ChevronDownIcon } from '@/components/Icons/Icons';
 import PageLoading from '@/components/Skeleton/PageLoading';
 import { useLanguage } from '@/context/LanguageContext';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { publicList } from '@/lib/public-lists';
 import PayCard from '../../(secondary)/main/payment-stack/pay-flow/pay-card';
 import { sumOf, typedAmount, type Terms } from '../../(secondary)/main/payment-stack/pay-flow/pay-money';
@@ -24,7 +25,7 @@ type Way = { payment_method_id: string; payment_method_identity: string; payment
 export default function Rates({ searchParams }: { searchParams: Promise<Partial<GuideParams>> }) {
   const view = useGuide(searchParams), { t } = useLanguage();
   return (
-    <Guide view={view} header={t('rates_text')} title={t('ra_title')} line={t('ra_line')} place="guide_rates">
+    <Guide view={view} header={t('rates_text')} title={t('rates_title')} line={t('ra_line')} place="guide_rates">
       <Converter />
     </Guide>
   );
@@ -36,7 +37,8 @@ const Mark = ({ image, name, size }: { image: string | null; name: string; size:
 
 function Converter() {
   const { t, lang } = useLanguage();
-  const [side, setSide] = useState<Side>('buy'), [lists, setLists] = useState<Partial<Record<Side, Wallet[]>>>({}), [failed, setFailed] = useState(false), [tries, setTries] = useState(0);
+  const open = useOpen(), [chosen, setSide] = useState<Side | null>(null), side: Side = chosen ?? (open.add || !open.out ? 'buy' : 'sell');
+  const [lists, setLists] = useState<Partial<Record<Side, Wallet[]>>>({}), [failed, setFailed] = useState(false), [tries, setTries] = useState(0);
   const [currency, setCurrency] = useState<string | null>(null), [picking, setPicking] = useState(false), [typed, setTyped] = useState<string | null>(null);
   const [ways, setWays] = useState<{ of: string; list: Way[] } | null>(null);
   const list = lists[side];
@@ -58,7 +60,7 @@ function Converter() {
 
   const pick = (s: Side) => { setSide(s); setTyped(null); setPicking(false); };
   const head = <div className={tool.switch} role="tablist" aria-label={t('ra_which')}>{(['buy', 'sell'] as const).map((s) => <button key={s} type="button" role="tab" aria-selected={side === s} onClick={() => pick(s)}>{t(s === 'buy' ? 'ra_in' : 'ra_out')}</button>)}</div>;
-  if (!w) return <div className={tool.tool}>{head}{failed ? <ErrorView text={t('ra_failed')} buttonText={t('try_again')} onButtonClick={() => setTries(tries + 1)} /> : <PageLoading rows={4} onRetry={() => setTries(tries + 1)} />}</div>;
+  if (!w) return <div className={tool.tool}>{head}{failed ? <ErrorView text={t('rates_failed')} buttonText={t('try_again')} onButtonClick={() => setTries(tries + 1)} /> : <PageLoading rows={4} onRetry={() => setTries(tries + 1)} />}</div>;
 
   const terms: Terms = { rate: w[`payment_wallet_${side}_rate`], min: w[`payment_wallet_${side}_min`], fee: w[`payment_wallet_${side}_fee`], flat: w[`payment_wallet_${side}_fee_flat`] ?? 0, feeType: w[`payment_wallet_${side}_rate_type`] };
   const shown = typed ?? String(Math.max(1000, terms.min)), amount = Number(shown) || 0, cur = w.payment_wallet_currency;
@@ -78,7 +80,7 @@ function Converter() {
           <h2>{t(side === 'buy' ? 'ra_ways_in' : 'ra_ways_out')}</h2>
           <ul className={tool.list}>{ways.list.map((m) => <li key={m.payment_method_id}><div><Mark image={m.payment_method_image} name={m.payment_method_identity} size={32} /><span className={tool.words}><b>{m.payment_method_identity}</b>{m.payment_method_network && <small>{m.payment_method_network}</small>}</span></div></li>)}</ul>
         </>}
-        <p>{t('ra_note')}</p>
+        <p>{t('rates_note')}</p>
       </>}
     </div>
   );

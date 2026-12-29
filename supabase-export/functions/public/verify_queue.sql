@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.verify_queue(p_limit integer DEFAULT 20)
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF NOT _is_examiner(auth.uid()) THEN RETURN '{"status": "Verify.not_allowed"}'; END IF;
+  IF NOT public._may('creators') THEN RETURN '{"status": "Verify.not_allowed"}'; END IF;
   RETURN jsonb_build_object('status', 'Verify.ok', 'waiting', (SELECT count(*) FROM verify_request_table WHERE status = 'waiting'),
     'items', coalesce((SELECT jsonb_agg(jsonb_build_object('id', r.verify_request_id, 'kind', r.kind, 'link', r.link, 'number', r.number, 'at', r.created_at, 'code', _verify_code(r.users_id),
         'user', r.users_id, 'name', u.users_names, 'username', u.users_username, 'image', u.users_image, 'mine', r.users_id = auth.uid(),

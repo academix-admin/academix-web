@@ -5,6 +5,7 @@ describe('what is reported', () => {
   it('the place says which page, never which person or game', () => {
     expect(placeOf('/quiz/3f2b8c1a-1111-4222-8333-444455556666')).toBe('/quiz/:id');
     expect(placeOf('/q/ab3dkm9z')).toBe('/q/:code');
+    expect(placeOf('/play/ab3dkm9z')).toBe('/play/:code');
     expect(placeOf('/consent/AbC123')).toBe('/consent/:token');
   });
   it('a lost connection is not a fault', () => {

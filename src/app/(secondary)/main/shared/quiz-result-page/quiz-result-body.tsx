@@ -1,6 +1,5 @@
 'use client';
 
-import { getSiteUrl } from '@/lib/site-url';
 import { Avatar as PersonAvatar } from '@academix-admin/avatar';
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
@@ -13,7 +12,8 @@ import PageLoading from '@/components/Skeleton/PageLoading';
 import ErrorView from '@/components/ErrorView/ErrorView';
 import actions from '@/styles/actions.module.css';
 import styles from './quiz-result-page.module.css';
-import { withRef } from '@/lib/share/share-link';
+import { useToast } from '@academix-admin/toast';
+import { shareLink } from '@/app/(public)/practise/share';
 import { QuizReview } from './quiz-review';
 import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
 
@@ -24,7 +24,7 @@ import SponsoredCard from '@/components/SponsoredCard/SponsoredCard';
  * _unused/academix-web/quiz-result-v1. Read with get_quiz_result (the server knows who you are) and
  * paged with fetch_pool_members; kept in state-stack per pool.
  */
-type Result = { me: PoolMemberModel; members: PoolMemberModel[]; more: boolean };
+type Result = { me: PoolMemberModel; members: PoolMemberModel[]; more: boolean; topicId?: string | null };
 /** _quiz_04: your prize, when it is being checked or was voided after a review. */
 type Hold = { status: string; amount: number; releaseAt: string | null };
 type Loaded = { data: (Result & { hold?: Hold | null }) | null; error: boolean };
@@ -44,6 +44,7 @@ function spent(seconds: number): string {
 export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; actions?: ReactNode }) {
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
+  const toast = useToast();
   const key = `quiz-result:${poolsId}`;
   const [state, demand, set] = useDemandState<Loaded>({ data: null, error: false }, { key, scope: 'secondary_flow', deps: [key, lang] });
 
@@ -63,7 +64,7 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
       }
       const members = ((data.members ?? []) as BackendPoolMemberModel[]).map((r) => new PoolMemberModel(r))
         .sort((a, b) => a.poolsMembersRank - b.poolsMembersRank);
-      put({ data: { me: new PoolMemberModel(data.quiz), members, more: members.length >= PAGE, hold }, error: false });
+      put({ data: { me: new PoolMemberModel(data.quiz), members, more: members.length >= PAGE, hold, topicId: (data.topics_id as string | undefined) ?? null }, error: false });
     });
   }, [userData, poolsId, lang, demand]);
 
@@ -138,12 +139,11 @@ export function QuizResultBody({ poolsId, actions: slot }: { poolsId: string; ac
           {slot}
           {/* Owner, 23 Dec: growth through sharing. Your result, with a link that brings friends in as yours. */}
           <button type="button" className={styles.challenge} onClick={async () => {
-            const url = withRef(`${getSiteUrl()}/signup`, userData?.usersUsername);
-            const text = t('qr_challenge_text', { place: place(r.me.poolsMembersRank), right: String(r.me.poolsCompletedQuestionTrackerSize), total: String(r.me.challengeQuestionCount) });
-            try {
-              if (navigator.share) await navigator.share({ text, url });
-              else await navigator.clipboard.writeText(`${text} ${url}`);
-            } catch { /* dismissed */ }
+            // The same topic, free and with no account: the friend plays before anything is asked of them.
+            const right = r.me.poolsCompletedQuestionTrackerSize, total = r.me.challengeQuestionCount;
+            const text = t('qr_challenge_text', { place: place(r.me.poolsMembersRank), right: String(right), total: String(total) });
+            const sent = await shareLink(r.topicId ? `/practise/${r.topicId}` : '/practise', text, userData?.usersUsername, r.topicId && right > 0 ? { n: right, total } : null);
+            if (sent === 'copied') toast.show({ id: 'qr-copied', tone: 'success', message: t('share_copied') });
           }}>{t('qr_challenge')}</button>
 
           <section aria-labelledby="qr-everyone" className={styles.everyone}>

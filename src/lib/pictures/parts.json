@@ -142,7 +142,7 @@
   ],
   [
    "music",
-   "music|musique|song|afrobeat|artist|album|singer|chanson|guitar|danc"
+   "music|musique|song|afrobeat|artist|album|singer|chanson|guitar|danc|movie|film|cinema|nollywood|actor|actress|acteur|theatre"
   ],
   [
    "food",
@@ -399,6 +399,14 @@
    ],
    "of": "music",
    "words": "piano|keyboard|notes?\\b|classical|mozart|beethoven|compos|melod|scale\\b|choir|gospel|church music|hymn"
+  },
+  "film": {
+   "name": [
+    "Film clapper",
+    "Clap de cinéma"
+   ],
+   "of": "music",
+   "words": "movies?\\b|films?\\b|cinema|nollywood|hollywood|bollywood|actor|actress|acteur|actrice|theatre|directed|starred|netflix|oscars?\\b|disney|pixar|cartoon|popcorn"
   },
   "plate": {
    "name": [

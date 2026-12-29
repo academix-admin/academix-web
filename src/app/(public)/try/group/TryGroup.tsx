@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { TextInput } from '@academix-admin/forms';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { shareService, shareDevice, sessionKind, ensureGuestSession, quizUrl, type ShareGroup } from '@/lib/share/share-service';
-import QuizCards, { toDraft, startCards, type CardQ } from '../QuizCards';
+import QuizCards from '../QuizCards';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import styles from './try.module.css';
 
@@ -25,12 +26,10 @@ export default function TryGroup() {
   const [kind, setKind] = useState<'none' | 'guest' | 'account' | null>(null);
   const [group, setGroup] = useState<ShareGroup | null>(null);
   const [name, setName] = useState('');
-  const [title, setTitle] = useState('');
-  const [questions, setQuestions] = useState<CardQ[]>(startCards);
   const [making, setMaking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [made, setMade] = useState<string | null>(null);
+  const [made, setMade] = useState<{ code: string; title: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const loadGroup = useCallback(async (id: string) => {
@@ -69,26 +68,17 @@ export default function TryGroup() {
     if (r.ok && r.data.status === 'Group.created' && r.data.group_id) {
       await keepTicket();
       await loadGroup(r.data.group_id);
-      setTitle(t('sg_default_title'));
       setMaking(true);
       return;
     }
     setProblem(t(r.ok && (r.data.status === 'Group.sign_up_to_continue' || r.data.status === 'Group.limit') ? 'tg_next_needs_account' : 'sg_failed'));
   };
 
-  const publish = async () => {
+  const published = async (quiz: { code: string; title: string }) => {
     if (!group) return;
-    setProblem(null);
-    const { draft, problem: p } = toDraft(title, questions);
-    if (p) { setProblem(t(p)); return; }
-    setBusy(true);
-    const r = await shareService.create(draft, group.group_id);
-    setBusy(false);
-    if (!r.ok) { setProblem(t(r.error === 'share_sign_up_to_continue' || r.error === 'share_quiz_limit' ? 'tg_next_needs_account' : 'sg_failed')); return; }
     await keepTicket();
-    setMade(r.data.code);
+    setMade(quiz);
     setMaking(false);
-    setQuestions(startCards());
     await loadGroup(group.group_id);
   };
 
@@ -99,14 +89,14 @@ export default function TryGroup() {
   return (
     <main className={styles.page} data-theme-mode={theme}>
       <header className={styles.top}>
-        <Link href="/" className={styles.brand}>Academix</Link>
+        <Link href="/" className={styles.brand}><Image src="/assets/image/academix-logo.png" alt="" width={36} height={36} />Academix</Link>
         {kind === 'account' ? <Link href="/main" className={styles.topLink}>{t('tg_open_app')}</Link> : <Link href="/login" className={styles.topLink}>{t('tg_log_in')}</Link>}
       </header>
 
-      <section className={styles.hero}>
+      {!making && <section className={styles.hero}>
         <h1 className={styles.h1}>{t('tg_title')}</h1>
         <p className={styles.lead}>{t('tg_lead')}</p>
-      </section>
+      </section>}
 
       {kind === 'guest' && (
         <div className={styles.banner} role="status">
@@ -115,7 +105,9 @@ export default function TryGroup() {
         </div>
       )}
 
-      {!group ? (
+      {group && making ? (
+        <QuizCards title={t('sg_default_title')} groupId={group.group_id} ready={async () => null} onMade={(q) => void published(q)} onLeave={() => setMaking(false)} />
+      ) : !group ? (
         <form className={styles.card} onSubmit={(e) => { e.preventDefault(); void create(); }}>
           <TextInput id="tg-name" name="tg-name" label={t('tg_name_label')} hint={t('sg_new_hint')} value={name} onChange={setName} maxLength={60}
             classNames={authFieldClasses('default')}
@@ -134,27 +126,22 @@ export default function TryGroup() {
               </div>
             )}
             {/* Owner, 23 Dec: the first use is free; the next one is sign-up (everything made comes along). */}
-            {!making && (kind === 'guest' && group.quizzes.length >= 1 ? (
+            {(kind === 'guest' && group.quizzes.length >= 1 ? (
               <Link href="/signup" className={styles.primary} onClick={() => { void keepTicket(); }} style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>{t('tg_next_sign_up')}</Link>
             ) : (
-              <button type="button" className={styles.primary} onClick={() => { setMaking(true); setMade(null); if (!title) setTitle(t('sg_default_title')); }}>{t('sg_make_quiz')}</button>
+              <button type="button" className={styles.primary} onClick={() => { setMaking(true); setMade(null); }}>{t('sg_make_quiz')}</button>
             ))}
           </section>
 
           {made && (
             <section className={styles.made} aria-live="polite">
               <p className={styles.madeTitle}>{t('tg_made')}</p>
-              <p className={styles.link}>{quizUrl(made)}</p>
+              <p className={styles.link}>{quizUrl(made.code)}</p>
               <div className={styles.row2}>
-                <button type="button" className={styles.primary} onClick={() => void copy(quizUrl(made))}>{copied ? t('share_copied') : t('share_copy_link')}</button>
-                <a className={styles.secondary} href={`https://wa.me/?text=${encodeURIComponent(`${title || t('sg_default_title')}: ${quizUrl(made)}`)}`} target="_blank" rel="noopener noreferrer">{t('share_whatsapp')}</a>
+                <button type="button" className={styles.primary} onClick={() => void copy(quizUrl(made.code))}>{copied ? t('share_copied') : t('share_copy_link')}</button>
+                <a className={styles.secondary} href={`https://wa.me/?text=${encodeURIComponent(`${made.title}: ${quizUrl(made.code)}`)}`} target="_blank" rel="noopener noreferrer">{t('share_whatsapp')}</a>
               </div>
             </section>
-          )}
-
-          {making && (
-            <QuizCards title={title} setTitle={setTitle} questions={questions} setQuestions={setQuestions} busy={busy} problem={problem}
-              submitLabel={t('tg_publish')} onSubmit={() => void publish()} t={t} />
           )}
 
           {group.quizzes.length > 0 && (

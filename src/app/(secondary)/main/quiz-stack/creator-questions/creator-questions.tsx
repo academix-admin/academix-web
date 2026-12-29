@@ -115,7 +115,7 @@ export default function CreatorQuestions({ topicsId }: { topicsId: string }) {
             <>
               {q.image && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={styles.qimg} src={q.image} alt="" loading="lazy" />
+                <img className={styles.qimg} src={q.image} alt="" loading="lazy" onError={(e) => { e.currentTarget.hidden = true; }} />
               )}
               <span className={styles.words}>
                 <span className={styles.qtext}>{q.text}</span>

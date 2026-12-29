@@ -14,12 +14,12 @@ const FIRST = 5;
  * The help centre's first page (owner, 28 Dec 2026: "like how fintechs have theirs"): who is here to help, my messages, whether something
  * is slow, and the answers to search. The same on the public Help page and inside the app.
  */
-export default function HelpHome({ data, failed, name, me, onRetry, onArticle, onWrite, onMessages, onTalk }: {
-  data: HelpPublic | null; failed: boolean; name?: string | null; me?: HelpMe | null; onRetry: () => void;
+export default function HelpHome({ data, failed, name, me, all, onAll, onRetry, onArticle, onWrite, onMessages, onTalk }: {
+  data: HelpPublic | null; failed: boolean; name?: string | null; me?: HelpMe | null; /** Every answer is open: the page keeps it, so Back closes it. */ all: boolean; onAll: () => void; onRetry: () => void;
   onArticle: (a: Article) => void; onWrite: (text?: string) => void; onMessages?: () => void; onTalk?: (r: TalkRow) => void;
 }) {
   const { t, lang } = useLanguage();
-  const [find, setFind] = useState(''), [all, setAll] = useState(false);
+  const [find, setFind] = useState('');
   const articles = data?.articles ?? [], team = data?.team ?? [], found = find.trim() ? findArticles(articles, find) : null, wait = waitWords(data?.minutes);
   const row = (a: Article) => <li key={a.slug}><button type="button" className={styles.row} onClick={() => onArticle(a)}><span>{a.title}</span><ChevronRightIcon size={20} /></button></li>;
   return (
@@ -42,7 +42,7 @@ export default function HelpHome({ data, failed, name, me, onRetry, onArticle, o
           {!data ? (failed ? <div className={styles.none}><p>{t('cf_load_failed')}</p><button type="button" className={styles.quiet} onClick={onRetry}>{t('try_again')}</button></div> : <div className={styles.none} style={{ minHeight: 240 }} aria-busy="true" />)
             : found ? (found.length ? <ul className={styles.rows} aria-live="polite">{found.map(row)}</ul> : <div className={styles.none}><p>{t('hc_not_found')}</p><button type="button" className={styles.quiet} onClick={() => onWrite(find.trim())}>{t('hc_write')}</button></div>)
             : all ? TOPICS.map((x) => { const list = articles.filter((a) => a.topic === x); return list.length > 0 && <div key={x}><h3 className={styles.topic}>{t(`hc_topic_${x}`)}</h3><ul className={styles.rows}>{list.map(row)}</ul></div>; })
-            : <ul className={styles.rows}>{articles.slice(0, FIRST).map(row)}{articles.length > FIRST && <li><button type="button" className={`${styles.row} ${styles.link}`} onClick={() => setAll(true)}>{t('hc_all')}</button></li>}</ul>}
+            : <ul className={styles.rows}>{articles.slice(0, FIRST).map(row)}{articles.length > FIRST && <li><button type="button" className={`${styles.row} ${styles.link}`} onClick={onAll}>{t('hc_all')}</button></li>}</ul>}
         </section>
       </div>
     </div></div>

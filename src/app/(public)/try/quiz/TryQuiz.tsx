@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { TextInput } from '@academix-admin/forms';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { shareService, shareDevice, sessionKind, ensureGuestSession, quizUrl, type MyShareQuiz } from '@/lib/share/share-service';
 import { shareText } from '@/lib/share/share-rules';
-import { authFieldClasses } from '@/components/AuthShell/AuthShell';
-import QuizCards, { toDraft, startCards, type CardQ } from '../QuizCards';
+import QuizCards from '../QuizCards';
 import styles from '../group/try.module.css';
 
 /**
@@ -18,18 +17,11 @@ import styles from '../group/try.module.css';
  * with you (_try_02; kept 3 days otherwise).
  */
 
-const IDEAS = ['share_prompt_1', 'share_prompt_2', 'share_prompt_3', 'share_prompt_4', 'share_prompt_5', 'share_prompt_6', 'share_prompt_7', 'share_prompt_8', 'share_prompt_9', 'share_prompt_10'];
-
 export default function TryQuiz() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const [kind, setKind] = useState<'none' | 'guest' | 'account' | null>(null);
   const [mine, setMine] = useState<MyShareQuiz[]>([]);
-  const [name, setName] = useState('');
-  const [title, setTitle] = useState('');
-  const [questions, setQuestions] = useState<CardQ[]>(startCards);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [justMade, setJustMade] = useState<{ code: string; title: string } | null>(null);
 
@@ -48,24 +40,20 @@ export default function TryQuiz() {
     if (tk.ok) shareDevice.saveTicket(tk.data.ticket);
   };
 
-  const publish = async () => {
-    setProblem(null);
-    const { draft, problem: p } = toDraft(title || t('share_default_title', { name: name.trim() || '…' }), questions);
-    if (p) { setProblem(t(p)); return; }
-    setBusy(true);
+  const ready = async () => {
     if (kind === 'none' || kind === null) {
       const s = await ensureGuestSession();
-      if (!s.ok) { setBusy(false); setProblem(t(s.error)); return; }
+      if (!s.ok) return s.error;
       setKind('guest');
     }
-    const r = await shareService.create(draft, null);
-    setBusy(false);
-    if (!r.ok) { setProblem(t(r.error === 'share_sign_up_to_continue' ? 'tg_next_needs_account' : 'sg_failed')); return; }
-    setJustMade({ code: r.data.code, title: draft.title });
+    return null;
+  };
+  const made = async (quiz: { code: string; title: string }) => {
+    setJustMade(quiz);
+    window.scrollTo({ top: 0 });
     await keepTicket();
     const list = await shareService.myQuizzes();
     if (list.ok) setMine(list.data);
-    setQuestions(startCards());
   };
 
   const copy = async (text: string) => {
@@ -75,16 +63,20 @@ export default function TryQuiz() {
   const latest = justMade ? { ...justMade, plays: mine.find((q) => q.code === justMade.code)?.plays ?? 0 } : mine[0] ?? null;
   const usedFree = kind === 'guest' && (mine.length >= 1 || justMade !== null);
 
+  const hero = (
+    <section className={styles.hero}>
+      <h1 className={styles.h1}>{t('tq_title')}</h1>
+      <p className={styles.lead}>{t('tq_lead')} {t('tg_no_account')}</p>
+    </section>
+  );
+
   return (
     <main className={styles.page} data-theme-mode={theme}>
       <header className={styles.top}>
-        <Link href="/" className={styles.brand}>Academix</Link>
+        <Link href="/" className={styles.brand}><Image src="/assets/image/academix-logo.png" alt="" width={36} height={36} />Academix</Link>
         {kind === 'account' ? <Link href="/main" className={styles.topLink}>{t('tg_open_app')}</Link> : <Link href="/login" className={styles.topLink}>{t('tg_log_in')}</Link>}
       </header>
-      <section className={styles.hero}>
-        <h1 className={styles.h1}>{t('tq_title')}</h1>
-        <p className={styles.lead}>{t('tq_lead')}</p>
-      </section>
+      {(latest || usedFree) && hero}
 
       {kind === 'guest' && (
         <div className={styles.banner} role="status">
@@ -101,7 +93,7 @@ export default function TryQuiz() {
             <button type="button" className={styles.primary} onClick={() => void copy(quizUrl(latest.code))}>{copied ? t('share_copied') : t('share_copy_link')}</button>
             <a className={styles.secondary} href={`https://wa.me/?text=${encodeURIComponent(shareText(latest.title, quizUrl(latest.code)))}`} target="_blank" rel="noopener noreferrer">{t('share_whatsapp')}</a>
           </div>
-          <Link href={`/q/${latest.code}`} className={styles.link2}>{t('tq_see_board', { n: String(latest.plays) })}</Link>
+          <Link href={`/play/${latest.code}`} className={styles.link2}>{t('tq_see_board', { n: String(latest.plays) })}</Link>
         </section>
       )}
 
@@ -111,16 +103,7 @@ export default function TryQuiz() {
           <Link href="/signup" className={styles.primary} onClick={() => { void keepTicket(); }} style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>{t('tq_next_sign_up')}</Link>
         </section>
       ) : (
-        <>
-          <div className={styles.card}>
-            <TextInput id="tq-name" name="tq-name" label={t('tq_name')} value={name}
-              onChange={(v) => { setName(v); setTitle(v.trim() ? t('share_default_title', { name: v.trim() }) : ''); }}
-              maxLength={30} classNames={authFieldClasses('default')} />
-            <p className={styles.small}>{t('tg_no_account')}</p>
-          </div>
-          <QuizCards title={title} setTitle={setTitle} questions={questions} setQuestions={setQuestions} busy={busy} problem={problem}
-            submitLabel={t('tg_publish')} onSubmit={() => void publish()} t={t} ideas={IDEAS.map((k) => t(k))} />
-        </>
+        <QuizCards about title={t('share_default_title_plain')} ready={ready} onMade={(q) => void made(q)} intro={latest ? undefined : hero} />
       )}
     </main>
   );

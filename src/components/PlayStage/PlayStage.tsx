@@ -80,7 +80,8 @@ export default function PlayStage({ topic, question, between, title, badge, play
     return () => { timers.forEach(window.clearTimeout); feedSound.hurry(false); };
   }, [endsAt]);
 
-  const low = Boolean(clock && clock.left < 4500);
+  const left = clock ? Math.min(clock.left, clock.total) : 0;   // a tick behind, it would open on one second too many
+  const low = Boolean(clock && left < 4500);
   return (
     <main className={styles.stage} style={scene ? { ['--hot' as string]: hotOf(scene) } : undefined}>
       {scene && <div className={styles.pic}><FeedScene scene={scene} live /></div>}
@@ -99,8 +100,8 @@ export default function PlayStage({ topic, question, between, title, badge, play
               {Array.from({ length: total }, (_, i) => <i key={i} className={i in log ? (log[i] === null ? styles.n : log[i] ? styles.r : styles.w) : i <= at ? styles.n : undefined} />)}
             </div>
             <div className={`${styles.clock} ${low ? styles.low : ''}`} aria-hidden="true">
-              <span><i style={{ transform: `scaleX(${clock ? clock.left / clock.total : 0})` }} /></span>
-              <b>{clock ? `${Math.ceil(clock.left / 1000)}s` : ''}</b>
+              <span><i style={{ transform: `scaleX(${clock ? left / clock.total : 0})` }} /></span>
+              <b>{clock ? `${Math.ceil(left / 1000)}s` : ''}</b>
             </div>
           </>
         )}

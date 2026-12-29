@@ -150,7 +150,7 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
               <a className={actions.secondary} href={`https://wa.me/?text=${encodeURIComponent(shareText(m.made.title, quizUrl(m.made.code)))}`} target="_blank" rel="noopener noreferrer">{t('share_whatsapp')}</a>
             </div>
             <div className={styles.row2}>
-              <a className={actions.link} href={`/q/${m.made.code}`} target="_blank" rel="noopener noreferrer">{t(feed ? 'fd_open_page' : 'share_open_quiz')}</a>
+              <a className={actions.link} href={`/play/${m.made.code}`} target="_blank" rel="noopener noreferrer">{t(feed ? 'fd_open_page' : 'share_open_quiz')}</a>
               <button type="button" className={actions.link} onClick={m.startAnother}>{t('share_make_another')}</button>
             </div>
           </section>
@@ -172,7 +172,7 @@ export default function ShareMaker({ groupId = null, groupName = null, feed = fa
             const row = (q: MyShareQuiz) => (
                 <li key={q.quiz_id} className={styles.mineRow}>
                   <div className={styles.mineText}>
-                    <a className={styles.mineTitle} href={`/q/${q.code}`} target="_blank" rel="noopener noreferrer">{q.title}</a>
+                    <a className={styles.mineTitle} href={`/play/${q.code}`} target="_blank" rel="noopener noreferrer">{q.title}</a>
                     <p className={styles.muted}>{t('share_played_count', { n: q.plays })}</p>
                   </div>
                   <div className={styles.mineActions}>

@@ -9,6 +9,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { usePaymentProfileModel } from '@/lib/stacks/payment-profile-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { type BackendPaymentProfileModel, PaymentProfileModel } from '@/models/payment-profile-model';
@@ -53,7 +54,9 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
   const [currencies, setCurrencies] = useState(false);     // the list of currencies is open
   const put = useCallback((patch: Partial<Draft>) => { setD((was) => ({ ...was, ...patch })); setProblem(null); }, [setD]);
 
-  const buy = d.buy ?? false;
+  // Only one way of money is open: there is nothing to ask first.
+  const open = useOpen(), only = !inFlow && open.add !== open.out ? open.add : null, picked = d.buy ?? only, asked = inFlow || only !== null;
+  const buy = picked ?? false;
   const { data, failed, again } = usePayWays(buy, d.walletId);
   const ways = (data?.ways ?? []).filter((w) => !NO_DETAILS_METHODS.has(w.payment_method_checker));
   const way: Way | undefined = ways.find((w) => w.payment_method_id === d.methodId) ?? (ways.length === 1 ? ways[0] : undefined);
@@ -120,7 +123,7 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
   const scene = (s: string) => <FeedScene scene={s} still />;
   const steps: Step[] = [];
   const next = (i: number) => i + 1;
-  if (!inFlow) steps.push({ id: 'for', name: t('pa_s_for'), title: t('pa_for'), ready: d.buy !== null, problem: t('pa_for_need'), summary: use,
+  if (!asked) steps.push({ id: 'for', name: t('pa_s_for'), title: t('pa_for'), ready: d.buy !== null, problem: t('pa_for_need'), summary: use,
     body: <ChoiceTiles label={t('pa_for')} value={d.buy === null ? null : d.buy ? 'in' : 'out'} onPick={(v) => put({ ...EMPTY, buy: v === 'in', at: 1 })}
       options={[{ value: 'out', label: t('pa_out'), note: t('pa_out_note'), picture: scene('money') }, { value: 'in', label: t('pa_in'), note: t('pa_in_note'), picture: scene('world') }]} /> });
   // One way in their own currency needs no question: it stands after the rest, and the last look opens it.
@@ -132,12 +135,12 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
       {(data?.wallets.length ?? 0) > 1 && <>
         <h3 className={styles.sub}>{t('pa_currency')}</h3>
         <ul className={styles.rows}>{data!.wallets.filter((w) => currencies || w === wallet).map((w) => (
-          <li key={w.payment_wallet_id}><button type="button" className={styles.row} aria-expanded={currencies} onClick={() => { if (currencies && w !== wallet) put({ at: 1, walletId: w.payment_wallet_id, methodId: undefined, network: null, bank: null, number: '' }); setCurrencies(!currencies); }}>
+          <li key={w.payment_wallet_id}><button type="button" className={styles.row} aria-expanded={currencies} onClick={() => { if (currencies && w !== wallet) put({ at: asked ? 0 : 1, walletId: w.payment_wallet_id, methodId: undefined, network: null, bank: null, number: '' }); setCurrencies(!currencies); }}>
             <WalletMark wallet={w} /><span>{w.payment_wallet_identity}<small>{w.payment_wallet_currency}</small></span>{w === wallet && (currencies ? <Check /> : <em>{t('tr_change')}</em>)}</button></li>
         ))}</ul>
       </>}
     </div> };
-  const asksWay = !inFlow && d.buy !== null && !!data;
+  const asksWay = !inFlow && picked !== null && !!data;
   if (asksWay && !settled) steps.push(wayStep);
   if (networks.length > 0) steps.push({ id: 'network', name: t('pa_s_network'), title: t('pa_network'), ready: !!d.network, problem: t('pa_network_need'), summary: d.network ?? '',
     body: <div className={styles.banks}>{networks.map((n) => <button key={n.identity} type="button" className={styles.bank} aria-pressed={d.network === n.identity} onClick={() => put({ network: n.identity, at: next(d.at) })}><BankBadge name={n.identity} /><span>{n.identity}</span></button>)}</div> });
@@ -176,11 +179,11 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
 
   if (asksWay && settled && data.wallets.length > 1) steps.push(wayStep);
 
-  const at = Math.min(d.at, steps.length), choosing = d.buy !== null || inFlow;
+  const at = Math.min(d.at, steps.length), choosing = picked !== null;
   const back = useStepBack(saved || at === 0 ? null : at, () => { if (saved || at === 0) void nav.pop(); else put({ at: at - 1 }); });
   // Past the first question everything rests on the ways this person has.
-  const waiting = choosing && at > 0 && !data || inFlow && !data;
-  const nothing = !!data && choosing && !ways.length && (data.wallets.length < 2 || data.ways.length > 0) && (inFlow || at > 0);
+  const waiting = !data && choosing && (at > 0 || asked);
+  const nothing = !!data && choosing && !ways.length && (data.wallets.length < 2 || data.ways.length > 0) && (asked || at > 0);
   const heading = inFlow ? t(checker === 'PaymentMethod.ussd' ? 'payx_add_your_bank' : checker === 'PaymentMethod.mobile_money' ? 'payx_add_number' : 'payx_add_bank_account') : t('new_profile_text');
 
   return (
@@ -194,7 +197,7 @@ export default function NewProfilePage({ walletId, methodId, profileType, scopeK
       ) : waiting ? (
         failed ? <div className={styles.failed}><p>{t('payx_load_failed')}</p><button type="button" className={styles.quiet} onClick={again}>{t('try_again')}</button></div> : <div className={styles.wait}><PageLoading card /></div>
       ) : nothing ? (
-        <div className={styles.failed}><Check /><h2>{t('pa_nothing')}</h2><p>{t(buy ? 'pa_nothing_in' : 'payx_no_methods')}</p>{!inFlow && <button type="button" className={styles.quiet} onClick={() => put({ at: 0 })}>{t('pa_again')}</button>}</div>
+        <div className={styles.failed}><Check /><h2>{t('pa_nothing')}</h2><p>{t(buy ? 'pa_nothing_in' : 'payx_no_methods')}</p>{!asked && <button type="button" className={styles.quiet} onClick={() => put({ at: 0 })}>{t('pa_again')}</button>}</div>
       ) : (
         <Steps steps={steps} at={at} onAt={(i) => put({ at: i })} preview={card(true)} lastTitle={t(numbered ? 'pa_l_title' : 'pa_l_ready')} lastNote={t(buy ? 'payx_add_topup_lead' : 'payx_add_withdraw_lead')} error={problem}
           finish={{ label: t('payx_save_account'), run: () => void save() }} finishing={busy} />

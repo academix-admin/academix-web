@@ -1,7 +1,6 @@
 'use client';
 
-import { getSiteUrl } from '@/lib/site-url';
-import { withRef } from '@/lib/share/share-link';
+import { shareLink } from '@/app/(public)/practise/share';
 import { Scaffold, useNav } from '@academix-admin/navigation-stack';
 import { Header } from '@academix-admin/header';
 import { Avatar } from '@academix-admin/avatar';
@@ -37,11 +36,8 @@ export default function HostPage({ hostId }: { hostId: string }) {
   const followers = h ? Math.max(0, h.followers + (following === h.you_follow ? 0 : following ? 1 : -1)) : 0;
 
   const share = async (topic: HostTopic) => {
-    const url = withRef(`${getSiteUrl()}/practise/${topic.topics_id}`, h?.host?.users_username);
-    try {
-      if (navigator.share) await navigator.share({ title: topic.topics_identity, url });
-      else { await navigator.clipboard.writeText(url); toast.show({ id: 'hp-copied', tone: 'success', message: t('share_copied') }); }
-    } catch { /* dismissed */ }
+    const sent = await shareLink(`/practise/${topic.topics_id}`, t('hp_share_text', { topic: topic.topics_identity }), userData?.usersUsername);
+    if (sent === 'copied') toast.show({ id: 'hp-copied', tone: 'success', message: t('share_copied') });
   };
 
   const name = h?.host?.users_names || h?.host?.users_username || '';
@@ -60,7 +56,7 @@ export default function HostPage({ hostId }: { hostId: string }) {
                   {h!.host?.users_username && <span className={styles.meta}>{h!.host.users_username}</span>}
                   <span className={styles.meta}>
                     {[followers === 1 ? t('hp_followers_one') : t('hp_followers', { n: followers.toLocaleString(lang) }),
-                      t('hp_questions', { n: h!.approved_questions.toLocaleString(lang) })].join(' · ')}
+                      t(h!.approved_questions === 1 ? 'hp_questions_one' : 'hp_questions', { n: h!.approved_questions.toLocaleString(lang) })].join(' · ')}
                   </span>
                 </div>
               </section>
@@ -103,7 +99,7 @@ export default function HostPage({ hostId }: { hostId: string }) {
                           <Avatar src={tp.topics_image} name={tp.topics_identity} size={44} shape="rounded" alt="" />
                           <span className={styles.words}>
                             <span className={styles.rowTitle}>{tp.topics_identity}</span>
-                            <span className={styles.meta}>{t('hp_topic_line', { n: String(tp.questions) })}</span>
+                            <span className={styles.meta}>{t(tp.questions === 1 ? 'fd_question' : 'fd_questions', { n: String(tp.questions) })}</span>
                           </span>
                         </button>
                         {tp.practice >= 3 && <button type="button" className={styles.quiet} onClick={() => void share(tp)}>{t('pp_share')}</button>}

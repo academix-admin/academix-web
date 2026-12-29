@@ -534,6 +534,8 @@ const PhoneNumberView = ({ onEditing }: ViewProps) => {
         helperText={
           phoneNumberState === 'invalid' ? t('phone_number_invalid')
             : phoneNumberState === 'valid' ? t('phone_number_valid')
+              // Why Save is off: the number keeps the length their country's numbers have.
+              : editingValue ? t('payx_digits_left', { n: String((userData?.usersPhone?.replace('+', '').length || 0) - editingValue.length) })
               : undefined
         }
         suffix={
@@ -1236,7 +1238,7 @@ export default function EditProfile() {
               key: 'refresh',
               icon: <RefreshIcon />,
               onClick: fetchUserData,
-              ariaLabel: 'Refresh',
+              ariaLabel: t('refresh'),
             },
           ]}
         />

@@ -11,7 +11,7 @@ AS $function$
 DECLARE v_since timestamptz := now() - make_interval(days => LEAST(GREATEST(COALESCE(p_days, 30), 1), 365));
         v_active int; v_new int; v_invited int; v_guests int; v_claimed int;
 BEGIN
-  IF NOT public._is_examiner(auth.uid()) THEN RETURN jsonb_build_object('status', 'Growth.not_allowed'); END IF;
+  IF NOT public._may('numbers') THEN RETURN jsonb_build_object('status', 'Growth.not_allowed'); END IF;
   SELECT count(DISTINCT u) INTO v_active FROM (
     SELECT m.users_id AS u FROM pools_members_table m JOIN pools_table p ON p.pools_id = m.pools_id
     WHERE p.pools_created_at ~ '^\d{4}-' AND p.pools_created_at::timestamptz >= v_since

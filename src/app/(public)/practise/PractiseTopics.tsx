@@ -6,11 +6,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useDemandState } from '@academix-admin/state-stack';
-import { Avatar } from '@academix-admin/avatar';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuthContext } from '@/providers/AuthProvider';
 import { publicList } from '@/lib/public-lists';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
+import { CheckIcon, ForwardIcon } from '@/components/Icons/Icons';
 import PinnedHeader from '@/components/PinnedHeader/PinnedHeader';
 import { shareLink } from './share';
 import styles from './practise.module.css';
@@ -123,14 +124,14 @@ export default function PractiseTopics() {
             {shown.topics.map((topic) => (
               <li key={topic.topics_id} className={styles.row}>
                 <Link className={styles.rowMain} href={`/practise/${topic.topics_id}`}>
-                  <Avatar src={topic.topics_image} name={topic.topics_identity} size={44} shape="rounded" alt="" />
+                  <TopicPicture topic={topic.topics_identity} image={topic.topics_image} size={48} />
                   <span className={styles.rowWords}>
                     <span className={styles.rowTitle}>{topic.topics_identity}</span>
                     <span className={styles.rowSub}>{t(topic.questions === 1 ? 'pp_questions_one' : 'pp_questions', { n: String(topic.questions) })}</span>
                   </span>
                 </Link>
-                <button type="button" className={styles.share} onClick={() => void share(topic)} aria-label={t('pp_share_topic', { topic: topic.topics_identity })}>
-                  {copied === topic.topics_id ? t('pp_copied') : t('pp_share')}
+                <button type="button" className={styles.send} data-done={copied === topic.topics_id || undefined} onClick={() => void share(topic)} aria-label={copied === topic.topics_id ? t('pp_copied') : t('pp_share_topic', { topic: topic.topics_identity })}>
+                  {copied === topic.topics_id ? <CheckIcon size={22} /> : <ForwardIcon size={22} />}
                 </button>
               </li>
             ))}

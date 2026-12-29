@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNav } from '@academix-admin/navigation-stack';
 import { RadioGroup, SelectField } from '@academix-admin/forms';
 import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer';
-import CustomScrollDatePicker from '@academix-admin/scroll-date-picker';
+import DateWheel from '@/components/DateWheel/DateWheel';
 import { useLanguage } from '@/context/LanguageContext';
 import AuthShell, { AuthChoiceLabel, AuthHeading, AuthStepProgress, authChoiceClasses, authSelectClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import DialogCancel from '@/components/DialogCancel';
@@ -100,7 +100,7 @@ export default function SignUpStep4() {
       >
         <div className={styles.sheet}>
           <h2 className={styles.sheetTitle}>{t('signup_birthday_label')}</h2>
-          <CustomScrollDatePicker
+          <DateWheel
             onChange={model.chooseBirthday}
             quickDate={false}
             opacity={0.5}
@@ -117,7 +117,7 @@ export default function SignUpStep4() {
             todayText={t('today_text')}
             yesterdayText={t('yesterday_text')}
           />
-          <button type="button" className={authStyles.primary} onClick={sheet.close}>
+          <button type="button" className={authStyles.primary} onClick={sheet.close} disabled={!model.birthday}>
             {t('done')}
           </button>
         </div>

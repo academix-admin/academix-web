@@ -7,7 +7,7 @@ const sent = new Set<string>();
 /** Not ours, or not a fault: a lost connection, a cancelled request, a browser's own notice. */
 const NOISE = /ResizeObserver loop|AbortError|aborted|Failed to fetch|Load failed|NetworkError|network error|Script error\.?$|chrome-extension|moz-extension/i;
 
-export const placeOf = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id').replace(/\/q\/[a-z0-9]{8}/i, '/q/:code').replace(/\/consent\/[^/]+/, '/consent/:token').slice(0, 200);
+export const placeOf = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id').replace(/\/(q|play)\/[a-z0-9]{8}/i, '/$1/:code').replace(/\/consent\/[^/]+/, '/consent/:token').slice(0, 200);
 
 export function worthReporting(message: string): boolean {
   if (!message || NOISE.test(message) || sent.has(message) || sent.size >= 10) return false;

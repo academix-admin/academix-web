@@ -6,7 +6,7 @@ import { BottomViewer, useBottomController } from '@academix-admin/bottom-viewer
 import { TextInput } from '@academix-admin/forms';
 import { Header } from '@academix-admin/header';
 import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
-import CustomScrollDatePicker from '@academix-admin/scroll-date-picker';
+import DateWheel from '@/components/DateWheel/DateWheel';
 import { StateStack, useDemandState } from '@academix-admin/state-stack';
 import DialogCancel from '@/components/DialogCancel';
 import Steps, { ChoiceTiles, type Step } from '@/components/Steps/Steps';
@@ -111,9 +111,9 @@ export default function StatementsPage() {
         cancelButton={{ position: 'right', onClick: sheet.close, view: <DialogCancel /> }} layoutProp={{ backgroundColor: 'var(--bg)', handleColor: 'var(--line)', handleWidth: '48px', maxWidth: '520px' }}>
         <div className={styles.sheet}>
           <h2>{t(which === 'from' ? 'sm_first' : 'sm_last')}</h2>
-          <CustomScrollDatePicker key={which} onChange={(x: Date) => put({ [which]: ymd(x) })} quickDate={false} opacity={0.5} itemExtent={36} useMagnifier magnification={1.3} textSize={18} height={180}
+          <DateWheel key={which} onChange={(x: Date) => put({ [which]: ymd(x) })} quickDate={false} opacity={0.5} itemExtent={36} useMagnifier magnification={1.3} textSize={18} height={180}
             startFromDate={dayOf(d[which] ?? ymd(new Date()))} maxDate={new Date()} backgroundColor="var(--bg)" primaryTextColor="var(--ink)" secondaryTextColor="var(--muted)" todayText={t('today_text')} yesterdayText={t('yesterday_text')} />
-          <button type="button" className={styles.done} onClick={sheet.close}>{t('steps_done')}</button>
+          <button type="button" className={styles.done} onClick={() => { if (!d[which]) put({ [which]: ymd(new Date()) }); sheet.close(); }}>{t('steps_done')}</button>
         </div>
       </BottomViewer>
     </Scaffold>

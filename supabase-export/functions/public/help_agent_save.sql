@@ -11,7 +11,7 @@ AS $function$
 DECLARE v uuid; v_name text;
 BEGIN
   IF NOT _is_examiner(auth.uid()) THEN RETURN '{"status": "Tell.not_allowed"}'; END IF;
-  SELECT users_id, coalesce(nullif(btrim(p_name), ''), split_part(btrim(users_names), ' ', 1)) INTO v, v_name FROM users_table WHERE lower(users_username) = lower(btrim(p_username, ' @'));
+  SELECT users_id, coalesce(nullif(btrim(p_name), ''), split_part(btrim(users_names), ' ', 1)) INTO v, v_name FROM users_table WHERE lower(ltrim(users_username, '@')) = lower(btrim(p_username, ' @'));
   IF v IS NULL THEN RETURN '{"status": "Tell.no_person"}'; END IF;
   IF char_length(v_name) NOT BETWEEN 2 AND 30 THEN RETURN '{"status": "Tell.short"}'; END IF;
   INSERT INTO help_agent_table (users_id, shown_name, active, added_by) VALUES (v, v_name, p_active, auth.uid())

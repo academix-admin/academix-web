@@ -53,6 +53,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .missedReward, .futureReward, .claimedReward {
+  box-sizing: border-box;
   width: 100%; border-radius: 12px; padding: 14px; text-align: center; position: relative;
   border: 1px solid var(--line); background: var(--bg); color: var(--ink);
 }

@@ -13,7 +13,11 @@ import { CARD_MS, TimeUp, wait } from '@/components/PlayStage/Moment';
 import actions from '@/styles/actions.module.css';
 import AnswerArea, { type AnswerData, type AnswerOption } from '../../../(secondary)/quiz/answer-area';
 import WhyNote from '../../../(secondary)/quiz/why-note';
+import { CheckIcon, CloseIcon, ForwardIcon } from '@/components/Icons/Icons';
+import { roundWords } from '@/lib/feed/feed-rules';
+import { feedDevice } from '@/lib/feed/feed-service';
 import { shareLink } from '../share';
+import LookBack from '@/components/PlayStage/LookBack';
 import styles from '../practise.module.css';
 
 /**
@@ -36,12 +40,14 @@ type Phase =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'not_enough' }
+  | { kind: 'gone' }
   | { kind: 'answering'; i: number; endsAt: number }
   | { kind: 'between'; n: number; total: number }
   | { kind: 'reveal'; i: number; right: boolean; late: boolean }
   | { kind: 'done' };
 
-export default function PractiseRound({ topicId }: { topicId: string }) {
+/** `names`: the topic's, known before its questions are, so the picture is there at once. The English one is what the feed calls the subject. */
+export default function PractiseRound({ topicId, names }: { topicId: string; names: { en: string | null; fr: string | null } }) {
   const { userData } = useUserData();
   const { t, lang } = useLanguage();
   const router = useRouter();
@@ -62,6 +68,8 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
   const start = useCallback(async () => {
     setPhase({ kind: 'loading' }); setLog({}); setPicked([]); setText('');
     const { data, error } = await supabaseBrowser.rpc('practice_public_round', { p_locale: lang, p_topic_id: topicId, p_count: 10 });
+    // A link that was cut or mistyped: there is no such topic, and trying again would never help.
+    if (error?.code === '22P02' || (data?.status === 'Practice.not_enough' && !data.topic?.topics_identity)) { setPhase({ kind: 'gone' }); return; }
     if (error || !data) { setPhase({ kind: 'error' }); return; }
     const topic = data.topic?.topics_identity ?? '';
     if (data.status === 'Practice.not_enough') { setRound({ topic, questions: [] }); setPhase({ kind: 'not_enough' }); return; }
@@ -100,7 +108,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
     if (phase.kind !== 'reveal' || !round) return;
     setPicked([]); setText('');
     const i = phase.i + 1;
-    if (i >= round.questions.length) { setPhase({ kind: 'done' }); return; }
+    if (i >= round.questions.length) { feedDevice.addTaste(names.en, 3); setPhase({ kind: 'done' }); return; }
     setSlider(Number(round.questions[i].options_data[0]?.options_min ?? 0));
     setPhase({ kind: 'between', n: i + 1, total: round.questions.length });
     await wait(CARD_MS);
@@ -110,13 +118,13 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
   const share = async () => {
     // Beat my score (owner, 23 Dec): the score goes with the link once the round is done.
     const text = phase.kind === 'done' ? t('pp_beat_me', { n: String(right), total: String(total), topic: round?.topic ?? '' }) : t('pp_share_text', { topic: round?.topic ?? '' });
-    const done = await shareLink(`/practise/${topicId}`, text, userData?.usersUsername);
+    const done = await shareLink(`/practise/${topicId}`, text, userData?.usersUsername, phase.kind === 'done' ? { n: right, total } : null);
     if (done === 'copied') { setCopied(true); window.setTimeout(() => setCopied(false), 2500); }
   };
 
   const leave = () => (window.history.length > 1 ? router.back() : router.replace('/practise'));
   const total = round?.questions.length ?? 0;
-  const topic = round?.topic ?? null;
+  const topic = round?.topic || (lang === 'fr' ? names.fr ?? names.en : names.en);
   const between = phase.kind === 'between' ? phase : null;
   const open = phase.kind === 'answering' || phase.kind === 'reveal' ? phase : null;
   const q = open ? round?.questions[open.i] : undefined;
@@ -131,6 +139,8 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
         <Link className={actions.primary} href="/practise">{t('pp_other_topics')}</Link>
       </StageEnd>
     );
+  } else if (phase.kind === 'gone') {
+    content = <StageEnd title={t('pp_gone_title')}><p>{t('pp_gone_body')}</p><Link className={actions.primary} href="/practise">{t('pp_other_topics')}</Link></StageEnd>;
   } else if (open && q) {
     const reveal = open.kind === 'reveal' ? open : null;
     const words = reveal ? t(reveal.right ? 'qp_right' : reveal.late ? 'qp_times_up' : 'pr_not_quite') : '';
@@ -152,14 +162,19 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
     );
   } else {
     content = (
-      <StageResult topic={topic} score={`${right}/${total}`} words={t(right === total ? 'fd_perfect' : right ? 'fd_good' : 'fd_tough_one')} best={total > 0 && right === total}>
+      <StageResult topic={topic} score={`${right}/${total}`} words={t(roundWords(right, total))} best={total > 0 && right === total}>
         <div className={styles.result}>
           <p className={styles.state}>{t(games ? 'pp_done_body' : 'pp_done_free')}</p>
-          {hasValidSession
-            ? <Link className={actions.primary} href="/main">{t('pr_play_for_real')}</Link>
-            : <Link className={actions.primary} href="/signup">{t('pp_sign_up')}</Link>}
-          <button type="button" className={actions.secondary} onClick={() => void share()}>{copied ? t('pp_copied') : t('pp_beat_button')}</button>
+          <button type="button" className={`${actions.primary} ${styles.dare}`} onClick={() => void share()}><ForwardIcon size={20} />{copied ? t('pp_copied') : t('pp_beat_button')}</button>
           <button type="button" className={actions.secondary} onClick={() => void start()}>{t('pr_again')}</button>
+          <Link className={styles.other} href={hasValidSession ? '/main' : '/signup'}>{t(hasValidSession ? 'pr_play_for_real' : 'pp_sign_up')}</Link>
+          <Link className={styles.other} href="/practise">{t('pp_other_topics')}</Link>
+          {round && (
+            <LookBack items={round.questions.map((x, i) => ({
+              id: x.question_data.questions_id, question: x.question_data.questions_text ?? '', right: log[i] === true,
+              answer: x.options_data.filter((o) => x.correct_options.includes(o.options_id)).map((o) => o.options_identity).filter(Boolean).join(', '),
+            }))} />
+          )}
         </div>
       </StageResult>
     );
@@ -167,7 +182,7 @@ export default function PractiseRound({ topicId }: { topicId: string }) {
 
   return (
     <PlayStage
-      topic={topic} question={q && { id: q.question_data.questions_id, answers: q.options_data.map((o) => o.options_identity) }} title={topic || t('pp_title')} badge={t('pr_badge')} between={between} playing={Boolean(open ?? between)} total={total} at={between ? between.n - 1 : open ? open.i : -1} log={log}
+      topic={phase.kind === 'gone' ? topic ?? '' : topic} question={q && { id: q.question_data.questions_id, answers: q.options_data.map((o) => o.options_identity) }} title={topic || t('pp_title')} badge={t('pr_badge')} between={between} playing={Boolean(open ?? between)} total={total} at={between ? between.n - 1 : open ? open.i : -1} log={log}
       clock={phase.kind === 'answering' && q ? { left: Math.max(0, phase.endsAt - now), total: q.question_time_data.question_time_value * 1000 } : null}
       endsAt={phase.kind === 'answering' ? phase.endsAt : null} onLeave={leave} leaveLabel={t('pr_leave')}
     >

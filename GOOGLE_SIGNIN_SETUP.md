@@ -2,12 +2,12 @@
 
 The code for "Continue with Google" is shipped. It **will not function until the two
 dashboards below are configured** (Supabase can't talk to Google without them). Do these,
-then it works on `academix-web.vercel.app` and locally.
+then it works on `www.academix4u.com` and locally.
 
 ## 1. Google Cloud Console (the OAuth client whose ID/secret are in `.env.local`)
 APIs & Services → **Credentials** → your OAuth 2.0 Client ID:
 - **Authorized JavaScript origins:**
-  - `https://academix-web.vercel.app`
+  - `https://www.academix4u.com`
   - `http://localhost:3000`
   - (later) `https://academix4u.com`
 - **Authorized redirect URIs** — this is **Supabase's** callback, not the app's:
@@ -20,9 +20,9 @@ APIs & Services → **Credentials** → your OAuth 2.0 Client ID:
 - **Authentication → Providers → Google → Enable.** Paste `GOOGLE_CLIENT_ID` and
   `GOOGLE_CLIENT_SECRET` (the values already in `.env.local`). Save.
 - **Authentication → URL Configuration:**
-  - **Site URL:** `https://academix-web.vercel.app` (change to `https://academix4u.com` later).
+  - **Site URL:** `https://www.academix4u.com`.
   - **Redirect URLs (allow-list)** — add each:
-    - `https://academix-web.vercel.app/auth/callback`
+    - `https://www.academix4u.com/auth/callback`
     - `http://localhost:3000/auth/callback`
     - (later) `https://academix4u.com/auth/callback`
 - **Account linking (merge):** Supabase automatically links a Google identity to an

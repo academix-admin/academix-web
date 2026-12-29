@@ -58,6 +58,9 @@
   color-scheme: dark;
 }
 
+/* The main button: the fill green white reads on, not the text green (1.9:1 in dark). The shell has one colour for both. */
+body .ax-fab { background: var(--accent-fill); }
+
 /* No visible scrollbars anywhere, vertical or horizontal (the owner, 19 Dec 2026): the page and every
    inner scroller (sign-in pages, sheets, lists, rails) still scroll by touch, wheel, trackpad and keys. */
 *,

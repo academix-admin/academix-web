@@ -2,7 +2,7 @@
 
 import { useLanguage } from '@/context/LanguageContext';
 import { useShareComments } from '@/lib/stacks/share-stack';
-import ShareComments from '@/app/(public)/q/[code]/ShareComments';
+import ShareComments from '@/app/(public)/play/[code]/ShareComments';
 import { CheckCircleIcon, ShieldIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import type { FeedCard } from '@/lib/feed/feed-rules';

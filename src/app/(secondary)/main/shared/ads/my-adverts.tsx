@@ -6,6 +6,7 @@ import { Header } from '@academix-admin/header';
 import { TextInput } from '@academix-admin/forms';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
 import CurrencySymbol from '@/components/CurrencySymbol/CurrencySymbol';
@@ -22,6 +23,7 @@ export default function MyAdverts() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
+  const { add: canAdd } = useOpen();
   const location = useLocation();
   nav.title(t('ads_mine_title'));
   const { state, data, reload } = useAdDashboard();
@@ -63,6 +65,7 @@ export default function MyAdverts() {
     return { cls: `${styles.pill} ${styles.pillLive}`, text: t('ads_state_live') };
   };
 
+  const some = (what: 'views' | 'taps' | 'people', n: number) => t(n === 1 ? `ads_${what}_one` : `ads_${what}_n`, { n: n.toLocaleString(lang) });
   return (
     <Scaffold appBar={<Header title={t('ads_mine_title')} theme={theme} onBack={() => nav.pop()} position="static" />}>
       <div className={styles.page}>
@@ -87,8 +90,8 @@ export default function MyAdverts() {
                   suffix={<button type="submit" className={styles.inline} disabled={busy || value <= 0 || shortBy > 0}>{busy ? t('ads_saving') : t('ads_add')}</button>} />
                 {shortBy > 0 && (
                   <div className={styles.short}>
-                    <p>{t('ads_short', { amount: naira(shortBy, lang) })}</p>
-                    <button type="button" className={styles.inline} onMouseDown={(e) => e.preventDefault()} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>
+                    <p>{t('ads_short', { amount: naira(shortBy, lang) })}{!canAdd && ` ${t('ads_add_soon')}`}</p>
+                    {canAdd && <button type="button" className={styles.inline} onMouseDown={(e) => e.preventDefault()} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>}
                   </div>
                 )}
               </form>
@@ -105,7 +108,7 @@ export default function MyAdverts() {
             <section className={styles.section} aria-labelledby="ads-list">
               <div className={styles.headRow}>
                 <h2 id="ads-list" className={styles.h2}>{t('ads_list')}</h2>
-                <button type="button" className={styles.inline} onClick={() => void nav.push('advertise_page', {})}>{t('ads_new')}</button>
+                {data.adverts.length > 0 && <button type="button" className={styles.inline} onClick={() => void nav.push('advertise_page', {})}>{t('ads_new')}</button>}
               </div>
               {data.adverts.length === 0 ? (
                 <div className={styles.empty}><p>{t('ads_none')}</p>
@@ -121,7 +124,7 @@ export default function MyAdverts() {
                             <span className={styles.rowTitle}>{a.title}</span>
                             <span className={styles.rowMeta}>
                               {a.review_status === 'rejected' && a.review_note ? a.review_note
-                                : t('ads_row_meta', { spent: naira(a.spent, lang), views: String(a.views), taps: String(a.taps), people: String(a.people) })}
+                                : [naira(a.spent, lang), some('views', a.views), some('taps', a.taps), some('people', a.people)].join(' · ')}
                             </span>
                           </span>
                           <span className={p.cls}>{p.text}</span>

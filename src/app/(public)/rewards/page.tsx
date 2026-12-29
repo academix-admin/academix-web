@@ -21,9 +21,10 @@ const COPY: Record<'en' | 'fr', Copy> = {
       { id: 'streaks', nav: 'Streak', title: 'Keep your streak', line: 'Any visit keeps the day. Finish the streak for play credit.', points: [
         'Miss a day and it starts again.',
         'How long it is and what it pays depend on your role. Rewards shows yours.'] },
-      { id: 'milestones', nav: 'Missions', title: 'Missions and achievements', line: 'Missions are short goals. Achievements are bigger ones.', points: [
+      { id: 'milestones', nav: 'Missions', title: 'Missions and medals', line: 'Missions are short goals. Medals are bigger ones.', points: [
         'Each shows how far you are, like “2 of 5”.',
-        'When one is done, tap Claim to get its play credit.'] },
+        'When one is done, tap Collect for its stars.',
+        'A few about paid games give play credit instead.'] },
       { id: 'level', nav: 'Levels', title: 'Go up a level', line: 'Playing moves you up. Each new level pays 50 play credit times the level: 100 at level 2, 150 at level 3.' },
       { id: 'watch', nav: 'Watch and hunt', title: 'Watch a sponsor, find a code', points: [
         'Watch a sponsor to the end for play credit, up to 5 a day.',
@@ -50,9 +51,10 @@ const COPY: Record<'en' | 'fr', Copy> = {
       { id: 'streaks', nav: 'Série', title: 'Gardez votre série', line: 'Une visite suffit pour garder la journée. Finissez la série pour du crédit de jeu.', points: [
         'Un jour manqué, et elle recommence.',
         'Sa durée et sa valeur dépendent de votre rôle. Récompenses affiche les vôtres.'] },
-      { id: 'milestones', nav: 'Missions', title: 'Missions et succès', line: 'Les missions sont de petits objectifs. Les succès sont plus grands.', points: [
+      { id: 'milestones', nav: 'Missions', title: 'Missions et médailles', line: 'Les missions sont de petits objectifs. Les médailles sont plus grandes.', points: [
         'Chacun montre où vous en êtes, comme « 2 sur 5 ».',
-        'Une fois terminé, touchez Réclamer pour recevoir son crédit de jeu.'] },
+        'Une fois terminé, touchez Prendre pour recevoir ses étoiles.',
+        'Quelques-uns, sur les parties payantes, donnent du crédit de jeu.'] },
       { id: 'level', nav: 'Niveaux', title: 'Montez de niveau', line: 'Jouer vous fait monter. Chaque nouveau niveau rapporte 50 de crédit de jeu fois le niveau : 100 au niveau 2, 150 au niveau 3.' },
       { id: 'watch', nav: 'Sponsors et chasses', title: 'Regardez un sponsor, trouvez un code', points: [
         'Regardez un sponsor jusqu’au bout pour du crédit de jeu, jusqu’à 5 par jour.',

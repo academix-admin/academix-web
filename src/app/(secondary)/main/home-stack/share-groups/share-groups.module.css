@@ -1,7 +1,7 @@
 /* Groups (5.4j). Tokens only. */
 .page { display: grid; gap: 14px; padding: 8px 16px 32px; max-width: 760px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 .lead { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
-.inline { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.inline { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .inline:disabled { opacity: 0.5; cursor: default; }
 .problem { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 600; }
 .skeleton { height: 180px; border-radius: 16px; background: var(--sunken); }

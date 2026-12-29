@@ -8,6 +8,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { useOpen } from '@/lib/stacks/open-stack';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { giftMade } from '@/lib/stacks/effects';
 import { authFieldClasses } from '@/components/AuthShell/AuthShell';
@@ -36,6 +37,7 @@ export default function GiftMake() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const { userData } = useUserData();
+  const { add: canAdd } = useOpen();
   const nav = useNav();
   nav.title(t('gift_new'));
   const { data, failed, reload } = useGifts();
@@ -78,7 +80,7 @@ export default function GiftMake() {
         <TextInput id="gift-unit" name="gift-unit" label={t('ads_own_amount')} hint={t('gift_unit_hint', { min: naira(min, lang) })} value={d.unit} onChange={(v) => put({ unit: digits(v) })} inputMode="numeric" maxLength={7}
           classNames={authFieldClasses(d.unit && unit < min ? 'error' : 'default')} />
       </div> },
-    { id: 'people', name: t('gift_s_people'), title: t('gift_q_people'), note: t('gift_n_people'), ready: people >= 1 && people <= max && shortBy === 0,
+    { id: 'people', name: t('gift_s_people'), title: t('gift_q_people'), note: t('gift_n_people'), ready: people >= 1 && people <= max && shortBy === 0, said: people >= 1 && people <= max && shortBy > 0,
       problem: people >= 1 && people <= max ? t('gift_short', { amount: naira(shortBy, lang) }) : t('gift_bad_claims', { max: max.toLocaleString(lang) }), summary: people.toLocaleString(lang),
       body: <div className={styles.section}>
         <ChoiceChips<number> label={t('gift_q_people')} options={PEOPLE.filter((n) => n <= max).map((n) => ({ value: n, label: n.toLocaleString(lang) }))} value={PEOPLE.includes(people) ? people : null} onChange={(n) => put({ people: String(n) })} classNames={bare} />
@@ -91,8 +93,8 @@ export default function GiftMake() {
         </div>
         {shortBy > 0 && (
           <div className={styles.short}>
-            <p>{t('gift_short', { amount: naira(shortBy, lang) })}</p>
-            <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>
+            <p>{t('ads_short', { amount: naira(shortBy, lang) })}{!canAdd && ` ${t('ads_add_soon')}`}</p>
+            {canAdd && <button type="button" className={styles.inline} onMouseDown={keepFocus} onClick={() => void nav.push('top_up_page', { amount: shortBy })}>{t('ads_top_up', { amount: naira(shortBy, lang) })}</button>}
           </div>
         )}
       </div> },

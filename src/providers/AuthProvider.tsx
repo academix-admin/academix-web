@@ -209,8 +209,8 @@ import { StateStack } from '@academix-admin/state-stack';
 import { useLanguage } from '@/context/LanguageContext';
 import { fetchUserData, hardLocalSignOut } from '@/utils/checkers';
 
-/** A shared quiz page (/q/<code>): public, and the only place a guest session lives. */
-const SHARE_ROUTE = /^\/q\/[a-z0-9]{8}$/i;
+/** A shared quiz page (/play/<code>): public, and the only place a guest session lives. */
+const SHARE_ROUTE = /^\/(?:play|q)\/[a-z0-9]{8}$/i;
 import { useSignup } from '@/lib/stacks/signup-stack';
 import { capitalizeWords } from '@/utils/textUtils';
 import { dropReminderDevice } from '@/lib/notices/reminder';
@@ -395,7 +395,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // ─── Guest sessions stay on shared-quiz pages ─────────────────────────────
   // A guest (anonymous sign-in, share loop: ACADEMIX_PLAN Part VIII §10) may call only share_* and
   // practice_* functions; anywhere else its token would get every request refused, sign-up's included.
-  // So leaving /q/<code> drops it. Nothing is lost: a guest's device keeps a claim ticket from the
+  // So leaving /play/<code> drops it. Nothing is lost: a guest's device keeps a claim ticket from the
   // moment they finish a quiz, and ShareClaim hands it in once an account signs in.
   useEffect(() => {
     if (typeof window === 'undefined' || matchesRoutePattern(pathname, [SHARE_ROUTE])) return;

@@ -37,7 +37,7 @@ export default function HelpPublicPage({ first, slug, write = false }: { first: 
       {write ? <HelpWrite usersId={me?.usersId ?? null} place={q.get('from') || '/help'} text={q.get('q') ?? ''} articles={shown?.articles ?? []} onArticle={article} />
         : slug ? (a ? <Answer a={a} near={shown!.articles.filter((x) => x.topic === a.topic && x !== a).slice(0, 3)} onArticle={article} onWrite={() => writeTo(`/help/${a.slug}`)} />
           : <div className={help.none}><p>{t(shown ? 'hc_gone' : 'cf_load_failed')}</p>{shown ? <Link className={help.quiet} href="/help">{t('help_text')}</Link> : <button type="button" className={help.quiet} onClick={reload}>{t('try_again')}</button>}</div>)
-        : <HelpHome data={shown} failed={failed} name={me?.usersNames?.trim().split(' ')[0]} onRetry={reload} onArticle={article} onWrite={(text) => writeTo('/help', text)} />}
+        : <HelpHome data={shown} failed={failed} name={me?.usersNames?.trim().split(' ')[0]} all={q.has('all')} onAll={() => go('/help', { all: '1' })} onRetry={reload} onArticle={article} onWrite={(text) => writeTo('/help', text)} />}
     </main>
   );
 }

@@ -66,7 +66,7 @@ export function WorkPanel({ work: w, writes, checks, ...reading }: { work: Work 
               return (
                 <li key={q.questions_id}>
                   <span className={styles.topPicture} aria-hidden="true"><FeedScene scene={topicScene(text)} still /></span>
-                  <span className={styles.topWords}><b>{text}</b><span>{t('work_top_meta', { n: q.answers.toLocaleString(lang), right: percent(q.right_rate) })}{q.made ? '' : ` · ${t('work_you_checked')}`}</span></span>
+                  <span className={styles.topWords}><b>{text}</b><span>{q.answers ? t('work_top_meta', { n: q.answers.toLocaleString(lang), right: percent(q.right_rate) }) : t('work_top_none')}{q.made ? '' : ` · ${t('work_you_checked')}`}</span></span>
                 </li>
               );
             })}

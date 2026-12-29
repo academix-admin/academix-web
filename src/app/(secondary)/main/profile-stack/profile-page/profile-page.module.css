@@ -13,7 +13,7 @@
 .who { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .face { flex: none; display: grid; padding: 3px; border-radius: 50%; background: #c8ff4d; }
 .words { min-width: 0; }
-.words h2 { margin: 0; font-size: clamp(22px, 6.6cqw, 28px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.words h2 { margin: 0; font-size: clamp(22px, 6.6cqw, 28px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .words span { color: rgb(255 255 255 / 0.85); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 
 .role, .figures { border: 0; background: rgb(6 14 34 / 0.62); color: #fff; font: inherit; text-align: left; cursor: pointer; }
@@ -23,7 +23,7 @@
 .role svg, .figures svg { flex: none; }
 .figures { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px 10px 10px 16px; border-radius: 18px; }
 .figures span { flex: 1; min-width: 0; color: rgb(255 255 255 / 0.85); font-size: 14px; font-weight: 600; }
-.figures b { display: block; color: #fff; font-size: 22px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.figures b { display: block; color: #fff; overflow-wrap: anywhere; font-size: 22px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
 
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .edit, .glass { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 14px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 800; line-height: 1.15; cursor: pointer; transition: transform 0.12s; }

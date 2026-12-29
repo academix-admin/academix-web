@@ -33,7 +33,7 @@ SES (eu-north-1) is in **sandbox**, so it only emails **verified** recipients. V
 SES production access:
 ```
 aws sesv2 put-account-details --region eu-north-1 --production-access-enabled \
-  --mail-type TRANSACTIONAL --website-url https://academix-web.vercel.app \
+  --mail-type TRANSACTIONAL --website-url https://www.academix4u.com \
   --use-case-description "Transactional security alerts (new sign-in notifications) to our own registered users." \
   --contact-language EN
 ```

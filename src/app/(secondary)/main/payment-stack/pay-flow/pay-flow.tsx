@@ -82,8 +82,9 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
   // Exit also fires when the PIN page or Add account covers this one: only a page that has left the stack is over.
   usePageLifecycle(nav, { onExit: (c: { stack: { uid: string }[]; previous?: { uid: string } }) => { if (!c.stack.some((e) => e.uid === c.previous?.uid)) for (const s of [scope, ...used.current]) StateStack.core.clearScope(s); } }, [scope]);
   const added = d.over !== undefined && accounts[0] && accounts[0].paymentProfileId !== d.over ? accounts[0] : undefined;
-  const known = accounts.find((a) => a.paymentProfileId === last.accountId);
-  const account = needsAccount ? added ?? accounts.find((a) => a.paymentProfileId === d.accountId) ?? known ?? accounts[0] : undefined;
+  const usable = accounts.filter((a) => buy || a.ownName);      // money only goes out to the person's own name; the server says which are
+  const known = usable.find((a) => a.paymentProfileId === last.accountId);
+  const account = needsAccount ? added ?? usable.find((a) => a.paymentProfileId === d.accountId) ?? known ?? usable[0] : undefined;
 
   /* The sums. */
   const least = need && terms.rate ? String(Math.ceil(Math.max(terms.min, need / terms.rate - 1e-6))) : '';
@@ -147,10 +148,12 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
     } catch (e) { console.error('[PayFlow] pay:', e); refuse(t('payx_connection_failed')); }
     finally { busy.current = false; }
   };
+  const goesTo = !buy && account ? describeProfile(account, checker, t).title : null;
+  const whatFor = useRef(''); whatFor.current = buy ? t('pin_pay', { amount: cash(sum.total) }) : t(goesTo ? 'pin_send_to' : 'pin_send', { amount: cash(amount), to: goesTo ?? '' });
   const payNow = useRef(pay);
   payNow.current = pay;
   // The PIN page may be handed an object made before the accounts were ready, so both answers are read when asked.
-  useProvideObject<PinData>('pin_controller', () => ({ get inUse() { return !!pending.current; }, action: (pin: string) => payNow.current(pin) }), { scope: 'pin_scope', dependencies: [stage] });
+  useProvideObject<PinData>('pin_controller', () => ({ get inUse() { return !!pending.current; }, get what() { return whatFor.current; }, action: (pin: string) => payNow.current(pin) }), { scope: 'pin_scope', dependencies: [stage] });
 
   // While they are paying, the money may land: this page says so itself.
   const waitingFor = finish?.transactionId;
@@ -178,7 +181,7 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
     body: <div className={styles.section}>
       <div className={styles.box}>
         <TextInput id="pay-amount" name="pay-amount" aria-label={t(buy ? 'am_how' : 'am_out')} hint="0" value={typed} onChange={(v) => put({ typed: typedAmount(v) })} inputMode="decimal" autoComplete="off"
-          classNames={{ root: styles.boxRoot, field: styles.boxField, input: styles.boxInput, prefix: styles.boxPrefix }}
+          classNames={{ root: styles.boxRoot, field: styles.boxField, input: `${styles.boxInput} ${typed.length > 8 ? styles.boxLong : ''}`, prefix: styles.boxPrefix }}
           prefix={d.inCoins ? <span className={styles.unit}><CurrencySymbol size={28} />{t('am_coins')}</span>
             : many ? <button type="button" className={styles.unit} aria-expanded={currencies} aria-label={t('wallet_change')} onClick={() => setCurrencies(!currencies)}>{raw && flag(raw, 30)}{currency}<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 9h12l-6 7z" /></svg></button>
             : <span className={styles.unit}>{raw && flag(raw, 30)}{currency}</span>} />
@@ -213,13 +216,13 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
     const phone = checker === 'PaymentMethod.mobile_money', addText = t(phone ? 'payx_add_number' : checker === 'PaymentMethod.ussd' ? 'payx_add_your_bank' : 'payx_add_bank_account');
     const shown = account && describeProfile(account, checker, t), none = accountsReady && !accounts.length, asks = t(!buy ? 'am_where' : phone ? 'am_from_number' : 'am_from_bank');
     steps.push({
-      id: 'account', name: t(buy ? 'payx_paying_from' : 'payx_paid_to'), title: asks, note: buy ? undefined : t('payx_add_withdraw_lead'), ready: !!account, optional: !!known, problem: accountsReady ? t('am_account_need') : t(accountsFailed ? 'payx_load_failed' : 'loading'), summary: shown?.title ?? '',
+      id: 'account', name: t(buy ? 'payx_paying_from' : 'payx_paid_to'), title: asks, note: buy ? undefined : t('payx_add_withdraw_lead'), ready: !!account, optional: !!known, problem: accountsReady ? t('am_account_need') : t(accountsFailed ? 'payx_load_failed' : 'loading'), summary: shown ? <>{shown.title}{!buy && shown.note && <small className={styles.holder}>{shown.note}</small>}</> : '',
       ...(none ? { nextLabel: addText, onNext: () => { add(); return true; } } : {}),
       body: accountsFailed ? <p className={styles.said} role="alert">{t('payx_load_failed')}<button type="button" className={styles.quiet} onClick={accountsAgain}>{t('try_again')}</button></p>
         : !accountsReady ? <div className={styles.wait} role="status" aria-label={t('loading')}><i /><i /></div>
         : none ? <div className={styles.onPhone}><PictureCard live><div className={styles.cardWords}><b className={styles.bigSum}>{cash(buy ? sum.total : amount)}</b><span className={styles.cardBank}>{t('payx_add_note')}</span></div></PictureCard></div>
-        : <><ul className={styles.picks} role="radiogroup" aria-label={asks}>{accounts.map((a) => { const one = describeProfile(a, checker, t), on = a.paymentProfileId === account?.paymentProfileId; return (
-            <li key={a.paymentProfileId}><button type="button" role="radio" aria-checked={on} onClick={() => put({ accountId: a.paymentProfileId, over: undefined })}>{one.icon}<span><b>{one.title}</b>{one.note && <small>{one.note}</small>}</span>{on && <Check />}</button></li>); })}</ul>
+        : <><ul className={styles.picks} role="radiogroup" aria-label={asks}>{accounts.map((a) => { const one = describeProfile(a, checker, t), on = a.paymentProfileId === account?.paymentProfileId, closed = !buy && !a.ownName; return (
+            <li key={a.paymentProfileId}><button type="button" role="radio" aria-checked={on} disabled={closed} onClick={() => put({ accountId: a.paymentProfileId, over: undefined })}>{one.icon}<span><b>{one.title}</b>{one.note && <small>{one.note}</small>}{closed && <small>{t('payx_other_name')}</small>}</span>{on && <Check />}</button></li>); })}</ul>
           {(buy ? way.paymentMethodBuyMultiple : way.paymentMethodSellMultiple) && <AddRow text={addText} onClick={add} />}</>,
     });
   }

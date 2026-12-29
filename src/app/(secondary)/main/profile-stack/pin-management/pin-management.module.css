@@ -8,6 +8,7 @@
 .question { display: grid; gap: 6px; animation: in 0.24s ease-out; }
 .question h2 { margin: 0; color: var(--ink); font-size: clamp(26px, 7cqw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 .question p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.question .what { color: var(--ink); font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .box { width: 100%; height: 56px; padding: 0; border: 2px solid var(--line); border-radius: 14px; box-sizing: border-box; background: var(--surface); color: var(--ink); caret-color: transparent; font: inherit; font-size: 26px; font-weight: 800; text-align: center; outline: none; transition: border-color 0.12s; }
 .box:not([value='']) { border-color: var(--accent); }
@@ -17,7 +18,7 @@
 .shake { animation: shake 0.36s ease-out; }
 .shake .box { border-color: var(--danger); }
 /* Room is kept for what is said, so the keypad does not move when a PIN is refused. */
-.said { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 46px; font-size: 15px; line-height: 1.4; }
+.said { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 66px; font-size: 15px; line-height: 1.4; }
 .said p { margin: 0; color: var(--danger); font-weight: 700; }
 .said button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
 .said .again { padding: 0 20px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent); }

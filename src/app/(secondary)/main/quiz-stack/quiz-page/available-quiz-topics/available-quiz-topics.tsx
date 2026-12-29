@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import styles from './available-quiz-topics.module.css';
 import { useLanguage } from '@/context/LanguageContext';
-import { getLastNameOrSingle, capitalize } from '@/utils/textUtils';
+import { getLastNameOrSingle } from '@/utils/textUtils';
 
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useDemandState } from '@academix-admin/state-stack';
@@ -364,7 +364,7 @@ export function TopicCard({ topic, onClick }: TopicCardProps) {
     <button type="button" className={styles.topicRow} onClick={onClick}>
       <TopicPicture topic={topic.topicsIdentity} image={topic.topicsImageUrl} size={56} />
       <span className={styles.words}>
-        <span className={styles.name}>{capitalize(topic.topicsIdentity)}</span>
+        <span className={styles.name}>{topic.topicsIdentity}</span>
         <span className={styles.facts}>{facts.length ? facts.join(' · ') : (topic.topicsDescription?.trim() || t('qz_pick_challenge'))}</span>
         {(maker || joined) && (
           <span className={styles.meta}>

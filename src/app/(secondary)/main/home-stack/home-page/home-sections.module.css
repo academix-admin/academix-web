@@ -62,7 +62,7 @@
 .creditNote { font-size: 13px; color: #ffffffd9; }
 .creditCode { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: #ffffff1f; }
 .creditCodeValue { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; overflow-wrap: anywhere; }
-.creditCopy, .creditPlay { flex: none; min-height: 36px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.creditCopy, .creditPlay { flex: none; min-height: 44px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .creditCopy { border: none; background: #ffffff2e; color: #fff; }
 .creditPlay { border: none; background: #fff; color: #0c2414; }
 .creditCopy:focus-visible, .creditPlay:focus-visible { outline: 2px solid #c8ff4d; outline-offset: 2px; }

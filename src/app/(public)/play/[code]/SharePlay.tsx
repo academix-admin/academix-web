@@ -13,27 +13,31 @@ import { ShareRewardLine } from '@/lib/share/share-reward';
 import { formatMs, nameOk } from '@/lib/share/share-rules';
 import type { ShareBoard, SharePresence, ShareQuiz, ShareRow } from '@/lib/share/share-service';
 import { sendQuiz } from '@/lib/feed/feed-share';
+import type { Score } from '@/lib/share/score';
+import { roundWords } from '@/lib/feed/feed-rules';
 import { topicScene } from '@/lib/feed/topic-scene';
 import type { PublicFeed, PublicQuiz } from '@/lib/feed/public-feed';
 import type { Loaded } from '@/lib/stacks/share-stack';
 import { authFieldClasses, authStyles } from '@/components/AuthShell/AuthShell';
 import DialogCancel from '@/components/DialogCancel';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
-import { CheckIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, PlayIcon, TrophyIcon } from '@/components/Icons/Icons';
+import { CheckIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, PlayIcon, SoundOffIcon, SoundOnIcon, TrophyIcon } from '@/components/Icons/Icons';
 import Seal from '@/components/Seal/Seal';
 import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
 import { RoundBar, RoundCard, useQuizRound } from '@/app/(secondary)/main/quiz-stack/feed-play/quiz-round';
+import { useSoundOn } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
+import { feedSound } from '@/lib/feed/feed-sound';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
 import { Between } from '@/components/PlayStage/Moment';
 import { shareDevice } from '@/lib/share/share-service';
-import VisitorFeed from '../../play/visitor-feed';
-import look from '../../play/visitor-feed.module.css';
+import VisitorFeed from '../visitor-feed';
+import look from '../visitor-feed.module.css';
 import ShareComments from './ShareComments';
 import { useSharePlayModel } from './useSharePlayModel';
 import styles from './SharePlay.module.css';
 
 /**
- * A shared quiz (/q/<code>, ACADEMIX_PLAN Part VIII §10 and Part XI). No sign-up: the quiz someone sent is the first screen, played
+ * A shared quiz (/play/<code>; /q/<code> before 29 Dec 2026, which still forwards here, ACADEMIX_PLAN Part VIII §10 and Part XI). No sign-up: the quiz someone sent is the first screen, played
  * where it stands, and the next swipe is the feed. The board and the comments open over it. `read` came with the page, so it draws
  * at once; `dressed` is there when the quiz is also in the feed (its picture, its beat, its answers).
  */
@@ -44,7 +48,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
   const m = useSharePlayModel(code);
   const quiz = m.quiz.data ?? read;
   const scene = dressed?.card.scene ?? topicScene(quiz?.title), beat = dressed?.card.beat ?? 'words', hot = hotOf(scene);
-  const [here, setHere] = useState(true);
+  const [here, setHere] = useState(true), sound = useSoundOn();
   const r = useQuizRound({ m, answers: dressed?.answers ?? null, visible: here });
   const [sheetId, sheet, open] = useBottomController();
   const [what, setWhat] = useState<'board' | 'comments' | 'answers'>('board');
@@ -67,8 +71,8 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
 
   const locked = going || Boolean(r.step) || m.play.phase === 'name';
 
-  const send = async (words: string) => {
-    if ((await sendQuiz({ code, words, username: userData?.usersUsername })) === 'copied') toast.show({ id: 'share-copied', tone: 'success', message: t('share_copied') });
+  const send = async (words: string, score?: Score) => {
+    if ((await sendQuiz({ code, words, username: userData?.usersUsername, score })) === 'copied') toast.show({ id: 'share-copied', tone: 'success', message: t('share_copied') });
   };
   const box = useRef<HTMLFormElement>(null);
   const play = async () => {
@@ -80,7 +84,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
   const draw = (live: boolean, next: () => void) => {
     if (!quiz) {
       return m.quiz.loading ? <div className={feed.wait} role="status" aria-label={t('share_loading')}><i /><i /><i /></div> : (
-        <div className={feed.end}><h2>{t('share_err_not_found')}</h2><div><button type="button" className={look.big} onClick={next}>{t('fd_quizzes')}</button></div></div>
+        <div className={feed.card}><div className={feed.pic}><FeedScene scene="compass" live={live} flip /></div><div className={`${feed.end} ${look.lost}`}><h2>{t('share_err_not_found')}</h2><div><button type="button" className={look.big} onClick={next}>{t('fd_quizzes')}</button></div></div></div>
       );
     }
     const owner = quiz.owner;
@@ -90,6 +94,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
         {locked && (
           <div className={feed.gameTop}>
             <div className={feed.gameHead}><b>{quiz.title}</b>
+              <button type="button" className={feed.round} aria-label={t(sound ? 'fd_sound_off' : 'fd_sound_on')} onClick={() => { feedSound.init(); feedSound.toggle(); }}>{sound ? <SoundOnIcon size={24} /> : <SoundOffIcon size={24} />}</button>
               {m.play.phase === 'name' && <button type="button" className={feed.round} aria-label={t('fd_back')} onClick={m.cancelName}><CloseIcon size={26} /></button>}
             </div>
             <RoundBar m={m} r={r} total={quiz.questions} />
@@ -114,7 +119,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
               ) : result ? (
                 <>
                   <p className={feed.score}>{result.correct}/{result.total}</p>
-                  <h2 className={look.leadTitle}>{t(result.correct === result.total ? 'fd_perfect' : result.correct ? 'fd_good' : 'fd_tough_one')}</h2>
+                  <h2 className={look.leadTitle}>{t(roundWords(result.correct, result.total))}</h2>
                   <ul className={look.facts}>
                     <li>{t('share_result_rank', { rank: result.rank, players: Math.max(result.players, m.board.data?.players ?? 0) })}</li>
                     <li>{formatMs(result.ms)}</li>
@@ -122,7 +127,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
                       : closed && <li><button type="button" className={styles.factButton} onClick={() => { void m.openReview(); show('answers'); }}>{t('share_see_answers')}</button></li>}
                   </ul>
                   <div className={look.reward}><ShareRewardLine code={code} t={t} lang={lang} refresh={1} /></div>
-                  <button type="button" className={look.big} onClick={() => void send(t('fd_dare_words', { n: String(result.correct), total: String(result.total), title: quiz.title }))}><ForwardIcon size={22} />{t('fd_dare')}</button>
+                  <button type="button" className={look.big} onClick={() => void send(t('fd_dare_words', { n: String(result.correct), total: String(result.total), title: quiz.title }), { n: result.correct, total: result.total })}><ForwardIcon size={22} />{t('fd_dare')}</button>
                   {m.play.guest && <Link className={`${feed.quiet} ${styles.keep}`} href="/signup">{t('share_keep_score')}</Link>}
                 </>
               ) : (
@@ -162,7 +167,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
 
   return (
     <>
-      <VisitorFeed first={below} place={code} lead={{ scene, beat, locked, draw, onHere: setHere }} />
+      <VisitorFeed first={below} place={code} lead={{ code, scene, beat, locked, draw, onHere: setHere }} />
       <BottomViewer
         id={sheetId} isOpen={open} onClose={close}
         cancelButton={{ position: 'right', onClick: close, view: <DialogCancel /> }}

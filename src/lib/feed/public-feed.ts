@@ -27,12 +27,14 @@ async function ask<T extends { status: string }>(fn: string, args: Record<string
   } catch { return null; }
 }
 
-export const readPublicFeed = async (lang: string, page: number) => {
-  const r = await ask<PublicFeed & { status: string }>('feed_public', { p_locale: feedLang(lang), p_page: page });
+/** `about`: one subject only (_search_02), for a phone that keeps answering it. */
+export const readPublicFeed = async (lang: string, page: number, about: string | null = null) => {
+  const r = await ask<PublicFeed & { status: string }>('feed_public', { p_locale: feedLang(lang), p_page: page, ...(about ? { p_about: about } : {}) });
   return r && { ...r, cards: r.cards.map(dressedCard) };
 };
-/** A shared quiz that is also in the feed: its picture, its beat and its answers. null for a challenge between friends. */
-export const readPublicQuiz = async (code: string, lang: string) => {
-  const r = await ask<PublicQuiz & { status: string }>('feed_public_quiz', { p_code: code, p_locale: feedLang(lang) });
+/** A shared quiz that is also in the feed: its picture, its beat and its answers, on the `question` that was shared (readQuestion). null for a challenge between friends. */
+export const readPublicQuiz = async (code: string, lang: string, question: string | null = null) => {
+  const to = { p_code: code, p_locale: feedLang(lang) }, read = (args: Record<string, unknown>) => ask<PublicQuiz & { status: string }>('feed_public_quiz', args);
+  const r = (question && (await read({ ...to, p_question: question }))) || (await read(to));
   return r && { ...r, card: dressedCard(r.card) };
 };

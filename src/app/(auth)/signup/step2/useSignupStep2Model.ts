@@ -42,7 +42,7 @@ export function useSignupStep2Model(deps: SignupDeps = browserSignupDeps) {
     demandCountries(async ({ set, get }) => {
       if (get().length === 0) setCountryLoad('loading');
       const result = await fetchCountries(lang, deps);
-      if (result.kind === 'data') set(result.items);
+      if (result.kind === 'data') set([...result.items].sort((a, b) => a.country_identity.localeCompare(b.country_identity, lang)));
       else if (result.kind === 'failed' && result.error) console.error('countries', result.error);
       setCountryLoad(stateOf(result));
     });

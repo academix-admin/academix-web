@@ -8,7 +8,7 @@ import type { SealKind } from '@/components/Seal/Seal';
 export type FeedMode = 'you' | 'following';
 export type FeedMaker = { id: string; username: string; name: string; image: string | null; official: boolean; seal?: SealKind; me: boolean; following: boolean };
 export type FeedQuiz = {
-  id: string; code: string; title: string; topic: string; topic_name: string; scene: string; beat: string; checked: boolean; asked?: 'waiting' | 'no' | null;
+  id: string; code: string; title: string; topic: string; topic_name: string; subject?: string | null; scene: string; beat: string; checked: boolean; asked?: 'waiting' | 'no' | null;
   questions: number; likes: number; plays: number; finish: number | null; comments: number; maker: FeedMaker; liked: boolean; saved: boolean; played: boolean;
 };
 export type FeedQuestion = { id: string; body: string; note: string | null; percent: number | null; correct: string; options: { id: string; body: string }[] };
@@ -41,6 +41,27 @@ export function addEvent(queue: FeedEvent[], e: FeedEvent): FeedEvent[] {
   if (old && (old.k === 'answer' || e.k !== 'answer')) return queue;
   return [...queue.filter((x) => x.q !== e.q), e].slice(-MAX_EVENTS);
 }
+/** A visitor's phone remembers which subjects they answer and which they pass over (_search_02 does the same for an account). */
+export type Taste = Record<string, number>;
+export const LIKED = 2;
+export function tasted(t: Taste, subject: string | null | undefined, by: number): Taste {
+  if (!subject) return t;
+  const now = t[subject] ?? 0;
+  return { ...t, [subject]: Math.max(-4, Math.min(10, now + (by > 0 ? by * (1 - Math.max(now, 0) / 10) : by))) };
+}
+export const topSubject = (t: Taste): string | null => Object.entries(t).filter(([, w]) => w >= LIKED).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+/** Everybody's cards with theirs in between, one for one and never two of a subject running; what they keep passing over goes last. */
+export function mixIn(all: FeedCard[], own: FeedCard[], t: Taste): FeedCard[] {
+  const seen = new Set<string>(), take = (c: FeedCard) => !seen.has(c.question.id) && Boolean(seen.add(c.question.id));
+  const mine = own.filter(take), rest = all.filter(take).sort((a, b) => Number((t[a.subject ?? ''] ?? 0) <= -2) - Number((t[b.subject ?? ''] ?? 0) <= -2));
+  const out: FeedCard[] = [];
+  for (const c of rest) {
+    if (mine.length && out[out.length - 1]?.subject !== mine[0].subject && c.subject !== mine[0].subject) out.push(mine.shift()!);
+    out.push(c);
+  }
+  return out;
+}
+
 /** What is left once `sent` has arrived; anything added meanwhile stays. */
 export const afterSend = (queue: FeedEvent[], sent: FeedEvent[]) => queue.filter((x) => !sent.some((s) => s.q === x.q && s.k === x.k));
 
@@ -56,6 +77,8 @@ export function visitorItems(cards: FeedCard[], lead: boolean, member: boolean):
   return out;
 }
 
+/** How a round went, as an i18n key: half right or better is a good one. */
+export const roundWords = (right: number, total: number, none = 'fd_tough_one') => (right === total ? 'fd_perfect' : right * 2 >= total ? 'fd_good' : right ? 'fd_fair' : none);
 /** What the person is told after answering, as an i18n key. */
 export function verdict(q: FeedQuestion, chosen: string): { key: string; n?: string } {
   const right = chosen === q.correct;

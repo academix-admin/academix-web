@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION public.feed_ask_queue(p_limit integer DEFAULT 10)
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF NOT _is_examiner(auth.uid()) THEN RETURN '{"status": "Feed.not_allowed"}'; END IF;
+  IF NOT public._may('creators') THEN RETURN '{"status": "Feed.not_allowed"}'; END IF;
   RETURN jsonb_build_object('status', 'Feed.ok', 'items', coalesce((SELECT jsonb_agg(jsonb_build_object('id', f.share_quiz_id, 'title', s.share_quiz_title, 'topic', f.feed_topic, 'scene', f.scene, 'username', u.users_username, 'seal', _seal(f.maker),
       'questions', (SELECT jsonb_agg(jsonb_build_object('body', q.share_question_body, 'note', q.share_question_note, 'options',
           (SELECT jsonb_agg(jsonb_build_object('text', o.share_option_body, 'correct', o.share_option_is_correct) ORDER BY o.share_option_position) FROM share_option_table o WHERE o.share_question_id = q.share_question_id)) ORDER BY q.share_question_position)

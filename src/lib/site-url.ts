@@ -3,7 +3,7 @@
  *
  * Order: NEXT_PUBLIC_SITE_URL → the browser's own address (previews, localhost) → ours, which is what the server writes into the
  * pages search engines read. With "www": that is the one Vercel serves (28 Dec 2026), and the bare address must lead to it.
- * next.config.ts sends the old address's pages here and keeps the same default.
+ * The first address (academix-web.vercel.app) only leads here: that is set on the Vercel project, not in this code (29 Dec 2026).
  */
 const OURS = 'https://www.academix4u.com';
 

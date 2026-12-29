@@ -14,16 +14,20 @@ import ErrorView from '@/components/ErrorView/ErrorView';
 import PageLoading from '@/components/Skeleton/PageLoading';
 import FeedQuizRow from '@/components/FeedQuizRow/FeedQuizRow';
 import FeedScene from '@/components/FeedScene/FeedScene';
+import TopicPicture from '@/components/TopicPicture/TopicPicture';
+import { useRouter } from 'next/navigation';
+import { ChevronRightIcon } from '@/components/Icons/Icons';
 import actions from '@/styles/actions.module.css';
 import type { FeedPerson } from '@/lib/feed/feed-service';
 import { useFeedSearch, useFeedTopics, useFollow } from '@/lib/stacks/feed-stack';
 import styles from './feed-search.module.css';
 
-/** Find a quiz, a person or a question (Part XI). Nothing typed: the subjects, and what is rising near you. */
+/** Find a quiz, a topic to practise, a person or a question (Part XI). Everyday words and near spellings find the subject (_search_02). Nothing typed: the subjects, and what is rising near you. */
 export default function FeedSearch() {
   const { theme } = useTheme();
   const { t, lang } = useLanguage();
   const nav = useNav();
+  const router = useRouter();
   useNavTitle(t('fd_search'));
   const { userData } = useUserData();
   const { topics } = useFeedTopics(userData?.usersId, lang);
@@ -31,7 +35,7 @@ export default function FeedSearch() {
   const [asked, setAsked] = useState('');
   useEffect(() => { const w = window.setTimeout(() => setAsked(text.trim()), 300); return () => window.clearTimeout(w); }, [text]);
   const { found, reload } = useFeedSearch(lang, asked);
-  const d = found.data;
+  const d = found.data, topicsFound = d?.topics ?? [];
 
   return (
     <Scaffold appBar={<Header title={t('fd_search')} theme={theme} onBack={() => nav.pop()} position="static" />}>
@@ -48,7 +52,7 @@ export default function FeedSearch() {
         <div className={styles.found} aria-live="polite" aria-busy={found.state === 'loading'}>
           {found.state === 'loading' ? <PageLoading onRetry={reload} />
             : !d ? <ErrorView text={t('cf_load_failed')} buttonText={t('try_again')} onButtonClick={reload} />
-            : !d.quizzes.length && !d.people.length ? (
+            : !d.quizzes.length && !d.people.length && !topicsFound.length ? (
               <section className={styles.none}>
                 <h2>{t(asked ? 'fd_no_match' : 'fd_none_yet')}</h2>
                 <p>{t('fd_none_yet_body')}</p>
@@ -56,6 +60,18 @@ export default function FeedSearch() {
               </section>
             ) : (
               <>
+                {topicsFound.length > 0 && (
+                  <section>
+                    <h2>{t('fd_practise')}</h2>
+                    <div className={styles.rows}>
+                      {topicsFound.slice(0, 4).map((x) => (
+                        <button key={x.id} type="button" className={`${styles.who} ${styles.topic}`} onClick={() => router.push(`/practice/${x.id}`)}>
+                          <TopicPicture topic={x.name} image={x.image} size={56} /><span><b>{x.name}</b><small>{t('fd_practise_line')}</small></span><ChevronRightIcon size={22} />
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 {d.people.length > 0 && (
                   <section>
                     <h2>{t('fd_people')}</h2>

@@ -43,7 +43,7 @@ button.row { cursor: pointer; transition: transform 0.12s; } button.row:active {
 
 .sheet { display: grid; justify-items: center; gap: 6px; padding: 8px 18px 28px; color: var(--ink); text-align: center; }
 .sheet h2 { margin: 10px 0 0; font-size: 26px; font-weight: 900; } .sheet p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.4; }
-.tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 16px 0 0; padding: 0; list-style: none; }
+.tiers { box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 16px 0 0; padding: 0; list-style: none; }
 .tiers li { display: grid; justify-items: center; gap: 1px; padding: 12px 2px; border-radius: 16px; background: var(--sunken); } .tiers li[data-won] { background: var(--accent-soft); }
 .tiers b { margin-top: 5px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; } .tiers small { color: var(--muted); font-size: 14px; } .tiers span { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; } .tiers span svg { width: 15px; height: 15px; color: #e0a100; }
 .sheet > button { width: 100%; }
