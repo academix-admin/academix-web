@@ -121,7 +121,9 @@ export default function WatchEarn() {
             </p>
             {phase.status === 'Advert.paid' && <p className={styles.meta}>{t('earn_ad_today', { n: String(phase.paid ?? 0), cap: String(phase.cap ?? 0) })}</p>}
             <div className={styles.actions}>
-              <button type="button" className={styles.primary} onClick={() => void next()}>{t('earn_ad_another')}</button>
+              {phase.status === 'Advert.phone_needed'
+                ? <button type="button" className={styles.primary} onClick={() => void nav.push('confirm_phone')}>{t('pcr_add_phone')}</button>
+                : <button type="button" className={styles.primary} onClick={() => void next()}>{t('earn_ad_another')}</button>}
             </div>
           </>
         )}

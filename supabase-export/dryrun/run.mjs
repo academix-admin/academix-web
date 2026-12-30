@@ -18,7 +18,7 @@ async function step(label, sql) {
   catch (e) { failed++; console.log('FAIL', label, '=>', e.message, e.where ? `\n     ${String(e.where).split('\n')[0]}` : ''); try { await db.exec('ROLLBACK'); } catch { /* no open transaction */ } return false; }
 }
 // tsid() can hand two seed rows the same id in the same instant: that is the seed's luck, not the migration's fault.
-for (let i = 0; i < 6; i++) { try { await db.exec(`BEGIN;\n${read(join(ROOT, 'dryrun/seed.sql'))}\nCOMMIT;`); break; } catch (e) { await db.exec('ROLLBACK'); if (i === 5 || !/sort_created/.test(e.message)) { console.log('FAIL seed =>', e.message); process.exit(1); } } }
+for (let i = 0; i < 30; i++) { try { await db.exec(`BEGIN;\n${read(join(ROOT, 'dryrun/seed.sql'))}\nCOMMIT;`); break; } catch (e) { await db.exec('ROLLBACK'); if (i === 29 || !/sort_(created|id)/.test(e.message)) { console.log('FAIL seed =>', e.message); process.exit(1); } } }
 console.log('ok   seed');
 for (const n of names) {
   if (!(await step(`${n} applied`, read(file(n, ''))))) continue;

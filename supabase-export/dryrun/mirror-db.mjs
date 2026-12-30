@@ -22,6 +22,7 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ select (nullif
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ select auth.jwt() ->> 'role' $$;
 CREATE TABLE vault.decrypted_secrets (name text, decrypted_secret text);
 CREATE TABLE net.sent (id bigserial, url text, headers jsonb, body jsonb);
+CREATE TABLE net._http_response (id bigint, status_code int, content_type text, headers jsonb, content text, timed_out bool, error_msg text, created timestamptz DEFAULT now());
 CREATE FUNCTION net.http_post(url text, body jsonb DEFAULT '{}', params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000)
   RETURNS bigint LANGUAGE sql AS $$ INSERT INTO net.sent(url, headers, body) VALUES (url, headers, body) RETURNING id $$;
 CREATE FUNCTION net.http_get(url text, params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000)
@@ -62,6 +63,9 @@ export async function mirrorDb({ verbose = false, skip = [] } = {}) {
   const db = new PGlite({ extensions });
   await db.exec(STUBS);
   for (const [n, q] of [['pgcrypto', 'pgcrypto'], ['pg_trgm', 'pg_trgm'], ['uuid_ossp', '"uuid-ossp"']]) if (extensions[n]) await db.exec(`CREATE EXTENSION IF NOT EXISTS ${q} SCHEMA extensions`);
+  // No pgcrypto here: enough of it, from what Postgres has itself, for code that makes and hashes codes.
+  if (!extensions.pgcrypto) await db.exec(`CREATE FUNCTION extensions.gen_random_bytes(n int) RETURNS bytea LANGUAGE sql AS $$ SELECT substr(uuid_send(gen_random_uuid()), 1, least(n, 6)) $$;
+    CREATE FUNCTION extensions.digest(d text, kind text) RETURNS bytea LANGUAGE sql IMMUTABLE AS $$ SELECT sha256(convert_to(d, 'UTF8')) $$;`);
   await db.exec('SET search_path TO public, extensions, personal');
   // Order is discovered, not declared: whatever needs something that is not there yet waits for the next pass.
   let left = [];

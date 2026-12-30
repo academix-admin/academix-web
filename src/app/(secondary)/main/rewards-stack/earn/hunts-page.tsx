@@ -32,7 +32,7 @@ export default function HuntsPage() {
   const [turn, setTurn] = useState(0);   // each Try again gets its own 12 seconds
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; good: boolean; phone?: boolean } | null>(null);
 
   const check = async () => {
     const c = code.trim();
@@ -41,7 +41,7 @@ export default function HuntsPage() {
     const { data, error } = await supabaseBrowser.rpc('hunt_claim', { p_code: c });
     setBusy(false);
     const s = error ? 'Hunt.error' : String(data?.status ?? 'Hunt.error');
-    setMessage({ text: t(s === 'Hunt.found' ? 'earn_hunt_found_claim' : `earn_hunt_${s.replace('Hunt.', '')}`, { reward: String(data?.reward ?? ''), hunt: String(data?.hunt ?? ''), n: String(data?.tries_left ?? '') }), good: s === 'Hunt.found' });
+    setMessage({ text: t(s === 'Hunt.found' ? 'earn_hunt_found_claim' : `earn_hunt_${s.replace('Hunt.', '')}`, { reward: String(data?.reward ?? ''), hunt: String(data?.hunt ?? ''), n: String(data?.tries_left ?? '') }), good: s === 'Hunt.found', phone: s === 'Hunt.phone_needed' });
     if (s === 'Hunt.found') { setCode(''); huntCodeFound(String(data.hunt), String(data.hint ?? ''), Number(data.reward) || 0); }
   };
 
@@ -64,6 +64,7 @@ export default function HuntsPage() {
               <button type="submit" disabled={busy || !code.trim()}>{busy ? t('earn_hunt_checking') : t('earn_hunt_check')}</button>
             </form>
             {message && <p className={message.good ? styles.won : styles.not} role="status">{message.text}</p>}
+            {message?.phone && <button type="button" className={styles.phone} onClick={() => void nav.push('confirm_phone')}>{t('pcr_add_phone')}</button>}
           </div>
         </section>
 

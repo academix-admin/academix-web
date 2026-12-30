@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Scaffold, useNav } from '@academix-admin/navigation-stack';
+import { Scaffold, useNav, usePageLifecycle } from '@academix-admin/navigation-stack';
 import { useDemandState } from '@academix-admin/state-stack';
 import { Header } from '@academix-admin/header';
 import { CheckCircleIcon, CheckIcon, CloseIcon, HelpIcon } from '@/components/Icons/Icons';
@@ -48,6 +48,7 @@ export default function CheckAnswers() {
       : data.status !== 'Label.ok' ? { item: null, standing: at, status: String(data.status).replace('Label.', '') } : { item: data as Item, standing: at, status: null });
   }, [lang, setDesk]);
   useEffect(() => { if (!held.current.item) void next(); }, [next]);
+  usePageLifecycle(nav, { onResume: () => { if (held.current.status === 'phone_needed') void next(); } }, [next]);     // back from confirming it
 
   const answer = async (a: Say) => {
     if (!item || busy) return;
@@ -70,6 +71,7 @@ export default function CheckAnswers() {
         {status ? (
           <div className={styles.empty} role="status">
             <h2>{t(`lbl_s_${status}`)}</h2>
+            {status === 'phone_needed' && <button type="button" className={actions.primary} onClick={() => void nav.push('confirm_phone')}>{t('pcr_add_phone')}</button>}
             {status === 'error' && <button type="button" className={actions.primary} disabled={busy} onClick={() => void next()}>{t('try_again')}</button>}
           </div>
         ) : !item ? <div className={styles.wait} role="status" aria-label={t('loading')} /> : (

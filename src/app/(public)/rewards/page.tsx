@@ -29,7 +29,7 @@ const COPY: Record<'en' | 'fr', Copy> = {
       { id: 'watch', nav: 'Watch and hunt', title: 'Watch a sponsor, find a code', points: [
         'Watch a sponsor to the end for play credit, up to 5 a day.',
         'Hunts hide codes in posts, pages and videos. Follow the hint and type what you find.',
-        'You need a phone number on your account.'] },
+        'You need your own phone number on your account.'] },
       { id: 'report', nav: 'Report a mistake', title: 'Spot a wrong answer', line: 'Report it from the result. If you are right, you get 100 play credit and the places in that game are worked out again.' },
       { id: 'credit', nav: 'Play credit', title: 'How play credit works', points: [
         'It pays your entry on its own, the soonest to expire first. You can turn that off in Payment.',
@@ -59,7 +59,7 @@ const COPY: Record<'en' | 'fr', Copy> = {
       { id: 'watch', nav: 'Sponsors et chasses', title: 'Regardez un sponsor, trouvez un code', points: [
         'Regardez un sponsor jusqu’au bout pour du crédit de jeu, jusqu’à 5 par jour.',
         'Les chasses cachent des codes dans des publications, des pages et des vidéos. Suivez l’indice et tapez ce que vous trouvez.',
-        'Il faut un numéro de téléphone sur votre compte.'] },
+        'Il faut votre propre numéro de téléphone sur votre compte.'] },
       { id: 'report', nav: 'Signaler une erreur', title: 'Repérez une réponse fausse', line: 'Signalez-la depuis le résultat. Si vous avez raison, vous recevez 100 de crédit de jeu et les places de ce jeu sont recalculées.' },
       { id: 'credit', nav: 'Crédit de jeu', title: 'Comment marche le crédit de jeu', points: [
         'Il paie votre entrée tout seul, le plus proche de l’expiration d’abord. Vous pouvez désactiver cela dans Paiement.',

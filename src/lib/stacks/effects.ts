@@ -258,5 +258,10 @@ export function groupLeft(id: string): void {
 export function dayKept(): void { recheck('dailyStreaks', 'academixRatioData'); goalsMoved(); }
 /** A mission, an achievement or a giveback paid: its own list is the page's; this is the rest. */
 export function rewardClaimed(): void { recheck('play-credit', 'academixRatioData'); }
+/** The number on the account: `proved` once its owner typed the code. Pages that were waiting for it ask again. */
+export function phoneChanged(proved: boolean): void {
+  patchHeld<Obj>(/^phone-state:/, (p) => ({ ...p, proved, waiting: null }));
+  recheck(...held(/^phone-state:/), 'first-game');
+}
 /** Something a mission or a medal counts: a quiz played or made, a friend, a like. Asked again, never guessed. */
 export function goalsMoved(): void { recheck(...held(/^goals:/)); }

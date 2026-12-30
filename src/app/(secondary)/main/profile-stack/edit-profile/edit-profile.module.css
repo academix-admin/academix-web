@@ -132,6 +132,8 @@
   font-weight: 700;
   cursor: pointer;
 }
+.confirmed { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--accent); font-size: 14px; font-weight: 700; }
+.editButton.confirm { border-color: transparent; background: var(--accent-fill); color: var(--on-accent); }
 .editButton:hover { border-color: var(--accent); }
 .editButton:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 

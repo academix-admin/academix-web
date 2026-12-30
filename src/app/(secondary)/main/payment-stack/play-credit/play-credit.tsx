@@ -112,7 +112,7 @@ export default function PlayCredit({ joining = false }: { joining?: boolean }) {
               value={voucher.text} onChange={voucher.type} maxLength={60} autoComplete="off" classNames={authFieldClasses(voucher.said && !voucher.said.good ? 'error' : 'default')}
               suffix={<button type="submit" className={styles.add} disabled={voucher.busy || !voucher.text.trim()}>{voucher.busy ? <i className={styles.spinner} role="status" aria-label={t('pcr_adding')} /> : t('pcr_add')}</button>} />
             {voucher.said && <p className={styles.said} data-good={voucher.said.good} role={voucher.said.good ? 'status' : 'alert'}>{voucher.said.text}</p>}
-            {voucher.said?.phone && <button type="button" className={styles.quiet} onClick={() => void nav.goToGroupId('profile-stack').then((p) => p.push('edit_profile'))}>{t('pcr_add_phone')}</button>}
+            {voucher.said?.phone && <button type="button" className={styles.quiet} onClick={() => void nav.push('confirm_phone')}>{t('pcr_add_phone')}</button>}
             {voucher.locked && <button type="button" className={styles.quiet} onClick={voucher.another}>{t('pcr_code_other')}</button>}
           </form>
         </div>

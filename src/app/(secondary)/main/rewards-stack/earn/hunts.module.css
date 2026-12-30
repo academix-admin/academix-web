@@ -14,6 +14,8 @@
 .box button:disabled { background: #e3e7e3; color: #5d655d; cursor: default; }
 .box button:focus-visible { outline: 2px solid #0c2414; outline-offset: 2px; }
 .in .won, .in .not { padding: 12px 14px; border-radius: 14px; background: #ffffff24; color: #fff; font-weight: 700; }
+.in .phone { justify-self: start; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #c8ff4d; color: #0c2414; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.in .phone:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .in .won { background: #c8ff4d; color: #0c2414; animation: pop 0.35s ease-out; }
 @keyframes pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.03); } }
 .hunts { display: grid; gap: 32px; align-content: start; min-width: 0; }

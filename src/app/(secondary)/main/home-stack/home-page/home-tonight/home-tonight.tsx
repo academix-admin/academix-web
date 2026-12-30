@@ -108,7 +108,7 @@ export default function HomeTonight() {
       {game.joined && <p className={styles.joined}>{t('tn_joined')}</p>}
       {mine && <button type="button" className={styles.join} onClick={() => void nav.push('quiz_commitment', { poolsId: mine, action: 'active' })}>{t('tn_open')}</button>}
       {first && <p className={styles.first}>{t(toPay === 0 ? 'fg_free' : 'fg_half', { amount: first.amount.toLocaleString(lang), days: String(first.days) })}</p>}
-      {!game.joined && offer?.status === 'First.phone_needed' && <button type="button" className={styles.quiet} onClick={() => void nav.goToGroupId('profile-stack').then((p) => p.push('edit_profile'))}>{t('fg_phone')}</button>}
+      {!game.joined && offer?.status === 'First.phone_needed' && <button type="button" className={styles.quiet} onClick={() => void nav.push('confirm_phone')}>{t('fg_phone')}</button>}
       {!game.joined && <button type="button" className={styles.join} disabled={claiming} onClick={() => void join()}>{first ? t(toPay === 0 ? 'fg_play_free' : 'fg_play_for', { amount: toPay.toLocaleString(lang) }) : t('tn_join')}</button>}
       <div className={styles.more}>
         {(reminder === 'off' || reminder === 'on') && <button type="button" className={styles.quiet} aria-pressed={reminder === 'on'} disabled={saving} onClick={() => void toggleReminder()}>{t(reminder === 'on' ? 'tn_reminded' : 'tn_remind')}</button>}

@@ -10,6 +10,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
 import { useLiveBalance } from '@/lib/stacks/user-balance-stack';
 import { useHasLoginPin } from '@/lib/stacks/login-pin-stack';
+import { usePhoneState } from '@/lib/stacks/phone-stack';
 import { useTransactionModel } from '@/lib/stacks/transactions-stack';
 import { transactionSubscriptionManager, type TransactionChangeEvent } from '@/lib/managers/TransactionSubscriptionManager';
 import { supabaseBrowser } from '@/lib/supabase/client';
@@ -59,7 +60,7 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
   const [currencies, setCurrencies] = useState(false);     // the list of currencies is open
   const [transactions, , setTransactions] = useTransactionModel(lang);
   const { balance, load: loadBalance } = useLiveBalance(lang);
-  const { hasPin } = useHasLoginPin(me);
+  const { hasPin } = useHasLoginPin(me), { phone } = usePhoneState();
   const put = useCallback((patch: Partial<Draft>) => { setD((was) => ({ ...was, ...patch })); setProblem(null); }, [setD]);
   useEffect(() => { if (me) loadBalance(); }, [me, loadBalance]);
 
@@ -101,6 +102,7 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
   const askPin = async () => {
     if (stage !== 'form' || !userData || !way || !wallet || (needsAccount && !account)) return;
     if (hasPin === false) { await nav.push('security_verification', { request: 'Pin', isNew: true }); return; }
+    if (!buy && phone?.on && !phone.proved) { await nav.push('confirm_phone'); return; }     // money leaves only an account with a proved number (_phone_01)
     setProblem(null); setStage('preparing');
     try {
       const [own, academix] = await Promise.all([account ?? accountWithoutDetails(buy, lang, way), supabaseBrowser.rpc('create_or_get_academix_profile', { p_locale: lang })]);
@@ -132,6 +134,7 @@ export default function PayFlow({ kind }: { kind: 'top_up' | 'withdraw' }) {
       if (a.status === 'Payment.pinError') return refuse(a.not_set ? t('payx_pin_not_set') : (a.attempts_left ?? 0) > 0 ? t('payx_pin_wrong', { n: String(a.attempts_left) })
         : t('payx_pin_locked', { time: a.locked_until ? new Date(a.locked_until).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) : '' }));
       if (a.status === 'Payment.pinReset') return refuse(t('payx_pin_reset', { when: momentWords(a.hold_until, lang) }));
+      if (a.error === 'phone_needed') { refuse(t('payx_phone_needed')); if (alive.current) await nav.push('confirm_phone'); return; }
       const why = ({ 'Feature.unavailable': 'payx_feature_off', 'Region.blocked': 'payx_region_blocked', 'Payment.nameMismatch': 'payx_name_mismatch_pay', 'Payment.nameUnchecked': 'payx_name_unchecked' } as Record<string, string>)[a.status];
       if (why || a.status !== 'Payment.success' || !a.transaction_details) { if (!why) console.error('[PayFlow] refused:', a.status, a.error); return refuse(t(why ?? (buy ? 'payx_pay_failed' : 'payx_withdraw_failed'))); }
 

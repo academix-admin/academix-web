@@ -11,6 +11,8 @@ import { useNav, Scaffold } from "@academix-admin/navigation-stack";
 import { TextInput } from '@academix-admin/forms';
 import { capitalizeWords } from '@/utils/textUtils';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { usePhoneState } from '@/lib/stacks/phone-stack';
+import { CheckCircleIcon } from '@/components/Icons/Icons';
 import { UserData } from '@/models/user-data';
 import PageLoading from '@/components/Skeleton/PageLoading';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
@@ -427,135 +429,32 @@ const TransactionView = () => {
   );
 };
 
-const PhoneNumberView = ({ onEditing }: ViewProps) => {
-  const { theme, applyTheme } = useTheme();
-  const { t, lang } = useLanguage();
-  const { userData, userData$, __meta } = useUserData();
-  const errorDialog = useDialog();
-
-  const [editingValue, setEditingValue] = useState('');
-  const [editing, setEditing] = useState(false);
-  const [saveLoading, setSaveLoading] = useState(false);
-  const [phoneNumberState, setPhoneNumberState] = useState('initial');
-
-  useEffect(() => {
-    if (userData?.usersPhone && __meta.isHydrated ) {
-      setEditingValue(userData.usersPhone.replace('+', ''));
-    }
-  }, [userData, __meta.isHydrated]);
-
-  const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if(!userData)return;
-    const { value } = e.target;
-    const regex = /^\d+$/;
-    const valid = regex.test(value);
-    const length = userData?.usersPhone?.replace('+', '').length || 0;
-
-    if (value.length <= length) {
-      setEditingValue(value);
-    }
-
-    if (valid && value.length === length) {
-      setPhoneNumberState('valid');
-    } else if (!valid) {
-      setPhoneNumberState('invalid');
-    } else {
-      setPhoneNumberState('initial');
-    }
-  };
-
-  const handleSave = async () => {
-    if (!userData) return;
-    setSaveLoading(true);
-
-    try {
-
-      const { data, error } = await supabaseBrowser.rpc('update_user_phone', {
-        p_phone: `+${editingValue}`,
-        p_locale: lang,
-      });
-
-      if (error) {
-        console.error('Phone Error:', error);
-        setSaveLoading(false);
-        errorDialog.open(<p>{t('error_occurred')}</p>);
-        return;
-      }
-
-      if (data.status === 'ProfileStatus.success') {
-        userData$.set(UserData.from(userData).copyWith({ usersPhone: data.profile_value }));
-        setEditing(false);
-      } else {
-        errorDialog.open(<p>{t('error_occurred')}</p>);
-      }
-      setSaveLoading(false);
-    } catch (err) {
-      console.error(err);
-      setSaveLoading(false);
-      errorDialog.open(<p>{t('error_occurred')}</p>);
-    }
-  };
-  if(!userData)return null;
-
-  if (!editing) {
-    return (
-      <div className={styles.profileField}>
-        <div className={styles.fieldContent}>
-          <div className={styles.fieldIcon}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6.62 10.79C8.06 13.62 10.38 15.94 13.21 17.38L15.41 15.18C15.69 14.9 16.08 14.82 16.43 14.93C17.55 15.3 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z" fill="currentColor"/>
-            </svg>
-          </div>
-          <div className={styles.fieldInfo}>
-            <span className={styles.fieldLabel}>{t('phone_number_label')}</span>
-            <span className={styles.fieldValue}>{userData.usersPhone}</span>
-          </div>
-        </div>
-        <EditButton onClick={() => setEditing(true)} label={t('phone_number_label')} />
-      </div>
-    );
-  }
+// The number is typed, and proved by its WhatsApp code, on its own page (confirm_phone); this row says how it stands.
+const PhoneNumberView = () => {
+  const { t } = useLanguage();
+  const nav = useNav();
+  const { userData } = useUserData();
+  const { phone } = usePhoneState();
+  if (!userData) return null;
+  const ask = !!phone?.on && !phone.proved;
 
   return (
-    <div className={styles.editSection}>
-      <TextInput
-        id="phoneNumber"
-        name="phoneNumber"
-        label={t('phone_number_label')}
-        hint={t('phone_number_placeholder')}
-        value={editingValue}
-        onChange={(_, e) => handlePhoneNumberChange(e)}
-        prefix="+"
-        keyboardType="numeric"
-        pattern="[0-9]*"
-        maxLength={userData?.usersPhone?.replace('+', '').length || 0}
-        required
-        status={phoneNumberState === 'invalid' ? 'error' : phoneNumberState === 'valid' ? 'valid' : 'default'}
-        helperText={
-          phoneNumberState === 'invalid' ? t('phone_number_invalid')
-            : phoneNumberState === 'valid' ? t('phone_number_valid')
-              // Why Save is off: the number keeps the length their country's numbers have.
-              : editingValue ? t('payx_digits_left', { n: String((userData?.usersPhone?.replace('+', '').length || 0) - editingValue.length) })
-              : undefined
-        }
-        suffix={
-          <SaveInField
-            onSave={handleSave}
-            disabled={phoneNumberState !== 'valid' || editingValue === (userData?.usersPhone?.replace('+', '') || '')}
-            loading={saveLoading}
-          />
-        }
-        classNames={authFieldClasses(phoneNumberState === 'invalid' ? 'error' : phoneNumberState === 'valid' ? 'valid' : 'default')}
-      />
-      <CancelLink onCancel={() => setEditing(false)} />
-      <errorDialog.DialogViewer
-        historyRoute="edit-profile-error-2"
-        title={t('error_text')}
-        buttons={[{ text: t('ok_text'), variant: 'primary', onClick: () => errorDialog.close() }]}
-        showCancel={false}
-        closeOnBackdrop={true}
-        layoutProp={{ ...dialogLayout, margin: '16px 16px' }}
-      />
+    <div className={styles.profileField}>
+      <div className={styles.fieldContent}>
+        <div className={styles.fieldIcon}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.62 10.79C8.06 13.62 10.38 15.94 13.21 17.38L15.41 15.18C15.69 14.9 16.08 14.82 16.43 14.93C17.55 15.3 18.75 15.5 20 15.5C20.55 15.5 21 15.95 21 16.5V20C21 20.55 20.55 21 20 21C10.61 21 3 13.39 3 4C3 3.45 3.45 3 4 3H7.5C8.05 3 8.5 3.45 8.5 4C8.5 5.25 8.7 6.45 9.07 7.57C9.18 7.92 9.1 8.31 8.82 8.59L6.62 10.79Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div className={styles.fieldInfo}>
+          <span className={styles.fieldLabel}>{t('phone_number_label')}</span>
+          <span className={styles.fieldValue}>{userData.usersPhone}</span>
+          {phone?.on && phone.proved && <span className={styles.confirmed}><CheckCircleIcon size={16} />{t('ph_confirmed')}</span>}
+        </div>
+      </div>
+      {ask
+        ? <button type="button" className={`${styles.editButton} ${styles.confirm}`} onClick={() => void nav.push('confirm_phone')}>{t('ph_confirm')}</button>
+        : <EditButton onClick={() => void nav.push('confirm_phone')} label={t('phone_number_label')} />}
     </div>
   );
 };
@@ -1272,7 +1171,7 @@ export default function EditProfile() {
               <p className={styles.groupNote}>{t('ep_group_contact_note')}</p>
               <div className={styles.profileFields}>
                 <EmailView onEditing={() => {}} />
-                <PhoneNumberView onEditing={() => {}} />
+                <PhoneNumberView />
               </div>
             </section>
             <section className={styles.group} aria-labelledby="ep-region">

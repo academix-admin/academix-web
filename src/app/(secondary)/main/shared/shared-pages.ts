@@ -32,6 +32,7 @@ import ShareGroupPage from '../home-stack/share-groups/share-group';
 import SharePreview from '../home-stack/share-preview/share-preview';
 import WithdrawPage from '../payment-stack/withdraw-page/withdraw-page';
 import PinManagement from '../profile-stack/pin-management/pin-management';
+import ConfirmPhone from '../profile-stack/confirm-phone/confirm-phone';
 import EditProfile from '../profile-stack/edit-profile/edit-profile';
 import SecurityPage from '../profile-stack/security-page/security-page';
 import PasswordManagement from '../profile-stack/password-management/password-management';
@@ -95,4 +96,6 @@ export const SHARED_PAGES = {
   help_desk: HelpDeskPage,
   help_desk_talk: HelpDeskTalkPage,
   help_team: HelpTeamPage,
+  // The phone number, wherever a page needs it proved: a gift, a hunt, an advert, tonight's game, a withdrawal.
+  confirm_phone: ConfirmPhone,
 };
