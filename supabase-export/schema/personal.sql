@@ -48,27 +48,27 @@ CREATE TABLE personal.users_login_pin_table (
 -- CONSTRAINTS (PK, UNIQUE, CHECK, FK)
 -- ============================================================
 
-ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_pkey PRIMARY KEY (users_id);
-
 ALTER TABLE personal.phone_code_table ADD CONSTRAINT phone_code_table_pkey PRIMARY KEY (code_id);
-
-ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_pkey PRIMARY KEY (users_id);
 
 ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_pkey PRIMARY KEY (users_id);
 
+ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_pkey PRIMARY KEY (users_id);
+
+ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_pkey PRIMARY KEY (users_id);
+
 ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_phone_key UNIQUE (phone);
-
-ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
-
-ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
-
-ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
-ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE personal.phone_code_table ADD CONSTRAINT phone_code_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+
+ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+
+ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 -- ============================================================
 -- INDEXES
