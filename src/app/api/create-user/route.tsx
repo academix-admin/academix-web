@@ -30,6 +30,8 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // Whose request this is, or the sign-up limits count everybody as this server.
+          'x-person-address': (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim(),
         },
         body: JSON.stringify(body),
       }

@@ -1,7 +1,7 @@
 // node --test aws-export/lambda/create_supabase_users/code/tickets.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTooMany, mayTell, takeTicket, waitAnswer } from './signup-core.mjs';
+import { forPerson, isTooMany, mayTell, personAddress, takeTicket, waitAnswer } from './signup-core.mjs';
 
 const T = '3f1c9a52-8f0e-4a37-9f43-0b6a1c2d3e4f';
 const db = (answer) => ({ asked: [], async rpc(name, args) { this.asked.push([name, args]); return answer; } });
@@ -33,4 +33,18 @@ test('the answer without a ticket', () => {
 test('too many at once is a wait, any other refusal is not', () => {
   assert.equal(isTooMany({ status: 429 }), true); assert.equal(isTooMany({ status: 400, code: 'over_email_send_rate_limit' }), true);
   for (const e of [null, undefined, {}, { status: 422, code: 'weak_password' }]) assert.equal(isTooMany(e), false);
+});
+
+test('whose address: the website says, else Amazon does, and only a real one', () => {
+  const by = (headers, sourceIp) => personAddress({ headers, requestContext: { identity: { sourceIp } } });
+  assert.equal(by({ 'X-Person-Address': '102.89.1.2' }, '3.3.3.3'), '102.89.1.2');
+  assert.equal(by({ 'x-person-address': '102.89.1.2, 10.0.0.1' }, '3.3.3.3'), '102.89.1.2');
+  assert.equal(by({ 'x-person-address': 'me\r\nx: y' }, '3.3.3.3'), '3.3.3.3');
+  assert.equal(by({}, '2c0f:f5c0::1'), '2c0f:f5c0::1');
+  assert.equal(personAddress({}), null); assert.equal(personAddress(undefined), null);
+});
+
+test('the address goes along only with a new-style secret key', () => {
+  assert.equal(forPerson(undefined, '102.89.1.2'), null); assert.equal(forPerson('eyJold', '102.89.1.2'), null); assert.equal(forPerson('sb_secret_x', null), null);
+  assert.equal(forPerson('sb_secret_x', '102.89.1.2')[1].global.headers['Sb-Forwarded-For'], '102.89.1.2');
 });

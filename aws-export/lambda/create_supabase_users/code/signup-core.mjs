@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 // create_supabase_users, the part that decides (ACADEMIX_PLAN D14). No AWS and no Supabase here:
 // the handler passes its lookups in, so signup-core.test.mjs runs this with `node --test`.
 //
@@ -84,6 +86,23 @@ export async function mayTell(db, email) {
 /** Supabase refused because too many asked at once (every sign-up comes from this service's few addresses): the person waits, nothing failed. */
 export function isTooMany(error) {
   return error?.status === 429 || /rate_limit/.test(String(error?.code ?? ''));
+}
+
+/**
+ * The person's own internet address, so Supabase counts each person's tries and not this service's. The website's server says whose
+ * request it passes on (`x-person-address`); the app calls directly, and Amazon says who called. A made-up one gains nothing:
+ * `sign_up_ticket` counts accounts by the address the database itself sees. null when it is not an address.
+ */
+export function personAddress(event) {
+  const h = Object.fromEntries(Object.entries(event?.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const at = event?.requestContext?.identity?.sourceIp ?? event?.requestContext?.http?.sourceIp;
+  return [h['x-person-address'], at].map((v) => String(v ?? '').split(',')[0].trim()).find((v) => isIP(v)) ?? null;
+}
+
+/** How to reach Supabase for one sign-up: with the person's address when there is a new-style secret key (only those may pass it on). null: as always. */
+export function forPerson(secretKey, address) {
+  if (!/^sb_secret_/.test(secretKey ?? '') || !address) return null;
+  return [secretKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { 'Sb-Forwarded-For': address } } }];
 }
 
 /** The answer without a ticket. */

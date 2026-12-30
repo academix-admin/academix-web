@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
-import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, isTooMany, mayTell, padResponse, signupAnswer, takeTicket, waitAnswer } from "./signup-core.mjs";
+import { existingOwners, forPerson, isAlreadyRegisteredError, isExistingAuthUser, isTooMany, mayTell, padResponse, personAddress, signupAnswer, takeTicket, waitAnswer } from "./signup-core.mjs";
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -145,14 +145,16 @@ export const handler = async (event) => {
 
     // Create the user in Supabase Auth
     let authResponse;
+    const own = forPerson(process.env.SUPABASE_SECRET_KEY, personAddress(event));
+    const door = own ? createClient(process.env.SUPABASE_URL, ...own) : supabase;
 
     if (users_login_type === 'UserLoginType.email') {
-      authResponse = await supabase.auth.signUp({
+      authResponse = await door.auth.signUp({
         email: users_email,
         password: users_password
       });
     } else if (users_login_type === 'UserLoginType.phone') {
-      authResponse = await supabase.auth.signUp({
+      authResponse = await door.auth.signUp({
         phone: users_phone,
         password: users_password
       });
