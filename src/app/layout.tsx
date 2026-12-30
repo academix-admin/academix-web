@@ -11,6 +11,7 @@ import { getSiteUrl } from '@/lib/site-url';
 import { EARLY_TAP } from '@/lib/early-tap';
 import { FIRST_PAINT } from '@/lib/first-paint';
 import ErrorWatcher from '@/components/ErrorWatcher';
+import CameFrom from '@/components/CameFrom';
 import AppToasts from '@/providers/AppToasts'
 import NavDevtools from '@/components/NavDevtools';
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: `${FIRST_PAINT};${EARLY_TAP}` }} />
         <ErrorWatcher />
+        <CameFrom />
         <ThemeProvider>
           <LanguageProvider>
             <AppToasts>

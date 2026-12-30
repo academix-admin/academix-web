@@ -12,6 +12,7 @@ describe('what a notification says', () => {
     n('top_up', { ok: true, amount: 978.5 }), n('top_up', { ok: false, amount: 1 }), n('withdraw', { ok: true, amount: 5 }), n('withdraw', { ok: false, amount: 5 }),
     n('pin_reset', { until: '2026-12-28T14:20:00Z' }), n('play_credit', { amount: 50, source: 'REFERRAL' }), n('play_credit', { amount: 50, source: 'REPORT' }),
     n('friend_request', { name: 'Ada' }), n('friend_accepted', { name: 'Ada' }), n('friend_joined', { name: 'Ada' }), n('tonight', { topic: 'History', joined: true }), n('tonight', { topic: 'History' }), n('team_answer', { tell: 't' }), n('desk_waiting', {}), n('games_open', {}), n('password_changed'), n('pin_changed'),
+    n('grow', { play: 'share_again', n: 7, title: 'Ada' }), n('grow', { play: 'make_one' }), n('grow', { play: 'how_is_it' }),
   ];
   it('has its words in both languages, with every blank filled', () => {
     for (const one of all) {

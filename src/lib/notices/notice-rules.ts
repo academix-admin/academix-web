@@ -68,6 +68,11 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
       return view('nt_desk', 'message', { page: 'help_desk', params: {} }, {}, 'nt_desk_body');
     case 'games_open':
       return view('nt_games_open', 'cup', 'quiz', {}, 'nt_games_open_body');
+    case 'grow':     // the growth desk's messages (_grow_01_desk); one this version does not know is left out
+      if (f.play === 'share_again') return view('nt_share_again', 'person', { page: 'share_maker', params: {} }, { n: text(f.n), title: text(f.title) }, 'nt_share_again_body');
+      if (f.play === 'make_one') return view('nt_make_one', 'game', { page: 'share_maker', params: {} }, {}, 'nt_make_one_body');
+      if (f.play === 'how_is_it') return view('nt_how_is_it', 'message', { page: 'help_write', params: {} }, {}, 'nt_how_is_it_body');
+      return null;
     case 'tonight':
       return view(f.joined ? 'nt_tonight_in' : 'nt_tonight', 'clock', null, {}, 'nt_topic', { topic });
     default:
