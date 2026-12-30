@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
-import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, mayTell, padResponse, signupAnswer, takeTicket, waitAnswer } from "./signup-core.mjs";
+import { existingOwners, isAlreadyRegisteredError, isExistingAuthUser, isTooMany, mayTell, padResponse, signupAnswer, takeTicket, waitAnswer } from "./signup-core.mjs";
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -172,6 +172,11 @@ export const handler = async (event) => {
       if (users_login_type === 'UserLoginType.email') await tellOwners([String(users_email).trim().toLowerCase()]);
       await padResponse(startedAt);
       return signupAnswer();
+    }
+
+    if (isTooMany(error)) {
+      console.error('Auth creation refused: too many at once', error.code);
+      return waitAnswer();
     }
 
     if (error) {

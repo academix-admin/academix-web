@@ -1,7 +1,7 @@
 // node --test aws-export/lambda/create_supabase_users/code/tickets.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mayTell, takeTicket, waitAnswer } from './signup-core.mjs';
+import { isTooMany, mayTell, takeTicket, waitAnswer } from './signup-core.mjs';
 
 const T = '3f1c9a52-8f0e-4a37-9f43-0b6a1c2d3e4f';
 const db = (answer) => ({ asked: [], async rpc(name, args) { this.asked.push([name, args]); return answer; } });
@@ -28,4 +28,9 @@ test('a database error is not a yes', async () => {
 test('the answer without a ticket', () => {
   const a = waitAnswer();
   assert.deepEqual([a.statusCode, JSON.parse(a.body).success, JSON.parse(a.body).code], [429, false, 'SIGNUP_WAIT']);
+});
+
+test('too many at once is a wait, any other refusal is not', () => {
+  assert.equal(isTooMany({ status: 429 }), true); assert.equal(isTooMany({ status: 400, code: 'over_email_send_rate_limit' }), true);
+  for (const e of [null, undefined, {}, { status: 422, code: 'weak_password' }]) assert.equal(isTooMany(e), false);
 });

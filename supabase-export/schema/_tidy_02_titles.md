@@ -1,4 +1,4 @@
-# _tidy_02_titles (prepared 30 Dec 2026, not applied)
+# _tidy_02_titles (applied live 30 Dec 2026)
 
 Two corrections to what went live on 30 Dec.
 

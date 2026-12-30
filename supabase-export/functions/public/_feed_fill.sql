@@ -24,10 +24,11 @@ BEGIN
       SELECT name, set, array_agg(id) AS ids, jsonb_agg(jsonb_build_object('body', q, 'note', e, 'options', (SELECT jsonb_agg(jsonb_build_object('body', x ->> 'text', 'correct', (x ->> 'correct')::boolean)) FROM jsonb_array_elements(o) x)) ORDER BY md5(id::text)) AS qs
         FROM placed GROUP BY name, set HAVING count(*) = 5 ORDER BY set, name LIMIT greatest(0, p_each - v_here)
     LOOP
-      v_title := left(CASE WHEN g.name = s.subject THEN s.subject ELSE s.subject || ': ' || g.name END, 72);
+      v_title := _feed_title(s.subject, g.name);
       SELECT count(*) + 1 INTO v_n FROM feed_quiz_table f JOIN share_quiz_table q USING (share_quiz_id) WHERE f.maker = v_owner AND (q.share_quiz_title = v_title OR q.share_quiz_title LIKE replace(replace(v_title, '%', ''), '_', '') || ' %');
       v := _share_insert_quiz(v_owner, v_title || CASE WHEN v_n > 1 OR g.name = s.subject THEN ' ' || v_n ELSE '' END, g.qs, 20, NULL, 5);
       PERFORM _feed_put((v ->> 'quiz_id')::uuid, v_owner, s.feed_topic, s.feed_topic, s.feed_topic, 'en', NULL);
+      UPDATE feed_search_table SET search_text = left(_feed_plain(s.subject) || ' ' || search_text, 4000) WHERE share_quiz_id = (v ->> 'quiz_id')::uuid;   -- a title may leave the subject out
       UPDATE feed_quiz_table SET checked_at = now(), subject = s.subject WHERE share_quiz_id = (v ->> 'quiz_id')::uuid;
       UPDATE question_bank_draft_table SET bank_draft_feed = 'used' WHERE bank_draft_id = ANY (g.ids);
       v_made := v_made + 1;

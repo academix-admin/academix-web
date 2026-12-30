@@ -81,6 +81,11 @@ export async function mayTell(db, email) {
   return !error && data === true;
 }
 
+/** Supabase refused because too many asked at once (every sign-up comes from this service's few addresses): the person waits, nothing failed. */
+export function isTooMany(error) {
+  return error?.status === 429 || /rate_limit/.test(String(error?.code ?? ''));
+}
+
 /** The answer without a ticket. */
 export function waitAnswer() {
   return { statusCode: 429, body: JSON.stringify({ success: false, code: 'SIGNUP_WAIT', message: 'Please try again in a few minutes' }) };

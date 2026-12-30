@@ -485,6 +485,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     resolveRef.current = true;
     const ask = profileAskRef.current;
     setResolving(true);
+    // Refused because the app is locked: the request is now held until the PIN is typed, and the PIN screen is under this
+    // loader. Stop waiting at once, or each waits for the other until the timeout; unlocking asks again (`ax:app-unlocked`).
+    let onLocked: (e: Event) => void = () => {};
+    const locked = new Promise<never>((_, reject) => {
+      onLocked = (e) => { if ((e as CustomEvent<{ accountExists?: boolean }>).detail?.accountExists) reject(new Error('app-locked')); };
+      window.addEventListener('ax:app-locked', onLocked);
+    });
     (async () => {
       try {
         // Timeout the fetch so a poor network can't leave the loader (resolving) stuck; on
@@ -492,6 +499,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const profile = await Promise.race([
           fetchUserData(session!.user.id, lang),
           new Promise<never>((_, reject) => setTimeout(() => reject(new Error('profile-resolve-timeout')), 10000)),
+          locked,
         ]);
         if (profile) {
           // Stale onboarding marker (from an abandoned social sign-up) must not linger.
@@ -521,12 +529,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           // no forward) and the login screen's own error handling covers a failed sign-in.
         }
       } catch (e) {
-        console.error('[AUTH] profile resolution error:', e);
+        if ((e as Error)?.message !== 'app-locked') console.error('[AUTH] profile resolution error:', e);
         resolveRef.current = false;
         const next = () => { profileAskRef.current += 1; setProfileAsk(profileAskRef.current); };
         if (ask !== profileAskRef.current) next(); // the lock cleared while this was on its way
         else if (!document.documentElement.dataset.axLocked && profileFailsRef.current < 4) window.setTimeout(next, 2000 * 2 ** profileFailsRef.current++);
       } finally {
+        window.removeEventListener('ax:app-locked', onLocked);
         setResolving(false);
       }
     })();
