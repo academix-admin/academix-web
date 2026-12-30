@@ -53,6 +53,15 @@ export function reportRefusal(input: RequestInfo | URL, res: Response): void {
   try { void res.clone().text().then((b) => { const line = refusalOf(url, res.status, b); if (line) reportError(line, 'action'); }).catch(() => {}); } catch { /* already read */ }
 }
 
+/** A content service (question, topic, category) that did not save and did not say why in its own reasons: what to tell the person, and one line to us.
+ *  Its checker being down comes back as a 200, so no failed request is ever seen. */
+export function notSaved(what: string, status: number, body: { status?: string; error?: unknown }): 'blocked' | 'busy' | 'failed' {
+  const said = String(body?.status ?? '').split('.').pop();
+  if (said === 'blocked') return 'blocked';
+  if (status < 400) reportError(`Not saved ${status} ${what}: ${said || 'no answer'} ${typeof body?.error === 'string' ? body.error : ''}`.trim().slice(0, 300), 'action');
+  return said === 'failed' || status >= 500 ? 'busy' : 'failed';
+}
+
 /** A new version went live while this page was open and its old files are gone: a reload fixes it, once. */
 export function reloadIfOutdated(error: unknown): boolean {
   if (!/ChunkLoadError|Loading chunk|dynamically imported module/i.test(String((error as Error)?.name) + String((error as Error)?.message))) return false;

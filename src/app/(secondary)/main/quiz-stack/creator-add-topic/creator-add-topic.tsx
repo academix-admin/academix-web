@@ -8,6 +8,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { notSaved } from '@/lib/report-error';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { ensureSession } from '@/utils/checkers';
 import { fetchWithTimeout } from '@/utils/timeout';
@@ -111,7 +112,7 @@ export default function CreatorAddTopic({ categoryId }: { categoryId?: string })
       else if (r.response?.verified === false) {
         const lines = reasons(r.response.violated).map((c) => t(`nt_reason_${c === 'R5' ? `R5_${kind}` : c}`, { name, parent: shown?.name ?? '' }));
         setProblem([...lines, ...(r.response.suggested ? [t('aq2_suggested', { text: String(r.response.suggested) })] : [])].join(' '));
-      } else if (!res.ok || !id) setProblem(t(r.status === 'ContentSubmission.blocked' ? 'nt_blocked' : `nt_failed_${kind}`));
+      } else if (!res.ok || !id) setProblem(t({ blocked: 'nt_blocked', busy: 'aq2_busy', failed: `nt_failed_${kind}` }[notSaved(kind, res.status, r)]));
       else {
         const kept = await savePicture(String(id)).catch(() => false);
         const image = kept ? d.image || null : null;

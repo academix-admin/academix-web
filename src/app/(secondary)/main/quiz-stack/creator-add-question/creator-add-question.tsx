@@ -8,6 +8,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { useTheme } from '@/context/ThemeContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useUserData } from '@/lib/stacks/user-stack';
+import { notSaved } from '@/lib/report-error';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { ensureSession } from '@/utils/checkers';
 import { fetchWithTimeout } from '@/utils/timeout';
@@ -45,11 +46,11 @@ const toOnline = (cs: Control[]) => cs.map((c) => ({ id: c.control_key, value: !
 // A tap on a button just below a focused field loses its click on phones (navigation-stack's keyboard handling; USAGE_PATTERN Gaps).
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
-async function ask(body: object): Promise<{ ok: boolean; body: any } | null> {
+async function ask(body: object): Promise<{ ok: boolean; code: number; body: any } | null> {
   const jwt = await ensureSession();
   if (!jwt) return null;
   const res = await fetchWithTimeout(QUESTION_URL, { method: 'POST', headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 60000);
-  return { ok: res.ok, body: await res.json().catch(() => ({})) };
+  return { ok: res.ok, code: res.status, body: await res.json().catch(() => ({})) };
 }
 
 export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
@@ -148,7 +149,7 @@ export default function CreatorAddQuestion({ topicsId }: { topicsId: string }) {
       if (!r) setProblem(t('aq2_signed_out'));
       else if (r.body?.status === 'ContentSubmission.exists') setProblem(t('aq2_exists'));
       else if (r.body?.response?.verified === false) setProblem(refused(Array.isArray(r.body.response.violated) ? r.body.response.violated : [], r.body.response.suggested ? String(r.body.response.suggested) : undefined));
-      else if (!r.ok || !id) setProblem(t('aq2_failed'));
+      else if (!r.ok || !id) setProblem(t({ blocked: 'nt_blocked', busy: 'aq2_busy', failed: 'aq2_failed' }[notSaved('question', r.code, r.body)]));
       else {
         const ids = (r.body.options_id_details ?? {}) as Record<string, string>;
         questionAdded(topicsId, { id: String(id), text: d.text.trim(), type: kind.name, seconds: time.seconds, image: d.image || null });

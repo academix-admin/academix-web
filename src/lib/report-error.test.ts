@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { placeOf, refusalOf, worthReporting } from './report-error';
+import { notSaved, placeOf, refusalOf, worthReporting } from './report-error';
 
 describe('what is reported', () => {
   it('the place says which page, never which person or game', () => {
@@ -32,5 +32,11 @@ describe('a refused action', () => {
     expect(refusalOf(u, 403, '{"code":"AX_GUARDIAN_CONSENT"}')).toBeNull();
     expect(refusalOf('https://x.supabase.co/auth/v1/token', 400, '{"msg":"Invalid login credentials"}')).toBeNull();
     expect(refusalOf(u, 400, '{"code":"P0001","message":"share_not_found"}')).toBeNull();
+  });
+  it('says what to tell a person whose question did not save', () => {
+    expect(notSaved('question', 200, { status: 'ContentSubmission.blocked' })).toBe('blocked');
+    expect(notSaved('question', 200, { status: 'ContentSubmission.failed', error: 'Failed to parse AI response' })).toBe('busy');
+    expect(notSaved('question', 503, {})).toBe('busy');
+    expect(notSaved('question', 400, {})).toBe('failed');
   });
 });

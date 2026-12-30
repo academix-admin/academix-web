@@ -78,8 +78,8 @@ export default function QuizGames({ search, onFree }: { search: ReturnType<typeo
                          onButtonClick={() => { resetComponentState(); setSettled(false); setNonce(n => n + 1); }} />
             </div>
           : <div className={styles.aggregateState}>
-              <NoResultsView text={t('quiz_none_or_region')} buttonText={t('try_again')}
-                             onButtonClick={() => { resetComponentState(); setSettled(false); setNonce(n => n + 1); }} />
+              <NoResultsView text={t('quiz_none_open')} buttonText={t(onFree ? 'lh_play' : 'try_again')}
+                             onButtonClick={onFree ?? (() => { resetComponentState(); setSettled(false); setNonce(n => n + 1); })} />
             </div>
       )}
 
