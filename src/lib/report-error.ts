@@ -33,6 +33,26 @@ export function reportError(error: unknown, where?: string): void {
   } catch { /* reporting is never the problem */ }
 }
 
+/**
+ * An action the server refused, as one line to report; null for an ordinary answer (a wrong password, a locked screen, a parent's approval, a quiz
+ * that is gone). Every call passes here, so a broken save is known the first time it happens to anybody (owner, 30 Dec 2026).
+ */
+export function refusalOf(url: string, status: number, body: string): string | null {
+  if (status < 400 || status === 401 || status === 423 || /AX_[A-Z]+/.test(body) || url.includes('report_client_error')) return null;
+  if (url.includes('/auth/v1/') && status < 500) return null;
+  let code = '', message = body;
+  try { const b = JSON.parse(body); code = String(b.code ?? b.error_code ?? b.status ?? ''); message = String(b.message ?? b.msg ?? b.error ?? ''); } catch { /* not JSON */ }
+  if (code === 'P0001') return null;   // said on purpose by the function
+  const name = placeOf(url.replace(/[?#].*$/, '').replace(/^https?:\/\/[^/]+\//, '')).slice(0, 90);
+  return `Refused ${status} ${name}: ${[code, message].filter(Boolean).join(' ')}`.slice(0, 300);
+}
+
+export function reportRefusal(input: RequestInfo | URL, res: Response): void {
+  if (res.status < 400 || typeof window === 'undefined') return;
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  try { void res.clone().text().then((b) => { const line = refusalOf(url, res.status, b); if (line) reportError(line, 'action'); }).catch(() => {}); } catch { /* already read */ }
+}
+
 /** A new version went live while this page was open and its old files are gone: a reload fixes it, once. */
 export function reloadIfOutdated(error: unknown): boolean {
   if (!/ChunkLoadError|Loading chunk|dynamically imported module/i.test(String((error as Error)?.name) + String((error as Error)?.message))) return false;

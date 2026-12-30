@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { BackendSessionGateError } from '@academix-admin/domain-types';
 import { fetchWithTimeout } from '@/utils/timeout';
+import { reportRefusal } from '@/lib/report-error';
 import { READ_TIMEOUT_MS, isReadRequest } from './read-request';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -175,6 +176,7 @@ function isGateRpc(input: RequestInfo | URL): boolean {
 
 const gateFetch: typeof fetch = async (input, init) => {
   const res = await (isReadRequest(input, init) ? fetchWithTimeout(input, init, READ_TIMEOUT_MS) : fetch(input, init));
+  reportRefusal(input, res);
   if ((res.status === 401 || res.status === 423) && typeof window !== 'undefined') {
     let handled = false;
     try {

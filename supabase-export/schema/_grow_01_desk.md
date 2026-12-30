@@ -1,4 +1,4 @@
-# _grow_01_desk: the growth desk (prepared 30 Dec 2026, NOT applied)
+# _grow_01_desk: the growth desk (live 30 Dec 2026)
 
 The owner, 30 Dec: "academix management and academix ... do things autonomously with supervision". Management gets a **Growth** tab.
 

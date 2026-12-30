@@ -83,9 +83,12 @@ function clock() {
 }
 const fx = (f: (t: number) => void) => { if (ac && on && ac.state === 'running') f(ac.currentTime + 0.01); };
 
+/** An iPhone may refuse sound (a call, another app has it): the quiz goes on quietly, and the next tap asks again. */
+const wake = (a: AudioContext) => { void a.resume().catch(() => {}); };
+
 export const feedSound = {
   init() {
-    if (ac) { if (ac.state !== 'running' && !document.hidden) void ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running' && !document.hidden) wake(ac); return; }
     const A = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!A) return;
     ac = new A();
@@ -125,5 +128,5 @@ export const feedSound = {
   swipe() { fx((t) => hiss(t, 0.16, 0.14, 2600, out)); },
   tick() { fx((t) => tone(1200, t, 0.05, 0.22, out, 'square')); },
   like() { fx((t) => tone(500, t, 0.1, 0.3, out, 'sine', 1100)); },
-  sleep(yes: boolean) { if (ac) void (yes ? ac.suspend() : ac.resume()); },
+  sleep(yes: boolean) { if (ac) { if (yes) void ac.suspend().catch(() => {}); else wake(ac); } },
 };

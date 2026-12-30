@@ -8,6 +8,24 @@ CREATE SCHEMA IF NOT EXISTS personal;
 -- TABLES
 -- ============================================================
 
+CREATE TABLE personal.phone_code_table (
+  code_id uuid NOT NULL DEFAULT gen_random_uuid(),
+  users_id uuid NOT NULL,
+  phone text NOT NULL,
+  code_hash text NOT NULL,
+  place text NOT NULL,
+  tries integer NOT NULL DEFAULT 0,
+  sent_at timestamp with time zone NOT NULL DEFAULT now(),
+  used_at timestamp with time zone,
+  request_id bigint
+);
+
+CREATE TABLE personal.phone_proof_table (
+  users_id uuid NOT NULL,
+  phone text NOT NULL,
+  proved_at timestamp with time zone NOT NULL DEFAULT now()
+);
+
 CREATE TABLE personal.users_balance_table (
   users_balance_amount numeric NOT NULL DEFAULT 0.0,
   users_balance_updated_at text NOT NULL DEFAULT now(),
@@ -34,13 +52,35 @@ ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_
 
 ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_pkey PRIMARY KEY (users_id);
 
-ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_pkey PRIMARY KEY (users_id);
 
-ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE personal.phone_code_table ADD CONSTRAINT phone_code_table_pkey PRIMARY KEY (code_id);
+
+ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_phone_key UNIQUE (phone);
+
+ALTER TABLE personal.phone_proof_table ADD CONSTRAINT phone_proof_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
 
 ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE personal.users_balance_table ADD CONSTRAINT users_balance_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+ALTER TABLE personal.users_login_pin_table ADD CONSTRAINT users_login_pin_table_users_id_fkey1 FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+
+ALTER TABLE personal.phone_code_table ADD CONSTRAINT phone_code_table_users_id_fkey FOREIGN KEY (users_id) REFERENCES users_table(users_id) ON DELETE CASCADE;
+
+-- ============================================================
+-- INDEXES
+-- ============================================================
+
+CREATE INDEX phone_code_phone_idx ON personal.phone_code_table USING btree (phone, sent_at);
+
+CREATE INDEX phone_code_place_idx ON personal.phone_code_table USING btree (place, sent_at);
+
+CREATE INDEX phone_code_sent_idx ON personal.phone_code_table USING btree (sent_at);
+
+CREATE INDEX phone_code_user_idx ON personal.phone_code_table USING btree (users_id, sent_at DESC);
 
 -- ============================================================
 -- TRIGGERS
@@ -51,6 +91,10 @@ CREATE TRIGGER pin_told AFTER UPDATE OF pin_hash ON personal.users_login_pin_tab
 -- ============================================================
 -- ROW LEVEL SECURITY
 -- ============================================================
+
+ALTER TABLE personal.phone_code_table ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE personal.phone_proof_table ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE personal.users_balance_table ENABLE ROW LEVEL SECURITY;
 

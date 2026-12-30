@@ -1,4 +1,4 @@
-# _phone_01_whatsapp (prepared 30 Dec 2026, NOT applied)
+# _phone_01_whatsapp (live 30 Dec 2026, switched off)
 
 A phone number counts only when its owner types a 6-digit code we sent to it on WhatsApp (owner, 30 Dec: "use WhatsApp for the phone codes").
 

@@ -19,7 +19,7 @@ BEGIN
                  WHERE m.users_id = p_user AND ch.challenge_price > 0) THEN
     RETURN jsonb_build_object('status', 'First.none');
   END IF;
-  IF u.phone IS NULL THEN RETURN jsonb_build_object('status', 'First.phone_needed'); END IF;
+  IF u.phone IS NULL OR NOT _can_earn(p_user) THEN RETURN jsonb_build_object('status', 'First.phone_needed'); END IF;
   IF EXISTS (SELECT 1 FROM first_game_table f WHERE f.phone = u.phone) THEN RETURN jsonb_build_object('status', 'First.none'); END IF;
   v_kind := CASE WHEN u.users_referred_id IS NOT NULL AND u.users_referred_id <> p_user THEN 'free' ELSE 'half' END;
   -- The same phone or computer as someone who had it in the last 30 days: half, never free, so a second account must pay its way.

@@ -1,3 +1,5 @@
+import { reportRefusal } from '@/lib/report-error';
+
 /**
  * Timeout + error helpers for network calls.
  *
@@ -39,7 +41,9 @@ export async function fetchWithTimeout(
     else init.signal.addEventListener('abort', () => ctrl.abort(), { once: true });
   }
   try {
-    return await fetch(input, { ...init, signal: ctrl.signal });
+    const res = await fetch(input, { ...init, signal: ctrl.signal });
+    if (res.status >= 500 && String(input).includes('.execute-api.')) reportRefusal(input, res);   // our own services; the database's are reported by its client
+    return res;
   } catch (e) {
     if ((e as { name?: string })?.name === 'AbortError') throw new TimeoutError(label);
     throw e;
