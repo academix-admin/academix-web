@@ -16,6 +16,7 @@ DECLARE
   v_name text;
   v_past int;
   v_feed boolean;
+  v_climb boolean;
   v_first uuid;
   v_first_option uuid;
   v_first_right boolean;
@@ -34,6 +35,7 @@ BEGIN
   END IF;
 
   v_feed := EXISTS (SELECT 1 FROM public.feed_quiz_table WHERE share_quiz_id = v_quiz.share_quiz_id AND hidden_at IS NULL);
+  v_climb := EXISTS (SELECT 1 FROM public.feed_quiz_table WHERE share_quiz_id = v_quiz.share_quiz_id AND style = 'climb');   -- [_feed_03] easy first, hard last
 
   SELECT * INTO v_attempt FROM public.share_attempt_table
    WHERE share_quiz_id = v_quiz.share_quiz_id AND share_attempt_player = v_uid
@@ -72,7 +74,7 @@ BEGIN
       (share_quiz_id, share_attempt_player, share_attempt_name, share_attempt_guest, share_attempt_order, share_attempt_served)
     VALUES (
       v_quiz.share_quiz_id, v_uid, v_name, v_guest,
-      (SELECT array_agg(share_question_id ORDER BY (share_question_id = v_first) IS TRUE DESC, random()) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id),
+      (SELECT array_agg(share_question_id ORDER BY (share_question_id = v_first) IS TRUE DESC, CASE WHEN v_climb THEN share_question_position ELSE random() END) FROM public.share_question_table WHERE share_quiz_id = v_quiz.share_quiz_id),
       now() + interval '1 second')   -- _pace_01: the first card is up
     RETURNING * INTO v_attempt;
     UPDATE public.share_quiz_table SET share_quiz_plays = share_quiz_plays + 1 WHERE share_quiz_id = v_quiz.share_quiz_id;
