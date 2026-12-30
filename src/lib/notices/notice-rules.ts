@@ -66,6 +66,8 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
       return view('nt_answer', 'message', { page: 'help_talk', params: { id: text(f.tell) } }, {}, 'nt_answer_body');
     case 'desk_waiting':
       return view('nt_desk', 'message', { page: 'help_desk', params: {} }, {}, 'nt_desk_body');
+    case 'money_watch':   // administrators only; the list is in management
+      return view('nt_watch', 'warn', null, {}, 'nt_watch_body');
     case 'games_open':
       return view('nt_games_open', 'cup', 'quiz', {}, 'nt_games_open_body');
     case 'grow':     // the growth desk's messages (_grow_01_desk); one this version does not know is left out
