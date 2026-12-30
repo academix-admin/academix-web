@@ -12,7 +12,7 @@ export const wait = (ms: number) => new Promise<void>((done) => { window.setTime
  * The breath between two questions (owner, 28 Dec 2026: "so people know that the question has changed"). It also covers the wait for
  * the next question, so an answered one never hangs on the screen. Past the last question it only waits for the score.
  */
-export function Between({ n, total, error, onRetry }: { n: number; total: number; error?: string | null; onRetry?: () => void }) {
+export function Between({ n, total, error, onRetry, say }: { n: number; total: number; error?: string | null; onRetry?: () => void; say?: string | null }) {
   const { t } = useLanguage();
   useEffect(() => { if (n <= total) feedSound.swipe(); }, [n, total]);
   if (error) return <div className={styles.moment} role="alert"><p>{error}</p><button type="button" className={styles.again} onClick={onRetry}>{t('try_again')}</button></div>;
@@ -24,6 +24,7 @@ export function Between({ n, total, error, onRetry }: { n: number; total: number
         <strong>{n}</strong>
         <span>{t('qp_of', { total: String(total) })}</span>
       </div>
+      {say && <p>{say}</p>}
     </div>
   );
 }

@@ -14,7 +14,7 @@ import { formatMs, nameOk } from '@/lib/share/share-rules';
 import type { ShareBoard, SharePresence, ShareQuiz, ShareRow } from '@/lib/share/share-service';
 import { sendQuiz } from '@/lib/feed/feed-share';
 import type { Score } from '@/lib/share/score';
-import { roundWords } from '@/lib/feed/feed-rules';
+import { roundWords, styleKey } from '@/lib/feed/feed-rules';
 import { topicScene } from '@/lib/feed/topic-scene';
 import type { PublicFeed, PublicQuiz } from '@/lib/feed/public-feed';
 import type { Loaded } from '@/lib/stacks/share-stack';
@@ -24,7 +24,7 @@ import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { CheckIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, PlayIcon, SoundOffIcon, SoundOnIcon, TrophyIcon } from '@/components/Icons/Icons';
 import Seal from '@/components/Seal/Seal';
 import Burst from '@/app/(secondary)/main/quiz-stack/quiz-feed/burst';
-import { RoundBar, RoundCard, useQuizRound } from '@/app/(secondary)/main/quiz-stack/feed-play/quiz-round';
+import { Reveal, RoundBar, RoundCard, useQuizRound } from '@/app/(secondary)/main/quiz-stack/feed-play/quiz-round';
 import { useSoundOn } from '@/app/(secondary)/main/quiz-stack/quiz-feed/use-feed-stage';
 import { feedSound } from '@/lib/feed/feed-sound';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
@@ -49,13 +49,16 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
   const quiz = m.quiz.data ?? read;
   const scene = dressed?.card.scene ?? topicScene(quiz?.title), beat = dressed?.card.beat ?? 'words', hot = hotOf(scene);
   const [here, setHere] = useState(true), sound = useSoundOn();
-  const r = useQuizRound({ m, answers: dressed?.answers ?? null, visible: here });
+  const how = dressed?.card.style;
+  const r = useQuizRound({ m, answers: dressed?.answers ?? null, visible: here, style: how });
+  const [told, setTold] = useState(false);
   const [sheetId, sheet, open] = useBottomController();
   const [what, setWhat] = useState<'board' | 'comments' | 'answers'>('board');
   const show = (w: typeof what) => { setWhat(w); m.setWatching(true); sheet.open(); };
   const close = useCallback(() => { m.setWatching(false); sheet.close(); }, [m.setWatching, sheet]);
 
   const result = !r.marked && (m.play.phase === 'result' || m.play.phase === 'review') ? m.play.result : null;
+  const telling = Boolean(result) && !told && how === 'blind' && Object.keys(r.chosen).length > 0;
   const mine = quiz?.me?.is_owner === true, closed = quiz?.status === 'closed';
 
   // From a card's "Play all": they have already pressed Play, so this quiz's own Play screen is never shown.
@@ -100,7 +103,8 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
             <RoundBar m={m} r={r} total={quiz.questions} />
           </div>
         )}
-        {r.step ? <div className={styles.over}><RoundCard m={m} r={r} hot={hot} /></div> : going ? <Between n={quiz.questions + 1} total={quiz.questions} /> : (
+        {r.step ? <div className={styles.over}><RoundCard m={m} r={r} hot={hot} /></div> : going ? <Between n={quiz.questions + 1} total={quiz.questions} />
+          : telling ? <div className={styles.over}><div className={`${feed.card} ${feed.cardResult}`}><Reveal code={code} answers={dressed!.answers} chosen={r.chosen} onDone={() => setTold(true)} /></div></div> : (
           <div className={`${feed.body} ${m.play.phase === 'name' ? feed.solo : ''}`}>
             {result && result.correct === result.total && <Burst hot={hot} />}
             <div className={feed.words}>
@@ -142,6 +146,7 @@ export default function SharePlay({ code, read, dressed, first }: { code: string
                     <li>{t('share_seconds_each', { s: quiz.seconds })}</li>
                     {quiz.plays > 0 && <li>{t('share_played_count', { n: quiz.plays })}</li>}
                   </ul>
+                  {styleKey(how) && <p className={look.soft}>{t(styleKey(how)!, { n: quiz.questions })}</p>}
                   <div className={look.reward}><ShareRewardLine code={code} t={t} lang={lang} /></div>
                   {mine ? <><p className={look.soft}>{t('share_owner_note')}</p><button type="button" className={look.big} onClick={() => void send(t('fd_share_words', { title: quiz.title }))}><ForwardIcon size={22} />{t('share_share')}</button></>
                     : closed ? <p className={look.soft}>{t('share_closed_note')}</p>

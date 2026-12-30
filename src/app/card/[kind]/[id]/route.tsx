@@ -6,9 +6,10 @@ import { readQuestion, readScore } from '@/lib/share/score';
 import { readQuiz } from '@/app/(public)/play/[code]/read-quiz';
 import { readTopic } from '@/app/(public)/practise/read-topic';
 import { readTonight } from '@/app/(public)/tonight/read-tonight';
+import { endingOf, endingsOf, storyOf } from '@/lib/story/story-rules';
 
 /**
- * /card/quiz/<code>, /card/topic/<id>, /card/tonight/<who sent it, or ->: the picture a shared link shows. `?s=4-5` makes it a dare, `?q=` shows that question.
+ * /card/story/<id> (`?e=` the ending they reached), /card/quiz/<code>, /card/topic/<id>, /card/tonight/<who sent it, or ->: the picture a shared link shows. `?s=4-5` makes it a dare, `?q=` shows that question.
  * Anything we can't read shows the site's own picture, never a broken one.
  */
 export const runtime = 'nodejs';
@@ -35,6 +36,11 @@ async function read(kind: string, id: string, req: NextRequest): Promise<Card | 
     const g = await readTonight('en', id === '-' ? null : id);
     if (!g?.topic) return null;
     return { scene: topicLook(g.topic), kicker: "Tonight's game", title: g.from ? `${g.from.name} is playing ${g.topic}` : g.topic, foot: 'Join in', by: '8pm, every evening' };
+  }
+  if (kind === 'story') {
+    const s = storyOf(id), end = endingOf(s, req.nextUrl.searchParams.get('e'));
+    if (!s) return null;
+    return { scene: 'world', story: { cover: s.cover, people: s.people }, kicker: 'You choose', title: end ? `I ended as “${end.en}”. What will you get?` : s.line.en, foot: end ? 'Find your ending' : 'What do you do?', by: `${endingsOf(s).length} endings` };
   }
   return null;
 }

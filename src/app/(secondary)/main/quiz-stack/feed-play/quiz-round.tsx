@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import actions from '@/styles/actions.module.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { CheckIcon, CloseIcon } from '@/components/Icons/Icons';
 import { Between, CARD_MS, TimeUp } from '@/components/PlayStage/Moment';
 import { feedSound } from '@/lib/feed/feed-sound';
 import type { useSharePlayModel } from '@/app/(public)/play/[code]/useSharePlayModel';
-import type { FeedAnswer } from '@/lib/feed/feed-rules';
-import type { ShareStep } from '@/lib/share/share-service';
+import { climbKey, type FeedAnswer, type FeedStyle } from '@/lib/feed/feed-rules';
+import { shareDevice, type ShareStep } from '@/lib/share/share-service';
 import Burst from '../quiz-feed/burst';
 import { useFit } from '@/hooks/useFit';
 import styles from '../quiz-feed/quiz-feed.module.css';
@@ -19,12 +20,15 @@ type Model = ReturnType<typeof useSharePlayModel>;
 /**
  * A whole quiz, question by question, on the feed's card: the answer is marked, then a card says which question comes next, then it
  * opens and its clock starts. `answers`: a feed quiz is marked in the tap. null: a challenge between friends keeps its answers until
- * it closes, so a tap is only taken, and the bar shows how far along you are.
+ * it closes, so a tap is only taken, and the bar shows how far along you are. A "No peeking" quiz does the same until its last answer,
+ * then `Reveal` marks them all.
  */
-export function useQuizRound({ m, answers, visible }: { m: Model; answers: FeedAnswer[] | null; visible: boolean }) {
+export function useQuizRound({ m, answers: key, visible, style }: { m: Model; answers: FeedAnswer[] | null; visible: boolean; style?: FeedStyle }) {
+  const blind = style === 'blind', answers = blind ? null : key;
+  const [chosen, setChosen] = useState<Chosen>({});
   const [marked, setMarked] = useState<{ step: ShareStep; option: string | null } | null>(null);   // the answer just given (null: time ran out), on show
   const [log, setLog] = useState<Record<number, boolean | null>>({});
-  useEffect(() => { if (m.past.length) setLog((l) => ({ ...Object.fromEntries(m.past.map((ok, i) => [i, ok])), ...l })); }, [m.past]);
+  useEffect(() => { if (m.past.length) setLog((l) => ({ ...Object.fromEntries(m.past.map((ok, i) => [i, blind ? null : ok])), ...l })); }, [m.past, blind]);
   const answerOf = (id: string) => answers?.find((a) => a.id === id)?.correct;
   const now = m.play.phase === 'playing' ? m.play.step : null;
   const live = !marked && m.deadline !== null ? now : null;
@@ -43,7 +47,8 @@ export function useQuizRound({ m, answers, visible }: { m: Model; answers: FeedA
   }, [between, m.ready, m.begin]);
 
   const mark = (at: ShareStep, option: string | null) => {
-    const ok = answers ? option !== null && answerOf(at.question.id) === option : option === null ? false : null;
+    const ok = answers ? option !== null && answerOf(at.question.id) === option : option === null && !blind ? false : null;
+    setChosen((c) => ({ ...c, [at.question.id]: { o: option, words: at.question.options.find((o) => o.id === option)?.body ?? null } }));
     setMarked({ step: at, option });
     setLog((l) => ({ ...l, [at.index]: ok }));
     if (ok === null) feedSound.tick(); else if (ok) feedSound.right(right + 1); else feedSound.wrong();
@@ -69,9 +74,11 @@ export function useQuizRound({ m, answers, visible }: { m: Model; answers: FeedA
   const clockMs = useMemo(() => (m.deadline === null ? 0 : Math.max(0, m.deadline - Date.now())), [m.deadline]);
   /** Which question the card names: the one that just came, or the one after the answer on its way. */
   const card = between ? { n: now.index + (m.ready || m.resuming ? 1 : 2), total: now.total } : null;
-  return { step, live, marked, log, choose, answerOf, known: answers !== null, clockMs, card };
+  const say = card && climbKey(style, card.n);
+  return { step, live, marked, log, choose, answerOf, known: answers !== null, clockMs, card, say, chosen };
 }
 type Round = ReturnType<typeof useQuizRound>;
+type Chosen = Record<string, { o: string | null; words: string | null }>;
 
 /** Where you are in the quiz, and the time left. */
 export function RoundBar({ m, r, total }: { m: Model; r: Round; total: number }) {
@@ -96,7 +103,7 @@ export function RoundCard({ m, r, hot }: { m: Model; r: Round; hot: string }) {
   const { step, marked } = r;
   const words = useFit<HTMLDivElement>(step?.question.id ?? '');
   if (!step) return null;
-  if (r.card) return <div className={styles.card} style={{ ['--hot' as string]: hot }}><Between {...r.card} error={m.error && t(m.error)} onRetry={m.resume} /></div>;
+  if (r.card) return <div className={styles.card} style={{ ['--hot' as string]: hot }}><Between {...r.card} say={r.say && t(r.say)} error={m.error && t(m.error)} onRetry={m.resume} /></div>;
   const correct = r.answerOf(step.question.id);
   return (
     <div className={styles.card} style={{ ['--hot' as string]: hot }}>
@@ -119,6 +126,36 @@ export function RoundCard({ m, r, hot }: { m: Model; r: Round; hot: string }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** "No peeking": every answer marked at the end, one after another, with what they chose. Shown once, to whoever has just played it. */
+export function Reveal({ code, answers, chosen, onDone }: { code: string; answers: FeedAnswer[]; chosen: Chosen; onDone: () => void }) {
+  const { t } = useLanguage();
+  const first = shareDevice.first(code);
+  const all: Chosen = first && !chosen[first.q] ? { ...chosen, [first.q]: { o: first.o, words: shareDevice.firstWords(code) ?? null } } : chosen;
+  const [n, setN] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? answers.length : 0));
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (n >= answers.length) return;
+    const id = window.setTimeout(() => {
+      if (all[answers[n].id]?.o === answers[n].correct) feedSound.right(1); else feedSound.wrong();
+      setN(n + 1);
+    }, n ? 900 : 500);
+    return () => window.clearTimeout(id);
+  }, [n]);
+  useEffect(() => { if (n) list.current?.children[n - 1]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [n]);
+  return (
+    <div className={`${styles.result} ${styles.telling}`}>
+      <h2>{t('fd_reveal')}</h2>
+      <ul className={styles.key} aria-live="polite" ref={list}>
+        {answers.slice(0, n).map((a) => {
+          const mine = all[a.id], ok = mine?.o === a.correct;
+          return <li key={a.id}><span>{a.body}</span>{mine && !ok && <s><CloseIcon size={18} label={t('fd_is_wrong')} />{mine.words ?? t('qp_times_up')}</s>}<b><CheckIcon size={18} label={ok ? t('fd_is_right') : undefined} />{a.words}</b></li>;
+        })}
+      </ul>
+      <button type="button" className={actions.primary} onClick={onDone}>{t('fd_see_score')}</button>
     </div>
   );
 }

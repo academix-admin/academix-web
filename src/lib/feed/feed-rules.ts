@@ -7,10 +7,21 @@ import type { SealKind } from '@/components/Seal/Seal';
  */
 export type FeedMode = 'you' | 'following';
 export type FeedMaker = { id: string; username: string; name: string; image: string | null; official: boolean; seal?: SealKind; me: boolean; following: boolean };
+/**
+ * How a quiz plays (owner, 30 Dec 2026: five questions marked at once were "too short", "too easy"). `quick`: marked in the tap.
+ * `blind`: answers are only taken, and all marked together at the end. `climb`: ten, easy first and hard last. `fire`: true or false, ten seconds each.
+ */
+export type FeedStyle = 'quick' | 'blind' | 'climb' | 'fire';
 export type FeedQuiz = {
   id: string; code: string; title: string; topic: string; topic_name: string; subject?: string | null; scene: string; beat: string; checked: boolean; asked?: 'waiting' | 'no' | null;
-  questions: number; likes: number; plays: number; finish: number | null; comments: number; maker: FeedMaker; liked: boolean; saved: boolean; played: boolean;
+  questions: number; likes: number; plays: number; finish: number | null; comments: number; maker: FeedMaker; liked: boolean; saved: boolean; played: boolean; style?: FeedStyle;
 };
+/** Its answer may not be marked yet: they still have the rest of a "No peeking" quiz to play. */
+export const sealed = (c: Pick<FeedQuiz, 'style' | 'played'>) => c.style === 'blind' && !c.played;
+/** What a card says about how it plays, as an i18n key; an ordinary quiz says nothing. */
+export const styleKey = (s: FeedStyle | undefined) => (s && s !== 'quick' ? `fd_style_${s}` : null);
+/** A climb says when it gets steeper: three easy ones, four in the middle, three hard ones. */
+export const climbKey = (style: FeedStyle | undefined, n: number) => (style !== 'climb' ? null : n === 4 ? 'fd_climb_mid' : n === 8 ? 'fd_climb_top' : null);
 export type FeedQuestion = { id: string; body: string; note: string | null; percent: number | null; correct: string; options: { id: string; body: string }[] };
 export type FeedCard = FeedQuiz & { why: string[]; again: boolean; question: FeedQuestion };
 export type FeedTopic = { key: string; name: string; picked: boolean; weight: number };
@@ -66,12 +77,16 @@ export function mixIn(all: FeedCard[], own: FeedCard[], t: Taste): FeedCard[] {
 export const afterSend = (queue: FeedEvent[], sent: FeedEvent[]) => queue.filter((x) => !sent.some((s) => s.q === x.q && s.k === x.k));
 
 /** The visitor's feed: the quiz they were sent first, and now and then a screen that says what an account adds. A member never sees it. */
-export type VisitorItem = { kind: 'lead' } | { kind: 'join'; n: number } | { kind: 'card'; card: FeedCard };
+export type VisitorItem = { kind: 'lead' } | { kind: 'join'; n: number } | { kind: 'story'; n: number } | { kind: 'card'; card: FeedCard };
 export const JOIN_FIRST = 5, JOIN_EVERY = 12;
-export function visitorItems(cards: FeedCard[], lead: boolean, member: boolean): VisitorItem[] {
+/** A story to steer, now and then between the quizzes: never the same one twice, and none once each has come. */
+export const STORY_FIRST = 3, STORY_EVERY = 11;
+export function visitorItems(cards: FeedCard[], lead: boolean, member: boolean, stories = 0): VisitorItem[] {
   const out: VisitorItem[] = lead ? [{ kind: 'lead' }] : [];
   cards.forEach((card, i) => {
     out.push({ kind: 'card', card });
+    const s = (i + 1 - STORY_FIRST) / STORY_EVERY;
+    if (Number.isInteger(s) && s >= 0 && s < stories) out.push({ kind: 'story', n: s });
     if (!member && (i + 1 === JOIN_FIRST || (i + 1 > JOIN_FIRST && (i + 1 - JOIN_FIRST) % JOIN_EVERY === 0))) out.push({ kind: 'join', n: i + 1 });
   });
   return out;

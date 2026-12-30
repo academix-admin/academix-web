@@ -19,7 +19,7 @@ import type { Score } from '@/lib/share/score';
 import type { FeedAnswer, FeedQuiz } from '@/lib/feed/feed-rules';
 import { useFeedQuiz } from '@/lib/stacks/feed-stack';
 import Burst from '../quiz-feed/burst';
-import { RoundBar, RoundCard, useQuizRound } from './quiz-round';
+import { Reveal, RoundBar, RoundCard, useQuizRound } from './quiz-round';
 import styles from '../quiz-feed/quiz-feed.module.css';
 import { quizPlayed } from '@/lib/stacks/effects';
 
@@ -76,7 +76,8 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
   }, [visible, quiz.beat]);
 
   useShareAddress(visible ? `/play/${quiz.code}` : null, { username: userData?.usersUsername });
-  const r = useQuizRound({ m, answers, visible });
+  const r = useQuizRound({ m, answers, visible, style: quiz.style });
+  const [told, setTold] = useState(false);
   const step = r.step;
   const send = async (words: string, score?: Score) => {
     const sent = await sendQuiz({ code: quiz.code, words, username: userData?.usersUsername, score });
@@ -87,7 +88,7 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
   const total = answers.length;
   const result = !r.marked && m.play.phase === 'result' ? m.play.result : null;
   const nothing = !step && !result && !mine;
-  const finished = Boolean(result);
+  const finished = Boolean(result), telling = finished && !told && quiz.style === 'blind' && Object.keys(r.chosen).length > 0;
   useEffect(() => { if (finished) quizPlayed(quiz.id); }, [finished, quiz.id]);
   return (
     <div className={styles.game1} style={{ ['--hot' as string]: hot }}>
@@ -106,8 +107,8 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
           : <Between n={total + 1} total={total} />)}
         {(result || (mine && !step)) && (
           <div className={`${styles.card} ${styles.cardResult}`}>
-            {result && result.correct === result.total && <Burst hot={hot} />}
-            <div className={styles.result}>
+            {result && !telling && result.correct === result.total && <Burst hot={hot} />}
+            {telling ? <Reveal code={quiz.code} answers={answers} chosen={r.chosen} onDone={() => setTold(true)} /> : <div className={styles.result}>
               {result ? (
                 <>
                   <p className={styles.score}>{result.correct}/{result.total}</p>
@@ -128,7 +129,7 @@ function Playing({ quiz, answers, onAsked }: { quiz: FeedQuiz; answers: FeedAnsw
               <ul className={styles.key} aria-label={t('fd_answers')}>
                 {answers.map((a) => <li key={a.id}><span>{a.body}</span><b><CheckIcon size={18} />{a.words}</b>{a.note && <span>{a.note}</span>}</li>)}
               </ul>
-            </div>
+            </div>}
           </div>
         )}
       </div>

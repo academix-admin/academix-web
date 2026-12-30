@@ -6,7 +6,7 @@ import Seal from '@/components/Seal/Seal';
 import { useLanguage } from '@/context/LanguageContext';
 import FeedScene, { hotOf } from '@/components/FeedScene/FeedScene';
 import { BookmarkIcon, CheckIcon, ChevronRightIcon, ChevronUpIcon, CloseIcon, CommentIcon, ForwardIcon, HeartIcon, MoreIcon, PlayIcon, AddIcon, ShieldIcon } from '@/components/Icons/Icons';
-import { short, verdict, type FeedCard as Card } from '@/lib/feed/feed-rules';
+import { sealed, short, styleKey, verdict, type FeedCard as Card } from '@/lib/feed/feed-rules';
 import { shareDevice } from '@/lib/share/share-service';
 import { useFollow } from '@/lib/stacks/feed-stack';
 import { useFit } from '@/hooks/useFit';
@@ -56,9 +56,11 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
     }
     tapAt.current = now;
   };
-  const said = picked ? verdict(q, picked) : null;
+  const shut = Boolean(picked) && sealed(c), how = styleKey(c.style);
+  const said = shut ? { key: 'fd_locked', n: undefined } : picked ? verdict(q, picked) : null;
   const line = said ? null
     : hint ? t('fd_swipe')
+    : how ? t(how, { n: String(c.questions) })
     : c.finish !== null ? t('fd_finish', { n: String(c.finish) })
     : c.plays > 0 ? t(c.plays === 1 ? 'fd_plays_one' : 'fd_plays', { n: short(c.plays, lang) }) : t('fd_new');
 
@@ -79,11 +81,11 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
           <h2 className={`${styles.question} ${q.body.length > 90 ? styles.long : ''}`}>{q.body}</h2>
           <div className={`${styles.answers} ${styles.folds} ${!picked && q.options.every((o) => o.body.length < 15) ? styles.pair : ''}`}>
             {q.options.map((o) => {
-              const right = picked && o.id === q.correct, wrong = picked === o.id && !right, gone = Boolean(picked) && !right && !wrong;
+              const right = picked && !shut && o.id === q.correct, wrong = !shut && picked === o.id && !right, taken = shut && picked === o.id, gone = Boolean(picked) && !right && !wrong && !taken;
               return (
                 <div key={o.id} className={gone ? styles.gone : undefined} aria-hidden={gone || undefined}><div>
-                <button type="button" disabled={Boolean(picked)} className={right ? styles.right : wrong ? styles.wrong : picked ? styles.dim : undefined}
-                  onClick={() => { pickedAt.current = Date.now(); shareDevice.keepFirst(c.code, { q: q.id, o: o.id, ms: Date.now() - shownAt.current }); setJustRight(o.id === q.correct); onAnswer(c, o.id); }}>
+                <button type="button" disabled={Boolean(picked)} className={right ? styles.right : wrong ? styles.wrong : taken ? styles.taken : picked ? styles.dim : undefined}
+                  onClick={() => { pickedAt.current = Date.now(); shareDevice.keepFirst(c.code, { q: q.id, o: o.id, ms: Date.now() - shownAt.current }, o.body); setJustRight(!sealed(c) && o.id === q.correct); onAnswer(c, o.id); }}>
                   <span>{o.body}</span>
                   {right && <CheckIcon size={22} label={t('fd_is_right')} />}
                   {wrong && <CloseIcon size={22} label={t('fd_is_wrong')} />}
@@ -92,7 +94,7 @@ function FeedCard({ card: c, live, picked, combo, hint, onAnswer, onToggle, onSh
               );
             })}
           </div>
-          <Note key={picked ?? ''} line={line} strong={said ? t(said.key, { n: said.n ?? '' }) : null} note={said ? q.note : null} />
+          <Note key={picked ?? ''} line={line} strong={said ? t(said.key, { n: said.n ?? '' }) : null} note={shut ? t('fd_locked_note') : said ? q.note : null} />
           {c.questions > 1 && (
             // The tap that answered may still be bouncing when this opens under it.
             <button type="button" className={styles.playAll} onClick={() => { if (Date.now() - pickedAt.current > 600) onPlay(c.id); }}>

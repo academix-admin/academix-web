@@ -18,7 +18,7 @@ import { feedSound } from '@/lib/feed/feed-sound';
 import { sendQuiz } from '@/lib/feed/feed-share';
 import { useShareAddress } from '@/lib/share/share-address';
 import { withQuestion } from '@/lib/share/score';
-import { SKIP_MS, needsMore, visitorItems, type FeedCard as Card } from '@/lib/feed/feed-rules';
+import { SKIP_MS, needsMore, sealed, visitorItems, type FeedCard as Card } from '@/lib/feed/feed-rules';
 import type { PublicFeed } from '@/lib/feed/public-feed';
 import { usePublicFeed } from '@/lib/stacks/public-feed-stack';
 import { settle as holdTap } from '@/lib/settle';
@@ -29,6 +29,8 @@ import { answered, useFeedStage, useNear, useSoundOn, useWide } from '@/app/(sec
 import { useEarlyTap } from '@/hooks/useEarlyTap';
 import { End } from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed';
 import feed from '@/app/(secondary)/main/quiz-stack/quiz-feed/quiz-feed.module.css';
+import { STORIES } from '@/lib/story/story-rules';
+import StoryCard from '../story/StoryCard';
 import styles from './visitor-feed.module.css';
 import { quizMarked } from '@/lib/stacks/effects';
 
@@ -48,7 +50,7 @@ export default function VisitorFeed({ first, place, lead, sent }: { first: Recor
   const { userData } = useUserData();
   const member = Boolean(userData?.usersId);
   const { feed: f, load, answer, patch, ready } = usePublicFeed(lang, place, first[lang] ?? first.en, sent);
-  const items = useMemo(() => visitorItems(f.cards, Boolean(lead), member), [f.cards, Boolean(lead), member]);
+  const items = useMemo(() => visitorItems(f.cards, Boolean(lead), member, STORIES.length), [f.cards, Boolean(lead), member]);
   const [at, setAt] = useState(0);
   const [combo, setCombo] = useState(0);
   const sound = useSoundOn(), wide = useWide();
@@ -71,6 +73,7 @@ export default function VisitorFeed({ first, place, lead, sent }: { first: Recor
     if (picked.current[c.question.id]) return;
     const right = option === c.question.correct, n = right ? combo + 1 : 0;
     answer(c, option);
+    if (sealed(c)) { feedSound.tick(); return; }
     setCombo(n);
     answered(right, n);
   }, [answer, combo]);
@@ -142,9 +145,10 @@ export default function VisitorFeed({ first, place, lead, sent }: { first: Recor
           )}
           <div ref={scroller} className={`${feed.scroller} ${lead?.locked ? styles.locked : ''}`} role="feed" aria-label={t('fd_quizzes')} aria-busy={f.status === 'loading'} tabIndex={-1}>
             {items.map((x, i) => (
-              <section key={x.kind === 'card' ? x.card.question.id : `${x.kind}-${x.kind === 'join' ? x.n : 0}`} data-at={i} className={feed.snap} aria-hidden={i === at ? undefined : true} inert={i !== at}>
+              <section key={x.kind === 'card' ? x.card.question.id : `${x.kind}-${x.kind === 'lead' ? 0 : x.n}`} data-at={i} className={feed.snap} aria-hidden={i === at ? undefined : true} inert={i !== at}>
                 {x.kind === 'lead' ? lead!.draw(i === at, () => step(1))
                   : !near(i) ? null
+                  : x.kind === 'story' ? <StoryCard story={STORIES[x.n]} />
                   : x.kind === 'join' ? <Join live={i === at} right={right} total={total} onLater={() => step(1)} />
                   : <FeedCard card={x.card} live={i === at} picked={f.picked[x.card.question.id] ?? null} combo={i === at ? combo : 0} hint={total <= 3}
                       onAnswer={onAnswer} onToggle={onToggle} onShare={onShare} onOpen={onOpen} onPlay={onPlay} onMaker={onMaker} onVisitorFollow={member ? undefined : onVisitorFollow} />}

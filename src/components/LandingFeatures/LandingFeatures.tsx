@@ -8,7 +8,7 @@ import styles from './LandingFeatures.module.css';
 
 /** What a visitor can do here, each on its own picture and one tap away. Everything on this list works today. */
 const CARDS: [key: string, place: Place, href: string][] = [
-  ['answer', 'front_answer', '/play'], ['make', 'front_make', '/try/quiz'], ['practise', 'front_practise', '/practise'], ['prize', 'front_prize', '/payout'],
+  ['answer', 'front_answer', '/play'], ['story', 'front_story', '/story'], ['make', 'front_make', '/try/quiz'], ['practise', 'front_practise', '/practise'], ['prize', 'front_prize', '/payout'],
   ['group', 'front_group', '/try/group'], ['earn', 'front_earn', '/instructions#roles'], ['rewards', 'front_rewards', '/rewards'], ['fair', 'front_fair', '/rules'],
 ];
 

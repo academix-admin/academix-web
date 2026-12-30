@@ -20,7 +20,10 @@ CREATE TABLE auth.mfa_amr_claims (id uuid PRIMARY KEY, session_id uuid NOT NULL,
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ select auth.jwt() ->> 'role' $$;
-CREATE TABLE vault.decrypted_secrets (name text, decrypted_secret text);
+CREATE TABLE vault.decrypted_secrets (name text, decrypted_secret text, id uuid DEFAULT gen_random_uuid());
+CREATE VIEW vault.secrets AS SELECT id, name FROM vault.decrypted_secrets;
+CREATE FUNCTION vault.create_secret(p text, n text, d text DEFAULT '') RETURNS uuid LANGUAGE sql AS 'INSERT INTO vault.decrypted_secrets (name, decrypted_secret) VALUES (n, p) RETURNING id';
+CREATE FUNCTION vault.update_secret(i uuid, p text) RETURNS void LANGUAGE sql AS 'UPDATE vault.decrypted_secrets SET decrypted_secret = p WHERE id = i';
 CREATE TABLE net.sent (id bigserial, url text, headers jsonb, body jsonb);
 CREATE TABLE net._http_response (id bigint, status_code int, content_type text, headers jsonb, content text, timed_out bool, error_msg text, created timestamptz DEFAULT now());
 CREATE FUNCTION net.http_post(url text, body jsonb DEFAULT '{}', params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000)

@@ -1,0 +1,1175 @@
+{
+ "names": {
+  "mum": {
+   "en": "Mum",
+   "fr": "Maman"
+  },
+  "uncle": {
+   "en": "Uncle Femi",
+   "fr": "Oncle Femi"
+  },
+  "pal": {
+   "en": "Your friend",
+   "fr": "Votre ami"
+  },
+  "teacher": {
+   "en": "The teacher",
+   "fr": "Le professeur"
+  },
+  "seller": {
+   "en": "The trader",
+   "fr": "La vendeuse"
+  },
+  "trader": {
+   "en": "The onion seller",
+   "fr": "Le vendeur d'oignons"
+  }
+ },
+ "stories": [
+  {
+   "id": "wrong-group",
+   "cover": "parlour",
+   "people": [
+    "you-hands-shock",
+    "uncle-hold-angry-phone"
+   ],
+   "title": {
+    "en": "Wrong group",
+    "fr": "Mauvais groupe"
+   },
+   "line": {
+    "en": "You insulted your uncle's rice. In the family group.",
+    "fr": "Vous avez critiqué le riz de votre oncle. Dans le groupe de la famille."
+   },
+   "start": "start",
+   "scenes": {
+    "start": {
+     "at": "parlour",
+     "who": [
+      "you-hold-smug-phone"
+     ],
+     "say": {
+      "en": "Uncle Femi's party. You send your friend a voice note: “This rice can repair a road.”",
+      "fr": "La fête d'oncle Femi. Vous envoyez un message vocal à votre ami : « Ce riz peut réparer une route. »"
+     },
+     "picks": [
+      {
+       "en": "Send",
+       "fr": "Envoyer",
+       "to": "oops"
+      }
+     ]
+    },
+    "oops": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock",
+      "uncle-hold-angry-phone"
+     ],
+     "say": {
+      "en": "You sent it to the family group. 23 people. Two blue ticks. Uncle Femi is typing…",
+      "fr": "Vous l'avez envoyé au groupe de la famille. 23 personnes. Deux coches bleues. Oncle Femi écrit…"
+     },
+     "picks": [
+      {
+       "en": "Delete it for everyone",
+       "fr": "Supprimer pour tout le monde",
+       "to": "del"
+      },
+      {
+       "en": "Say your phone was stolen",
+       "fr": "Dire qu'on vous a volé le téléphone",
+       "to": "stolen"
+      },
+      {
+       "en": "Switch off and sleep",
+       "fr": "Éteindre et dormir",
+       "to": "sleep"
+      }
+     ]
+    },
+    "del": {
+     "at": "parlour",
+     "who": [
+      "you-shrug-smile",
+      "mum-hips-smug"
+     ],
+     "say": {
+      "en": "I had already heard it. What did you delete?",
+      "fr": "Je l'avais déjà écouté. Qu'est-ce que tu as supprimé ?"
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "“A good morning message”",
+       "fr": "« Un message de bonjour »",
+       "to": "lie"
+      },
+      {
+       "en": "Tell her the truth",
+       "fr": "Lui dire la vérité",
+       "to": "truth"
+      },
+      {
+       "en": "“A surprise for Uncle”",
+       "fr": "« Une surprise pour oncle »",
+       "to": "surprise"
+      }
+     ]
+    },
+    "lie": {
+     "at": "parlour",
+     "who": [
+      "you-think-think",
+      "mum-crossed-angry"
+     ],
+     "say": {
+      "en": "Good morning? At nine at night?",
+      "fr": "Bonjour ? À neuf heures du soir ?"
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "“It was for tomorrow”",
+       "fr": "« C'était pour demain »",
+       "to": "morning"
+      },
+      {
+       "en": "“Fine. It was the rice.”",
+       "fr": "« D'accord. C'était le riz. »",
+       "to": "truth"
+      }
+     ]
+    },
+    "morning": {
+     "at": "parlour",
+     "who": [
+      "you-slump-sad",
+      "mum-point-laugh"
+     ],
+     "say": {
+      "en": "Good idea. From today, you greet the whole group at six every morning. With flowers.",
+      "fr": "Bonne idée. Désormais, tu salues tout le groupe à six heures chaque matin. Avec des fleurs."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Good morning, everybody",
+      "fr": "Bonjour tout le monde"
+     }
+    },
+    "truth": {
+     "at": "parlour",
+     "who": [
+      "you-stand-sad",
+      "mum-cheer-laugh"
+     ],
+     "say": {
+      "en": "The rice was bad! I chewed one grain for ten minutes. But you will tell him yourself.",
+      "fr": "Ce riz était mauvais ! J'ai mâché un grain pendant dix minutes. Mais tu vas le lui dire toi-même."
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "Call Uncle Femi",
+       "fr": "Appeler oncle Femi",
+       "to": "call"
+      },
+      {
+       "en": "Go to his house",
+       "fr": "Aller chez lui",
+       "to": "visit"
+      }
+     ]
+    },
+    "call": {
+     "at": "parlour",
+     "who": [
+      "you-hold-shock-phone",
+      "uncle-hold-angry-phone"
+     ],
+     "say": {
+      "en": "So. My rice can repair a road?",
+      "fr": "Alors. Mon riz peut réparer une route ?"
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "“I am sorry, sir”",
+       "fr": "« Je suis désolé, oncle »",
+       "to": "feast"
+      },
+      {
+       "en": "“It is strong, sir. Very strong.”",
+       "fr": "« Il est solide, oncle. Très solide. »",
+       "to": "taster"
+      }
+     ]
+    },
+    "visit": {
+     "at": "parlour",
+     "who": [
+      "you-wave-smile",
+      "uncle-show-smug-spoon"
+     ],
+     "say": {
+      "en": "The road worker is here! Sit down. There is plenty left.",
+      "fr": "Voilà le réparateur de routes ! Assieds-toi. Il en reste beaucoup."
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "Eat two plates, smiling",
+       "fr": "Manger deux assiettes en souriant",
+       "to": "feast"
+      },
+      {
+       "en": "Offer to cook with him",
+       "fr": "Proposer de cuisiner avec lui",
+       "to": "cook"
+      }
+     ]
+    },
+    "stolen": {
+     "at": "parlour",
+     "who": [
+      "you-shrug-smile",
+      "uncle-hold-think-phone"
+     ],
+     "say": {
+      "en": "Stolen? Then who is typing?",
+      "fr": "Volé ? Alors, qui est en train d'écrire ?"
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "“The thief is typing”",
+       "fr": "« C'est le voleur »",
+       "to": "thief"
+      },
+      {
+       "en": "“I just found it, sir”",
+       "fr": "« Je viens de le retrouver »",
+       "to": "call"
+      }
+     ]
+    },
+    "thief": {
+     "at": "parlour",
+     "who": [
+      "you-hold-smug-phone",
+      "mum-show-laugh"
+     ],
+     "say": {
+      "en": "Mr Thief, come and collect the charger too. Dinner is ready.",
+      "fr": "Monsieur le voleur, venez aussi prendre le chargeur. Le dîner est prêt."
+     },
+     "by": "mum",
+     "end": {
+      "en": "The politest thief",
+      "fr": "Le voleur le plus poli"
+     }
+    },
+    "sleep": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock"
+     ],
+     "say": {
+      "en": "Morning. 214 new messages. The group picture is now your face.",
+      "fr": "Le matin. 214 nouveaux messages. La photo du groupe, c'est maintenant votre visage."
+     },
+     "picks": [
+      {
+       "en": "Read all of them",
+       "fr": "Tout lire",
+       "to": "read"
+      },
+      {
+       "en": "Leave the group",
+       "fr": "Quitter le groupe",
+       "to": "left"
+      }
+     ]
+    },
+    "left": {
+     "at": "parlour",
+     "who": [
+      "you-slump-sad",
+      "mum-hold-smug-phone"
+     ],
+     "say": {
+      "en": "The network removed you. I have added you back. And I made you admin.",
+      "fr": "Le réseau t'a retiré. Je t'ai remis. Et je t'ai nommé administrateur."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Group admin, for life",
+      "fr": "Administrateur à vie"
+     }
+    },
+    "read": {
+     "at": "parlour",
+     "who": [
+      "you-hold-think-phone",
+      "uncle-hands-sad"
+     ],
+     "say": {
+      "en": "My own wife says it is true. She sent a laughing face. Come and help me.",
+      "fr": "Ma propre femme dit que c'est vrai. Elle a envoyé un visage qui rit. Viens m'aider."
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "Go and teach him",
+       "fr": "Aller lui apprendre",
+       "to": "cook"
+      },
+      {
+       "en": "“I am busy, but I can send money”",
+       "fr": "« Je suis occupé, mais je peux envoyer de l'argent »",
+       "to": "pot"
+      }
+     ]
+    },
+    "surprise": {
+     "at": "parlour",
+     "who": [
+      "you-shrug-smile",
+      "uncle-cheer-laugh"
+     ],
+     "say": {
+      "en": "A surprise? For me? What is it?",
+      "fr": "Une surprise ? Pour moi ? C'est quoi ?"
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "“A new cooking pot”",
+       "fr": "« Une nouvelle marmite »",
+       "to": "pot"
+      },
+      {
+       "en": "“An honest food critic”",
+       "fr": "« Un critique honnête »",
+       "to": "taster"
+      }
+     ]
+    },
+    "cook": {
+     "at": "parlour",
+     "who": [
+      "you-think-think",
+      "uncle-show-smile-spoon"
+     ],
+     "say": {
+      "en": "Fine, teacher. For jollof, what goes into the hot oil first?",
+      "fr": "D'accord, professeur. Pour le jollof, qu'est-ce qu'on met d'abord dans l'huile chaude ?"
+     },
+     "by": "uncle",
+     "picks": [
+      {
+       "en": "Onions",
+       "fr": "Les oignons",
+       "to": "chef",
+       "mark": "right"
+      },
+      {
+       "en": "The rice",
+       "fr": "Le riz",
+       "to": "road",
+       "mark": "wrong"
+      }
+     ]
+    },
+    "chef": {
+     "at": "parlour",
+     "who": [
+      "you-cheer-laugh",
+      "uncle-cheer-laugh-spoon"
+     ],
+     "say": {
+      "en": "It is soft! It is red! Family, the next party, this one is cooking.",
+      "fr": "Il est tendre ! Il est rouge ! La famille, à la prochaine fête, c'est lui qui cuisine."
+     },
+     "by": "uncle",
+     "end": {
+      "en": "The new family cook",
+      "fr": "Le nouveau cuisinier de la famille"
+     }
+    },
+    "road": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock",
+      "uncle-crossed-laugh"
+     ],
+     "say": {
+      "en": "Now we have two roads. Yours is stronger.",
+      "fr": "Maintenant, nous avons deux routes. La tienne est plus solide."
+     },
+     "by": "uncle",
+     "end": {
+      "en": "You repaired a road",
+      "fr": "Vous avez réparé une route"
+     }
+    },
+    "feast": {
+     "at": "parlour",
+     "who": [
+      "you-slump-sad",
+      "uncle-cheer-laugh-spoon"
+     ],
+     "say": {
+      "en": "I forgive you. I have packed you a full cooler to take home. The same rice.",
+      "fr": "Je te pardonne. Je t'ai préparé une glacière pleine à emporter. Le même riz."
+     },
+     "by": "uncle",
+     "end": {
+      "en": "Forgiven, and well fed",
+      "fr": "Pardonné et bien nourri"
+     }
+    },
+    "taster": {
+     "at": "parlour",
+     "who": [
+      "you-think-think",
+      "uncle-point-smug"
+     ],
+     "say": {
+      "en": "At last, somebody honest. From today you taste everything I cook. Everything.",
+      "fr": "Enfin, quelqu'un d'honnête. Désormais, tu goûtes tout ce que je cuisine. Tout."
+     },
+     "by": "uncle",
+     "end": {
+      "en": "Chief taster",
+      "fr": "Goûteur en chef"
+     }
+    },
+    "pot": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock",
+      "uncle-hold-laugh-phone"
+     ],
+     "say": {
+      "en": "God bless you! I have picked one. It is ₦85,000. They need the money today.",
+      "fr": "Que Dieu te bénisse ! J'en ai choisi une. Elle coûte 85 000 ₦. Il faut payer aujourd'hui."
+     },
+     "by": "uncle",
+     "end": {
+      "en": "You owe a pot",
+      "fr": "Vous devez une marmite"
+     }
+    }
+   }
+  },
+  {
+   "id": "exam-night",
+   "cover": "study",
+   "people": [
+    "you-hands-shock",
+    "pal-show-smug-paper"
+   ],
+   "title": {
+    "en": "The night before",
+    "fr": "La veille de l'examen"
+   },
+   "line": {
+    "en": "Exam at eight. You have read nothing.",
+    "fr": "Examen à huit heures. Vous n'avez rien lu."
+   },
+   "start": "start",
+   "scenes": {
+    "start": {
+     "at": "study",
+     "who": [
+      "you-hands-shock"
+     ],
+     "say": {
+      "en": "Nine at night. The exam is at eight in the morning. You have read nothing.",
+      "fr": "Neuf heures du soir. L'examen est à huit heures du matin. Vous n'avez rien lu."
+     },
+     "picks": [
+      {
+       "en": "Read the whole book",
+       "fr": "Lire tout le livre",
+       "to": "all"
+      },
+      {
+       "en": "Ask yourself questions",
+       "fr": "Vous poser des questions",
+       "to": "ask"
+      },
+      {
+       "en": "Call your friend",
+       "fr": "Appeler votre ami",
+       "to": "pal"
+      }
+     ]
+    },
+    "all": {
+     "at": "study",
+     "who": [
+      "you-hold-sad-book"
+     ],
+     "say": {
+      "en": "Page 40. You have read the same line six times. Your eyes are closing.",
+      "fr": "Page 40. Vous avez lu six fois la même ligne. Vos yeux se ferment."
+     },
+     "picks": [
+      {
+       "en": "Keep going till four",
+       "fr": "Continuer jusqu'à quatre heures",
+       "to": "four"
+      },
+      {
+       "en": "Sleep now, wake up at five",
+       "fr": "Dormir, se lever à cinq heures",
+       "to": "five"
+      }
+     ]
+    },
+    "ask": {
+     "at": "study",
+     "who": [
+      "you-think-think"
+     ],
+     "say": {
+      "en": "Three right out of ten. It hurts. But now you know exactly what you don't know.",
+      "fr": "Trois bonnes réponses sur dix. Ça fait mal. Mais vous savez maintenant ce que vous ne savez pas."
+     },
+     "picks": [
+      {
+       "en": "Read only the seven you missed",
+       "fr": "Relire seulement les sept ratées",
+       "to": "seven"
+      },
+      {
+       "en": "Start again from page one",
+       "fr": "Reprendre à la page un",
+       "to": "all"
+      }
+     ]
+    },
+    "seven": {
+     "at": "study",
+     "who": [
+      "you-cheer-laugh"
+     ],
+     "say": {
+      "en": "Eleven at night. You try again: nine out of ten.",
+      "fr": "Onze heures du soir. Vous recommencez : neuf sur dix."
+     },
+     "picks": [
+      {
+       "en": "Go to sleep",
+       "fr": "Aller dormir",
+       "to": "ready"
+      },
+      {
+       "en": "One more chapter",
+       "fr": "Encore un chapitre",
+       "to": "four"
+      }
+     ]
+    },
+    "pal": {
+     "at": "study",
+     "who": [
+      "you-think-think",
+      "pal-show-smug-paper"
+     ],
+     "say": {
+      "en": "Reading? Relax. My cousin sent me the exam paper.",
+      "fr": "Réviser ? Tranquille. Mon cousin m'a envoyé le sujet."
+     },
+     "by": "pal",
+     "picks": [
+      {
+       "en": "Learn the answers by heart",
+       "fr": "Apprendre les réponses par cœur",
+       "to": "leak"
+      },
+      {
+       "en": "“No. Ask me questions instead.”",
+       "fr": "« Non. Pose-moi plutôt des questions. »",
+       "to": "ask"
+      }
+     ]
+    },
+    "leak": {
+     "at": "class",
+     "who": [
+      "you-hands-shock",
+      "teacher-show-smile-paper"
+     ],
+     "say": {
+      "en": "Turn over your papers. We wrote new questions this year.",
+      "fr": "Retournez vos feuilles. Nous avons écrit de nouvelles questions cette année."
+     },
+     "by": "teacher",
+     "picks": [
+      {
+       "en": "Write the old answers anyway",
+       "fr": "Écrire quand même les anciennes réponses",
+       "to": "champion"
+      },
+      {
+       "en": "Answer from your own head",
+       "fr": "Répondre avec votre tête",
+       "to": "guess"
+      }
+     ]
+    },
+    "champion": {
+     "at": "class",
+     "who": [
+      "you-shrug-smile",
+      "teacher-crossed-laugh"
+     ],
+     "say": {
+      "en": "Every answer is correct. For last year's exam.",
+      "fr": "Toutes les réponses sont justes. Pour l'examen de l'année dernière."
+     },
+     "by": "teacher",
+     "end": {
+      "en": "Last year's champion",
+      "fr": "Champion de l'année dernière"
+     }
+    },
+    "four": {
+     "at": "class",
+     "who": [
+      "you-slump-sad-paper",
+      "teacher-stand-smile"
+     ],
+     "say": {
+      "en": "Question one. You remember the page. You remember the colour of the pen. Not the answer.",
+      "fr": "Question un. Vous revoyez la page. Vous revoyez la couleur du stylo. Pas la réponse."
+     },
+     "picks": [
+      {
+       "en": "Guess",
+       "fr": "Deviner",
+       "to": "guess"
+      },
+      {
+       "en": "Draw the page, very neatly",
+       "fr": "Dessiner la page, très proprement",
+       "to": "art"
+      }
+     ]
+    },
+    "art": {
+     "at": "class",
+     "who": [
+      "you-show-smug-paper",
+      "teacher-think-laugh"
+     ],
+     "say": {
+      "en": "The answer is missing. But the drawing is in the staff room. In a frame.",
+      "fr": "La réponse manque. Mais le dessin est dans la salle des professeurs. Encadré."
+     },
+     "by": "teacher",
+     "end": {
+      "en": "Full marks for art",
+      "fr": "Vingt sur vingt en dessin"
+     }
+    },
+    "five": {
+     "at": "study",
+     "who": [
+      "you-slump-think"
+     ],
+     "say": {
+      "en": "Five in the morning. The alarm is shouting.",
+      "fr": "Cinq heures du matin. Le réveil hurle."
+     },
+     "picks": [
+      {
+       "en": "Ask yourself ten questions",
+       "fr": "Vous poser dix questions",
+       "to": "ready"
+      },
+      {
+       "en": "Five more minutes",
+       "fr": "Encore cinq minutes",
+       "to": "late"
+      }
+     ]
+    },
+    "late": {
+     "at": "class",
+     "who": [
+      "you-hands-shock",
+      "teacher-point-angry"
+     ],
+     "say": {
+      "en": "It is ten past nine. The exam is upstairs. The door is closed.",
+      "fr": "Il est neuf heures dix. L'examen est en haut. La porte est fermée."
+     },
+     "by": "teacher",
+     "end": {
+      "en": "Five more minutes",
+      "fr": "Encore cinq minutes"
+     }
+    },
+    "ready": {
+     "at": "class",
+     "who": [
+      "you-stand-smile",
+      "teacher-hold-smile-paper"
+     ],
+     "say": {
+      "en": "Last question. Which planet is the largest?",
+      "fr": "Dernière question. Quelle est la plus grande planète ?"
+     },
+     "by": "teacher",
+     "picks": [
+      {
+       "en": "Jupiter",
+       "fr": "Jupiter",
+       "to": "top",
+       "mark": "right"
+      },
+      {
+       "en": "Saturn",
+       "fr": "Saturne",
+       "to": "near",
+       "mark": "wrong"
+      },
+      {
+       "en": "Neptune",
+       "fr": "Neptune",
+       "to": "near",
+       "mark": "wrong"
+      }
+     ]
+    },
+    "top": {
+     "at": "class",
+     "who": [
+      "you-cheer-laugh",
+      "teacher-cheer-laugh"
+     ],
+     "say": {
+      "en": "Everything correct! How long did you read?",
+      "fr": "Tout est juste ! Combien de temps avez-vous révisé ?"
+     },
+     "by": "teacher",
+     "end": {
+      "en": "Two hours, and a good sleep",
+      "fr": "Deux heures, et une bonne nuit"
+     }
+    },
+    "near": {
+     "at": "class",
+     "who": [
+      "you-slump-shock",
+      "teacher-shrug-smile"
+     ],
+     "say": {
+      "en": "It was Jupiter. One mark. You lost first place by one mark.",
+      "fr": "C'était Jupiter. Un point. Vous ratez la première place d'un point."
+     },
+     "by": "teacher",
+     "end": {
+      "en": "One mark short",
+      "fr": "À un point près"
+     }
+    },
+    "guess": {
+     "at": "class",
+     "who": [
+      "you-shrug-smug",
+      "teacher-hold-think-paper"
+     ],
+     "say": {
+      "en": "C, C, C, C, C. You were very sure of C.",
+      "fr": "C, C, C, C, C. Vous étiez très sûr de C."
+     },
+     "by": "teacher",
+     "end": {
+      "en": "The C champion",
+      "fr": "Le champion du C"
+     }
+    }
+   }
+  },
+  {
+   "id": "market-day",
+   "cover": "market",
+   "people": [
+    "you-think-think",
+    "seller-show-smile"
+   ],
+   "title": {
+    "en": "Bring my change",
+    "fr": "Rapporte ma monnaie"
+   },
+   "line": {
+    "en": "₦5,000, one market, and your mum can count.",
+    "fr": "5 000 ₦, un marché, et votre mère sait compter."
+   },
+   "start": "start",
+   "scenes": {
+    "start": {
+     "at": "parlour",
+     "who": [
+      "you-stand-smile",
+      "mum-show-smile"
+     ],
+     "say": {
+      "en": "Take ₦5,000. Buy tomatoes, pepper and onions. And bring my change.",
+      "fr": "Prends 5 000 ₦. Achète des tomates, du piment et des oignons. Et rapporte-moi la monnaie."
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "Go straight to the market",
+       "fr": "Aller tout droit au marché",
+       "to": "stall"
+      },
+      {
+       "en": "Go with your friend",
+       "fr": "Y aller avec votre ami",
+       "to": "pal"
+      }
+     ]
+    },
+    "pal": {
+     "at": "market",
+     "who": [
+      "you-think-think",
+      "pal-point-laugh"
+     ],
+     "say": {
+      "en": "Do you smell that? Suya. Just small.",
+      "fr": "Tu sens ça ? Du suya. Juste un peu."
+     },
+     "by": "pal",
+     "picks": [
+      {
+       "en": "Buy for ₦1,500",
+       "fr": "En acheter pour 1 500 ₦",
+       "to": "suya"
+      },
+      {
+       "en": "“After the market”",
+       "fr": "« Après le marché »",
+       "to": "stall"
+      }
+     ]
+    },
+    "suya": {
+     "at": "market",
+     "who": [
+      "you-shrug-smile",
+      "seller-hips-smug"
+     ],
+     "say": {
+      "en": "Tomatoes and pepper, ₦1,800. Onions, ₦1,500. You have ₦3,500. How much will be left?",
+      "fr": "Tomates et piment, 1 800 ₦. Oignons, 1 500 ₦. Vous avez 3 500 ₦. Combien restera-t-il ?"
+     },
+     "by": "seller",
+     "picks": [
+      {
+       "en": "₦200",
+       "fr": "200 ₦",
+       "to": "short",
+       "mark": "right"
+      },
+      {
+       "en": "₦700",
+       "fr": "700 ₦",
+       "to": "stranded",
+       "mark": "wrong"
+      }
+     ]
+    },
+    "stranded": {
+     "at": "market",
+     "who": [
+      "you-slump-sad",
+      "seller-point-laugh"
+     ],
+     "say": {
+      "en": "It was ₦200, and you promised the driver ₦500. You walk home with three kilos of tomatoes.",
+      "fr": "C'était 200 ₦, et vous aviez promis 500 ₦ au chauffeur. Vous rentrez à pied avec trois kilos de tomates."
+     },
+     "end": {
+      "en": "The long walk home",
+      "fr": "Le long chemin du retour"
+     }
+    },
+    "short": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock",
+      "mum-hips-angry"
+     ],
+     "say": {
+      "en": "₦200? Where is the rest of my change?",
+      "fr": "200 ₦ ? Où est le reste de ma monnaie ?"
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "Show her the suya you saved",
+       "fr": "Montrer le suya gardé pour elle",
+       "to": "two"
+      },
+      {
+       "en": "“Prices have gone up”",
+       "fr": "« Les prix ont augmenté »",
+       "to": "news"
+      }
+     ]
+    },
+    "two": {
+     "at": "parlour",
+     "who": [
+      "you-cheer-laugh",
+      "mum-cheer-laugh"
+     ],
+     "say": {
+      "en": "You kept some for me? Sit down. Today we did not see anything.",
+      "fr": "Tu m'en as gardé ? Assieds-toi. Aujourd'hui, nous n'avons rien vu."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Suya for two",
+      "fr": "Suya pour deux"
+     }
+    },
+    "news": {
+     "at": "parlour",
+     "who": [
+      "you-slump-sad",
+      "mum-hold-smug-phone"
+     ],
+     "say": {
+      "en": "Really? Then call every aunty and tell them the new prices. I will wait.",
+      "fr": "Vraiment ? Alors appelle toutes les tantes et donne-leur les nouveaux prix. J'attends."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Market news reporter",
+      "fr": "Reporter du marché"
+     }
+    },
+    "stall": {
+     "at": "market",
+     "who": [
+      "you-stand-smile",
+      "seller-show-smile"
+     ],
+     "say": {
+      "en": "Tomatoes and pepper, ₦2,400. For you, my customer, 25% off.",
+      "fr": "Tomates et piment, 2 400 ₦. Pour vous, mon client, 25 % de moins."
+     },
+     "by": "seller",
+     "picks": [
+      {
+       "en": "Pay ₦1,800",
+       "fr": "Payer 1 800 ₦",
+       "to": "paid",
+       "mark": "right"
+      },
+      {
+       "en": "Pay ₦2,000",
+       "fr": "Payer 2 000 ₦",
+       "to": "over",
+       "mark": "wrong"
+      }
+     ]
+    },
+    "over": {
+     "at": "market",
+     "who": [
+      "you-wave-smile",
+      "seller-cheer-laugh"
+     ],
+     "say": {
+      "en": "Thank you! Come every day! Bring your friends!",
+      "fr": "Merci ! Venez tous les jours ! Amenez vos amis !"
+     },
+     "by": "seller",
+     "picks": [
+      {
+       "en": "“Wait. It should be ₦1,800.”",
+       "fr": "« Attendez. C'est 1 800 ₦. »",
+       "to": "paid"
+      },
+      {
+       "en": "Say nothing and move on",
+       "fr": "Ne rien dire et continuer",
+       "to": "onions"
+      }
+     ]
+    },
+    "paid": {
+     "at": "market",
+     "who": [
+      "you-crossed-smug",
+      "seller-shrug-smug"
+     ],
+     "say": {
+      "en": "You know your maths. Take extra pepper, before you count that too.",
+      "fr": "Vous savez compter. Prenez du piment en plus, avant de compter ça aussi."
+     },
+     "by": "seller",
+     "picks": [
+      {
+       "en": "Now the onions",
+       "fr": "Maintenant les oignons",
+       "to": "onions"
+      }
+     ]
+    },
+    "onions": {
+     "at": "market",
+     "who": [
+      "you-think-think",
+      "trader-show-smile"
+     ],
+     "say": {
+      "en": "Three onions, ₦500. A bag of ten, ₦1,500. How many do you need?",
+      "fr": "Trois oignons, 500 ₦. Un sac de dix, 1 500 ₦. Il vous en faut combien ?"
+     },
+     "by": "trader",
+     "picks": [
+      {
+       "en": "Nine: three sets of three",
+       "fr": "Neuf : trois fois trois",
+       "to": "nine"
+      },
+      {
+       "en": "The bag of ten",
+       "fr": "Le sac de dix",
+       "to": "ten",
+       "mark": "right"
+      }
+     ]
+    },
+    "nine": {
+     "at": "parlour",
+     "who": [
+      "you-shrug-smile",
+      "mum-crossed-smug"
+     ],
+     "say": {
+      "en": "Nine onions for ₦1,500, and the bag of ten was ₦1,500. Where is my change?",
+      "fr": "Neuf oignons pour 1 500 ₦, et le sac de dix était à 1 500 ₦. Où est ma monnaie ?"
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "Give her all of it",
+       "fr": "Tout lui donner",
+       "to": "again"
+      },
+      {
+       "en": "Give it, but keep ₦200",
+       "fr": "La donner, mais garder 200 ₦",
+       "to": "kept"
+      }
+     ]
+    },
+    "ten": {
+     "at": "parlour",
+     "who": [
+      "you-cheer-smile",
+      "mum-hands-shock"
+     ],
+     "say": {
+      "en": "Ten for the price of nine! Who taught you that?",
+      "fr": "Dix pour le prix de neuf ! Qui t'a appris ça ?"
+     },
+     "by": "mum",
+     "picks": [
+      {
+       "en": "“You did, Mum”",
+       "fr": "« Toi, maman »",
+       "to": "boss"
+      },
+      {
+       "en": "“I practise on Academix”",
+       "fr": "« Je m'exerce sur Academix »",
+       "to": "advert"
+      },
+      {
+       "en": "Take ₦200 for yourself, quietly",
+       "fr": "Prendre 200 ₦ en silence",
+       "to": "kept"
+      }
+     ]
+    },
+    "kept": {
+     "at": "parlour",
+     "who": [
+      "you-hands-shock",
+      "mum-hold-angry-phone"
+     ],
+     "say": {
+      "en": "The pepper woman is my friend. She told me the price before you came home.",
+      "fr": "La vendeuse de piment est mon amie. Elle m'a donné le prix avant ton retour."
+     },
+     "by": "mum",
+     "end": {
+      "en": "No phone for a week",
+      "fr": "Une semaine sans téléphone"
+     }
+    },
+    "again": {
+     "at": "parlour",
+     "who": [
+      "you-slump-think",
+      "mum-point-smile"
+     ],
+     "say": {
+      "en": "Honest. I like that. So tomorrow, you are going again. And every Saturday.",
+      "fr": "Honnête. J'aime ça. Alors demain, tu y retournes. Et chaque samedi."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Every Saturday",
+      "fr": "Tous les samedis"
+     }
+    },
+    "boss": {
+     "at": "parlour",
+     "who": [
+      "you-cheer-laugh",
+      "mum-cheer-laugh"
+     ],
+     "say": {
+      "en": "My child! From today, you hold the money for this house.",
+      "fr": "Mon enfant ! Désormais, c'est toi qui tiens l'argent de la maison."
+     },
+     "by": "mum",
+     "end": {
+      "en": "Head of the family money",
+      "fr": "Chef de l'argent de la famille"
+     }
+    },
+    "advert": {
+     "at": "parlour",
+     "who": [
+      "you-shrug-smug",
+      "mum-crossed-smug"
+     ],
+     "say": {
+      "en": "Is somebody paying you to say that?",
+      "fr": "Quelqu'un te paie pour dire ça ?"
+     },
+     "by": "mum",
+     "end": {
+      "en": "Shameless advert",
+      "fr": "Publicité sans honte"
+     }
+    }
+   }
+  }
+ ]
+}

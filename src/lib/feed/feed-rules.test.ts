@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addEvent, afterSend, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, mixIn, needsMore, roundWords, tasted, topSubject, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
+import { addEvent, afterSend, climbKey, dressProblem, feedErrorKey, feedMissing, feedTitle, KEEP_BEHIND, mergeCards, mixIn, needsMore, roundWords, sealed, styleKey, tasted, topSubject, verdict, visitorItems, type FeedCard, type FeedEvent, type FeedQuestion } from './feed-rules';
 import { FAMILIES } from '@/lib/pictures/looks';
 import { SONGS } from './feed-sound';
 
@@ -99,5 +99,11 @@ describe('what a visitor likes', () => {
   });
   it('calls less than half a start, not a good round', () => {
     expect([[5, 5], [4, 5], [2, 5], [0, 5]].map(([a, b]) => roundWords(a, b))).toEqual(['fd_perfect', 'fd_good', 'fd_fair', 'fd_tough_one']);
+  });
+  it('keeps the marks of a "No peeking" quiz until it is played, and says how each kind plays', () => {
+    expect([sealed({ style: 'blind', played: false }), sealed({ style: 'blind', played: true }), sealed({ style: 'climb', played: false }), sealed({ played: false })]).toEqual([true, false, false, false]);
+    expect([styleKey(undefined), styleKey('quick'), styleKey('fire')]).toEqual([null, null, 'fd_style_fire']);
+    expect([3, 4, 8].map((n) => climbKey('climb', n))).toEqual([null, 'fd_climb_mid', 'fd_climb_top']);
+    expect(climbKey('blind', 4)).toBe(null);
   });
 });

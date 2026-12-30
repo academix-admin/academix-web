@@ -16,7 +16,7 @@ import actions from '@/styles/actions.module.css';
 import { feedDevice, feedService } from '@/lib/feed/feed-service';
 import { settle as holdTap } from '@/lib/settle';
 import { feedSound } from '@/lib/feed/feed-sound';
-import { SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-rules';
+import { sealed, SKIP_MS, type FeedCard as Card, type FeedMode } from '@/lib/feed/feed-rules';
 import { useFeed, useFeedIntent, useFeedSearch, type QuizTab } from '@/lib/stacks/feed-stack';
 import { sendQuiz } from '@/lib/feed/feed-share';
 import { useShareAddress } from '@/lib/share/share-address';
@@ -96,6 +96,7 @@ export default function QuizFeed({ mode, onTab, onPick }: { mode: FeedMode; onTa
     const right = option === c.question.correct;
     const n = right ? combo + 1 : 0;
     answer(c, option);
+    if (sealed(c)) { feedSound.tick(); return; }
     setCombo(n);
     answered(right, n);
   }, [answer, combo, setCombo]);

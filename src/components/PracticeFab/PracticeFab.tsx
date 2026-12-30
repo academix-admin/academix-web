@@ -19,7 +19,7 @@ export default function PracticeFab() {
   // own bridge on every page after) and has its own Play.
   const [inApp, setInApp] = useState(true);
   useEffect(() => { setInApp('flutter_inappwebview' in window || new URLSearchParams(window.location.search).has('req')); }, [path]);
-  if (inApp || path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/try') || path.startsWith('/consent') || path.startsWith('/tonight') || path.startsWith('/help')) return null;
+  if (inApp || path.startsWith('/practise') || path.startsWith('/play') || path.startsWith('/try') || path.startsWith('/story') || path.startsWith('/consent') || path.startsWith('/tonight') || path.startsWith('/help')) return null;
   // The spacer: a page's last line ends above the button, never under it.
   return (
     <><FloatingActionSpacer /><FloatingAction

@@ -105,6 +105,7 @@ const TICKET_KEY = 'ax:share-claim';
 const NAME_KEY = 'ax:guest-name';
 let goingTo: string | null = null;
 const firsts = new Map<string, { q: string; o: string; ms: number }>();
+const firstWords = new Map<string, string>();
 export const shareDevice = {
   saveTicket(ticket: string) { try { localStorage.setItem(TICKET_KEY, ticket); } catch { /* storage off */ } },
   ticket(): string | null { try { return localStorage.getItem(TICKET_KEY); } catch { return null; } },
@@ -113,7 +114,8 @@ export const shareDevice = {
   /** The quiz whose Play was just pressed on a card: its page opens on the first question. */
   go(code: string | null) { goingTo = code; },
   /** What they answered on the quiz's card in the feed: it counts, so playing the quiz goes on from the next question. */
-  keepFirst(code: string, a: { q: string; o: string; ms: number }) { firsts.set(code, a); },
+  keepFirst(code: string, a: { q: string; o: string; ms: number }, words: string) { firsts.set(code, a); firstWords.set(code, words); },
+  firstWords: (code: string) => firstWords.get(code),
   first: (code: string) => firsts.get(code),
   isGoing: (code: string) => goingTo === code,
   name(): string { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } },
