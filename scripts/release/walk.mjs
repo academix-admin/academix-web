@@ -9,7 +9,7 @@ import { chromium } from '@playwright/test';
 export function settings(root = process.cwd()) {
   return Object.fromEntries(readFileSync(join(root, '.env.local'), 'utf8').split(/\r?\n/).map((l) => l.match(/^([A-Z0-9_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim().replace(/^["']|["']$/g, '')]));
 }
-const OPEN = ['/', '/play', '/try/quiz', '/story', '/practise', '/tonight', '/rules', '/help', '/signup'];
+const OPEN = ['/', '/play', '/try/quiz', '/story', '/games', '/practise', '/tonight', '/rules', '/help', '/signup'];
 /** Never let through, whoever presses what: they move money, take a seat, or write under a name. */
 const NEVER = /\/rpc\/(join_|submit_|create_|update_|cancel_|gift_|advert_|treasury_|ad_account_|role_|delete_|post_)|make_payment|withdraw|\/pin\/(set|reset|change)/;
 const LOCK = { wrong: [401, { success: false, attempts_left: 4, locked_until: null }], locked: [403, { success: false, message: 'x', locked_until: new Date(Date.now() + 14 * 6e4).toISOString() }], right: [200, { success: true }] };

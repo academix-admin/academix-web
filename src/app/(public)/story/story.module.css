@@ -9,7 +9,7 @@
 /* The floor of every place is at 53% of its height; the picture is made taller than its room so the floor stands near the bottom. */
 .art { position: relative; min-height: 0; overflow: hidden; }
 .art::after { content: ''; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, #0c1711); }
-.place { position: absolute; inset: 0 auto auto 50%; min-width: 100%; height: 158%; object-fit: cover; object-position: 50% 0; transform: translateX(-50%); animation: arrive 0.5s ease-out; }
+.place { position: absolute; inset: 0 auto auto 50%; min-width: calc(100% + 4px); height: 158%; object-fit: cover; object-position: 50% 0; transform: translateX(-50%); animation: arrive 0.5s ease-out; }
 .people { position: absolute; z-index: 1; inset: auto 0 2%; height: 68%; display: flex; justify-content: center; }
 .people span { height: 100%; aspect-ratio: 520 / 760; flex: 0 1 auto; min-width: 0; transition: filter 0.3s, transform 0.3s; transform-origin: 50% 100%; }
 .people[data-many] span { margin-inline: -3.5%; }

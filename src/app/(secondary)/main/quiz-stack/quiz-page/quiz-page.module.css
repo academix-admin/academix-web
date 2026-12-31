@@ -66,3 +66,10 @@
 
 /* Paid games shut: the card, and the way to what is free. */
 .soon { display: grid; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; padding: 8px 16px 16px; box-sizing: border-box; }
+
+/* The quick games, first under the tab's bar. */
+.quick { padding: 0 16px; }
+.quick header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.quick h2 { margin: 0; color: var(--ink); font-size: 20px; font-weight: 800; }
+.quick header a { display: grid; place-items: center; min-height: 44px; color: var(--accent); font-size: 16px; font-weight: 700; text-decoration: none; }
+@container page (min-width: 900px) { .quick { padding: 0 28px; } }

@@ -1,0 +1,69 @@
+/* Quick games: played on the story's own stage (story.module.css), with what a question adds. */
+.panel { gap: 12px; }
+.ready { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--hot); text-wrap: balance; }
+.where { margin: 0; font-size: 15px; font-weight: 700; color: #dbe6df; }
+.where span { display: flex; gap: 5px; margin-bottom: 8px; }
+.where i { flex: 1; height: 6px; border-radius: 3px; background: #ffffff3d; }
+.where i[data-mark='now'] { background: #fff; }
+.where i[data-mark='right'] { background: #4fd37a; }
+.where i[data-mark='wrong'] { background: #ff7a6b; }
+.time { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: #ffffff24; }
+.time i { display: block; height: 100%; border-radius: 4px; background: var(--hot); transform-origin: 0 50%; animation: run linear both; }
+.time i[data-stop] { animation-play-state: paused; opacity: 0.4; }
+.long { margin: 0 0 4px; font-size: 19px; font-weight: 800; line-height: 1.3; text-wrap: pretty; }
+
+.clues { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.clues li { display: grid; grid-template-columns: 32px 1fr; align-items: start; gap: 10px; font-size: 19px; font-weight: 700; line-height: 1.3; animation: come 0.3s ease-out both; }
+.clues b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hot); color: #14251b; font-size: 15px; }
+.clues li[data-late] { color: #b9c8be; }
+.more { justify-self: start; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 22px; background: var(--hot); color: #14251b; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+.picks[data-kind='clues'], .picks[data-kind='bool'], .picks[data-kind='grab'] { grid-template-columns: 1fr 1fr; }
+.picks[data-kind='clues'] button, .picks[data-kind='bool'] button { text-align: center; }
+.picks[data-kind='bool'] button { min-height: 72px; font-size: 21px; font-weight: 800; }
+/* Cards on the table: big, bright, and no two beside each other the same. */
+.picks[data-kind='grab'] button { min-height: 76px; border: 0; background: #ffd23e; color: #14251b; font-size: 20px; font-weight: 800; text-align: center; animation: deal 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.picks[data-kind='grab'] button:nth-child(2) { background: #7fd8ff; animation-delay: 0.05s; }
+.picks[data-kind='grab'] button:nth-child(3) { background: #ff9f8a; animation-delay: 0.1s; }
+.picks[data-kind='grab'] button:nth-child(4) { background: #a8e88a; animation-delay: 0.15s; }
+.picks[data-kind='grab'] button:nth-child(5) { grid-column: 1 / -1; background: #d9b8ff; animation-delay: 0.2s; }
+
+.told { display: grid; gap: 10px; padding: 16px; border-radius: 20px; background: #5e211c; animation: come 0.3s ease-out both; }
+.told[data-right] { background: #17542b; }
+.told h3 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
+.told p { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.told p b { color: var(--hot); }
+.score { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--hot); }
+.score b { font-size: 76px; font-weight: 800; line-height: 0.95; }
+.score span { color: #fff; font-size: 24px; font-weight: 800; }
+
+/* ---- all of them */
+.shelf { min-height: 100dvh; box-sizing: border-box; max-width: 1400px; margin: 0 auto; padding: 72px 16px 120px; background: var(--bg); color: var(--ink); container: page / inline-size; }
+.lead { max-width: 60ch; margin: 0 0 18px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tiles li[data-big] { grid-column: 1 / -1; }
+.tiles a { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 218px; overflow: hidden; border-radius: 22px; background: #0c1711; color: #fff; text-decoration: none; transition: transform 0.2s; }
+.tiles li[data-big] a { height: 268px; }
+.tiles a:active { transform: scale(0.98); }
+.tiles a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.name { position: relative; z-index: 2; display: grid; gap: 4px; padding: 0 14px 14px; }
+.name b { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.name span { color: #dbe6df; font-size: 15px; line-height: 1.35; }
+.name em { justify-self: start; padding: 4px 12px; border-radius: 20px; background: #ffd23e; color: #14251b; font-size: 14px; font-style: normal; font-weight: 800; }
+.tiles li[data-big] .name b { font-size: 25px; }
+/* Today's game, laid out as its share card: words on the left, a large person on the right. */
+.tiles li[data-big] a > div { position: absolute; inset: 0 0 0 46%; }
+.tiles li[data-big] a::after { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 64%; background: linear-gradient(90deg, #0c1711 74%, #0c171100); pointer-events: none; }
+.tiles li[data-big] .name { grid-row: 1 / -1; align-content: center; width: 51%; padding: 16px 0 16px 18px; box-sizing: border-box; }
+@container page (min-width: 700px) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tiles li[data-big] { grid-column: span 2; }
+  .tiles a, .tiles li[data-big] a { height: 280px; }
+}
+@media (min-width: 801px) { .shelf { padding-inline: 32px; } }
+@media (max-height: 700px) { .clues li { font-size: 17px; } .picks[data-kind='grab'] button { min-height: 60px; } .picks[data-kind='bool'] button { min-height: 58px; } .score b { font-size: 60px; } }
+
+@keyframes run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes come { from { opacity: 0; transform: translateY(8px); } }
+@keyframes deal { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .tiles *, .panel :not(.time i) { animation: none !important; transition: none !important; } }

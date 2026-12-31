@@ -12,6 +12,8 @@ import { useComponentState, getComponentStatus } from '@/hooks/use-component-sta
 import ErrorView from '@/components/ErrorView/ErrorView';
 import NoResultsView from '@/components/NoResultsView/NoResultsView';
 import { Skeleton, SkeletonList } from '@/components/Skeleton/Skeleton';
+import Link from 'next/link';
+import GameTiles from '@/app/(public)/games/GameTiles';
 import QuizPageTitle from './quiz-page-title/quiz-page-title';
 import AvailableQuizTopics from './available-quiz-topics/available-quiz-topics';
 import PublicQuizTopics from './public-quiz-topics/public-quiz-topics';
@@ -61,6 +63,12 @@ export default function QuizGames({ search, onFree }: { search: ReturnType<typeo
           (a region-blocked page then showed a title over a blank body). They also stay outside the `nonce`
           Fragment so a retry does not remount them. */}
       <QuizPageTitle search={search} />
+
+      {/* Something for everybody, whatever is on: these need no topic, no other player and no money. */}
+      <section className={styles.quick} aria-labelledby="quick-games">
+        <header><h2 id="quick-games">{t('gm_title')}</h2><Link href="/games">{t('gm_all')}</Link></header>
+        <GameTiles />
+      </section>
 
       {!games && <div className={styles.soon}><PaidSoon />{nothing && onFree && <button type="button" className={actions.primary} onClick={onFree}>{t('lh_play')}</button>}</div>}
 
