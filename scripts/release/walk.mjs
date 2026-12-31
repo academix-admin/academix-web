@@ -16,7 +16,8 @@ const LOCK = { wrong: [401, { success: false, attempts_left: 4, locked_until: nu
 
 export async function walk(base, env = settings()) {
   const shots = join(tmpdir(), 'academix-walk'); mkdirSync(shots, { recursive: true });
-  const b = await chromium.launch({ channel: process.env.WALK_BROWSER ?? 'msedge' }), out = [], say = (ok, t) => { out.push({ ok, t }); console.log(ok ? 'ok  ' : 'FAIL', t); };
+  // Some Nigerian networks cannot reach the server behind *.vercel.app. The site's own server answers for the same builds.
+  const b = await chromium.launch({ channel: process.env.WALK_BROWSER ?? 'msedge', args: ['--host-resolver-rules=MAP *.vercel.app www.academix4u.com'] }), out = [], say = (ok, t) => { out.push({ ok, t }); console.log(ok ? 'ok  ' : 'FAIL', t); };
   const page = async () => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(), wrong = [];
     p.on('pageerror', (e) => wrong.push(String(e).slice(0, 200)));
