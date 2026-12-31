@@ -5,6 +5,7 @@ DECLARE
   c record; d text;
 BEGIN
   IF EXISTS (SELECT 1 FROM transaction_table WHERE transaction_type = 'TransactionType.withdraw'
+             AND NOT (transaction_ledger_status IS NULL AND transaction_created_at::timestamptz < '2026-03-01')  -- from before the books (March 2026): settled long ago
              AND (transaction_receiver_status = 'TransactionStatus.pending' OR (transaction_receiver_status = 'TransactionStatus.success' AND transaction_ledger_status IS DISTINCT FROM 'written'))) THEN
     RAISE EXCEPTION '_pay_05: a withdrawal is still on its way or not in the books yet; run it when none is';
   END IF;
@@ -23,5 +24,9 @@ BEGIN
     IF (length(d) - length(replace(d, c.now, ''))) <> length(c.now) THEN RAISE EXCEPTION '_pay_05: % is not as expected', c.fn; END IF;
     EXECUTE replace(d, c.now, c.was);
   END LOOP;
+  -- Withdrawals made while it was live did take the fee: the money check keeps that stretch of time, and closes it here.
+  d := replace(pg_get_functiondef('public._money_found()'::regprocedure), chr(13), '');
+  IF d !~ 'CASE WHEN t\.transaction_created_at::timestamptz >= ''[^'']+'' THEN t\.transaction_fee ELSE 0 END' THEN RAISE EXCEPTION '_pay_05: the money check is not as expected'; END IF;
+  EXECUTE regexp_replace(d, '(t\.transaction_created_at::timestamptz >= ''[^'']+'') THEN t\.transaction_fee ELSE 0 END', format('\1 AND t.transaction_created_at::timestamptz < %L THEN t.transaction_fee ELSE 0 END', now()));
 END $m$;
 COMMIT;

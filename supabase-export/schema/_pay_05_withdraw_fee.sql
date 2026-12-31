@@ -3,14 +3,18 @@
 --      update_user_balance took the amount without the fee. It now takes both, and gives both back when the withdrawal fails.
 --   2. write_wallet_ledger_entry took the fee off an amount that never held it, so the books showed that much less paid out.
 --   3. fetch_user_transaction_by_id joined the receiver's bank details on the sender's: a withdrawal opened from a notice had no account.
+--   4. The hourly money check (_money_found) expects the fee to leave from this moment on, or every new withdrawal would raise it.
 -- It refuses to run while a withdrawal is on its way or waits for the books, so no payment gets half of each rule.
 BEGIN;
 LOCK TABLE public.transaction_table IN SHARE ROW EXCLUSIVE MODE;
 DO $m$
 DECLARE
   c record; d text;
+  w text := E'WHEN \'TransactionType.withdraw\' THEN CASE WHEN t.transaction_receiver_status = \'TransactionStatus.failed\' THEN 0 ELSE -abs(t.transaction_sender_amount)';
+  n text := E'WHEN \'TransactionType.withdraw\' THEN CASE WHEN t.transaction_receiver_status = \'TransactionStatus.failed\' THEN 0 ELSE -abs(t.transaction_sender_amount) - CASE WHEN t.transaction_created_at::timestamptz >= %L THEN t.transaction_fee ELSE 0 END';
 BEGIN
   IF EXISTS (SELECT 1 FROM transaction_table WHERE transaction_type = 'TransactionType.withdraw'
+             AND NOT (transaction_ledger_status IS NULL AND transaction_created_at::timestamptz < '2026-03-01')  -- from before the books (March 2026): settled long ago
              AND (transaction_receiver_status = 'TransactionStatus.pending' OR (transaction_receiver_status = 'TransactionStatus.success' AND transaction_ledger_status IS DISTINCT FROM 'written'))) THEN
     RAISE EXCEPTION '_pay_05: a withdrawal is still on its way or not in the books yet; run it when none is';
   END IF;
@@ -29,5 +33,8 @@ BEGIN
     IF (length(d) - length(replace(d, c.was, ''))) <> length(c.was) THEN RAISE EXCEPTION '_pay_05: % is not as expected', c.fn; END IF;
     EXECUTE replace(d, c.was, c.now);
   END LOOP;
+  d := replace(pg_get_functiondef('public._money_found()'::regprocedure), chr(13), '');
+  IF length(d) - length(replace(d, w, '')) <> length(w) OR d ~ '>= ''[^'']+'' THEN t\.transaction_fee' THEN RAISE EXCEPTION '_pay_05: the money check is not as expected'; END IF;
+  EXECUTE replace(d, w, format(n, now()));
 END $m$;
 COMMIT;

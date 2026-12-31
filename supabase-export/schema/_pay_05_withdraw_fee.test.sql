@@ -34,6 +34,8 @@ BEGIN
   ASSERT (SELECT sum(principal_amount) FROM wallet_ledger_table WHERE transaction_id = v_id AND currency = 'ADC') = -730.08, 'the books: ' || (SELECT coalesce(string_agg(transaction_type || ' ' || currency || ' ' || principal_amount, ', '), 'none') FROM wallet_ledger_table WHERE transaction_id = v_id);
   SELECT users_balance_amount INTO b FROM personal.users_balance_table WHERE users_id = pg_temp.u(1);
   ASSERT b = 2000 - 730.08, 'success takes nothing more: ' || b;
+  -- The money check knows the fee: it finds nothing about this person but the 2,000 the test handed them.
+  ASSERT (SELECT measure FROM _money_found() WHERE kind = 'balance' AND ref = pg_temp.u(1)::text) = 2000, 'the money check: ' || coalesce((SELECT facts::text FROM _money_found() WHERE kind = 'balance' AND ref = pg_temp.u(1)::text), 'nothing');
   -- One payment read by id says which account it went to, and only to its owner.
   r := fetch_user_transaction_by_id(p_locale => 'en', p_transaction_id => v_id);
   ASSERT r #>> '{payment_profile_receiver_details,users_details,payment_details,account_number}' = '0123450273', 'the account: ' || coalesce(r #>> '{payment_profile_receiver_details,users_details,payment_details}', 'none');
