@@ -149,6 +149,11 @@ export function startRefusal(error: { name?: string; status?: number; code?: str
   return !error?.status ? 'share_err_guest' : 'share_err_generic';
 }
 
+/** Coming back to a quiz left half-way: the question they left has no time worth having, so it is passed over and not opened on "Time's up". */
+export function ranOut(step: { starts_in_ms?: number; left_ms?: number }): boolean {
+  return step.left_ms !== undefined && !step.starts_in_ms && step.left_ms < 2000;
+}
+
 /** The text that goes with a shared link. */
 export function shareText(title: string, url: string): string {
   return `${title} Take my quiz: ${url}`;

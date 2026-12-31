@@ -647,6 +647,7 @@
   "qp_right": "Right",
   "qp_wrong": "Not quite",
   "qp_times_up": "Time's up",
+  "qp_time_gone": "The time for question {n} had run out.",
   "qp_next_coming": "Next question coming.",
   "qp_last_done": "That was the last one.",
   "qp_done_title": "All answered",

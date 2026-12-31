@@ -14,7 +14,7 @@ import { useDemandState } from '@academix-admin/state-stack';
 import { recheck } from '@/lib/stacks/effects';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { BackendDailyStreaksModel } from '@/models/daily-streaks';
-import { DailyStreaksModel } from '@/models/daily-streaks';
+import { DailyStreaksModel, streakNow as countNow } from '@/models/daily-streaks';
 import { ComponentStateProps } from '@/hooks/use-component-state';
 import { useAcademixRatio } from '@/lib/stacks/academix-ratio-stack';
 import { useNav } from "@academix-admin/navigation-stack";
@@ -49,12 +49,6 @@ interface RewardViewProps {
   isClaiming: boolean;
   claimingDate?: number;
 }
-
-// Utility function to get day number
-const getDateNumber = (): number => {
-  const number = new Date().getDay() + 1;
-  return number > 7 ? 1 : number;
-};
 
 // DaysRow Component
 const DaysRow: React.FC<DaysRowProps> = ({ days, currentIndex, isContainerOpen, onDayClick }) => {
@@ -296,8 +290,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
   // Find initial index based on current day
   const findInitialIndex = useCallback(() => {
     if (!dailyStreaks.length) return 0;
-    const todayNumber = getDateNumber();
-    return dailyStreaks.findIndex(e => e.dailyStreaksDateNumber === todayNumber);
+    return Math.max(0, dailyStreaks.findIndex((d) => d.dailyStreaksStatus === 'today'));   // the server's day, which the streak counts by
   }, [dailyStreaks]);
 
   useEffect(() => {
@@ -442,9 +435,8 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
     nav.push('rewards_info', { sectionId: 'streaks' });
   }
 
-  // Where the streak stands: the latest saved day's count, out of the streak's length.
-  const saved = dailyStreaks.filter((d) => !!d.dailyStreaksCreatedAt);
-  const streakNow = saved.reduce((m, d) => Math.max(m, d.dailyStreaksCount || 0), 0);
+  // Where the streak stands, out of the streak's length.
+  const streakNow = countNow(dailyStreaks);
   const streakMax = dailyStreaks.reduce((m, d) => Math.max(m, d.dailyStreaksMax || 0), 0);
   const streakReward = dailyStreaks.find((d) => d.dailyStreaksReward !== null)?.dailyStreaksReward ?? null;
   const savedToday = dailyStreaks.some((d) => d.dailyStreaksStatus === 'today' && !!d.dailyStreaksCreatedAt);
@@ -490,7 +482,7 @@ export default function RewardsStreaks({ onStateChange }: ComponentStateProps) {
                 : t('st_tap_today')}
             </span>
             <button type="button" className={styles.factButton}
-              onClick={() => { if (savedToday) todaysFact.open(); else void handleClaimDailyStreak(getDateNumber()); }}>
+              onClick={() => { if (savedToday) todaysFact.open(); else void handleClaimDailyStreak(dailyStreaks[findInitialIndex()].dailyStreaksDateNumber); }}>
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
               {t('tf_button')}
             </button>

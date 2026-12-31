@@ -117,7 +117,8 @@ BEGIN
         -- _quiz_02: an entry is voided (pending -> failed), never deleted; it comes back the same way.
         WHEN type = 'TransactionType.quiz'
              AND r_status = 'TransactionStatus.failed'  AND event = 'UPDATE'
-             AND OLD.transaction_receiver_status = 'TransactionStatus.pending' THEN '+'
+             -- _quiz_09: an entry already taken comes back too, when nobody answered.
+             AND OLD.transaction_receiver_status IN ('TransactionStatus.pending', 'TransactionStatus.success') THEN '+'
         WHEN type = 'TransactionType.participation'
              AND r_status = 'TransactionStatus.success' AND event = 'INSERT'  THEN '+'
         ELSE NULL

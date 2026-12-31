@@ -90,7 +90,8 @@ export function DailyCheckIn() {
     const userId = userData?.usersId;
     if (!userId) return;
     const key = `ax-checkin:${userId}`;
-    const today = () => new Date().toLocaleDateString('en-CA');
+    // The server's day. By the phone's own, a visit between midnight and 1am in Lagos marked the new day done while the server kept the old one.
+    const today = () => new Date().toISOString().slice(0, 10);
     const checkIn = async () => {
       if (busy.current || document.hidden) return;
       let last: string | null = null;

@@ -8,7 +8,7 @@ import {
   ensureGuestSession, joinQuizChannel, sessionKind, shareDevice, shareService,
   type SharePresence, type ShareResult, type ShareReviewItem, type ShareStep,
 } from '@/lib/share/share-service';
-import { errorKey, nameOk, tidyName } from '@/lib/share/share-rules';
+import { errorKey, nameOk, ranOut, tidyName } from '@/lib/share/share-rules';
 
 export type SharePhase = 'card' | 'name' | 'playing' | 'result' | 'review';
 type Play = {
@@ -56,6 +56,8 @@ export function useSharePlayModel(code: string) {
   const [resuming, setResuming] = useState(false);
   /** Right or not, for the questions already behind them when this started (a feed quiz says so). */
   const [past, setPast] = useState<boolean[]>([]);
+  /** The number of a question whose time ran out while they were away: said on the next card. */
+  const [lost, setLost] = useState<number | null>(null);
   const [people, setPeople] = useState<SharePresence[]>([]);
   const resumed = useRef(false);
   const channelRef = useRef<ReturnType<typeof joinQuizChannel> | null>(null);
@@ -93,16 +95,31 @@ export function useSharePlayModel(code: string) {
   }, [setPlay]);
   const begin = useCallback(() => { if (clock) setDeadline(Math.min(Date.now(), clock.from) + clock.ms); }, [clock]);
 
+  const finish = useCallback(async (result: ShareResult, guest: boolean) => {
+    setPlay((p) => ({ ...p, phase: 'result', step: null, result, guest }));
+    if (guest) {
+      const t = await shareService.claimTicket();
+      if (t.ok) shareDevice.saveTicket(t.data.ticket);
+    }
+    reloadBoard();
+    reloadQuiz();
+  }, [setPlay, reloadBoard, reloadQuiz]);
+
   const start = useCallback(async (guestName: string | null) => {
     setBusy(true);
     setError(null);
     const r = await shareService.start(code, guestName);
+    if (!r.ok) { setBusy(false); setError(errorKey(r.error)); if (r.error === 'share_already_played') { resumed.current = false; reloadQuiz(); } return; }
+    const guest = (await sessionKind()) === 'guest', at = r.data, id = at.attempt_id!, seconds = at.seconds ?? 20;
+    if (!ranOut(at)) { setBusy(false); setPast(at.log ?? []); showStep(at, seconds, id, guest); return; }
+    const on = await shareService.answer(id, null);
     setBusy(false);
-    if (!r.ok) { setError(errorKey(r.error)); if (r.error === 'share_already_played') { resumed.current = false; reloadQuiz(); } return; }
-    const guest = (await sessionKind()) === 'guest';
-    setPast(r.data.log ?? []);
-    showStep(r.data, r.data.seconds ?? 20, r.data.attempt_id!, guest);
-  }, [code, reloadQuiz, showStep]);
+    if (!on.ok) { setError(errorKey(on.error)); return; }
+    if (at.log) setPast([...at.log, false]);
+    if (on.data.done) { void finish(on.data, guest); return; }
+    setLost(at.index + 1);
+    showStep(on.data, seconds, id, guest);
+  }, [code, finish, reloadQuiz, showStep]);
 
   // Coming back to a quiz part-way through picks up at the same question (its clock kept running).
   useEffect(() => {
@@ -146,20 +163,13 @@ export function useSharePlayModel(code: string) {
   const answer = useCallback(async (optionId: string | null) => {
     if (!play.attemptId || busy) return;
     setBusy(true);
-    setDeadline(null); setClock(null);
+    setDeadline(null); setClock(null); setLost(null);
     const r = await shareService.answer(play.attemptId, optionId);
     setBusy(false);
     if (!r.ok) { setError(errorKey(r.error)); return; }
     if (!r.data.done) { showStep(r.data, play.seconds, play.attemptId, play.guest); return; }
-    const result = r.data;
-    setPlay((p) => ({ ...p, phase: 'result', step: null, result }));
-    if (play.guest) {
-      const t = await shareService.claimTicket();
-      if (t.ok) shareDevice.saveTicket(t.data.ticket);
-    }
-    reloadBoard();
-    reloadQuiz();
-  }, [play.attemptId, play.seconds, play.guest, busy, showStep, setPlay, reloadBoard, reloadQuiz]);
+    void finish(r.data, play.guest);
+  }, [play.attemptId, play.seconds, play.guest, busy, showStep, finish]);
 
   // Time up: the server would mark a late answer wrong anyway; this sends "no answer" on time.
   useEffect(() => {
@@ -178,7 +188,7 @@ export function useSharePlayModel(code: string) {
   }, [code, setPlay]);
 
   return {
-    quiz, board, comments, people, play, busy, error, name, live, deadline, ready: clock !== null && !busy, resuming, begin, resume, past,
+    quiz, board, comments, people, play, busy, error, name, live, deadline, ready: clock !== null && !busy, resuming, begin, resume, past, lost,
     reloadComments, moreComments,
     setName, setWatching, pressPlay, submitName, answer, openReview,
     backToResult: () => setPlay((p) => ({ ...p, phase: p.result ? 'result' : 'card' })),

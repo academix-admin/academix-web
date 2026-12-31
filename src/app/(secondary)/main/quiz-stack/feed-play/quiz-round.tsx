@@ -103,7 +103,7 @@ export function RoundCard({ m, r, hot }: { m: Model; r: Round; hot: string }) {
   const { step, marked } = r;
   const words = useFit<HTMLDivElement>(step?.question.id ?? '');
   if (!step) return null;
-  if (r.card) return <div className={styles.card} style={{ ['--hot' as string]: hot }}><Between {...r.card} say={r.say && t(r.say)} error={m.error && t(m.error)} onRetry={m.resume} /></div>;
+  if (r.card) return <div className={styles.card} style={{ ['--hot' as string]: hot }}><Between {...r.card} say={m.lost ? t('qp_time_gone', { n: String(m.lost) }) : r.say && t(r.say)} error={m.error && t(m.error)} onRetry={m.resume} /></div>;
   const correct = r.answerOf(step.question.id);
   return (
     <div className={styles.card} style={{ ['--hot' as string]: hot }}>

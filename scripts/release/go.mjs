@@ -15,7 +15,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (what, ms, ask) => { const end = Date.now() + ms; for (;;) { const x = await ask(); if (x) return x; if (Date.now() > end) stop(`${what} took too long`); await wait(10_000); } };
 
 const sha = execFileSync('git', ['ls-remote', 'https://academix-admin@github.com/academix-admin/academix-web.git', 'refs/heads/main'], { encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).slice(0, 40);
-const project = await api(`/v9/projects/${NAME}`), before = project.targets?.production;
+// What people have is what the real address serves: a project's "production" can already be a build nobody has been given.
+const served = () => api(`/v13/deployments/${new URL(SITE).host}`);
+const project = await api(`/v9/projects/${NAME}`), before = await served();
 console.log(`On main: ${sha.slice(0, 8)}. People have: ${before?.meta?.githubCommitSha?.slice(0, 8)}.`);
 if (before?.meta?.githubCommitSha === sha) { console.log('Already live. Walking it.'); process.exit((await walk(SITE, env)) ? 0 : 1); }
 if (project.autoAssignCustomDomains !== false) stop('Vercel still gives every new build to people at once. Turn off "Auto-assign Custom Production Domains" first.');
@@ -30,7 +32,7 @@ if (!(await walk(`https://${next.url}`, env))) stop('the new version does not wa
 if (look) { console.log('\nIt would go live now.'); process.exit(0); }
 
 await api(`/v10/projects/${project.id}/promote/${next.uid}`, 'POST');
-await until('Going live', 3 * 6e4, async () => (await api(`/v9/projects/${NAME}`)).targets?.production?.id === next.uid);
+await until('Going live', 3 * 6e4, async () => (await served()).id === next.uid);
 console.log('Live. Walking it where people are.');
 if (await walk(SITE, env)) { console.log(`\nReleased ${sha.slice(0, 8)}.`); process.exit(0); }
 await api(`/v1/projects/${project.id}/rollback/${before.id}`, 'POST');

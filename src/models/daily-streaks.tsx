@@ -8,6 +8,16 @@ export interface RewardRedeemCodeModel {
   expires?: string;
 }
 
+/**
+ * The streak they are on now: today's count once today is kept, else yesterday's while it can still go on. Never the biggest of the week:
+ * after a missed day that is the streak they lost.
+ */
+export function streakNow(days: Pick<DailyStreaksModel, 'dailyStreaksStatus' | 'dailyStreaksCreatedAt' | 'dailyStreaksCount' | 'dailyStreaksReached'>[]): number {
+  const i = days.findIndex((d) => d.dailyStreaksStatus === 'today'), today = days[i], before = days[i - 1];
+  if (today?.dailyStreaksCreatedAt) return today.dailyStreaksCount;
+  return before?.dailyStreaksCreatedAt && !before.dailyStreaksReached ? before.dailyStreaksCount : 0;
+}
+
 export class DailyStreaksModel {
   dailyStreaksDate: string;
   dailyStreaksStatus: string;

@@ -11,7 +11,16 @@ DECLARE
   config       JSONB;
   supabase_url TEXT;
   admin_jwt TEXT;
+  v_pool pools_table;
 BEGIN
+  -- _quiz_09: nobody picked a single answer, so nobody won: every entry comes back and nobody is paid.
+  -- (It used to go to whoever joined first.) A cancelled game is never graded or paid afterwards.
+  SELECT * INTO v_pool FROM pools_table WHERE pools_id = p_pools_id FOR UPDATE;
+  IF v_pool.pools_job = 'PoolJob.cancelled' THEN RETURN; END IF;
+  IF v_pool.pools_status = 'Pools.active' AND v_pool.pools_graded_at IS NULL AND NOT _player_answered(p_pools_id) THEN
+    IF NOT cancel_pool_quiz(p_pools_id) THEN RAISE EXCEPTION 'entries could not be returned'; END IF;
+    RETURN;
+  END IF;
 
   -- ── Load supabase_url from config ─────────────────────────────────────────
   -- admin_jwt is passed in from update_pool_status which already loaded config,

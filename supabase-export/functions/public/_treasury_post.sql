@@ -17,6 +17,7 @@ BEGIN
     WHEN 'fund'   THEN t.available := t.available + p_amount;
     WHEN 'mint'   THEN t.available := t.available - p_amount; t.outstanding := t.outstanding + p_amount;
     WHEN 'spend'  THEN t.outstanding := t.outstanding - p_amount;
+    WHEN 'return' THEN t.outstanding := t.outstanding + p_amount;  -- _quiz_09: a spend undone, the credit is owed again
     WHEN 'expire' THEN t.outstanding := t.outstanding - p_amount; t.available := t.available + p_amount;
     WHEN 'void'   THEN t.outstanding := t.outstanding - p_amount;
   END CASE;

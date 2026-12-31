@@ -136,11 +136,7 @@ BEGIN
         WHEN pmt.pools_members_rank BETWEEN mid_start AND mid_end THEN mid_price
         WHEN pmt.pools_members_rank BETWEEN bot_start AND bot_end THEN bot_price
       END,
-      pools_members_points = CASE WHEN EXISTS (
-        SELECT 1 FROM question_tracker_table qtt
-        JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
-        WHERE pqt.pools_id = p_pool_id AND qtt.users_id = pmt.users_id
-      )
+      pools_members_points = CASE WHEN _player_answered(p_pool_id, pmt.users_id)
         -- _results_02: no points for a member who answered no question.
         THEN (
         (members_size - (pmt.pools_members_rank - 1))::NUMERIC / members_size
@@ -183,11 +179,7 @@ BEGIN
         )
         ELSE 0
       END,
-      pools_members_points = CASE WHEN EXISTS (
-        SELECT 1 FROM question_tracker_table qtt
-        JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
-        WHERE pqt.pools_id = p_pool_id AND qtt.users_id = pmt.users_id
-      )
+      pools_members_points = CASE WHEN _player_answered(p_pool_id, pmt.users_id)
         -- _results_02: no points for a member who answered no question.
         THEN (
         (members_size - pmt.pools_members_rank + 1)::NUMERIC / members_size
@@ -225,11 +217,7 @@ BEGIN
         WHEN pmt.pools_members_rank = 1 THEN top_price
         ELSE                                 mid_price
       END,
-      pools_members_points = CASE WHEN EXISTS (
-        SELECT 1 FROM question_tracker_table qtt
-        JOIN pools_question_table pqt ON pqt.pools_question_id = qtt.pools_question_id
-        WHERE pqt.pools_id = p_pool_id AND qtt.users_id = pmt.users_id
-      )
+      pools_members_points = CASE WHEN _player_answered(p_pool_id, pmt.users_id)
         -- _results_02: no points for a member who answered no question.
         THEN (
         (members_size - (pmt.pools_members_rank - 1))::NUMERIC / members_size

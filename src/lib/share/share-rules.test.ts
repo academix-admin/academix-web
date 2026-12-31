@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, startRefusal, previewQuestions, SHARE_CODE,
+  draftProblem, draftPayload, starterDraft, nameOk, tidyName, formatMs, errorKey, startRefusal, ranOut, previewQuestions, SHARE_CODE,
   boxStep, buildingProblem, emptyBuilding, fromQuestion, toQuestion, type DraftQuiz,
 } from './share-rules';
 
@@ -11,6 +11,12 @@ const good = (): DraftQuiz => ({
     body: `Q${i + 1}`,
     options: [{ body: 'yes', correct: true }, { body: 'no', correct: false }],
   })),
+});
+
+describe('coming back to a quiz left half-way', () => {
+  it('a question whose time is gone is passed over', () => { expect(ranOut({ starts_in_ms: 0, left_ms: 0 })).toBe(true); expect(ranOut({ left_ms: 1500 })).toBe(true); });
+  it('one with time left goes on', () => expect(ranOut({ starts_in_ms: 0, left_ms: 12000 })).toBe(false));
+  it('a new question never is, whatever its clock says', () => { expect(ranOut({ starts_in_ms: 1000, left_ms: 20000 })).toBe(false); expect(ranOut({ starts_in_ms: 2300, left_ms: 0 })).toBe(false); expect(ranOut({})).toBe(false); });
 });
 
 describe('a draft quiz (the same limits as share_create_quiz)', () => {

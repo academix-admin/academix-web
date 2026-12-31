@@ -646,6 +646,7 @@
   "qp_right": "Bonne réponse",
   "qp_wrong": "Pas tout à fait",
   "qp_times_up": "Temps écoulé",
+  "qp_time_gone": "Le temps de la question {n} était écoulé.",
   "qp_next_coming": "Question suivante.",
   "qp_last_done": "C’était la dernière.",
   "qp_done_title": "Tout est répondu",
