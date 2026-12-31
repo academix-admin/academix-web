@@ -8,7 +8,7 @@ const n = (kind: string, facts: Record<string, unknown> = {}, at = '2026-12-25T1
 describe('what a notification says', () => {
   const all = [
     n('game_result', { pools_id: 'p', topic: 'History', won: 2100, rank: 1 }), n('game_result', { pools_id: 'p', topic: 'History', won: 0, rank: 5 }),
-    n('game_result', { pools_id: 'p', topic: 'History', won: 0, rank: 0 }), n('game_cancelled', { topics_id: 't', topic: 'History' }),
+    n('game_result', { pools_id: 'p', topic: 'History', won: 0, rank: 0 }), n('game_cancelled', { topics_id: 't', topic: 'History' }), n('game_cancelled', { topics_id: 't', topic: 'History', why: 'nobody' }),
     n('top_up', { ok: true, amount: 978.5 }), n('top_up', { ok: false, amount: 1 }), n('withdraw', { ok: true, amount: 5 }), n('withdraw', { ok: false, amount: 5 }),
     n('pin_reset', { until: '2026-12-28T14:20:00Z' }), n('play_credit', { amount: 50, source: 'REFERRAL' }), n('play_credit', { amount: 50, source: 'REPORT' }),
     n('friend_request', { name: 'Ada' }), n('friend_accepted', { name: 'Ada' }), n('friend_joined', { name: 'Ada' }), n('tonight', { topic: 'History', joined: true }), n('tonight', { topic: 'History' }), n('team_answer', { tell: 't' }), n('desk_waiting', {}), n('money_watch', { n: 1 }), n('games_open', {}), n('password_changed'), n('pin_changed'),

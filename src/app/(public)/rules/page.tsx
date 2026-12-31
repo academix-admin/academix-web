@@ -31,7 +31,8 @@ const COPY: Record<'en' | 'fr', Copy> = {
         'Lost your network? Open the game again. It goes on from where you are, but the time keeps running.'] },
       { id: 'places', nav: 'Places', title: 'How places are decided', points: [
         'Most right answers comes first.',
-        'The same number right? Whoever finished first, by our clock, is ahead.'] },
+        'The same number right? Whoever finished first, by our clock, is ahead.',
+        'If nobody picks a single answer, nobody wins and every entry comes back.'] },
       { id: 'prizes', nav: 'Prizes', title: 'Prizes', line: 'You see every prize before you join, and on the Payout page.', points: [
         'One against one: the winner takes the bigger prize, the other player gets a smaller one.',
         'Many players: the first places win set prizes. The rest is shared by everyone after them, more for a higher place.',
@@ -70,7 +71,8 @@ const COPY: Record<'en' | 'fr', Copy> = {
         'Réseau perdu ? Rouvrez le jeu. Il reprend là où vous êtes, mais le temps continue.'] },
       { id: 'places', nav: 'Places', title: 'Comment les places sont décidées', points: [
         'Le plus de bonnes réponses passe devant.',
-        'Le même nombre ? Celui qui a fini le premier, à notre horloge, est devant.'] },
+        'Le même nombre ? Celui qui a fini le premier, à notre horloge, est devant.',
+        'Si personne ne choisit une seule réponse, personne ne gagne et chaque entrée est rendue.'] },
       { id: 'prizes', nav: 'Prix', title: 'Prix', line: 'Vous voyez chaque prix avant de rejoindre, et sur la page Gains.', points: [
         'Un contre un : le gagnant prend le plus grand prix, l’autre joueur en reçoit un plus petit.',
         'À plusieurs : les premières places gagnent des prix fixes. Le reste est partagé entre les suivants, davantage pour une meilleure place.',

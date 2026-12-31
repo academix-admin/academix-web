@@ -249,7 +249,8 @@ export default function QuizCommitment({ poolsId, action }: QuizCommitmentProps)
   }, [canPlay, ended, isTop]);
 
   const price = challenge?.challengePrice ?? 0;
-  const short = minSeats === 0 || joinedNow < minSeats;
+  const nobody = ended === 'cancelled' && !!quiz?.quizPool?.poolsDuration;   // it had started, and nobody picked an answer (_quiz_09)
+  const short = !nobody && (minSeats === 0 || joinedNow < minSeats);
   const endedTitle: Record<Ended, string> = {
     left: 'aq_left_title', cancelled: 'qw_cancelled_title', closed: 'qs_closed', deleted: 'qw_gone_title', over: 'qs_closed',
   };
@@ -353,10 +354,10 @@ export default function QuizCommitment({ poolsId, action }: QuizCommitmentProps)
       >
         {ended && (
           <div className={styles.infoSheet}>
-            <h3 className={styles.infoTitle}>{t(endedTitle[ended])}</h3>
+            <h3 className={styles.infoTitle}>{t(nobody ? 'aq_nobody_title' : endedTitle[ended])}</h3>
             <p className={styles.infoBody}>
               {ended === 'left' && t('qw_left_body')}
-              {ended === 'cancelled' && t(short ? 'aq_cancel_short' : 'aq_cancel_failed')}
+              {ended === 'cancelled' && t(nobody ? 'aq_cancel_nobody' : short ? 'aq_cancel_short' : 'aq_cancel_failed')}
               {ended === 'closed' && tNode('pool_already_ended', { topic })}
               {ended === 'deleted' && t('qw_gone_body')}
               {ended === 'over' && t('qw_over_body')}

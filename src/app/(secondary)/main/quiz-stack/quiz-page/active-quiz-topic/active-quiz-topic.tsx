@@ -65,7 +65,8 @@ export default function ActiveQuizTopic({ onStateChange, compact = false }: Comp
         if (quizPool.poolsJob === 'PoolJob.cancelled' && pageOnTop) {
           const min = activeQuiz?.quizPool?.challengeModel?.challengeMinParticipant ?? 2;
           const filled = (activeQuiz?.quizPool?.poolsMembersCount ?? 0) >= min;
-          showToast(t(filled ? 'aq_cancel_failed' : 'aq_cancel_short'), 'error', 6000);
+          // A cancelled game with a length had started: nobody picked an answer (_quiz_09).
+          showToast(t(quizPool.poolsDuration ? 'aq_cancel_nobody' : filled ? 'aq_cancel_failed' : 'aq_cancel_short'), 'error', 6000);
         }
         setActiveQuiz(null);
         poolsSubscriptionManager.removeQuizTopicPool(quizPool.poolsId);

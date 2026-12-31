@@ -31,8 +31,10 @@ export function noticeView(n: Notice, lang: string): NoticeView | null {
         ? view('nt_won', 'cup', to, { amount: coins(f.won) }, Number(f.rank ?? 0) > 0 ? 'nt_won_body' : 'nt_topic', { topic, rank: text(f.rank) })
         : view('nt_result', 'game', to, {}, Number(f.rank ?? 0) > 0 ? 'nt_result_body' : 'nt_topic', { topic, rank: text(f.rank) });
     }
-    case 'game_cancelled':
-      return view('nt_cancelled', 'back', { page: 'quiz_challenge', params: { topicsId: text(f.topics_id), pType: 'public' } }, {}, 'nt_cancelled_body', { topic });
+    case 'game_cancelled': {
+      const why = f.why === 'nobody' ? 'nt_nobody' : 'nt_cancelled';   // _quiz_09: played, but nobody picked an answer
+      return view(why, 'back', { page: 'quiz_challenge', params: { topicsId: text(f.topics_id), pType: 'public' } }, {}, `${why}_body`, { topic });
+    }
     case 'top_up':
     case 'withdraw': {
       const to = { page: 'view_transaction', params: { transactionId: text(f.transaction_id) } };

@@ -179,7 +179,7 @@ say(near(await bal(7), before[5] - 200 + Number(hold[0]?.amount)), 'nobody decid
 await settled(id2, 'the second game', 1200);
 await found('at the end');
 
-// ── 6. A duel: two people, 300 each, starts by itself when the second joins; the winner gets 450. Then one where nobody answers.
+// ── 6. A duel: two people, 300 each, starts by itself when the second joins; the winner gets 450. Then one where nobody answers (_quiz_09).
 await run(`SET session_replication_role = replica;
   INSERT INTO game_mode_table (game_mode_id, game_mode_identity, game_mode_checker) VALUES ('00000000-0000-0000-0000-0000000000d2', '{"en":"Duel"}', 'GameMode.1v1');
   INSERT INTO challenge_table SELECT (jsonb_populate_record(c, '{"challenge_id":"00000000-0000-0000-0000-0000000000e8","challenge_key":"A-3","challenge_rank":9,"challenge_identity":{"en":"DUEL"},"game_mode_id":"00000000-0000-0000-0000-0000000000d2","challenge_min_participants":2,"challenge_max_participants":2,"challenge_price":300,"challenge_top_share":450,"challenge_mid_share":0,"challenge_bot_share":0,"challenge_ladder":null}')).* FROM challenge_table c WHERE challenge_id = '${STARTER}';
@@ -187,14 +187,28 @@ await run(`SET session_replication_role = replica;
 const duel = (i) => one(`SELECT create_or_join_public_quiz_pool($1::uuid, $2::uuid, '00000000-0000-0000-0000-0000000000e8', 'en', 'ng', 'm', '31', NULL, NULL)`, [u(i), TOPIC]);
 const inDuel = (i) => one(`SELECT m.pools_id FROM pools_members_table m JOIN pools_table p USING (pools_id) WHERE m.users_id = '${u(i)}' AND p.pools_status IN ('Pools.open', 'Pools.sealed')`);
 let extraKept = 0;
-for (const [label, x, y, answers] of [['a duel', 3, 5, { 3: 6, 5: 4 }], ['a duel where nobody answers', 1, 2, {}]]) {
-  const bx = await bal(x), by = await bal(y); await server(); await duel(x); const second = await duel(y), d = await inDuel(x), g = await game(d);
+{
+  const label = 'a duel', bx = await bal(3), by = await bal(5); await server(); await duel(3); const second = await duel(5), d = await inDuel(3), g = await game(d);
   say(g?.pools_status === 'Pools.sealed' && new Date(g.pools_job_end_at) - Date.now() < 6000, `${label}: full with two, and it starts in 5 seconds`, [g?.pools_status, g?.pools_job_end_at, second.status]);
-  await step(d); await step(d); for (const [i, n] of Object.entries(answers)) await play(+i, d, n); await step(d);
-  const s = await settled(d, label, 600); extraKept += s.kept;
-  const now = [await bal(x) - bx, await bal(y) - by];
-  if (Object.keys(answers).length) say(near(now[0], 150) && near(now[1], -300), `${label}: the winner is 150 up, the other 300 down`, now); else console.log(`     nobody answered: balances moved by ${now.join(' and ')}, places ${JSON.stringify(await rows('SELECT pools_members_rank::int AS place, pools_members_paid_amount::numeric AS won FROM pools_members_table WHERE pools_id = $1 ORDER BY 1', [d]))}`);
+  await step(d); await step(d); await play(3, d, 6); await play(5, d, 4); await step(d);
+  extraKept += (await settled(d, label, 600)).kept;
+  const now = [await bal(3) - bx, await bal(5) - by]; say(near(now[0], 150) && near(now[1], -300), `${label}: the winner is 150 up, the other 300 down`, now);
   await found(`after ${label}`);
+}
+// Nobody picks an answer: every entry comes back, coins to the one and play credit to the other, though one of them watched the questions go by.
+{
+  await server(); await run(`INSERT INTO redeem_code_table (redeem_code_value, redeem_code_amount, redeem_code_description, users_id, redeem_code_visible, redeem_code_source) VALUES ('TESTCREDIT2', 300, 'PLAY CREDIT', '${u(2)}', false, 'INVITE')`);
+  const credit = async () => Number(await one('SELECT coalesce(sum(remaining), 0) FROM _play_credit_lots($1::uuid) WHERE live', [u(2)])), books = async () => Number(await one("SELECT outstanding FROM credit_treasury_table WHERE currency = 'ADC'"));
+  const bx = await bal(1), by = await bal(2), c0 = await credit(), k0 = await books(); await duel(1); await duel(2); const d = await inDuel(1);
+  await step(d); await step(d); say(near(await bal(1), bx - 300) && near(await bal(2), by) && await credit() === c0 - 300 && await books() === k0 - 300, 'the duel nobody answers: 300 coins and 300 play credit are taken at the start', [await bal(1) - bx, await credit(), c0, await books(), k0]);
+  await as(1); for (let n = 0; n < 3; n++) { const q = await one(`SELECT quiz_next_question('en', $1::uuid)`, [d]); await run(`UPDATE pools_question_serve_table SET served_at = clock_timestamp() - interval '9 minutes', revealed_at = clock_timestamp() - interval '8 minutes' WHERE pools_question_id = '${q.question.pools_question_id}'`); }
+  await one(`SELECT quiz_next_question('en', $1::uuid)`, [d]); say(await one('SELECT count(*)::int FROM question_tracker_table t JOIN pools_question_table q USING (pools_question_id) WHERE q.pools_id = $1', [d]) >= 3, 'one of them opens the questions and lets three run out');
+  await step(d); await server(); await rows('SELECT record_pool($1::uuid)', [d]); const g = await game(d);
+  say(g.pools_job === 'PoolJob.cancelled' && !g.pools_paid_at && !g.pools_platform_kept && near(await bal(1), bx) && near(await bal(2), by), 'nobody won: the coins are back, once, and nobody was paid', [g.pools_job, await bal(1) - bx, await bal(2) - by]);
+  say(await credit() === c0 && await books() === k0, 'the play credit is back and the credit books owe it again', [await credit(), c0, await books(), k0]);
+  say(await one(`SELECT count(*)::int FROM notification_table WHERE once_key = 'game:${d}' AND kind = 'game_cancelled' AND facts ->> 'why' = 'nobody'`) === 2, 'both are told why');
+  say((await duel(1)).status === 'PoolStatus.engaged', 'and they can play again at once'); await server(); await step(await inDuel(1)); say(near(await bal(1), bx), 'left alone, that one comes back too', await bal(1) - bx);
+  await run("UPDATE redeem_code_table SET redeem_code_active = false WHERE redeem_code_value = 'TESTCREDIT2'"); await found('after the duel nobody answered');
 }
 
 // ── 7. The first real paid game, exactly as it will be put on (schema/_paid_01_first_game), here for tomorrow.

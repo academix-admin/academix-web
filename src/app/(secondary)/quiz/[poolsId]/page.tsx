@@ -248,6 +248,15 @@ export default function Quiz({ params }: { params: Promise<{ poolsId: string }> 
   if (phase.kind === 'loading' || phase.kind === 'between') content = <StageWait words={t('loading_quiz')} />;
   else if (phase.kind === 'error') {
     content = <StageEnd title={t('quiz_loading_error')}><button type="button" className={stageLook.go} onClick={() => { setPhase({ kind: 'loading' }); void next(); }}>{t('try_again')}</button></StageEnd>;
+  } else if ((phase.kind === 'done' || phase.kind === 'closed') && pool?.poolsJob === 'PoolJob.cancelled') {
+    // _quiz_09: nobody picked an answer, so nobody won and the entries are back.
+    content = (
+      <StageEnd title={t('aq_nobody_title')}>
+        <p role="status">{t('aq_cancel_nobody')}</p>
+        <button type="button" className={stageLook.go} onClick={() => void playAgain()}>{t('qp_play_again')}</button>
+        <button type="button" className={stageLook.soft} onClick={() => void leave()}>{t('qp_back_to_quizzes')}</button>
+      </StageEnd>
+    );
   } else if (phase.kind === 'done' || phase.kind === 'closed') {
     content = (
       <StageEnd title={phase.kind === 'done' ? t('qp_done_title') : t('qp_closed_title')}>
