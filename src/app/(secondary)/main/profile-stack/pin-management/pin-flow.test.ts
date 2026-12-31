@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anotherPin, backPin, forgotPin, pinAsks, pinRefusal, refusedPin, savedPin, startPin, typePin, type PinFlow } from './pin-flow';
+import { anotherPin, backPin, forgotPin, pinAnswered, pinAsks, pinRefusal, refusedPin, savedPin, startPin, typePin, type PinFlow } from './pin-flow';
 
 const type = (f: PinFlow, ...pins: string[]) => pins.reduce<{ flow: PinFlow; save: boolean }>((r, p) => typePin(r.flow, p), { flow: f, save: false });
 
@@ -54,6 +54,8 @@ describe('setting a PIN', () => {
   });
   it('reads every answer of the PIN service', () => {
     const until = '2026-12-27T14:32:00Z';
+    expect(pinAnswered({ success: false, attempts_left: 4, locked_until: null }) && pinAnswered({ success: false, locked_until: until }) && pinAnswered({ success: true })).toBe(true);
+    for (const gateway of [{ message: 'Unauthorized' }, { Message: 'User is not authorized' }, {}, null, 'x']) expect(pinAnswered(gateway)).toBe(false);
     expect(pinRefusal(401, { success: false, attempts_left: 3, locked_until: null })).toEqual({ kind: 'wrong', left: 3 });
     expect(pinRefusal(401, { attempts_left: 0, locked_until: until })).toEqual({ kind: 'locked', until });
     expect(pinRefusal(403, { locked_until: until })).toEqual({ kind: 'locked', until });

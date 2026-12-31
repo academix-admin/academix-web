@@ -867,8 +867,6 @@
   "lock_verifying": "Vérification…",
   "lock_enter_pin": "Entrez votre code PIN",
   "lock_subtitle": "Verrouillé pour votre sécurité après inactivité.",
-  "lock_incorrect_pin": "Code PIN incorrect — {count} restant(s)",
-  "lock_too_many_attempts": "Trop de tentatives. Réessayez dans quelques minutes.",
   "lock_generic_error": "Une erreur s'est produite. Veuillez réessayer.",
   "lock_network_error": "Erreur réseau. Vérifiez votre connexion et réessayez.",
   "lock_forgot_note": "Nous envoyons un code à 6 chiffres à {value}. Les retraits attendent ensuite 24 heures.",

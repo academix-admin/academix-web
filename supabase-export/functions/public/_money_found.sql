@@ -13,7 +13,7 @@ AS $function$
       -- The same rules as update_user_balance, read from where each payment stands now.
       CASE t.transaction_type
         WHEN 'TransactionType.top_up' THEN CASE WHEN t.transaction_sender_status = 'TransactionStatus.success' THEN abs(t.transaction_receiver_amount) ELSE 0 END
-        WHEN 'TransactionType.withdraw' THEN CASE WHEN t.transaction_receiver_status = 'TransactionStatus.failed' THEN 0 ELSE -abs(t.transaction_sender_amount) END
+        WHEN 'TransactionType.withdraw' THEN CASE WHEN t.transaction_receiver_status = 'TransactionStatus.failed' THEN 0 ELSE -abs(t.transaction_sender_amount) - CASE WHEN t.transaction_created_at::timestamptz >= '2026-12-31 06:41:28.394937+00' THEN t.transaction_fee ELSE 0 END END
         WHEN 'TransactionType.quiz' THEN CASE WHEN t.transaction_receiver_status = 'TransactionStatus.failed' THEN 0 ELSE -abs(t.transaction_sender_amount) END
         WHEN 'TransactionType.participation' THEN CASE WHEN t.transaction_receiver_status = 'TransactionStatus.success' THEN abs(t.transaction_receiver_amount) ELSE 0 END
         ELSE 0 END AS moves

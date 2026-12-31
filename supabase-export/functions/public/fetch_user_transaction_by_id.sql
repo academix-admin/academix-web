@@ -105,7 +105,7 @@ BEGIN
     LEFT JOIN users_table rurt ON rurt.users_id = rppt.users_id
     LEFT JOIN payment_method_table rpmt ON rpmt.payment_method_id = rppt.payment_method_id
     LEFT JOIN payment_wallet_table rpwt ON rpwt.payment_wallet_id = rpmt.payment_wallet_id
-    LEFT JOIN payment_details_table rpdt ON spdt.payment_details_id = rppt.payment_details_id;
+    LEFT JOIN payment_details_table rpdt ON rpdt.payment_details_id = rppt.payment_details_id;
     
     RETURN result;
 END;

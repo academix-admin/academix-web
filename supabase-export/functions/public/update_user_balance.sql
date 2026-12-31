@@ -89,7 +89,11 @@ BEGIN
             COALESCE(NEW.transaction_receiver_amount, OLD.transaction_receiver_amount)
         WHEN type = 'TransactionType.participation' AND event <> 'DELETE' THEN
             COALESCE(NEW.transaction_receiver_amount, OLD.transaction_receiver_amount)
-        WHEN type IN ('TransactionType.withdraw', 'TransactionType.quiz') THEN
+        WHEN type = 'TransactionType.withdraw' THEN  -- _pay_05: the coins sent and the fee, out and back alike
+            CASE WHEN event = 'DELETE' THEN ABS(OLD.transaction_sender_amount) + OLD.transaction_fee
+                 ELSE ABS(NEW.transaction_sender_amount) + NEW.transaction_fee
+            END
+        WHEN type = 'TransactionType.quiz' THEN
             CASE WHEN event = 'DELETE' THEN OLD.transaction_sender_amount
                  ELSE COALESCE(NEW.transaction_sender_amount, OLD.transaction_sender_amount)
             END

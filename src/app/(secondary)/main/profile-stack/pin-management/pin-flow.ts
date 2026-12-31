@@ -56,6 +56,13 @@ export function backPin(f: PinFlow): PinFlow | null {
   return null;
 }
 
+/**
+ * The PIN service itself answered, whatever the status: it always says `success`. A wrong PIN is a 401 and a locked one a 403, the same
+ * numbers the gateway in front of it uses for a sign-in it does not know yet. Only that second kind may be sent again: asking a wrong
+ * PIN again by itself used up all five tries at once (31 Dec 2026).
+ */
+export const pinAnswered = (body: unknown): boolean => typeof (body as { success?: unknown } | null)?.success === 'boolean';
+
 /** What the PIN service's refusal means. It answers in JSON or, for a few, in plain words. */
 export function pinRefusal(status: number, body: unknown): PinTrouble {
   const b = (body && typeof body === 'object' ? body : {}) as { code?: string; attempts_left?: number; locked_until?: string | null };

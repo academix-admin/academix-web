@@ -137,7 +137,7 @@ BEGIN
  
     ELSIF v_type = 'TransactionType.withdraw' THEN
         v_fiat_amount := ABS(v_receiver_amount);
-        v_adc_amount  := ABS(v_sender_amount) - v_t_fee;
+        v_adc_amount  := ABS(v_sender_amount);  -- _pay_05: the fee is not inside it; row 4 books it
         v_e_fee       := COALESCE(v_e_fee, 0);
         v_profit      := (v_t_fee / NULLIF(v_rate, 0)) - v_e_fee;
     END IF;

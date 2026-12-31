@@ -14,6 +14,7 @@ import { hardLocalSignOut } from '@/utils/checkers';
 import styles from './AppLock.module.css';
 import { dialogLayout } from '@/styles/dialog-layout';
 import type { LockContact } from './LockForgot';
+import { pinAnswered, pinRefusal } from '@/app/(secondary)/main/profile-stack/pin-management/pin-flow';
 
 // The lock is on every page; what puts a forgotten PIN right is loaded when it is asked for.
 const LockForgot = dynamic(() => import('./LockForgot'), { ssr: false });
@@ -42,7 +43,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function AppLock({ children }: { children: React.ReactNode }) {
   const { hasValidSession, userData } = useAuthContext();
   const { theme } = useTheme();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const active = hasValidSession && !!userData;
 
   const [locked, setLocked] = useState(false);
@@ -243,29 +244,27 @@ export function AppLock({ children }: { children: React.ReactNode }) {
           setError(t('lock_network_error')); setValue(''); return;
         }
 
-        // Authorizer rejected the token (not yet valid post-login) — refresh the session and retry.
-        if (res.status === 401 || res.status === 403) {
+        // The gateway rejected the token (not yet valid post-login): refresh the session and retry. A 401 or 403 from the PIN service
+        // itself is its answer, a wrong or locked PIN, and is never sent again (pinAnswered).
+        const json = await res.json().catch(() => ({}));
+        if ((res.status === 401 || res.status === 403) && !pinAnswered(json)) {
           try { await supabaseBrowser.auth.refreshSession(); } catch { /* ignore */ }
           if (!isLast) { await sleep(backoff(AUTH_BACKOFF_MS, attempt)); continue; }
           setError(t('lock_network_error')); setValue(''); return;
         }
 
-        const json = await res.json().catch(() => ({}));
         if (json.success || json.not_set) { unlock(); return; } // not_set: never trap a PIN-less account
-        if (json.locked_until) {
-          setError(t('lock_too_many_attempts'));
-        } else if (typeof json.attempts_left === 'number') {
-          setError(t('lock_incorrect_pin', { count: String(json.attempts_left) }));
-        } else {
-          setError(t('lock_generic_error'));
-        }
+        if (json.code === 'AX_SESSION_REVOKED') { window.dispatchEvent(new CustomEvent('ax:session-revoked')); return; } // signed out elsewhere
+        const why = pinRefusal(res.status, json);
+        setError(why.kind === 'locked' ? t('sec_pin_locked', { time: new Date(why.until).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) })
+          : why.kind === 'wrong' ? t(why.left === 1 ? 'sec_pin_wrong_one' : 'sec_pin_wrong', { n: String(why.left) }) : t('lock_generic_error'));
         setValue('');
         return;
       }
     } finally {
       setBusy(false);
     }
-  }, [unlock, t]);
+  }, [unlock, t, lang]);
 
   useEffect(() => {
     if (locked && value.length === 6 && !busy) verify(value);
