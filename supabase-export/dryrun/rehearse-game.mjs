@@ -179,6 +179,39 @@ say(near(await bal(7), before[5] - 200 + Number(hold[0]?.amount)), 'nobody decid
 await settled(id2, 'the second game', 1200);
 await found('at the end');
 
+// ── 6. A duel: two people, 300 each, starts by itself when the second joins; the winner gets 450. Then one where nobody answers.
+await run(`SET session_replication_role = replica;
+  INSERT INTO game_mode_table (game_mode_id, game_mode_identity, game_mode_checker) VALUES ('00000000-0000-0000-0000-0000000000d2', '{"en":"Duel"}', 'GameMode.1v1');
+  INSERT INTO challenge_table SELECT (jsonb_populate_record(c, '{"challenge_id":"00000000-0000-0000-0000-0000000000e8","challenge_key":"A-3","challenge_rank":9,"challenge_identity":{"en":"DUEL"},"game_mode_id":"00000000-0000-0000-0000-0000000000d2","challenge_min_participants":2,"challenge_max_participants":2,"challenge_price":300,"challenge_top_share":450,"challenge_mid_share":0,"challenge_bot_share":0,"challenge_ladder":null}')).* FROM challenge_table c WHERE challenge_id = '${STARTER}';
+  SET session_replication_role = origin;`);
+const duel = (i) => one(`SELECT create_or_join_public_quiz_pool($1::uuid, $2::uuid, '00000000-0000-0000-0000-0000000000e8', 'en', 'ng', 'm', '31', NULL, NULL)`, [u(i), TOPIC]);
+const inDuel = (i) => one(`SELECT m.pools_id FROM pools_members_table m JOIN pools_table p USING (pools_id) WHERE m.users_id = '${u(i)}' AND p.pools_status IN ('Pools.open', 'Pools.sealed')`);
+let extraKept = 0;
+for (const [label, x, y, answers] of [['a duel', 3, 5, { 3: 6, 5: 4 }], ['a duel where nobody answers', 1, 2, {}]]) {
+  const bx = await bal(x), by = await bal(y); await server(); await duel(x); const second = await duel(y), d = await inDuel(x), g = await game(d);
+  say(g?.pools_status === 'Pools.sealed' && new Date(g.pools_job_end_at) - Date.now() < 6000, `${label}: full with two, and it starts in 5 seconds`, [g?.pools_status, g?.pools_job_end_at, second.status]);
+  await step(d); await step(d); for (const [i, n] of Object.entries(answers)) await play(+i, d, n); await step(d);
+  const s = await settled(d, label, 600); extraKept += s.kept;
+  const now = [await bal(x) - bx, await bal(y) - by];
+  if (Object.keys(answers).length) say(near(now[0], 150) && near(now[1], -300), `${label}: the winner is 150 up, the other 300 down`, now); else console.log(`     nobody answered: balances moved by ${now.join(' and ')}, places ${JSON.stringify(await rows('SELECT pools_members_rank::int AS place, pools_members_paid_amount::numeric AS won FROM pools_members_table WHERE pools_id = $1 ORDER BY 1', [d]))}`);
+  await found(`after ${label}`);
+}
+
+// ── 7. The first real paid game, exactly as it will be put on (schema/_paid_01_first_game), here for tomorrow.
+const lagos = (n) => new Date(Date.now() + 3600e3 + n * 864e5).toISOString().slice(0, 10), dated = (f) => read(`schema/_paid_01_first_game${f}.sql`).replaceAll('2027-01-02', lagos(1)).replaceAll('2027-01-03', lagos(2));
+await run(`DELETE FROM scheduled_game_table; UPDATE challenge_table SET challenge_visible = false WHERE challenge_id = '${STARTER}'`);
+await run(dated('')); await run(`BEGIN;\n${dated('.test')}\nROLLBACK;`); say(true, 'tomorrow at 8pm there is one game, found by everybody, and none the day after');
+const day = async () => one("SELECT get_scheduled_game('en')");
+let t = await day(); const b7 = await Promise.all(PLAY.map(bal)); await server(); await enter(1, t.pools_id, t.topics_id); await enter(2, t.pools_id, t.topics_id);
+await server(); await run(dated('.rollback'));
+say((await Promise.all(PLAY.map(bal))).every((b, k) => near(b, b7[k])) && (await day()).status === 'Games.none', 'called off before the start: both entries come back and the game is gone', [b7, await Promise.all(PLAY.map(bal)), (await day()).status]);
+await run(dated('')); t = await day(); await server(); for (const i of PLAY) { const e = await enter(i, t.pools_id, t.topics_id); if (e.status !== 'PoolStatus.engaged') say(false, `player ${i} joins the 8pm game`, e); }
+say((await day()).players === 6 && (await game(t.pools_id)).pools_job === 'PoolJob.waiting', 'six join from Home and it waits for 8pm', (await day()).players);
+await step(t.pools_id); await step(t.pools_id); for (const i of PLAY) { const p = await play(i, t.pools_id, RIGHT[i]); if (p.n !== 10) say(false, `player ${i} plays the 8pm game`, p); } await step(t.pools_id);
+extraKept += (await settled(t.pools_id, 'the 8pm game', 1200)).kept;
+await found('after the 8pm game'); await run(dated('.rollback'));
+say(!(await one(`SELECT challenge_visible FROM challenge_table WHERE challenge_id = '${STARTER}'`)) && await one('SELECT count(*)::int FROM pools_members_table WHERE pools_id = $1', [t.pools_id]) === 6, 'afterwards it is hidden again and the results stay');
+
 // Every coin people hold, plus what was kept and withdrawn, is a coin somebody added or a credit the pots paid for.
 const all = Number(await one('SELECT sum(users_balance_amount) FROM personal.users_balance_table')), kept = Number(await one('SELECT sum(pools_platform_kept) FROM pools_table'));
 say(near(all + kept + cost, 6 * 700 + 200, 0.1), `in: 4,200 coins and 200 credit. Out: ${all.toFixed(2)} held by people + ${kept.toFixed(2)} kept + ${cost} withdrawn`, all + kept + cost);
