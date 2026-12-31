@@ -91,6 +91,9 @@ BEGIN
             current_streak_count := 1;
         END IF;
 
+        -- _streak_03: a role change can make the streak shorter than the days they already have. That is a full streak, not day 30 of 28 for ever.
+        IF v_max_duration > 0 THEN current_streak_count := least(current_streak_count, v_max_duration); END IF;
+
         -- ── Insert today's record ────────────────────────────────────────────
         INSERT INTO public.daily_streaks_table (
             users_id,

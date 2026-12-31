@@ -45,6 +45,10 @@ BEGIN
       RAISE EXCEPTION 'share_already_played';
     END IF;
     -- Resume where they were; the clock of the current question keeps running.
+    -- _streak_03: except on a free feed quiz, where nothing is won: a question that ran out while they were away starts again, not on "Time's up".
+    IF v_feed AND now() > v_attempt.share_attempt_served + make_interval(secs => greatest(0, v_quiz.share_quiz_seconds - 2)) THEN
+      UPDATE public.share_attempt_table SET share_attempt_served = now() + interval '1 second' WHERE share_attempt_id = v_attempt.share_attempt_id RETURNING * INTO v_attempt;
+    END IF;
   ELSE
     IF v_quiz.share_quiz_status <> 'open' THEN
       RAISE EXCEPTION 'share_closed';

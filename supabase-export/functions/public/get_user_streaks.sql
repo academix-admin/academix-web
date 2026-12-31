@@ -25,7 +25,7 @@ BEGIN
     RETURN QUERY
     SELECT jsonb_build_object(
         'daily_streaks_count', COALESCE(dst.daily_streaks_count, 0),
-        'daily_streaks_max', v_max_streak,
+        'daily_streaks_max', greatest(v_max_streak, dst.daily_streaks_count),   -- _streak_03: a day kept under a longer streak is never "30 of 28"
         'daily_streaks_reward', (v_cfg->>'amount')::numeric,
         'daily_streaks_date_number', EXTRACT(DOW FROM days.day)::int + 1,
         'daily_streaks_created_at', dst.daily_streaks_created_at,

@@ -44,6 +44,7 @@ BEGIN
 
     -- Base62 conversion (unchanged)
     val := ('x' || encode(rand_bytes, 'hex'))::bit(64)::bigint::numeric;
+    IF val < 0 THEN val := val + 18446744073709551616; END IF;   -- _tsid_01: a negative one was all zeros, so half of them were not random at all
     FOR i IN 1..11 LOOP
         remainder := (val % 62)::integer;
         random_portion := substr(chars, remainder + 1, 1) || random_portion;
