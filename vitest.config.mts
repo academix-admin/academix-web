@@ -5,5 +5,5 @@ import { defineConfig } from 'vitest/config';
 // Playwright (e2e/) and screenshots; these prove the rules without a browser. ACADEMIX_PLAN 5.5.
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  test: { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'], environment: 'node' },
+  test: { include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/release/*.test.mjs'], environment: 'node' },
 });

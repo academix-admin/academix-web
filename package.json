@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "release:check": "node scripts/release/check.mjs",
+    "release:walk": "node scripts/release/walk.mjs",
+    "release": "node scripts/release/go.mjs"
   },
   "dependencies": {
     "@academix-admin/app-shell": "^0.2.0",
@@ -44,6 +47,7 @@
     "swiper": "^11.2.10"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.2.17",
     "@eslint/eslintrc": "^3",
     "@eslint/js": "^9.30.1",
     "@next/eslint-plugin-next": "^15.5.6",
