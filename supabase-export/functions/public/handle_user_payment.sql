@@ -97,7 +97,7 @@ BEGIN
         RAISE EXCEPTION 'not_authorized: unauthenticated' USING errcode='42501';
     END IF;
     -- [1] Validate amount
-    IF p_amount <= 0 THEN
+    IF p_amount IS NULL OR p_amount <= 0 OR p_amount >= 1000000000 THEN  -- _pay_07: 'NaN' and 'Infinity' are above every number
         result := jsonb_set(result, '{status}', '"Payment.invalid_amount"');
         RETURN result;
     END IF;
@@ -169,6 +169,20 @@ BEGIN
 
     -- [3] Access control
     IF r_user_id <> p_user_id AND s_user_id <> p_user_id THEN
+        result := jsonb_set(result, '{status}', '"Payment.not_allowed"');
+        RETURN result;
+    END IF;
+
+    -- _pay_07: money in and money out are between a person's own coins and their own account, both ends. It used to be
+    -- enough that one end was theirs, so a withdrawal could name somebody else's coins, or the house's.
+    IF p_type IN ('TransactionType.top_up', 'TransactionType.buy_in', 'TransactionType.withdraw')
+       AND (s_user_id IS DISTINCT FROM p_user_id OR r_user_id IS DISTINCT FROM p_user_id) THEN
+        result := jsonb_set(result, '{status}', '"Payment.not_allowed"');
+        RETURN result;
+    END IF;
+    -- Entries and prizes are written by our own functions only, never asked for from outside, not even by a service.
+    IF p_type NOT IN ('TransactionType.top_up', 'TransactionType.buy_in', 'TransactionType.withdraw')
+       AND current_setting('request.path', true) LIKE '%/rpc/handle_user_payment' THEN
         result := jsonb_set(result, '{status}', '"Payment.not_allowed"');
         RETURN result;
     END IF;
