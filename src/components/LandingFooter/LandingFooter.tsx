@@ -207,7 +207,8 @@ export default function LandingFooter() {
         </div>
 
         <div className={styles.footerBottom}>
-          <p className={styles.copyright}>
+          {/* A stored page keeps the year it was made in, so at New Year it may differ from the visitor's. */}
+          <p className={styles.copyright} suppressHydrationWarning>
             {t('copyright', { year: String(new Date().getFullYear()) })}
           </p>
           <div className={styles.legalLinks}>
